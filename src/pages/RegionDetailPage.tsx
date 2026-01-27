@@ -1,0 +1,170 @@
+import { motion } from 'framer-motion';
+import { ArrowLeft, Heart, Minus, Shield } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useMegalocker } from '@/contexts/MegalockerContext';
+import { Layout } from '@/components/Layout';
+import { LivesDisplay } from '@/components/LivesDisplay';
+import { BattleItem } from '@/components/BattleItem';
+import { LoadingScreen } from '@/components/LoadingScreen';
+import { Button } from '@/components/ui/button';
+import { 
+  BattleCategory, 
+  BATTLE_CATEGORY_LABELS, 
+  INITIAL_GLOBAL_LIVES 
+} from '@/types/megalocker';
+
+export default function RegionDetailPage() {
+  const { regionId } = useParams<{ regionId: string }>();
+  const navigate = useNavigate();
+  const { 
+    globalState, 
+    getRegion, 
+    getBattlesForRegion, 
+    toggleBattleComplete, 
+    loseLife, 
+    isLoading 
+  } = useMegalocker();
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  const region = getRegion(regionId || '');
+  const battles = getBattlesForRegion(regionId || '');
+
+  if (!region) {
+    return (
+      <Layout>
+        <div className="p-4 text-center">
+          <p className="text-muted-foreground">Región no encontrada</p>
+          <Button onClick={() => navigate('/regions')} className="mt-4">
+            Volver a Regiones
+          </Button>
+        </div>
+      </Layout>
+    );
+  }
+
+  // Group battles by category
+  const battlesByCategory = battles.reduce((acc, battle) => {
+    if (!acc[battle.category]) {
+      acc[battle.category] = [];
+    }
+    acc[battle.category].push(battle);
+    return acc;
+  }, {} as Record<BattleCategory, typeof battles>);
+
+  // Order categories
+  const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
+  const sortedCategories = categoryOrder.filter(cat => battlesByCategory[cat]?.length > 0);
+
+  const handleLoseLife = async () => {
+    await loseLife(region.id);
+  };
+
+  return (
+    <Layout>
+      <div className="p-4 space-y-6">
+        {/* Header */}
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="pt-4"
+        >
+          <button 
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
+          >
+            <ArrowLeft size={20} />
+            <span>Volver</span>
+          </button>
+          
+          <div className="flex items-center gap-4">
+            <div className="text-4xl">{region.icon}</div>
+            <div>
+              <h1 className="font-display text-2xl font-bold">{region.name}</h1>
+              <p className="text-muted-foreground text-sm">{region.game}</p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Lives Status */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card p-4"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              <LivesDisplay 
+                current={region.remainingLives} 
+                max={region.startingLives} 
+                size="md"
+                label="Región"
+              />
+              <div className="h-10 w-px bg-border" />
+              <LivesDisplay 
+                current={globalState.totalLives} 
+                max={INITIAL_GLOBAL_LIVES} 
+                size="md"
+                label="Globales"
+              />
+            </div>
+            
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleLoseLife}
+              disabled={globalState.isMegalockerLost}
+              className="flex items-center gap-2"
+            >
+              <Minus size={16} />
+              <Heart size={16} />
+            </Button>
+          </div>
+          
+          {/* Info about lives */}
+          <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+            <Shield size={14} className="flex-shrink-0 mt-0.5" />
+            <span>
+              {region.remainingLives > 0 
+                ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
+                : 'Las vidas de la región agotadas. Se descuentan de las globales.'
+              }
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Battles by Category */}
+        {sortedCategories.map((category, catIndex) => (
+          <motion.div
+            key={category}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 + catIndex * 0.1 }}
+          >
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+              {BATTLE_CATEGORY_LABELS[category]}
+            </h2>
+            <div className="space-y-2">
+              {battlesByCategory[category].map((battle, battleIndex) => (
+                <motion.div
+                  key={battle.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 + catIndex * 0.1 + battleIndex * 0.05 }}
+                >
+                  <BattleItem 
+                    battle={battle} 
+                    onToggle={() => toggleBattleComplete(battle.id)} 
+                  />
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </Layout>
+  );
+}

@@ -1,0 +1,60 @@
+// Megalocker Challenge Types
+
+export interface GlobalState {
+  totalLives: number;
+  isMegalockerLost: boolean;
+}
+
+export interface Region {
+  id: string;
+  name: string;
+  game: string;
+  startingLives: number;
+  remainingLives: number;
+  orderIndex: number;
+  icon: string;
+}
+
+export type BattleCategory = 'gym' | 'dominant' | 'kahuna' | 'elite' | 'champion';
+
+export interface Battle {
+  id: string;
+  name: string;
+  category: BattleCategory;
+  maxLevel: number;
+  completed: boolean;
+  regionId: string;
+}
+
+export interface Nature {
+  id: string;
+  name: string;
+  nameEs: string;
+  statUp: string | null;
+  statDown: string | null;
+}
+
+export interface MegalockerData {
+  globalState: GlobalState;
+  regions: Region[];
+  battles: Battle[];
+}
+
+export const INITIAL_GLOBAL_LIVES = 50;
+export const INITIAL_REGION_LIVES = 10;
+
+export const BATTLE_CATEGORY_LABELS: Record<BattleCategory, string> = {
+  gym: 'Líderes de Gimnasio',
+  dominant: 'Pokémon Dominantes',
+  kahuna: 'Kahunas',
+  elite: 'Alto Mando',
+  champion: 'Campeón',
+};
+
+export const BATTLE_CATEGORY_COLORS: Record<BattleCategory, string> = {
+  gym: 'bg-primary/20 text-primary border-primary/30',
+  dominant: 'bg-warning/20 text-warning border-warning/30',
+  kahuna: 'bg-accent/20 text-accent border-accent/30',
+  elite: 'bg-success/20 text-success border-success/30',
+  champion: 'bg-primary text-primary-foreground border-primary',
+};
