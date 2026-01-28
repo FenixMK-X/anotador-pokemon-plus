@@ -40,8 +40,8 @@ export interface MegalockerData {
   battles: Battle[];
 }
 
-export const INITIAL_GLOBAL_LIVES = 50;
-export const INITIAL_REGION_LIVES = 10;
+export const INITIAL_GLOBAL_LIVES = 25;
+export const INITIAL_REGION_LIVES = 5;
 
 export const BATTLE_CATEGORY_LABELS: Record<BattleCategory, string> = {
   gym: 'Líderes de Gimnasio',
