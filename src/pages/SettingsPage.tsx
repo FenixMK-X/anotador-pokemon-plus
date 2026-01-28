@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, RotateCcw, AlertTriangle, Heart, Zap } from 'lucide-react';
+import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -136,11 +137,35 @@ export default function SettingsPage() {
           </ul>
         </motion.div>
 
-        {/* Reset Button */}
+        {/* Install PWA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
+          className="glass-card p-4"
+        >
+          <h2 className="font-display font-semibold text-lg flex items-center gap-2 mb-4">
+            <Download size={18} className="text-success" />
+            Instalar App
+          </h2>
+          
+          <p className="text-sm text-muted-foreground mb-4">
+            Instala la app en tu dispositivo para acceso rápido y uso offline.
+          </p>
+          
+          <Link to="/install">
+            <Button className="w-full bg-success hover:bg-success/90 text-success-foreground">
+              <Download size={18} className="mr-2" />
+              Ver instrucciones de instalación
+            </Button>
+          </Link>
+        </motion.div>
+
+        {/* Reset Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
           className="glass-card p-4"
         >
           <h2 className="font-display font-semibold text-lg flex items-center gap-2 mb-4">
