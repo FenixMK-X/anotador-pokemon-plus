@@ -9,6 +9,7 @@ import RegionsPage from "./pages/RegionsPage";
 import RegionDetailPage from "./pages/RegionDetailPage";
 import NaturesPage from "./pages/NaturesPage";
 import SettingsPage from "./pages/SettingsPage";
+import InstallPage from "./pages/InstallPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/region/:regionId" element={<RegionDetailPage />} />
             <Route path="/natures" element={<NaturesPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/install" element={<InstallPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

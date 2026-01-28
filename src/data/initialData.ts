@@ -2,8 +2,8 @@ import { Region, Battle, Nature, INITIAL_REGION_LIVES } from '@/types/megalocker
 
 export const INITIAL_REGIONS: Region[] = [
   { id: 'kanto', name: 'Kanto', game: 'Rojo/Azul/Amarillo', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 1, icon: '🔴' },
-  { id: 'johto', name: 'Johto', game: 'Oro/Plata/Cristal', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 2, icon: '🥇' },
-  { id: 'hoenn', name: 'Hoenn', game: 'Rubí/Zafiro/Esmeralda', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 3, icon: '💎' },
+  { id: 'hoenn', name: 'Hoenn', game: 'Rubí/Zafiro/Esmeralda', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 2, icon: '💎' },
+  { id: 'johto', name: 'Johto', game: 'Oro/Plata/Cristal', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 3, icon: '🥇' },
   { id: 'sinnoh', name: 'Sinnoh', game: 'Diamante/Perla/Platino', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 4, icon: '💠' },
   { id: 'unova', name: 'Teselia', game: 'Negro/Blanco', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 5, icon: '⚫' },
   { id: 'kalos', name: 'Kalos', game: 'X/Y', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 6, icon: '✨' },
