@@ -18,12 +18,10 @@ export default function AbilitiesPage() {
     const query = searchQuery.toLowerCase().trim();
     
     return ABILITIES.filter(ability => {
-      // Search matching - check name, Spanish name, and description
+      // Search matching - ONLY check names (not description)
       const matchesSearch = query === '' || 
         ability.name.toLowerCase().includes(query) ||
-        ability.nameEs.toLowerCase().includes(query) ||
-        ability.description.toLowerCase().includes(query) ||
-        ability.id.toLowerCase().includes(query);
+        ability.nameEs.toLowerCase().includes(query);
       
       // Filter matching
       const matchesFilter = 
