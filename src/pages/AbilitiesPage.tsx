@@ -15,17 +15,17 @@ export default function AbilitiesPage() {
   const [filter, setFilter] = useState<FilterType>('all');
 
   const filteredAbilities = useMemo(() => {
-    // Remove duplicates by id
-    const uniqueAbilities = ABILITIES.filter((ability, index, self) => 
-      index === self.findIndex(a => a.id === ability.id)
-    );
-
-    return uniqueAbilities.filter(ability => {
-      const matchesSearch = 
-        ability.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        ability.nameEs.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        ability.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.toLowerCase().trim();
+    
+    return ABILITIES.filter(ability => {
+      // Search matching - check name, Spanish name, and description
+      const matchesSearch = query === '' || 
+        ability.name.toLowerCase().includes(query) ||
+        ability.nameEs.toLowerCase().includes(query) ||
+        ability.description.toLowerCase().includes(query) ||
+        ability.id.toLowerCase().includes(query);
       
+      // Filter matching
       const matchesFilter = 
         filter === 'all' ||
         (filter === 'hidden' && ability.isHidden) ||
