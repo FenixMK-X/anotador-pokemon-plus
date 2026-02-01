@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => ({
         theme_color: "#DC2626",
         background_color: "#0F172A",
         display: "standalone",
-        display_override: ["standalone", "minimal-ui"],
+        display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
         orientation: "portrait",
         scope: "/",
         start_url: "/",
