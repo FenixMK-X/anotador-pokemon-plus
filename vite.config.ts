@@ -26,10 +26,13 @@ export default defineConfig(({ mode }) => ({
         theme_color: "#DC2626",
         background_color: "#0F172A",
         display: "standalone",
+        display_override: ["standalone", "minimal-ui"],
         orientation: "portrait",
         scope: "/",
         start_url: "/",
         lang: "es",
+        id: "/",
+        categories: ["games", "utilities"],
         icons: [
           {
             src: "/pwa-512x512.png",
