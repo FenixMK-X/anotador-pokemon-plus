@@ -35,15 +35,15 @@ export default defineConfig(({ mode }) => ({
         categories: ["games", "utilities"],
         icons: [
           {
-            src: "/pwa-512x512.jpg",
+            src: "/pwa-512x512.png",
             sizes: "512x512",
-            type: "image/jpeg",
+            type: "image/png",
             purpose: "any",
           },
           {
-            src: "/pwa-512x512-maskable.jpg",
+            src: "/pwa-512x512-maskable.png",
             sizes: "512x512",
-            type: "image/jpeg",
+            type: "image/png",
             purpose: "maskable",
           },
         ],
