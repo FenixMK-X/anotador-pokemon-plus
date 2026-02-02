@@ -28,6 +28,8 @@ export default defineConfig(({ mode }) => ({
         display: "standalone",
         display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
         orientation: "portrait",
+        lang: "es",
+        id: "com.megalocker.tracker",
         scope: "/",
         start_url: "/",
         lang: "es",
