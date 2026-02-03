@@ -31,8 +31,6 @@ export default defineConfig(({ mode }) => ({
         id: "com.megalocker.tracker",
         scope: "/",
         start_url: "/",
-        lang: "es",
-        id: "/",
         categories: ["games", "utilities"],
         icons: [
           {
