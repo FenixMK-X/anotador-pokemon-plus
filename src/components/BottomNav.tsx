@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, Sparkles, Zap, Settings } from 'lucide-react';
+import { Home, Map, Sparkles, BookOpen, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
@@ -7,7 +7,7 @@ const navItems = [
   { path: '/', icon: Home, label: 'Inicio' },
   { path: '/regions', icon: Map, label: 'Regiones' },
   { path: '/natures', icon: Sparkles, label: 'Naturalezas' },
-  { path: '/abilities', icon: Zap, label: 'Habilidades' },
+  { path: '/pokedex', icon: BookOpen, label: 'Pokédex' },
   { path: '/settings', icon: Settings, label: 'Ajustes' },
 ];
 
