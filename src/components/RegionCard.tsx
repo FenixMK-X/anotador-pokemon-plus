@@ -64,12 +64,18 @@ export function RegionCard({ region, battles }: RegionCardProps) {
         
         {/* Lives & Arrow */}
         <div className="flex items-center gap-3">
-          <LivesDisplay 
-            current={region.remainingLives} 
-            max={region.startingLives} 
-            size="sm"
-            showLabel={false}
-          />
+          {isComplete ? (
+            <span className="text-xs font-semibold text-primary bg-primary/20 px-2 py-1 rounded-full">
+              Completada
+            </span>
+          ) : (
+            <LivesDisplay 
+              current={region.remainingLives} 
+              max={region.startingLives} 
+              size="sm"
+              showLabel={false}
+            />
+          )}
           <ChevronRight 
             size={20} 
             className="text-muted-foreground group-hover:text-primary transition-colors" 
