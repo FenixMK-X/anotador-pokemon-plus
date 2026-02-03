@@ -130,8 +130,34 @@ export function useMegalockerStorage() {
 
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
-    setBattles(prev => prev.map(b => b.id === battleId ? updatedBattle : b));
-  }, [db, battles]);
+    
+    const newBattles = battles.map(b => b.id === battleId ? updatedBattle : b);
+    setBattles(newBattles);
+
+    // Check if region is now complete and transfer remaining lives to global
+    if (updatedBattle.completed) {
+      const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
+      const allCompleted = regionBattles.every(b => b.completed);
+      
+      if (allCompleted) {
+        const region = regions.find(r => r.id === battle.regionId);
+        if (region && region.remainingLives > 0) {
+          // Transfer remaining region lives to global
+          const newGlobalState = {
+            ...globalState,
+            totalLives: globalState.totalLives + region.remainingLives,
+          };
+          await db.put('globalState', newGlobalState, 'main');
+          setGlobalState(newGlobalState);
+
+          // Set region lives to 0 (transferred)
+          const updatedRegion = { ...region, remainingLives: 0 };
+          await db.put('regions', updatedRegion);
+          setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+        }
+      }
+    }
+  }, [db, battles, regions, globalState]);
 
   // Get battles for a region
   const getBattlesForRegion = useCallback((regionId: string) => {
