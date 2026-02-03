@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, Heart, Minus, Shield } from 'lucide-react';
+import { ArrowLeft, Heart, Minus, Shield, Trophy } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -58,6 +58,9 @@ export default function RegionDetailPage() {
   const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
   const sortedCategories = categoryOrder.filter(cat => battlesByCategory[cat]?.length > 0);
 
+  // Check if region is complete
+  const isRegionComplete = battles.length > 0 && battles.every(b => b.completed);
+
   const handleLoseLife = async () => {
     await loseLife(region.id);
   };
@@ -95,45 +98,57 @@ export default function RegionDetailPage() {
           transition={{ delay: 0.1 }}
           className="glass-card p-4"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-6">
-              <LivesDisplay 
-                current={region.remainingLives} 
-                max={region.startingLives} 
-                size="md"
-                label="Región"
-              />
-              <div className="h-10 w-px bg-border" />
-              <LivesDisplay 
-                current={globalState.totalLives} 
-                max={INITIAL_GLOBAL_LIVES} 
-                size="md"
-                label="Globales"
-              />
+          {isRegionComplete ? (
+            <div className="flex items-center justify-center gap-3 py-2">
+              <Trophy className="text-primary" size={24} />
+              <span className="font-display font-bold text-lg text-primary">
+                ¡Región Completada!
+              </span>
+              <Trophy className="text-primary" size={24} />
             </div>
-            
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleLoseLife}
-              disabled={globalState.isMegalockerLost}
-              className="flex items-center gap-2"
-            >
-              <Minus size={16} />
-              <Heart size={16} />
-            </Button>
-          </div>
-          
-          {/* Info about lives */}
-          <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-            <Shield size={14} className="flex-shrink-0 mt-0.5" />
-            <span>
-              {region.remainingLives > 0 
-                ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
-                : 'Las vidas de la región agotadas. Se descuentan de las globales.'
-              }
-            </span>
-          </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-6">
+                  <LivesDisplay 
+                    current={region.remainingLives} 
+                    max={region.startingLives} 
+                    size="md"
+                    label="Región"
+                  />
+                  <div className="h-10 w-px bg-border" />
+                  <LivesDisplay 
+                    current={globalState.totalLives} 
+                    max={INITIAL_GLOBAL_LIVES} 
+                    size="md"
+                    label="Globales"
+                  />
+                </div>
+                
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={handleLoseLife}
+                  disabled={globalState.isMegalockerLost}
+                  className="flex items-center gap-2"
+                >
+                  <Minus size={16} />
+                  <Heart size={16} />
+                </Button>
+              </div>
+              
+              {/* Info about lives */}
+              <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+                <Shield size={14} className="flex-shrink-0 mt-0.5" />
+                <span>
+                  {region.remainingLives > 0 
+                    ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
+                    : 'Las vidas de la región agotadas. Se descuentan de las globales.'
+                  }
+                </span>
+              </div>
+            </>
+          )}
         </motion.div>
 
         {/* Battles by Category */}
