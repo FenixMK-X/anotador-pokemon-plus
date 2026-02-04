@@ -12,6 +12,7 @@ import AbilitiesPage from "./pages/AbilitiesPage";
 import SettingsPage from "./pages/SettingsPage";
 import InstallPage from "./pages/InstallPage";
 import NotFound from "./pages/NotFound";
+import PokedexPage from "./pages/PokedexPage";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +30,7 @@ const App = () => (
             <Route path="/natures" element={<NaturesPage />} />
             <Route path="/abilities" element={<AbilitiesPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/pokedex" element={<PokedexPage />} />
             <Route path="/install" element={<InstallPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
