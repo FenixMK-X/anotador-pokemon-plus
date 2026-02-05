@@ -220,7 +220,7 @@ export default function SettingsPage() {
           transition={{ delay: 0.4 }}
           className="text-center text-xs text-muted-foreground pb-4"
         >
-          <p>Megalocker Tracker v2.5</p>
+          <p>Megalocker Tracker v3.5</p>
           <p className="mt-1">100% Offline • Datos guardados localmente</p>
         </motion.div>
       </div>
