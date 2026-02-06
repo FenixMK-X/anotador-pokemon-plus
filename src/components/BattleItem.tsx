@@ -1,7 +1,16 @@
 import { motion } from 'framer-motion';
-import { Check, Swords } from 'lucide-react';
-import { Battle, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
+import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
+import { Battle, BattleCategory, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
 import { cn } from '@/lib/utils';
+
+// Icons for each battle category
+const BATTLE_CATEGORY_ICONS: Record<BattleCategory, React.ReactNode> = {
+  gym: <Medal size={16} className="text-primary" />,
+  dominant: <Flame size={16} className="text-warning" />,
+  kahuna: <Star size={16} className="text-accent" />,
+  elite: <Shield size={16} className="text-success" />,
+  champion: <Crown size={16} className="text-primary" />,
+};
 
 interface BattleItemProps {
   battle: Battle;
@@ -9,6 +18,8 @@ interface BattleItemProps {
 }
 
 export function BattleItem({ battle, onToggle }: BattleItemProps) {
+  const CategoryIcon = BATTLE_CATEGORY_ICONS[battle.category];
+
   return (
     <motion.div
       whileTap={{ scale: 0.98 }}
@@ -42,7 +53,7 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
         {/* Battle Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Swords size={16} className="text-muted-foreground flex-shrink-0" />
+            {CategoryIcon}
             <span className={cn(
               "font-semibold truncate",
               battle.completed && "line-through text-muted-foreground"
