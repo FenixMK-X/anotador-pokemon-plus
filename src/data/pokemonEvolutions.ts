@@ -887,13 +887,83 @@ export const pokemonEvolutions: PokemonEvolution[] = [
   { id: 10117, name: "Cubone", evolvesTo: "Marowak (Alola)", method: "Nivel 28 de noche (en Alola)", generation: 7 },
   { id: 10118, name: "Marowak (Alola)", generation: 7 },
   
-  // Extra evolutions from newer gens that evolve from older gens
+  // ===== HISUI REGIONAL FORMS =====
+  // Voltorb/Electrode Hisui
+  { id: 10120, name: "Voltorb (Hisui)", evolvesTo: "Electrode (Hisui)", method: "Piedra Hoja", generation: 8 },
+  { id: 10121, name: "Electrode (Hisui)", generation: 8 },
+  
+  // Growlithe/Arcanine Hisui
+  { id: 10122, name: "Growlithe (Hisui)", evolvesTo: "Arcanine (Hisui)", method: "Piedra Fuego", generation: 8 },
+  { id: 10123, name: "Arcanine (Hisui)", generation: 8 },
+  
+  // Typhlosion Hisui
+  { id: 10124, name: "Quilava", evolvesTo: "Typhlosion (Hisui)", method: "Nivel 36 (en Hisui)", generation: 8 },
+  { id: 10125, name: "Typhlosion (Hisui)", generation: 8 },
+  
+  // Samurott Hisui  
+  { id: 10126, name: "Dewott", evolvesTo: "Samurott (Hisui)", method: "Nivel 36 (en Hisui)", generation: 8 },
+  { id: 10127, name: "Samurott (Hisui)", generation: 8 },
+  
+  // Decidueye Hisui
+  { id: 10128, name: "Dartrix", evolvesTo: "Decidueye (Hisui)", method: "Nivel 34 (en Hisui)", generation: 8 },
+  { id: 10129, name: "Decidueye (Hisui)", generation: 8 },
+  
+  // Braviary Hisui
+  { id: 10130, name: "Rufflet", evolvesTo: "Braviary (Hisui)", method: "Nivel 54 (en Hisui)", generation: 8 },
+  { id: 10131, name: "Braviary (Hisui)", generation: 8 },
+  
+  // Zorua/Zoroark Hisui
+  { id: 10132, name: "Zorua (Hisui)", evolvesTo: "Zoroark (Hisui)", method: "Nivel 30", generation: 8 },
+  { id: 10133, name: "Zoroark (Hisui)", generation: 8 },
+  
+  // Sliggoo/Goodra Hisui
+  { id: 10134, name: "Sliggoo (Hisui)", evolvesTo: "Goodra (Hisui)", method: "Nivel 50 bajo lluvia", generation: 8 },
+  { id: 10135, name: "Goodra (Hisui)", generation: 8 },
+  { id: 10136, name: "Goomy", evolvesTo: "Sliggoo (Hisui)", method: "Nivel 40 (en Hisui)", generation: 8 },
+  
+  // Avalugg Hisui
+  { id: 10137, name: "Bergmite", evolvesTo: "Avalugg (Hisui)", method: "Nivel 37 (en Hisui)", generation: 8 },
+  { id: 10138, name: "Avalugg (Hisui)", generation: 8 },
+  
+  // Sneasel Hisui → Sneasler
+  { id: 10150, name: "Sneasel (Hisui)", evolvesTo: "Sneasler", method: "Subir nivel de día con Garra Afilada", generation: 8 },
+  
+  // Lilligant Hisui
+  { id: 10151, name: "Petilil", evolvesTo: "Lilligant (Hisui)", method: "Piedra Solar (en Hisui)", generation: 8 },
+  { id: 10152, name: "Lilligant (Hisui)", generation: 8 },
+  
+  // ===== GALAR REGIONAL FORMS =====
+  // Ponyta/Rapidash Galar
+  { id: 10160, name: "Ponyta (Galar)", evolvesTo: "Rapidash (Galar)", method: "Nivel 40", generation: 8 },
+  { id: 10161, name: "Rapidash (Galar)", generation: 8 },
+  
+  // Slowpoke/Slowbro/Slowking Galar
+  { id: 10162, name: "Slowpoke (Galar)", evolvesTo: "Slowbro (Galar)", method: "Usar Brazal Galanuez", generation: 8 },
+  { id: 10163, name: "Slowbro (Galar)", generation: 8 },
+  { id: 10164, name: "Slowpoke (Galar)", evolvesTo: "Slowking (Galar)", method: "Usar Corona Galanuez", generation: 8 },
+  { id: 10165, name: "Slowking (Galar)", generation: 8 },
+  
+  // Weezing Galar
+  { id: 10166, name: "Koffing", evolvesTo: "Weezing (Galar)", method: "Nivel 35 (en Galar)", generation: 8 },
+  { id: 10167, name: "Weezing (Galar)", generation: 8 },
+  
+  // Zigzagoon/Linoone Galar → Obstagoon
+  { id: 10168, name: "Zigzagoon (Galar)", evolvesTo: "Linoone (Galar)", method: "Nivel 20", generation: 8 },
+  { id: 10169, name: "Linoone (Galar)", evolvesTo: "Obstagoon", method: "Nivel 35 de noche", generation: 8 },
+  
+  // Darumaka/Darmanitan Galar
+  { id: 10170, name: "Darumaka (Galar)", evolvesTo: "Darmanitan (Galar)", method: "Piedra Hielo", generation: 8 },
+  { id: 10171, name: "Darmanitan (Galar)", generation: 8 },
+  
+  // Stunfisk Galar (no evoluciona)
+  { id: 10172, name: "Stunfisk (Galar)", generation: 8 },
+  
+  // ===== EXTRA FINAL EVOLUTIONS =====
   { id: 899, name: "Wyrdeer", generation: 8 },
   { id: 900, name: "Kleavor", generation: 8 },
   { id: 901, name: "Ursaluna", generation: 8 },
   { id: 902, name: "Basculegion", generation: 8 },
   { id: 903, name: "Sneasler", generation: 8 },
-  { id: 10150, name: "Sneasel (Hisui)", evolvesTo: "Sneasler", method: "Subir nivel de día con Garra Afilada", generation: 7 },
   { id: 904, name: "Overqwil", generation: 8 },
   { id: 979, name: "Annihilape", generation: 8 },
   { id: 980, name: "Farigiraf", generation: 8 },
@@ -901,7 +971,7 @@ export const pokemonEvolutions: PokemonEvolution[] = [
   { id: 982, name: "Kingambit", generation: 8 },
   { id: 1018, name: "Archaludon", generation: 8 },
   
-  // Wooper Paldea (Gen 8 for consistency)
+  // Wooper Paldea (Gen 8 for consistency since it's available in Gen 8 games)
   { id: 10200, name: "Wooper (Paldea)", evolvesTo: "Clodsire", method: "Nivel 20", generation: 8 },
   { id: 10201, name: "Clodsire", generation: 8 },
 ];
