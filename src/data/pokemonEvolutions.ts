@@ -845,18 +845,65 @@ export const pokemonEvolutions: PokemonEvolution[] = [
   { id: 886, name: "Drakloak", evolvesTo: "Dragapult", method: "Nivel 60", generation: 8 },
   { id: 887, name: "Dragapult", generation: 8 },
 
+  // ===== ALOLA REGIONAL FORMS =====
+  // Rattata/Raticate Alola
+  { id: 10091, name: "Rattata (Alola)", evolvesTo: "Raticate (Alola)", method: "Nivel 20 de noche", generation: 7 },
+  { id: 10092, name: "Raticate (Alola)", generation: 7 },
+  
+  // Pikachu → Raichu Alola
+  { id: 10100, name: "Pikachu", evolvesTo: "Raichu (Alola)", method: "Piedra Trueno (en Alola)", generation: 7 },
+  { id: 10101, name: "Raichu (Alola)", generation: 7 },
+  
+  // Sandshrew/Sandslash Alola
+  { id: 10102, name: "Sandshrew (Alola)", evolvesTo: "Sandslash (Alola)", method: "Piedra Hielo", generation: 7 },
+  { id: 10103, name: "Sandslash (Alola)", generation: 7 },
+  
+  // Vulpix/Ninetales Alola
+  { id: 10104, name: "Vulpix (Alola)", evolvesTo: "Ninetales (Alola)", method: "Piedra Hielo", generation: 7 },
+  { id: 10105, name: "Ninetales (Alola)", generation: 7 },
+  
+  // Diglett/Dugtrio Alola
+  { id: 10106, name: "Diglett (Alola)", evolvesTo: "Dugtrio (Alola)", method: "Nivel 26", generation: 7 },
+  { id: 10107, name: "Dugtrio (Alola)", generation: 7 },
+  
+  // Meowth/Persian Alola
+  { id: 10108, name: "Meowth (Alola)", evolvesTo: "Persian (Alola)", method: "Amistad", generation: 7 },
+  { id: 10109, name: "Persian (Alola)", generation: 7 },
+  
+  // Geodude/Graveler/Golem Alola
+  { id: 10110, name: "Geodude (Alola)", evolvesTo: "Graveler (Alola)", method: "Nivel 25", generation: 7 },
+  { id: 10111, name: "Graveler (Alola)", evolvesTo: "Golem (Alola)", method: "Nivel 37", generation: 7 },
+  { id: 10112, name: "Golem (Alola)", generation: 7 },
+  
+  // Grimer/Muk Alola
+  { id: 10113, name: "Grimer (Alola)", evolvesTo: "Muk (Alola)", method: "Nivel 38", generation: 7 },
+  { id: 10114, name: "Muk (Alola)", generation: 7 },
+  
+  // Exeggcute → Exeggutor Alola
+  { id: 10115, name: "Exeggcute", evolvesTo: "Exeggutor (Alola)", method: "Piedra Hoja (en Alola)", generation: 7 },
+  { id: 10116, name: "Exeggutor (Alola)", generation: 7 },
+  
+  // Cubone → Marowak Alola
+  { id: 10117, name: "Cubone", evolvesTo: "Marowak (Alola)", method: "Nivel 28 de noche (en Alola)", generation: 7 },
+  { id: 10118, name: "Marowak (Alola)", generation: 7 },
+  
   // Extra evolutions from newer gens that evolve from older gens
   { id: 899, name: "Wyrdeer", generation: 8 },
   { id: 900, name: "Kleavor", generation: 8 },
   { id: 901, name: "Ursaluna", generation: 8 },
   { id: 902, name: "Basculegion", generation: 8 },
   { id: 903, name: "Sneasler", generation: 8 },
+  { id: 10150, name: "Sneasel (Hisui)", evolvesTo: "Sneasler", method: "Subir nivel de día con Garra Afilada", generation: 7 },
   { id: 904, name: "Overqwil", generation: 8 },
   { id: 979, name: "Annihilape", generation: 8 },
   { id: 980, name: "Farigiraf", generation: 8 },
   { id: 981, name: "Dudunsparce", generation: 8 },
   { id: 982, name: "Kingambit", generation: 8 },
   { id: 1018, name: "Archaludon", generation: 8 },
+  
+  // Wooper Paldea (Gen 8 for consistency)
+  { id: 10200, name: "Wooper (Paldea)", evolvesTo: "Clodsire", method: "Nivel 20", generation: 8 },
+  { id: 10201, name: "Clodsire", generation: 8 },
 ];
 
 // Helper function to get generation name
