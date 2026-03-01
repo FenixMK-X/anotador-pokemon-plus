@@ -58,3 +58,41 @@ export const BATTLE_CATEGORY_COLORS: Record<BattleCategory, string> = {
   elite: 'bg-success/20 text-success border-success/30',
   champion: 'bg-primary text-primary-foreground border-primary',
 };
+
+// ── Ticket & Prize System ──
+
+export type TicketType = 'normal' | 'premium' | 'god';
+
+export interface Tickets {
+  normal: number;
+  premium: number;
+  god: number;
+}
+
+export interface PrizeResult {
+  id: string;
+  name: string;
+  description: string;
+  tier: TicketType;
+  effectType: PrizeEffectType;
+  value: number;
+}
+
+export type PrizeEffectType =
+  | 'recover_lives'
+  | 'extra_capture'
+  | 'revive_pokemon'
+  | 'extra_capture_routes'
+  | 'wildcard_change';
+
+export const TICKET_LABELS: Record<TicketType, string> = {
+  normal: 'Ticket Normal',
+  premium: 'Ticket Premium',
+  god: 'Ticket God',
+};
+
+export const TICKET_COLORS: Record<TicketType, string> = {
+  normal: 'bg-muted text-foreground border-border',
+  premium: 'bg-primary/20 text-primary border-primary/30',
+  god: 'bg-accent/20 text-accent border-accent/30',
+};

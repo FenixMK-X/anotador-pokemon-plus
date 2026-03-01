@@ -1,17 +1,20 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
-import { GlobalState, Region, Battle } from '@/types/megalocker';
+import { GlobalState, Region, Battle, Tickets, TicketType } from '@/types/megalocker';
 
 interface MegalockerContextType {
   globalState: GlobalState;
   regions: Region[];
   battles: Battle[];
+  tickets: Tickets;
   isLoading: boolean;
   loseLife: (regionId: string) => Promise<void>;
   toggleBattleComplete: (battleId: string) => Promise<void>;
   getBattlesForRegion: (regionId: string) => Battle[];
   getRegion: (regionId: string) => Region | undefined;
   resetAll: () => Promise<void>;
+  useTicket: (ticketType: TicketType) => Promise<boolean>;
+  recoverLives: (amount: number) => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);

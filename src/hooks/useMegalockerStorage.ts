@@ -4,9 +4,9 @@ import {
   GlobalState, 
   Region, 
   Battle, 
-  MegalockerData, 
+  Tickets,
+  TicketType,
   INITIAL_GLOBAL_LIVES, 
-  INITIAL_REGION_LIVES 
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 
@@ -25,14 +25,20 @@ interface MegalockerDB extends DBSchema {
     value: Battle;
     indexes: { 'by-region': string };
   };
+  tickets: {
+    key: string;
+    value: Tickets;
+  };
 }
 
 const DB_NAME = 'megalocker-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+
+const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
 async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
   return openDB<MegalockerDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
+    upgrade(db, oldVersion) {
       // Global state store
       if (!db.objectStoreNames.contains('globalState')) {
         db.createObjectStore('globalState');
@@ -49,6 +55,11 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
         const battleStore = db.createObjectStore('battles', { keyPath: 'id' });
         battleStore.createIndex('by-region', 'regionId');
       }
+
+      // Tickets store (added in v2)
+      if (!db.objectStoreNames.contains('tickets')) {
+        db.createObjectStore('tickets');
+      }
     },
   });
 }
@@ -61,6 +72,7 @@ export function useMegalockerStorage() {
   });
   const [regions, setRegions] = useState<Region[]>([]);
   const [battles, setBattles] = useState<Battle[]>([]);
+  const [tickets, setTickets] = useState<Tickets>(INITIAL_TICKETS);
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize database
@@ -72,7 +84,6 @@ export function useMegalockerStorage() {
       const existingGlobalState = await database.get('globalState', 'main');
       
       if (!existingGlobalState) {
-        // First time setup - initialize with default data
         await database.put('globalState', {
           totalLives: INITIAL_GLOBAL_LIVES,
           isMegalockerLost: false,
@@ -86,20 +97,28 @@ export function useMegalockerStorage() {
           await database.put('battles', battle);
         }
       }
+
+      // Initialize tickets if not present
+      const existingTickets = await database.get('tickets', 'main');
+      if (!existingTickets) {
+        await database.put('tickets', INITIAL_TICKETS, 'main');
+      }
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
       const loadedRegions = await database.getAllFromIndex('regions', 'by-order');
       const loadedBattles = await database.getAll('battles');
+      const loadedTickets = await database.get('tickets', 'main');
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
       setBattles(loadedBattles);
+      if (loadedTickets) setTickets(loadedTickets);
       setIsLoading(false);
     });
   }, []);
 
-  // Lose a life (handles region vs global logic)
+  // Lose a life
   const loseLife = useCallback(async (regionId: string) => {
     if (!db || globalState.isMegalockerLost) return;
 
@@ -107,12 +126,10 @@ export function useMegalockerStorage() {
     if (!region) return;
 
     if (region.remainingLives > 0) {
-      // Deduct from region
       const updatedRegion = { ...region, remainingLives: region.remainingLives - 1 };
       await db.put('regions', updatedRegion);
       setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
     } else if (globalState.totalLives > 0) {
-      // Deduct from global
       const newTotalLives = globalState.totalLives - 1;
       const isMegalockerLost = newTotalLives <= 0;
       const newGlobalState = { totalLives: newTotalLives, isMegalockerLost };
@@ -121,7 +138,7 @@ export function useMegalockerStorage() {
     }
   }, [db, regions, globalState]);
 
-  // Toggle battle completion
+  // Toggle battle completion (+ award ticket)
   const toggleBattleComplete = useCallback(async (battleId: string) => {
     if (!db) return;
 
@@ -134,6 +151,24 @@ export function useMegalockerStorage() {
     const newBattles = battles.map(b => b.id === battleId ? updatedBattle : b);
     setBattles(newBattles);
 
+    // Award ticket on completion (not on un-complete)
+    if (updatedBattle.completed) {
+      let ticketType: TicketType | null = null;
+      if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
+        ticketType = 'normal';
+      } else if (battle.category === 'elite') {
+        ticketType = 'premium';
+      } else if (battle.category === 'champion') {
+        ticketType = 'god';
+      }
+
+      if (ticketType) {
+        const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
+        await db.put('tickets', newTickets, 'main');
+        setTickets(newTickets);
+      }
+    }
+
     // Check if region is now complete and transfer remaining lives to global
     if (updatedBattle.completed) {
       const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
@@ -142,7 +177,6 @@ export function useMegalockerStorage() {
       if (allCompleted) {
         const region = regions.find(r => r.id === battle.regionId);
         if (region && region.remainingLives > 0) {
-          // Transfer remaining region lives to global
           const newGlobalState = {
             ...globalState,
             totalLives: globalState.totalLives + region.remainingLives,
@@ -150,14 +184,36 @@ export function useMegalockerStorage() {
           await db.put('globalState', newGlobalState, 'main');
           setGlobalState(newGlobalState);
 
-          // Set region lives to 0 (transferred)
           const updatedRegion = { ...region, remainingLives: 0 };
           await db.put('regions', updatedRegion);
           setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
         }
       }
     }
-  }, [db, battles, regions, globalState]);
+  }, [db, battles, regions, globalState, tickets]);
+
+  // Use a ticket
+  const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {
+    if (!db) return false;
+    if (tickets[ticketType] <= 0) return false;
+
+    const newTickets = { ...tickets, [ticketType]: tickets[ticketType] - 1 };
+    await db.put('tickets', newTickets, 'main');
+    setTickets(newTickets);
+    return true;
+  }, [db, tickets]);
+
+  // Apply prize: recover lives
+  const recoverLives = useCallback(async (amount: number) => {
+    if (!db) return;
+    const newGlobalState = {
+      ...globalState,
+      totalLives: globalState.totalLives + amount,
+      isMegalockerLost: false,
+    };
+    await db.put('globalState', newGlobalState, 'main');
+    setGlobalState(newGlobalState);
+  }, [db, globalState]);
 
   // Get battles for a region
   const getBattlesForRegion = useCallback((regionId: string) => {
@@ -173,33 +229,37 @@ export function useMegalockerStorage() {
   const resetAll = useCallback(async () => {
     if (!db) return;
 
-    // Reset global state
     const newGlobalState = { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
 
-    // Reset regions
     for (const region of INITIAL_REGIONS) {
       await db.put('regions', region);
     }
     setRegions(INITIAL_REGIONS);
 
-    // Reset battles
     for (const battle of INITIAL_BATTLES) {
       await db.put('battles', battle);
     }
     setBattles(INITIAL_BATTLES);
+
+    // Reset tickets
+    await db.put('tickets', INITIAL_TICKETS, 'main');
+    setTickets(INITIAL_TICKETS);
   }, [db]);
 
   return {
     globalState,
     regions,
     battles,
+    tickets,
     isLoading,
     loseLife,
     toggleBattleComplete,
     getBattlesForRegion,
     getRegion,
     resetAll,
+    useTicket,
+    recoverLives,
   };
 }
