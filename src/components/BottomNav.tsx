@@ -1,14 +1,14 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, Sparkles, Zap, BookOpen, Settings } from 'lucide-react';
+import { Home, Map, Sparkles, Zap, BookOpen, Ticket } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
 const navItems = [
   { path: '/', icon: Home, label: 'Inicio' },
   { path: '/regions', icon: Map, label: 'Regiones' },
+  { path: '/tickets', icon: Ticket, label: 'Premios' },
   { path: '/pokedex', icon: BookOpen, label: 'Pokédex' },
   { path: '/natures', icon: Sparkles, label: 'Natur.' },
-  { path: '/abilities', icon: Zap, label: 'Habil.' },
 ];
 
 export function BottomNav() {
@@ -19,8 +19,7 @@ export function BottomNav() {
       <div className="flex items-center justify-around py-1.5 px-2 max-w-lg mx-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path || 
-            (item.path === '/regions' && location.pathname.startsWith('/region/')) ||
-            (item.path === '/pokedex' && location.pathname === '/pokedex');
+            (item.path === '/regions' && location.pathname.startsWith('/region/'));
           
           return (
             <NavLink

@@ -1,0 +1,170 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Ticket, Crown, Star, Sparkles, Heart } from 'lucide-react';
+import { useMegalocker } from '@/contexts/MegalockerContext';
+import { Layout } from '@/components/Layout';
+import { LoadingScreen } from '@/components/LoadingScreen';
+import { RouletteWheel } from '@/components/RouletteWheel';
+import { TicketType, PrizeResult } from '@/types/megalocker';
+import { toast } from 'sonner';
+
+const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typeof Ticket; colorClass: string; bgClass: string }[] = [
+  { type: 'normal', label: 'Normal', emoji: '🎟️', icon: Ticket, colorClass: 'text-foreground', bgClass: 'bg-secondary' },
+  { type: 'premium', label: 'Premium', emoji: '🌟', icon: Star, colorClass: 'text-primary', bgClass: 'bg-primary/15' },
+  { type: 'god', label: 'God', emoji: '👑', icon: Crown, colorClass: 'text-accent', bgClass: 'bg-accent/15' },
+];
+
+export default function TicketsPage() {
+  const { tickets, useTicket, recoverLives, isLoading } = useMegalocker();
+  const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
+
+  if (isLoading) return <LoadingScreen />;
+
+  const handleUseTicket = async (type: TicketType) => {
+    if (tickets[type] <= 0) {
+      toast.error('No tienes tickets de este tipo');
+      return;
+    }
+    const success = await useTicket(type);
+    if (success) {
+      setActiveRoulette(type);
+    }
+  };
+
+  const handlePrizeResult = async (prize: PrizeResult) => {
+    // Auto-apply recover_lives prizes
+    if (prize.effectType === 'recover_lives') {
+      await recoverLives(prize.value);
+      toast.success(`¡+${prize.value} vidas recuperadas!`, { icon: '❤️' });
+    } else {
+      // For non-automatic prizes, just notify
+      toast.success(`¡${prize.name}! Aplícalo manualmente.`, { icon: '🎉' });
+    }
+  };
+
+  const totalTickets = tickets.normal + tickets.premium + tickets.god;
+
+  return (
+    <Layout>
+      <div className="p-4 space-y-6">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="pt-4"
+        >
+          <h1 className="font-display text-2xl font-bold flex items-center gap-3">
+            <Sparkles className="text-primary" size={28} />
+            Premios y Tickets
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Gana tickets al completar combates. ¡Gíralos cuando quieras!
+          </p>
+        </motion.div>
+
+        {/* Total tickets summary */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card p-4 text-center"
+        >
+          <span className="text-muted-foreground text-sm">Total de tickets</span>
+          <div className="font-display text-3xl font-bold text-primary mt-1">{totalTickets}</div>
+        </motion.div>
+
+        {/* Ticket cards */}
+        <div className="space-y-3">
+          {TICKET_CONFIG.map((config, i) => {
+            const count = tickets[config.type];
+            return (
+              <motion.div
+                key={config.type}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2 + i * 0.1 }}
+                className="glass-card p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-12 h-12 rounded-xl ${config.bgClass} flex items-center justify-center`}>
+                      <span className="text-2xl">{config.emoji}</span>
+                    </div>
+                    <div>
+                      <h3 className={`font-display font-bold ${config.colorClass}`}>
+                        Ticket {config.label}
+                      </h3>
+                      <p className="text-muted-foreground text-xs">
+                        {config.type === 'normal' && 'Gimnasios / Dominantes / Kahunas'}
+                        {config.type === 'premium' && 'Alto Mando (vale ×2)'}
+                        {config.type === 'god' && 'Campeón (vale ×5)'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className={`font-display text-2xl font-bold ${config.colorClass}`}>
+                      {count}
+                    </span>
+                    <button
+                      onClick={() => handleUseTicket(config.type)}
+                      disabled={count <= 0}
+                      className="px-4 py-2 rounded-xl font-display font-bold text-sm gradient-gold text-primary-foreground disabled:opacity-30 active:scale-95 transition-all"
+                    >
+                      🎰 Girar
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Prize info */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="glass-card p-4 space-y-3"
+        >
+          <h3 className="font-display font-bold text-sm uppercase tracking-wider text-muted-foreground">
+            Premios posibles
+          </h3>
+          <div className="space-y-2 text-sm">
+            <div className="flex items-start gap-2">
+              <span className="text-lg">🎟️</span>
+              <div>
+                <span className="font-semibold">Normal:</span>
+                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-lg">🌟</span>
+              <div>
+                <span className="font-semibold text-primary">Premium:</span>
+                <span className="text-muted-foreground"> + premios normales, +4/5/6 vidas, 2 capturas, revivir pokémon</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-lg">👑</span>
+              <div>
+                <span className="font-semibold text-accent">God:</span>
+                <span className="text-muted-foreground"> + todos los anteriores, +7-10 vidas, capturas ×3 rutas, comodín, revivir 2</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Roulette Modal */}
+      <AnimatePresence>
+        {activeRoulette && (
+          <RouletteWheel
+            ticketType={activeRoulette}
+            onResult={handlePrizeResult}
+            onClose={() => setActiveRoulette(null)}
+          />
+        )}
+      </AnimatePresence>
+    </Layout>
+  );
+}
