@@ -83,7 +83,25 @@ export type PrizeEffectType =
   | 'extra_capture'
   | 'revive_pokemon'
   | 'extra_capture_routes'
-  | 'wildcard_change';
+  | 'wildcard_change'
+  | 'wipeout';
+
+// Active buffs that persist and are manually decremented
+export interface ActiveBuffs {
+  extraCaptures: number;
+  revives: number;
+  extraCaptureRoutes: number;
+  wildcards: number;
+  wipeouts: number;
+}
+
+export const INITIAL_BUFFS: ActiveBuffs = {
+  extraCaptures: 0,
+  revives: 0,
+  extraCaptureRoutes: 0,
+  wildcards: 0,
+  wipeouts: 0,
+};
 
 export const TICKET_LABELS: Record<TicketType, string> = {
   normal: 'Ticket Normal',

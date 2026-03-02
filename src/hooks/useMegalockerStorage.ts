@@ -6,7 +6,9 @@ import {
   Battle, 
   Tickets,
   TicketType,
-  INITIAL_GLOBAL_LIVES, 
+  ActiveBuffs,
+  INITIAL_GLOBAL_LIVES,
+  INITIAL_BUFFS,
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 
@@ -29,10 +31,14 @@ interface MegalockerDB extends DBSchema {
     key: string;
     value: Tickets;
   };
+  buffs: {
+    key: string;
+    value: ActiveBuffs;
+  };
 }
 
 const DB_NAME = 'megalocker-db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
@@ -60,6 +66,11 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
       if (!db.objectStoreNames.contains('tickets')) {
         db.createObjectStore('tickets');
       }
+
+      // Buffs store (added in v3)
+      if (!db.objectStoreNames.contains('buffs')) {
+        db.createObjectStore('buffs');
+      }
     },
   });
 }
@@ -73,6 +84,7 @@ export function useMegalockerStorage() {
   const [regions, setRegions] = useState<Region[]>([]);
   const [battles, setBattles] = useState<Battle[]>([]);
   const [tickets, setTickets] = useState<Tickets>(INITIAL_TICKETS);
+  const [buffs, setBuffs] = useState<ActiveBuffs>(INITIAL_BUFFS);
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize database
@@ -103,17 +115,25 @@ export function useMegalockerStorage() {
       if (!existingTickets) {
         await database.put('tickets', INITIAL_TICKETS, 'main');
       }
+
+      // Initialize buffs if not present
+      const existingBuffs = await database.get('buffs', 'main');
+      if (!existingBuffs) {
+        await database.put('buffs', INITIAL_BUFFS, 'main');
+      }
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
       const loadedRegions = await database.getAllFromIndex('regions', 'by-order');
       const loadedBattles = await database.getAll('battles');
       const loadedTickets = await database.get('tickets', 'main');
+      const loadedBuffs = await database.get('buffs', 'main');
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
       setBattles(loadedBattles);
       if (loadedTickets) setTickets(loadedTickets);
+      if (loadedBuffs) setBuffs(loadedBuffs);
       setIsLoading(false);
     });
   }, []);
@@ -215,6 +235,24 @@ export function useMegalockerStorage() {
     setGlobalState(newGlobalState);
   }, [db, globalState]);
 
+  // Add a buff from a prize
+  const addBuff = useCallback(async (buffKey: keyof ActiveBuffs, amount: number) => {
+    if (!db) return;
+    const newBuffs = { ...buffs, [buffKey]: buffs[buffKey] + amount };
+    await db.put('buffs', newBuffs, 'main');
+    setBuffs(newBuffs);
+  }, [db, buffs]);
+
+  // Use (decrement) a buff manually
+  const useBuff = useCallback(async (buffKey: keyof ActiveBuffs): Promise<boolean> => {
+    if (!db) return false;
+    if (buffs[buffKey] <= 0) return false;
+    const newBuffs = { ...buffs, [buffKey]: buffs[buffKey] - 1 };
+    await db.put('buffs', newBuffs, 'main');
+    setBuffs(newBuffs);
+    return true;
+  }, [db, buffs]);
+
   // Get battles for a region
   const getBattlesForRegion = useCallback((regionId: string) => {
     return battles.filter(b => b.regionId === regionId);
@@ -246,6 +284,10 @@ export function useMegalockerStorage() {
     // Reset tickets
     await db.put('tickets', INITIAL_TICKETS, 'main');
     setTickets(INITIAL_TICKETS);
+
+    // Reset buffs
+    await db.put('buffs', INITIAL_BUFFS, 'main');
+    setBuffs(INITIAL_BUFFS);
   }, [db]);
 
   return {
@@ -253,6 +295,7 @@ export function useMegalockerStorage() {
     regions,
     battles,
     tickets,
+    buffs,
     isLoading,
     loseLife,
     toggleBattleComplete,
@@ -261,5 +304,7 @@ export function useMegalockerStorage() {
     resetAll,
     useTicket,
     recoverLives,
+    addBuff,
+    useBuff,
   };
 }

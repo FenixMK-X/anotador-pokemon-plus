@@ -26,6 +26,7 @@ const GOD_ONLY_PRIZES: PrizeResult[] = [
   { id: 'extra_capture_routes', name: 'Captura extra ×3 rutas', description: 'Captura extra por 3 rutas', tier: 'god', effectType: 'extra_capture_routes', value: 3 },
   { id: 'wildcard', name: 'Comodín de cambio', description: 'Cambia un Pokémon de tu equipo', tier: 'god', effectType: 'wildcard_change', value: 1 },
   { id: 'revive_2', name: 'Revivir 2 Pokémon', description: 'Revive 2 Pokémon', tier: 'god', effectType: 'revive_pokemon', value: 2 },
+  { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
 ];
 
 export function getPrizesForTicket(ticketType: TicketType): PrizeResult[] {
