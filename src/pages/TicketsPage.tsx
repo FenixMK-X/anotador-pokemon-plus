@@ -15,7 +15,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, useTicket, recoverLives, isLoading } = useMegalocker();
+  const { tickets, useTicket, recoverLives, addBuff, isLoading } = useMegalocker();
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
 
   if (isLoading) return <LoadingScreen />;
@@ -32,13 +32,24 @@ export default function TicketsPage() {
   };
 
   const handlePrizeResult = async (prize: PrizeResult) => {
-    // Auto-apply recover_lives prizes
     if (prize.effectType === 'recover_lives') {
       await recoverLives(prize.value);
       toast.success(`¡+${prize.value} vidas recuperadas!`, { icon: '❤️' });
-    } else {
-      // For non-automatic prizes, just notify
-      toast.success(`¡${prize.name}! Aplícalo manualmente.`, { icon: '🎉' });
+    } else if (prize.effectType === 'extra_capture') {
+      await addBuff('extraCaptures', prize.value);
+      toast.success(`¡+${prize.value} captura(s) extra!`, { icon: '🎯' });
+    } else if (prize.effectType === 'revive_pokemon') {
+      await addBuff('revives', prize.value);
+      toast.success(`¡Puedes revivir ${prize.value} Pokémon!`, { icon: '✨' });
+    } else if (prize.effectType === 'extra_capture_routes') {
+      await addBuff('extraCaptureRoutes', prize.value);
+      toast.success(`¡Captura extra por ${prize.value} rutas!`, { icon: '🗺️' });
+    } else if (prize.effectType === 'wildcard_change') {
+      await addBuff('wildcards', prize.value);
+      toast.success(`¡Comodín de cambio!`, { icon: '🃏' });
+    } else if (prize.effectType === 'wipeout') {
+      await addBuff('wipeouts', prize.value);
+      toast.success(`¡Wipeo! Puedes reintentar un combate`, { icon: '🔄' });
     }
   };
 
@@ -148,7 +159,7 @@ export default function TicketsPage() {
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> + todos los anteriores, +7-10 vidas, capturas ×3 rutas, comodín, revivir 2</span>
+                <span className="text-muted-foreground"> + todos los anteriores, +7-10 vidas, capturas ×3 rutas, comodín, revivir 2, wipeo</span>
               </div>
             </div>
           </div>
