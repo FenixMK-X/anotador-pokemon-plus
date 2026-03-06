@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TicketType, PrizeResult } from '@/types/megalocker';
-import { getPrizesForTicket } from '@/data/prizes';
+import { getPrizesForTicket, spinRoulette } from '@/data/prizes';
 import { Heart, Crosshair, RotateCcw, Shuffle, Sparkles } from 'lucide-react';
 
 const EFFECT_ICONS: Record<string, React.ReactNode> = {
@@ -35,8 +35,8 @@ export function RouletteWheel({ ticketType, onResult, onClose }: RouletteWheelPr
     for (let i = 0; i < 20; i++) {
       sequence.push(prizes[Math.floor(Math.random() * prizes.length)]);
     }
-    // The final prize
-    const finalPrize = prizes[Math.floor(Math.random() * prizes.length)];
+    // The final prize (uses weighted spin with miracle chance)
+    const finalPrize = spinRoulette(ticketType);
     sequence.push(finalPrize);
     setDisplayedPrizes(sequence);
 
