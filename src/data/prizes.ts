@@ -8,6 +8,7 @@ const NORMAL_PRIZES: PrizeResult[] = [
   { id: 'recover_2', name: 'Recuperar 2 vidas', description: '+2 vidas', tier: 'normal', effectType: 'recover_lives', value: 2 },
   { id: 'recover_3', name: 'Recuperar 3 vidas', description: '+3 vidas', tier: 'normal', effectType: 'recover_lives', value: 3 },
   { id: 'extra_capture_1', name: 'Captura extra', description: '+1 captura extra', tier: 'normal', effectType: 'extra_capture', value: 1 },
+  { id: 'revive_1', name: 'Revivir Pokémon', description: 'Revive 1 Pokémon', tier: 'normal', effectType: 'revive_pokemon', value: 1 },
 ];
 
 const PREMIUM_ONLY_PRIZES: PrizeResult[] = [
@@ -15,7 +16,7 @@ const PREMIUM_ONLY_PRIZES: PrizeResult[] = [
   { id: 'recover_5', name: 'Recuperar 5 vidas', description: '+5 vidas', tier: 'premium', effectType: 'recover_lives', value: 5 },
   { id: 'recover_6', name: 'Recuperar 6 vidas', description: '+6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
   { id: 'extra_capture_2', name: '2 Capturas extra', description: '+2 capturas extra', tier: 'premium', effectType: 'extra_capture', value: 2 },
-  { id: 'revive_1', name: 'Revivir Pokémon', description: 'Revive 1 Pokémon', tier: 'premium', effectType: 'revive_pokemon', value: 1 },
+  { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon debilitado en la Liga', tier: 'premium', effectType: 'revive_pokemon', value: 1 },
 ];
 
 const GOD_ONLY_PRIZES: PrizeResult[] = [
@@ -25,7 +26,6 @@ const GOD_ONLY_PRIZES: PrizeResult[] = [
   { id: 'recover_10', name: 'Recuperar 10 vidas', description: '+10 vidas', tier: 'god', effectType: 'recover_lives', value: 10 },
   { id: 'extra_capture_routes', name: 'Captura extra ×3 rutas', description: 'Captura extra por 3 rutas', tier: 'god', effectType: 'extra_capture_routes', value: 3 },
   { id: 'wildcard', name: 'Comodín de cambio', description: 'Cambia un Pokémon de tu equipo', tier: 'god', effectType: 'wildcard_change', value: 1 },
-  { id: 'revive_2', name: 'Revivir 2 Pokémon', description: 'Revive 2 Pokémon', tier: 'god', effectType: 'revive_pokemon', value: 2 },
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
 ];
 
