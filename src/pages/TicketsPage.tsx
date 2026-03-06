@@ -106,9 +106,9 @@ export default function TicketsPage() {
                         Ticket {config.label}
                       </h3>
                       <p className="text-muted-foreground text-xs">
-                        {config.type === 'normal' && 'Gimnasios / Dominantes / Kahunas'}
-                        {config.type === 'premium' && 'Alto Mando (vale ×2)'}
-                        {config.type === 'god' && 'Campeón (vale ×5)'}
+                        {config.type === 'normal' && 'Gimnasios: 60% Normal, 30% Premium, 10% God'}
+                        {config.type === 'premium' && 'Liga: 40% Prem / 60% God · Campeón: 60% Prem / 40% God'}
+                        {config.type === 'god' && 'Puede salir en cualquier combate'}
                       </p>
                     </div>
                   </div>
@@ -145,21 +145,28 @@ export default function TicketsPage() {
               <span className="text-lg">🎟️</span>
               <div>
                 <span className="font-semibold">Normal:</span>
-                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra, revivir pokémon</span>
+                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra, revivir pokémon. Milagro: 0.01%</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">🌟</span>
               <div>
                 <span className="font-semibold text-primary">Premium:</span>
-                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir pokémon debilitado en la liga</span>
+                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir pokémon (liga). Milagro: 1%</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> +7/8/9/10 vidas, comodín de cambio, wipeo</span>
+                <span className="text-muted-foreground"> +7/8/9/10 vidas, comodín de cambio, wipeo. Milagro: 5%</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2 mt-2 pt-2 border-t border-border/50">
+              <span className="text-lg">🌈</span>
+              <div>
+                <span className="font-semibold text-warning">Milagro del Nuzlocke</span>
+                <span className="text-muted-foreground"> (ultra raro): Todos los Pokémon muertos durante toda la run vuelven a la vida</span>
               </div>
             </div>
           </div>
