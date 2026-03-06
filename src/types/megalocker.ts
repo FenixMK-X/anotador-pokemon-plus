@@ -84,7 +84,8 @@ export type PrizeEffectType =
   | 'revive_pokemon'
   | 'extra_capture_routes'
   | 'wildcard_change'
-  | 'wipeout';
+  | 'wipeout'
+  | 'nuzlocke_miracle';
 
 // Active buffs that persist and are manually decremented
 export interface ActiveBuffs {

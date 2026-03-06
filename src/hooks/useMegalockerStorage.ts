@@ -171,15 +171,24 @@ export function useMegalockerStorage() {
     const newBattles = battles.map(b => b.id === battleId ? updatedBattle : b);
     setBattles(newBattles);
 
-    // Award ticket on completion (not on un-complete)
+    // Award ticket on completion (probability-based)
     if (updatedBattle.completed) {
       let ticketType: TicketType | null = null;
+      const roll = Math.random() * 100;
+
       if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
-        ticketType = 'normal';
+        // 60% Normal, 30% Premium, 10% God
+        if (roll < 10) ticketType = 'god';
+        else if (roll < 40) ticketType = 'premium';
+        else ticketType = 'normal';
       } else if (battle.category === 'elite') {
-        ticketType = 'premium';
+        // 40% Premium, 60% God
+        if (roll < 60) ticketType = 'god';
+        else ticketType = 'premium';
       } else if (battle.category === 'champion') {
-        ticketType = 'god';
+        // 60% Premium, 40% God
+        if (roll < 40) ticketType = 'god';
+        else ticketType = 'premium';
       }
 
       if (ticketType) {

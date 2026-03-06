@@ -27,6 +27,18 @@ const GOD_PRIZES: PrizeResult[] = [
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
 ];
 
+// The miracle prize — added to every tier with different probabilities
+const MIRACLE_PRIZE: PrizeResult = {
+  id: 'nuzlocke_miracle', name: '🌈 Milagro del Nuzlocke', description: 'Todos los Pokémon muertos durante toda la run vuelven a la vida', tier: 'god', effectType: 'nuzlocke_miracle', value: 1,
+};
+
+// Miracle chance per tier (percentage)
+const MIRACLE_CHANCE: Record<TicketType, number> = {
+  normal: 0.01,
+  premium: 1,
+  god: 5,
+};
+
 export function getPrizesForTicket(ticketType: TicketType): PrizeResult[] {
   switch (ticketType) {
     case 'normal':
@@ -38,7 +50,14 @@ export function getPrizesForTicket(ticketType: TicketType): PrizeResult[] {
   }
 }
 
+/** Weighted spin: first checks miracle chance, then picks equally from the tier pool */
 export function spinRoulette(ticketType: TicketType): PrizeResult {
+  // Check miracle first
+  const miracleRoll = Math.random() * 100;
+  if (miracleRoll < MIRACLE_CHANCE[ticketType]) {
+    return { ...MIRACLE_PRIZE, tier: ticketType };
+  }
+
   const prizes = getPrizesForTicket(ticketType);
   const randomIndex = Math.floor(Math.random() * prizes.length);
   return prizes[randomIndex];
