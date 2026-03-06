@@ -145,21 +145,21 @@ export default function TicketsPage() {
               <span className="text-lg">🎟️</span>
               <div>
                 <span className="font-semibold">Normal:</span>
-                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra</span>
+                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra, revivir pokémon</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">🌟</span>
               <div>
                 <span className="font-semibold text-primary">Premium:</span>
-                <span className="text-muted-foreground"> + premios normales, +4/5/6 vidas, 2 capturas, revivir pokémon</span>
+                <span className="text-muted-foreground"> + premios normales, +4/5/6 vidas, 2 capturas, revivir pokémon debilitado en la liga</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> + todos los anteriores, +7-10 vidas, capturas ×3 rutas, comodín, revivir 2, wipeo</span>
+                <span className="text-muted-foreground"> + todos los anteriores, +7-10 vidas, capturas ×3 rutas, comodín, wipeo</span>
               </div>
             </div>
           </div>
