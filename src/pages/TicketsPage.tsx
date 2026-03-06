@@ -152,7 +152,7 @@ export default function TicketsPage() {
               <span className="text-lg">🌟</span>
               <div>
                 <span className="font-semibold text-primary">Premium:</span>
-                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas extra, revivir pokémon debilitado en la liga</span>
+                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir pokémon debilitado en la liga</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
