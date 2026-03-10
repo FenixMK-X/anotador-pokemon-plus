@@ -113,11 +113,6 @@ export default function TicketsPage() {
                       <h3 className={`font-display font-bold ${config.colorClass}`}>
                         Ticket {config.label}
                       </h3>
-                      <p className="text-muted-foreground text-xs">
-                        {config.type === 'normal' && 'Gimnasios: 60% Normal, 30% Premium, 10% God'}
-                        {config.type === 'premium' && 'Liga: 60% Prem / 40% God · Campeón: 40% Prem / 60% God'}
-                        {config.type === 'god' && 'Puede salir en cualquier combate'}
-                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
@@ -137,6 +132,41 @@ export default function TicketsPage() {
             );
           })}
         </div>
+
+        {/* Ticket drop rates info */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45 }}
+          className="glass-card p-4 space-y-3"
+        >
+          <h3 className="font-display font-bold text-sm uppercase tracking-wider text-muted-foreground">
+            Probabilidad de tickets
+          </h3>
+          <div className="space-y-2 text-sm">
+            <div className="flex items-start gap-2">
+              <span className="text-lg">🏅</span>
+              <div>
+                <span className="font-semibold">Gimnasio / Dominante / Kahuna:</span>
+                <span className="text-muted-foreground"> 60% Normal, 30% Premium, 10% God</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-lg">🛡️</span>
+              <div>
+                <span className="font-semibold">Alto Mando:</span>
+                <span className="text-muted-foreground"> 60% Premium, 40% God</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-lg">👑</span>
+              <div>
+                <span className="font-semibold">Campeón:</span>
+                <span className="text-muted-foreground"> 40% Premium, 60% God</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Prize info */}
         <motion.div
