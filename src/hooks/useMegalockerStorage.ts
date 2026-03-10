@@ -158,8 +158,8 @@ export function useMegalockerStorage() {
     }
   }, [db, regions, globalState]);
 
-  // Toggle battle completion (+ award ticket)
-  const toggleBattleComplete = useCallback(async (battleId: string) => {
+  // Toggle battle completion (+ award ticket). Returns awarded ticket type if any.
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<TicketType | null> => {
     if (!db) return;
 
     const battle = battles.find(b => b.id === battleId);
@@ -195,10 +195,29 @@ export function useMegalockerStorage() {
         const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
         await db.put('tickets', newTickets, 'main');
         setTickets(newTickets);
+        
+        // Check region completion, then return ticket type
+        const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
+        const allCompleted = regionBattles.every(b => b.completed);
+        if (allCompleted) {
+          const region = regions.find(r => r.id === battle.regionId);
+          if (region && region.remainingLives > 0) {
+            const newGlobalState = {
+              ...globalState,
+              totalLives: globalState.totalLives + region.remainingLives,
+            };
+            await db.put('globalState', newGlobalState, 'main');
+            setGlobalState(newGlobalState);
+            const updatedRegion = { ...region, remainingLives: 0 };
+            await db.put('regions', updatedRegion);
+            setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+          }
+        }
+        return ticketType;
       }
     }
 
-    // Check if region is now complete and transfer remaining lives to global
+    // Check if region is now complete and transfer remaining lives to global (if not already handled above)
     if (updatedBattle.completed) {
       const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
       const allCompleted = regionBattles.every(b => b.completed);
@@ -219,6 +238,7 @@ export function useMegalockerStorage() {
         }
       }
     }
+    return null;
   }, [db, battles, regions, globalState, tickets]);
 
   // Use a ticket
