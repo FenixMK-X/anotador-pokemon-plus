@@ -195,6 +195,25 @@ export function useMegalockerStorage() {
         const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
         await db.put('tickets', newTickets, 'main');
         setTickets(newTickets);
+        
+        // Check region completion, then return ticket type
+        const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
+        const allCompleted = regionBattles.every(b => b.completed);
+        if (allCompleted) {
+          const region = regions.find(r => r.id === battle.regionId);
+          if (region && region.remainingLives > 0) {
+            const newGlobalState = {
+              ...globalState,
+              totalLives: globalState.totalLives + region.remainingLives,
+            };
+            await db.put('globalState', newGlobalState, 'main');
+            setGlobalState(newGlobalState);
+            const updatedRegion = { ...region, remainingLives: 0 };
+            await db.put('regions', updatedRegion);
+            setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+          }
+        }
+        return ticketType;
       }
     }
 
