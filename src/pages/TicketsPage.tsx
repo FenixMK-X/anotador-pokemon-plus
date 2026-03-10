@@ -15,7 +15,13 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, useTicket, recoverLives, addBuff, isLoading } = useMegalocker();
+  const { tickets, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
+
+  // Current region = first non-completed region
+  const currentRegion = regions.find(r => {
+    const regionBattles = battles.filter(b => b.regionId === r.id);
+    return regionBattles.some(b => !b.completed);
+  });
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
 
   if (isLoading) return <LoadingScreen />;
