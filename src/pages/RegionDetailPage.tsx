@@ -173,7 +173,13 @@ export default function RegionDetailPage() {
                 >
                   <BattleItem 
                     battle={battle} 
-                    onToggle={() => toggleBattleComplete(battle.id)} 
+                    onToggle={async () => {
+                      const awarded = await toggleBattleComplete(battle.id);
+                      if (awarded) {
+                        const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+                        toast.success(`¡Has conseguido un ${labels[awarded]}!`, { duration: 4000 });
+                      }
+                    }} 
                   />
                 </motion.div>
               ))}
