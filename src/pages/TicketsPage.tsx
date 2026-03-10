@@ -115,7 +115,7 @@ export default function TicketsPage() {
                       </h3>
                       <p className="text-muted-foreground text-xs">
                         {config.type === 'normal' && 'Gimnasios: 60% Normal, 30% Premium, 10% God'}
-                        {config.type === 'premium' && 'Liga: 40% Prem / 60% God · Campeón: 60% Prem / 40% God'}
+                        {config.type === 'premium' && 'Liga: 60% Prem / 40% God · Campeón: 40% Prem / 60% God'}
                         {config.type === 'god' && 'Puede salir en cualquier combate'}
                       </p>
                     </div>
