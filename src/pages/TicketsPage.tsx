@@ -39,7 +39,7 @@ export default function TicketsPage() {
 
   const handlePrizeResult = async (prize: PrizeResult) => {
     if (prize.effectType === 'recover_lives') {
-      await recoverLives(prize.value);
+      await recoverLives(prize.value, currentRegion?.id);
       toast.success(`¡+${prize.value} vidas recuperadas!`, { icon: '❤️' });
     } else if (prize.effectType === 'extra_capture') {
       await addBuff('extraCaptures', prize.value);

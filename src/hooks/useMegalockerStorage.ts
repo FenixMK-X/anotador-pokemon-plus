@@ -232,17 +232,40 @@ export function useMegalockerStorage() {
     return true;
   }, [db, tickets]);
 
-  // Apply prize: recover lives
-  const recoverLives = useCallback(async (amount: number) => {
+  // Apply prize: recover lives (fill current region first, overflow to global)
+  const recoverLives = useCallback(async (amount: number, regionId?: string) => {
     if (!db) return;
-    const newGlobalState = {
-      ...globalState,
-      totalLives: globalState.totalLives + amount,
-      isMegalockerLost: false,
-    };
-    await db.put('globalState', newGlobalState, 'main');
-    setGlobalState(newGlobalState);
-  }, [db, globalState]);
+
+    let remaining = amount;
+
+    // Try to fill region lives first (up to startingLives, default 10)
+    if (regionId) {
+      const region = regions.find(r => r.id === regionId);
+      if (region) {
+        const maxLives = region.startingLives;
+        const canAdd = Math.max(0, maxLives - region.remainingLives);
+        const regionAdd = Math.min(remaining, canAdd);
+
+        if (regionAdd > 0) {
+          const updatedRegion = { ...region, remainingLives: region.remainingLives + regionAdd };
+          await db.put('regions', updatedRegion);
+          setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
+          remaining -= regionAdd;
+        }
+      }
+    }
+
+    // Overflow (or all if no region) goes to global
+    if (remaining > 0) {
+      const newGlobalState = {
+        ...globalState,
+        totalLives: globalState.totalLives + remaining,
+        isMegalockerLost: false,
+      };
+      await db.put('globalState', newGlobalState, 'main');
+      setGlobalState(newGlobalState);
+    }
+  }, [db, globalState, regions]);
 
   // Add a buff from a prize
   const addBuff = useCallback(async (buffKey: keyof ActiveBuffs, amount: number) => {
