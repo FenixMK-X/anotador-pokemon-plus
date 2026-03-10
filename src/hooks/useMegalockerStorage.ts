@@ -182,12 +182,12 @@ export function useMegalockerStorage() {
         else if (roll < 40) ticketType = 'premium';
         else ticketType = 'normal';
       } else if (battle.category === 'elite') {
-        // 40% Premium, 60% God
-        if (roll < 60) ticketType = 'god';
-        else ticketType = 'premium';
-      } else if (battle.category === 'champion') {
         // 60% Premium, 40% God
         if (roll < 40) ticketType = 'god';
+        else ticketType = 'premium';
+      } else if (battle.category === 'champion') {
+        // 40% Premium, 60% God
+        if (roll < 60) ticketType = 'god';
         else ticketType = 'premium';
       }
 
