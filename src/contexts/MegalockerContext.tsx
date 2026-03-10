@@ -10,7 +10,7 @@ interface MegalockerContextType {
   buffs: ActiveBuffs;
   isLoading: boolean;
   loseLife: (regionId: string) => Promise<void>;
-  toggleBattleComplete: (battleId: string) => Promise<void>;
+  toggleBattleComplete: (battleId: string) => Promise<TicketType | null>;
   getBattlesForRegion: (regionId: string) => Battle[];
   getRegion: (regionId: string) => Region | undefined;
   resetAll: () => Promise<void>;
