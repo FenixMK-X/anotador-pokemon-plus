@@ -217,7 +217,7 @@ export function useMegalockerStorage() {
       }
     }
 
-    // Check if region is now complete and transfer remaining lives to global
+    // Check if region is now complete and transfer remaining lives to global (if not already handled above)
     if (updatedBattle.completed) {
       const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
       const allCompleted = regionBattles.every(b => b.completed);
@@ -238,6 +238,7 @@ export function useMegalockerStorage() {
         }
       }
     }
+    return null;
   }, [db, battles, regions, globalState, tickets]);
 
   // Use a ticket
