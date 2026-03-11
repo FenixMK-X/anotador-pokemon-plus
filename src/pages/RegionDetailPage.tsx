@@ -23,6 +23,7 @@ export default function RegionDetailPage() {
     getBattlesForRegion, 
     toggleBattleComplete, 
     loseLife, 
+    tickets,
     isLoading 
   } = useMegalocker();
 
