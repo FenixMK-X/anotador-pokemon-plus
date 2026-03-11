@@ -95,7 +95,11 @@ export default function RegionDetailPage() {
     }
   };
 
+  // Find first uncompleted battle for indicator
+  const firstUncompletedId = battles.find(b => !b.completed)?.id;
+
   const handleLoseLife = async () => {
+    setShowLoseLifeDialog(false);
     await loseLife(region.id);
   };
 
