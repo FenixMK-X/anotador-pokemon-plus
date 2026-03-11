@@ -135,7 +135,6 @@ export const INITIAL_BATTLES: Battle[] = [
   { id: 'galar-elite-3', name: 'Bede', category: 'elite', maxLevel: 77, completed: false, regionId: 'galar' },
   { id: 'galar-champion', name: 'Leon', category: 'champion', maxLevel: 98, completed: false, regionId: 'galar' },
 ];
-];
 
 export const NATURES: Nature[] = [
   { id: 'hardy', name: 'Hardy', nameEs: 'Fuerte', statUp: null, statDown: null },
