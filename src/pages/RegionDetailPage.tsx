@@ -166,7 +166,7 @@ export default function RegionDetailPage() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={handleLoseLife}
+                  onClick={() => setShowLoseLifeDialog(true)}
                   disabled={globalState.isMegalockerLost}
                   className="flex items-center gap-2"
                 >
