@@ -146,10 +146,10 @@ export default function Dashboard() {
               transition={{ delay: 0.3 }}
             >
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                Regiones Recientes
+                Todas las Regiones
               </h2>
               <div className="space-y-3">
-                {regions.slice(0, 3).map((region, index) => (
+                {regions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
                   <motion.div
                     key={region.id}
                     initial={{ opacity: 0, x: -20 }}
