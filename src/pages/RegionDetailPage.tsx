@@ -266,6 +266,7 @@ export default function RegionDetailPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 + catIndex * 0.1 + battleIndex * 0.05 }}
+                  className={battle.id === firstUncompletedId ? 'ring-2 ring-primary/40 rounded-xl' : ''}
                 >
                   <BattleItem 
                     battle={battle} 
@@ -283,6 +284,27 @@ export default function RegionDetailPage() {
           </motion.div>
         ))}
       </div>
+
+      {/* Lose Life Confirmation Dialog */}
+      <AlertDialog open={showLoseLifeDialog} onOpenChange={setShowLoseLifeDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Perder una vida?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {region.remainingLives > 0 
+                ? `Se descontará de las vidas de ${region.name} (${region.remainingLives} restantes).`
+                : `Se descontará de las vidas globales (${globalState.totalLives} restantes).`
+              }
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleLoseLife} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Perder vida
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 }
