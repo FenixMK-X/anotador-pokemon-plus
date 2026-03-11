@@ -40,6 +40,7 @@ export default function RegionDetailPage() {
     useBuff,
     isLoading 
   } = useMegalocker();
+  const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
 
   if (isLoading) {
     return <LoadingScreen />;
