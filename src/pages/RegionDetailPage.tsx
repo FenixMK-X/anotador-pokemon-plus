@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -8,6 +9,16 @@ import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { 
   BattleCategory, 
   BATTLE_CATEGORY_LABELS, 
