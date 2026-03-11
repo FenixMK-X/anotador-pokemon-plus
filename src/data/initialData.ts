@@ -9,7 +9,7 @@ export const INITIAL_REGIONS: Region[] = [
   { id: 'kalos', name: 'Kalos', game: 'X/Y', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 6, icon: '✨' },
   { id: 'alola', name: 'Alola', game: 'Sol/Luna', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 7, icon: '🌺' },
   { id: 'galar', name: 'Galar', game: 'Espada/Escudo', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 8, icon: '⚔️' },
-  { id: 'paldea', name: 'Paldea', game: 'Escarlata/Púrpura', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 9, icon: '🟣' },
+  
 ];
 
 export const INITIAL_BATTLES: Battle[] = [
@@ -134,26 +134,6 @@ export const INITIAL_BATTLES: Battle[] = [
   { id: 'galar-elite-2', name: 'Hop', category: 'elite', maxLevel: 77, completed: false, regionId: 'galar' },
   { id: 'galar-elite-3', name: 'Bede', category: 'elite', maxLevel: 77, completed: false, regionId: 'galar' },
   { id: 'galar-champion', name: 'Leon', category: 'champion', maxLevel: 98, completed: false, regionId: 'galar' },
-
-  // Paldea (levels +50%)
-  { id: 'paldea-gym-1', name: 'Katy', category: 'gym', maxLevel: 23, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-2', name: 'Brassius', category: 'gym', maxLevel: 26, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-3', name: 'Iono', category: 'gym', maxLevel: 36, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-4', name: 'Kofu', category: 'gym', maxLevel: 45, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-5', name: 'Larry', category: 'gym', maxLevel: 54, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-6', name: 'Ryme', category: 'gym', maxLevel: 63, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-7', name: 'Tulip', category: 'gym', maxLevel: 68, completed: false, regionId: 'paldea' },
-  { id: 'paldea-gym-8', name: 'Grusha', category: 'gym', maxLevel: 72, completed: false, regionId: 'paldea' },
-  { id: 'paldea-dominant-1', name: 'Klawf', category: 'dominant', maxLevel: 24, completed: false, regionId: 'paldea' },
-  { id: 'paldea-dominant-2', name: 'Bombirdier', category: 'dominant', maxLevel: 30, completed: false, regionId: 'paldea' },
-  { id: 'paldea-dominant-3', name: 'Orthworm', category: 'dominant', maxLevel: 44, completed: false, regionId: 'paldea' },
-  { id: 'paldea-dominant-4', name: 'Great Tusk/Iron Treads', category: 'dominant', maxLevel: 68, completed: false, regionId: 'paldea' },
-  { id: 'paldea-dominant-5', name: 'Dondozo', category: 'dominant', maxLevel: 84, completed: false, regionId: 'paldea' },
-  { id: 'paldea-elite-1', name: 'Rika', category: 'elite', maxLevel: 87, completed: false, regionId: 'paldea' },
-  { id: 'paldea-elite-2', name: 'Poppy', category: 'elite', maxLevel: 89, completed: false, regionId: 'paldea' },
-  { id: 'paldea-elite-3', name: 'Larry', category: 'elite', maxLevel: 90, completed: false, regionId: 'paldea' },
-  { id: 'paldea-elite-4', name: 'Hassel', category: 'elite', maxLevel: 92, completed: false, regionId: 'paldea' },
-  { id: 'paldea-champion', name: 'Geeta', category: 'champion', maxLevel: 93, completed: false, regionId: 'paldea' },
 ];
 
 export const NATURES: Nature[] = [
