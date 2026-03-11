@@ -12,7 +12,8 @@ import { Button } from '@/components/ui/button';
 import { 
   BattleCategory, 
   BATTLE_CATEGORY_LABELS, 
-  INITIAL_GLOBAL_LIVES 
+  INITIAL_GLOBAL_LIVES,
+  ActiveBuffs
 } from '@/types/megalocker';
 
 export default function RegionDetailPage() {
