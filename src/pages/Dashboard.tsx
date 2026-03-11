@@ -10,7 +10,7 @@ import { INITIAL_GLOBAL_LIVES, ActiveBuffs } from '@/types/megalocker';
 import { toast } from 'sonner';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, tickets, buffs, useBuff, isLoading } = useMegalocker();
+  const { globalState, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string }[] = [
