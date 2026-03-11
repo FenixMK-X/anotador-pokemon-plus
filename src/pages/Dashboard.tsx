@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Minus } from 'lucide-react';
+import { Skull, Trophy, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
