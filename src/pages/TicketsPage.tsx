@@ -74,6 +74,13 @@ export default function TicketsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="pt-4"
         >
+          <button 
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
+          >
+            <ArrowLeft size={20} />
+            <span>Volver</span>
+          </button>
           <h1 className="font-display text-2xl font-bold flex items-center gap-3">
             <Sparkles className="text-primary" size={28} />
             Premios y Tickets

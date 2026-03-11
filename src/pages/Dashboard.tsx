@@ -6,8 +6,7 @@ import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { INITIAL_GLOBAL_LIVES, ActiveBuffs } from '@/types/megalocker';
-import { toast } from 'sonner';
+import { INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading } = useMegalocker();
