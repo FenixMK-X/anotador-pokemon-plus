@@ -9,7 +9,7 @@ export const INITIAL_REGIONS: Region[] = [
   { id: 'kalos', name: 'Kalos', game: 'X/Y', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 6, icon: '✨' },
   { id: 'alola', name: 'Alola', game: 'Sol/Luna', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 7, icon: '🌺' },
   { id: 'galar', name: 'Galar', game: 'Espada/Escudo', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 8, icon: '⚔️' },
-  { id: 'paldea', name: 'Paldea', game: 'Escarlata/Púrpura', startingLives: INITIAL_REGION_LIVES, remainingLives: INITIAL_REGION_LIVES, orderIndex: 9, icon: '🟣' },
+  
 ];
 
 export const INITIAL_BATTLES: Battle[] = [
