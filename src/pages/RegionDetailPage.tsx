@@ -153,6 +153,32 @@ export default function RegionDetailPage() {
           )}
         </motion.div>
 
+        {/* Tickets Quick Access */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          onClick={() => navigate('/tickets')}
+          className="glass-card p-4 cursor-pointer active:scale-[0.98] transition-transform"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
+                <Ticket className="text-primary" size={22} />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-sm">Premios y Tickets</h3>
+                <p className="text-muted-foreground text-xs">Gira la ruleta</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">🎟️{tickets.normal}</span>
+              <span className="text-xs text-primary">🌟{tickets.premium}</span>
+              <span className="text-xs text-accent">👑{tickets.god}</span>
+            </div>
+          </div>
+        </motion.div>
+
         {/* Battles by Category */}
         {sortedCategories.map((category, catIndex) => (
           <motion.div
