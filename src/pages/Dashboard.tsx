@@ -1,34 +1,18 @@
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Minus } from 'lucide-react';
+import { Skull, Trophy, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { INITIAL_GLOBAL_LIVES, ActiveBuffs } from '@/types/megalocker';
-import { toast } from 'sonner';
+import { INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, tickets, buffs, useBuff, isLoading } = useMegalocker();
+  const { globalState, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
-  const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string }[] = [
-    { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
-    { key: 'revives', emoji: '✨', label: 'Revivir Pokémon' },
-    { key: 'extraCaptureRoutes', emoji: '🗺️', label: 'Captura extra (rutas)' },
-    { key: 'wildcards', emoji: '🃏', label: 'Comodines' },
-    { key: 'wipeouts', emoji: '🔄', label: 'Wipeos' },
-  ];
 
-  const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0);
-
-  const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
-    const success = await useBuff(key);
-    if (success) {
-      toast.success(`${label} usado`, { icon: '✅' });
-    }
-  };
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -120,38 +104,8 @@ export default function Dashboard() {
             </motion.div>
 
 
-            {/* Active Buffs */}
-            {activeBuffs.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.18 }}
-                className="glass-card p-4 space-y-2"
-              >
-                <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted-foreground">
-                  Bonificaciones activas
-                </h3>
-                <div className="space-y-2">
-                  {activeBuffs.map(buff => (
-                    <div key={buff.key} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg">{buff.emoji}</span>
-                        <span className="text-sm font-medium">{buff.label}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-display font-bold text-primary">{buffs[buff.key]}</span>
-                        <button
-                          onClick={() => handleUseBuff(buff.key, buff.label)}
-                          className="w-7 h-7 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center active:scale-90 transition-transform"
-                        >
-                          <Minus size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
+
+
             {currentRegion && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}

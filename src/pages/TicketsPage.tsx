@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ticket, Crown, Star, Sparkles, Heart } from 'lucide-react';
+import { Ticket, Crown, Star, Sparkles, Heart, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LoadingScreen } from '@/components/LoadingScreen';
@@ -16,6 +17,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 
 export default function TicketsPage() {
   const { tickets, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
+  const navigate = useNavigate();
 
   // Current region = first non-completed region
   const currentRegion = regions.find(r => {
@@ -72,6 +74,13 @@ export default function TicketsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="pt-4"
         >
+          <button 
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
+          >
+            <ArrowLeft size={20} />
+            <span>Volver</span>
+          </button>
           <h1 className="font-display text-2xl font-bold flex items-center gap-3">
             <Sparkles className="text-primary" size={28} />
             Premios y Tickets
