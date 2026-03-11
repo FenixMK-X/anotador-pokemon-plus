@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy } from 'lucide-react';
-import { toast } from 'sonner';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';

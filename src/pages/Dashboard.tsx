@@ -12,22 +12,7 @@ export default function Dashboard() {
   const { globalState, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
-  const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string }[] = [
-    { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
-    { key: 'revives', emoji: '✨', label: 'Revivir Pokémon' },
-    { key: 'extraCaptureRoutes', emoji: '🗺️', label: 'Captura extra (rutas)' },
-    { key: 'wildcards', emoji: '🃏', label: 'Comodines' },
-    { key: 'wipeouts', emoji: '🔄', label: 'Wipeos' },
-  ];
 
-  const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0);
-
-  const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
-    const success = await useBuff(key);
-    if (success) {
-      toast.success(`${label} usado`, { icon: '✅' });
-    }
-  };
 
   if (isLoading) {
     return <LoadingScreen />;
