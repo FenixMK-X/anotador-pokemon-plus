@@ -95,8 +95,16 @@ export default function RegionDetailPage() {
     }
   };
 
-  // Find first uncompleted battle for indicator
-  const firstUncompletedId = battles.find(b => !b.completed)?.id;
+  // Find first uncompleted battle for floating indicator
+  const nextBattle = battles.find(b => !b.completed);
+  const firstUncompletedId = nextBattle?.id;
+
+  const scrollToNextBattle = () => {
+    const el = document.getElementById('next-battle');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   const handleLoseLife = async () => {
     setShowLoseLifeDialog(false);
