@@ -293,6 +293,26 @@ export default function RegionDetailPage() {
         ))}
       </div>
 
+      {/* Floating Next Battle Bubble */}
+      <AnimatePresence>
+        {nextBattle && !isRegionComplete && (
+          <motion.button
+            initial={{ opacity: 0, y: 20, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.8 }}
+            onClick={scrollToNextBattle}
+            className="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+          >
+            <Swords size={16} />
+            <div className="text-left">
+              <p className="text-[10px] font-medium opacity-80">Siguiente</p>
+              <p className="text-xs font-bold leading-tight">{nextBattle.name}</p>
+            </div>
+            <ChevronUp size={14} className="opacity-60" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* Lose Life Confirmation Dialog */}
       <AlertDialog open={showLoseLifeDialog} onOpenChange={setShowLoseLifeDialog}>
         <AlertDialogContent>
