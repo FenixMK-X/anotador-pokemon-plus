@@ -77,6 +77,8 @@ export default function RegionDetailPage() {
 
   // Check if region is complete
   const isRegionComplete = battles.length > 0 && battles.every(b => b.completed);
+  const completedCount = battles.filter(b => b.completed).length;
+  const progress = battles.length > 0 ? Math.round((completedCount / battles.length) * 100) : 0;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
@@ -113,26 +115,40 @@ export default function RegionDetailPage() {
 
   return (
     <Layout>
-      <div className="p-4 space-y-6">
-        {/* Header */}
+      <div className="p-4 space-y-5">
+        {/* Header with gradient */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="pt-4"
+          className="pt-4 pb-2"
         >
           <button 
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
           >
             <ArrowLeft size={20} />
-            <span>Volver</span>
+            <span className="text-sm">Volver</span>
           </button>
           
           <div className="flex items-center gap-4">
-            <div className="text-4xl">{region.icon}</div>
-            <div>
-              <h1 className="font-display text-2xl font-bold">{region.name}</h1>
+            <div className="text-4xl w-16 h-16 rounded-2xl bg-secondary/80 flex items-center justify-center border border-border/30">
+              {region.icon}
+            </div>
+            <div className="flex-1">
+              <h1 className="font-display text-2xl font-extrabold">{region.name}</h1>
               <p className="text-muted-foreground text-sm">{region.game}</p>
+              {/* Mini progress bar under title */}
+              <div className="mt-2 flex items-center gap-2">
+                <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.8, ease: 'easeOut' }}
+                    className={`h-full rounded-full ${isRegionComplete ? 'gradient-gold' : 'bg-primary/70'}`}
+                  />
+                </div>
+                <span className="text-xs font-bold text-primary">{progress}%</span>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -142,16 +158,20 @@ export default function RegionDetailPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="glass-card p-4"
+          className="glass-card-elevated p-4"
         >
           {isRegionComplete ? (
-            <div className="flex items-center justify-center gap-3 py-2">
-              <Trophy className="text-primary" size={24} />
-              <span className="font-display font-bold text-lg text-primary">
+            <motion.div 
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              className="flex items-center justify-center gap-3 py-3"
+            >
+              <Trophy className="text-primary" size={28} />
+              <span className="font-display font-extrabold text-xl text-primary">
                 ¡Región Completada!
               </span>
-              <Trophy className="text-primary" size={24} />
-            </div>
+              <Trophy className="text-primary" size={28} />
+            </motion.div>
           ) : (
             <>
               <div className="flex items-center justify-between">
@@ -162,7 +182,7 @@ export default function RegionDetailPage() {
                     size="md"
                     label="Región"
                   />
-                  <div className="h-10 w-px bg-border" />
+                  <div className="h-10 w-px bg-border/30" />
                   <LivesDisplay 
                     current={globalState.totalLives} 
                     max={INITIAL_GLOBAL_LIVES} 
@@ -176,7 +196,7 @@ export default function RegionDetailPage() {
                   size="sm"
                   onClick={() => setShowLoseLifeDialog(true)}
                   disabled={globalState.isMegalockerLost}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 rounded-xl"
                 >
                   <Minus size={16} />
                   <Heart size={16} />
@@ -184,8 +204,8 @@ export default function RegionDetailPage() {
               </div>
               
               {/* Info about lives */}
-              <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-                <Shield size={14} className="flex-shrink-0 mt-0.5" />
+              <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
+                <Shield size={14} className="flex-shrink-0 mt-0.5 text-primary/60" />
                 <span>
                   {region.remainingLives > 0 
                     ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
@@ -203,11 +223,11 @@ export default function RegionDetailPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
           onClick={() => navigate('/tickets')}
-          className="glass-card p-4 cursor-pointer active:scale-[0.98] transition-transform"
+          className="glass-card p-4 cursor-pointer active:scale-[0.98] transition-transform group"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
                 <Ticket className="text-primary" size={22} />
               </div>
               <div>
@@ -215,10 +235,10 @@ export default function RegionDetailPage() {
                 <p className="text-muted-foreground text-xs">Gira la ruleta</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">🎟️{tickets.normal}</span>
-              <span className="text-xs text-primary">🌟{tickets.premium}</span>
-              <span className="text-xs text-accent">👑{tickets.god}</span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded-full">🎟️{tickets.normal}</span>
+              <span className="text-xs text-primary bg-primary/10 px-2 py-1 rounded-full">🌟{tickets.premium}</span>
+              <span className="text-xs text-accent bg-accent/10 px-2 py-1 rounded-full">👑{tickets.god}</span>
             </div>
           </div>
         </motion.div>
@@ -229,23 +249,23 @@ export default function RegionDetailPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.18 }}
-            className="glass-card p-4 space-y-2"
+            className="glass-card p-4 space-y-3"
           >
             <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted-foreground">
               Bonificaciones activas
             </h3>
             <div className="space-y-2">
               {activeBuffs.map(buff => (
-                <div key={buff.key} className="flex items-center justify-between">
+                <div key={buff.key} className="flex items-center justify-between bg-secondary/30 rounded-lg p-2.5">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">{buff.emoji}</span>
                     <span className="text-sm font-medium">{buff.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-display font-bold text-primary">{buffs[buff.key]}</span>
+                    <span className="font-display font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full text-sm">{buffs[buff.key]}</span>
                     <button
                       onClick={() => handleUseBuff(buff.key, buff.label)}
-                      className="w-7 h-7 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center active:scale-90 transition-transform"
+                      className="w-7 h-7 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center active:scale-90 transition-transform hover:bg-destructive/25"
                     >
                       <Minus size={14} />
                     </button>
@@ -264,9 +284,11 @@ export default function RegionDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 + catIndex * 0.1 }}
           >
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              {BATTLE_CATEGORY_LABELS[category]}
-            </h2>
+            <div className="category-divider">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                {BATTLE_CATEGORY_LABELS[category]}
+              </h2>
+            </div>
             <div className="space-y-2">
               {battlesByCategory[category].map((battle, battleIndex) => (
                 <motion.div
@@ -301,11 +323,11 @@ export default function RegionDetailPage() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.8 }}
             onClick={scrollToNextBattle}
-            className="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+            className="fixed bottom-20 right-4 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 active:scale-95 transition-transform"
           >
             <Swords size={16} />
             <div className="text-left">
-              <p className="text-[10px] font-medium opacity-80">Siguiente</p>
+              <p className="text-[10px] font-medium opacity-70">Siguiente</p>
               <p className="text-xs font-bold leading-tight">{nextBattle.name}</p>
             </div>
             <ChevronUp size={14} className="opacity-60" />
