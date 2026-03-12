@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy, Swords, ChevronUp } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -95,8 +95,16 @@ export default function RegionDetailPage() {
     }
   };
 
-  // Find first uncompleted battle for indicator
-  const firstUncompletedId = battles.find(b => !b.completed)?.id;
+  // Find first uncompleted battle for floating indicator
+  const nextBattle = battles.find(b => !b.completed);
+  const firstUncompletedId = nextBattle?.id;
+
+  const scrollToNextBattle = () => {
+    const el = document.getElementById('next-battle');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   const handleLoseLife = async () => {
     setShowLoseLifeDialog(false);
@@ -266,7 +274,7 @@ export default function RegionDetailPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 + catIndex * 0.1 + battleIndex * 0.05 }}
-                  className={battle.id === firstUncompletedId ? 'ring-2 ring-primary/40 rounded-xl' : ''}
+                  id={battle.id === firstUncompletedId ? 'next-battle' : undefined}
                 >
                   <BattleItem 
                     battle={battle} 
@@ -284,6 +292,26 @@ export default function RegionDetailPage() {
           </motion.div>
         ))}
       </div>
+
+      {/* Floating Next Battle Bubble */}
+      <AnimatePresence>
+        {nextBattle && !isRegionComplete && (
+          <motion.button
+            initial={{ opacity: 0, y: 20, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.8 }}
+            onClick={scrollToNextBattle}
+            className="fixed bottom-20 right-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 active:scale-95 transition-transform"
+          >
+            <Swords size={16} />
+            <div className="text-left">
+              <p className="text-[10px] font-medium opacity-80">Siguiente</p>
+              <p className="text-xs font-bold leading-tight">{nextBattle.name}</p>
+            </div>
+            <ChevronUp size={14} className="opacity-60" />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* Lose Life Confirmation Dialog */}
       <AlertDialog open={showLoseLifeDialog} onOpenChange={setShowLoseLifeDialog}>
