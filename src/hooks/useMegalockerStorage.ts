@@ -296,13 +296,7 @@ export function useMegalockerStorage() {
 
     // Overflow (or all if no region) goes to global
     if (remaining > 0) {
-      const newGlobalState = {
-        ...globalState,
-        totalLives: globalState.totalLives + remaining,
-        isMegalockerLost: false,
-      };
-      await db.put('globalState', newGlobalState, 'main');
-      setGlobalState(newGlobalState);
+      await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
     }
   }, [db, globalState, regions]);
 
