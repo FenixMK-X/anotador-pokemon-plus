@@ -141,6 +141,33 @@ export function useMegalockerStorage() {
     });
   }, []);
 
+  // Helper: apply new totalLives with cap at 100 → reset to 50 + excess, award wildcard
+  const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>) => {
+    if (!db) return;
+    let finalTotal = newTotal;
+    let wildcardsToAdd = 0;
+
+    while (finalTotal > GLOBAL_LIVES_CAP) {
+      const excess = finalTotal - GLOBAL_LIVES_CAP;
+      finalTotal = GLOBAL_LIVES_RESET + excess;
+      wildcardsToAdd++;
+    }
+
+    const newGlobalState: GlobalState = {
+      ...globalState,
+      ...extraState,
+      totalLives: finalTotal,
+    };
+    await db.put('globalState', newGlobalState, 'main');
+    setGlobalState(newGlobalState);
+
+    if (wildcardsToAdd > 0) {
+      const newBuffs = { ...buffs, wildcards: buffs.wildcards + wildcardsToAdd };
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
+    }
+  }, [db, globalState, buffs]);
+
   // Lose a life
   const loseLife = useCallback(async (regionId: string) => {
     if (!db || globalState.isMegalockerLost) return;
