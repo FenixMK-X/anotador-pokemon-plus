@@ -250,13 +250,7 @@ export function useMegalockerStorage() {
       if (allCompleted) {
         const region = regions.find(r => r.id === battle.regionId);
         if (region && region.remainingLives > 0) {
-          const newGlobalState = {
-            ...globalState,
-            totalLives: globalState.totalLives + region.remainingLives,
-          };
-          await db.put('globalState', newGlobalState, 'main');
-          setGlobalState(newGlobalState);
-
+          await applyGlobalLives(globalState.totalLives + region.remainingLives);
           const updatedRegion = { ...region, remainingLives: 0 };
           await db.put('regions', updatedRegion);
           setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
