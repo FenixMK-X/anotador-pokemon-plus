@@ -258,7 +258,7 @@ export function useMegalockerStorage() {
       }
     }
     return null;
-  }, [db, battles, regions, globalState, tickets]);
+  }, [db, battles, regions, globalState, tickets, applyGlobalLives]);
 
   // Use a ticket
   const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {
