@@ -75,6 +75,9 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
   });
 }
 
+const GLOBAL_LIVES_CAP = 100;
+const GLOBAL_LIVES_RESET = 50;
+
 export function useMegalockerStorage() {
   const [db, setDb] = useState<IDBPDatabase<MegalockerDB> | null>(null);
   const [globalState, setGlobalState] = useState<GlobalState>({
