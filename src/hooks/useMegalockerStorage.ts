@@ -298,7 +298,7 @@ export function useMegalockerStorage() {
     if (remaining > 0) {
       await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
     }
-  }, [db, globalState, regions]);
+  }, [db, globalState, regions, applyGlobalLives]);
 
   // Add a buff from a prize
   const addBuff = useCallback(async (buffKey: keyof ActiveBuffs, amount: number) => {
