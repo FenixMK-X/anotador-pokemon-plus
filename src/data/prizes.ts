@@ -15,7 +15,7 @@ const PREMIUM_PRIZES: PrizeResult[] = [
   { id: 'recover_5', name: 'Recuperar 5 vidas', description: '+5 vidas', tier: 'premium', effectType: 'recover_lives', value: 5 },
   { id: 'recover_6', name: 'Recuperar 6 vidas', description: '+6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
   { id: 'extra_capture_2', name: '2 Capturas a decisión', description: 'Elige 2 capturas en cualquier ruta', tier: 'premium', effectType: 'extra_capture', value: 2 },
-  { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon debilitado en la Liga', tier: 'premium', effectType: 'revive_pokemon', value: 1 },
+  { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon en Alto Mando/Campeón', tier: 'premium', effectType: 'revive_pokemon_league', value: 1 },
 ];
 
 const GOD_PRIZES: PrizeResult[] = [
