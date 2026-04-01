@@ -288,7 +288,7 @@ export function useMegalockerStorage() {
 
   // Apply prize: recover lives (fill current region first, overflow to global)
   const recoverLives = useCallback(async (amount: number, regionId?: string): Promise<number> => {
-    if (!db) return;
+    if (!db) return 0;
 
     let remaining = amount;
 
@@ -311,8 +311,9 @@ export function useMegalockerStorage() {
 
     // Overflow (or all if no region) goes to global
     if (remaining > 0) {
-      await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
+      return await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
     }
+    return 0;
   }, [db, globalState, regions, applyGlobalLives]);
 
   // Add a buff from a prize

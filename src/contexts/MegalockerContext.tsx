@@ -15,7 +15,7 @@ interface MegalockerContextType {
   getRegion: (regionId: string) => Region | undefined;
   resetAll: () => Promise<void>;
   useTicket: (ticketType: TicketType) => Promise<boolean>;
-  recoverLives: (amount: number, regionId?: string) => Promise<void>;
+  recoverLives: (amount: number, regionId?: string) => Promise<number>;
   addBuff: (buffKey: keyof ActiveBuffs, amount: number) => Promise<void>;
   useBuff: (buffKey: keyof ActiveBuffs) => Promise<boolean>;
 }
