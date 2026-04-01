@@ -287,7 +287,7 @@ export function useMegalockerStorage() {
   }, [db, tickets]);
 
   // Apply prize: recover lives (fill current region first, overflow to global)
-  const recoverLives = useCallback(async (amount: number, regionId?: string) => {
+  const recoverLives = useCallback(async (amount: number, regionId?: string): Promise<number> => {
     if (!db) return;
 
     let remaining = amount;
