@@ -301,10 +301,16 @@ export default function RegionDetailPage() {
                   <BattleItem 
                     battle={battle} 
                     onToggle={async () => {
-                      const awarded = await toggleBattleComplete(battle.id);
-                      if (awarded) {
+                      const result = await toggleBattleComplete(battle.id);
+                      if (result.ticket) {
                         const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
-                        toast.success(`¡Has conseguido un ${labels[awarded]}!`, { duration: 4000 });
+                        toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
+                      }
+                      if (result.wildcardsAwarded > 0) {
+                        toast('🃏 ¡Vidas al máximo! Reset a 50 + comodín', {
+                          description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
+                          duration: 5000,
+                        });
                       }
                     }} 
                   />
