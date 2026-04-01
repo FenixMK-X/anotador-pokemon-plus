@@ -215,7 +215,7 @@ export default function TicketsPage() {
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> +7/8/9/10 vidas, comodín de cambio, wipeo. Milagro: 5%</span>
+                <span className="text-muted-foreground"> Comodín de cambio, wipeo, revivir 2 pokémon (liga/campeón). Milagro: 5%</span>
               </div>
             </div>
             <div className="flex items-start gap-2 mt-2 pt-2 border-t border-border/50">

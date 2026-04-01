@@ -92,6 +92,7 @@ export type PrizeEffectType =
 export interface ActiveBuffs {
   extraCaptures: number;
   revives: number;
+  leagueRevives: number;
   extraCaptureRoutes: number;
   wildcards: number;
   wipeouts: number;
@@ -100,6 +101,7 @@ export interface ActiveBuffs {
 export const INITIAL_BUFFS: ActiveBuffs = {
   extraCaptures: 0,
   revives: 0,
+  leagueRevives: 0,
   extraCaptureRoutes: 0,
   wildcards: 0,
   wipeouts: 0,

@@ -19,12 +19,9 @@ const PREMIUM_PRIZES: PrizeResult[] = [
 ];
 
 const GOD_PRIZES: PrizeResult[] = [
-  { id: 'recover_7', name: 'Recuperar 7 vidas', description: '+7 vidas', tier: 'god', effectType: 'recover_lives', value: 7 },
-  { id: 'recover_8', name: 'Recuperar 8 vidas', description: '+8 vidas', tier: 'god', effectType: 'recover_lives', value: 8 },
-  { id: 'recover_9', name: 'Recuperar 9 vidas', description: '+9 vidas', tier: 'god', effectType: 'recover_lives', value: 9 },
-  { id: 'recover_10', name: 'Recuperar 10 vidas', description: '+10 vidas', tier: 'god', effectType: 'recover_lives', value: 10 },
   { id: 'wildcard', name: 'Comodín de cambio', description: 'Cambia un Pokémon de tu equipo', tier: 'god', effectType: 'wildcard_change', value: 1 },
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
+  { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
 ];
 
 // The miracle prize — added to every tier with different probabilities
