@@ -2,12 +2,13 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TicketType, PrizeResult } from '@/types/megalocker';
 import { getPrizesForTicket, spinRoulette } from '@/data/prizes';
-import { Heart, Crosshair, RotateCcw, Shuffle, Sparkles } from 'lucide-react';
+import { Heart, Crosshair, RotateCcw, Shuffle, Sparkles, Swords } from 'lucide-react';
 
 const EFFECT_ICONS: Record<string, React.ReactNode> = {
   recover_lives: <Heart size={28} className="text-success fill-current" />,
   extra_capture: <Crosshair size={28} className="text-primary" />,
   revive_pokemon: <RotateCcw size={28} className="text-accent" />,
+  revive_pokemon_league: <Swords size={28} className="text-accent" />,
   extra_capture_routes: <Crosshair size={28} className="text-primary" />,
   wildcard_change: <Shuffle size={28} className="text-warning" />,
 };

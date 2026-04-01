@@ -92,7 +92,7 @@ export default function RegionDetailPage() {
     { key: 'wipeouts', emoji: '🔄', label: 'Wipeos' },
   ];
 
-  const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0);
+  const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0 && (!b.leagueOnly || hasLeagueBattles));
 
   const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
     const success = await useBuff(key);
