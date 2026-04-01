@@ -82,6 +82,7 @@ export type PrizeEffectType =
   | 'recover_lives'
   | 'extra_capture'
   | 'revive_pokemon'
+  | 'revive_pokemon_league'
   | 'extra_capture_routes'
   | 'wildcard_change'
   | 'wipeout'
