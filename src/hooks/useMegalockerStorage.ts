@@ -190,7 +190,7 @@ export function useMegalockerStorage() {
   }, [db, regions, globalState]);
 
   // Toggle battle completion (+ award ticket). Returns awarded ticket type if any.
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<TicketType | null> => {
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number }> => {
     if (!db) return;
 
     const battle = battles.find(b => b.id === battleId);
