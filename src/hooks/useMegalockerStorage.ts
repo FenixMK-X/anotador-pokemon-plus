@@ -239,7 +239,20 @@ export function useMegalockerStorage() {
             setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
           }
         }
-        return ticketType;
+        // Check region completion, then return ticket type
+        const regionBattles2 = newBattles.filter(b => b.regionId === battle.regionId);
+        const allCompleted2 = regionBattles2.every(b => b.completed);
+        let wc = 0;
+        if (allCompleted2) {
+          const region2 = regions.find(r => r.id === battle.regionId);
+          if (region2 && region2.remainingLives > 0) {
+            wc = await applyGlobalLives(globalState.totalLives + region2.remainingLives);
+            const updatedRegion2 = { ...region2, remainingLives: 0 };
+            await db.put('regions', updatedRegion2);
+            setRegions(prev => prev.map(r => r.id === region2.id ? updatedRegion2 : r));
+          }
+        }
+        return { ticket: ticketType, wildcardsAwarded: wc };
       }
     }
 
@@ -251,14 +264,15 @@ export function useMegalockerStorage() {
       if (allCompleted) {
         const region = regions.find(r => r.id === battle.regionId);
         if (region && region.remainingLives > 0) {
-          await applyGlobalLives(globalState.totalLives + region.remainingLives);
+          const wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
           const updatedRegion = { ...region, remainingLives: 0 };
           await db.put('regions', updatedRegion);
           setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+          return { ticket: null, wildcardsAwarded: wc };
         }
       }
     }
-    return null;
+    return { ticket: null, wildcardsAwarded: 0 };
   }, [db, battles, regions, globalState, tickets, applyGlobalLives]);
 
   // Use a ticket
