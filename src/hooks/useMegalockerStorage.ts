@@ -142,8 +142,8 @@ export function useMegalockerStorage() {
   }, []);
 
   // Helper: apply new totalLives with cap at 100 → reset to 50 + excess, award wildcard
-  const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>) => {
-    if (!db) return;
+  const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>): Promise<number> => {
+    if (!db) return 0;
     let finalTotal = newTotal;
     let wildcardsToAdd = 0;
 
@@ -166,6 +166,7 @@ export function useMegalockerStorage() {
       await db.put('buffs', newBuffs, 'main');
       setBuffs(newBuffs);
     }
+    return wildcardsToAdd;
   }, [db, globalState, buffs]);
 
   // Lose a life
