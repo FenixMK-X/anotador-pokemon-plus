@@ -41,8 +41,14 @@ export default function TicketsPage() {
 
   const handlePrizeResult = async (prize: PrizeResult) => {
     if (prize.effectType === 'recover_lives') {
-      await recoverLives(prize.value, currentRegion?.id);
+      const wc = await recoverLives(prize.value, currentRegion?.id);
       toast.success(`¡+${prize.value} vidas recuperadas!`, { icon: '❤️' });
+      if (wc > 0) {
+        toast('🃏 ¡Vidas al máximo! Reset a 50 + comodín', {
+          description: `Has recibido ${wc} comodín(es) por superar las 100 vidas`,
+          duration: 5000,
+        });
+      }
     } else if (prize.effectType === 'extra_capture') {
       await addBuff('extraCaptures', prize.value);
       toast.success(`¡+${prize.value} captura(s) extra!`, { icon: '🎯' });

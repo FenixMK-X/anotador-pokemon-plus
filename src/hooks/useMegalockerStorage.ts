@@ -142,8 +142,8 @@ export function useMegalockerStorage() {
   }, []);
 
   // Helper: apply new totalLives with cap at 100 → reset to 50 + excess, award wildcard
-  const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>) => {
-    if (!db) return;
+  const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>): Promise<number> => {
+    if (!db) return 0;
     let finalTotal = newTotal;
     let wildcardsToAdd = 0;
 
@@ -166,6 +166,7 @@ export function useMegalockerStorage() {
       await db.put('buffs', newBuffs, 'main');
       setBuffs(newBuffs);
     }
+    return wildcardsToAdd;
   }, [db, globalState, buffs]);
 
   // Lose a life
@@ -189,7 +190,7 @@ export function useMegalockerStorage() {
   }, [db, regions, globalState]);
 
   // Toggle battle completion (+ award ticket). Returns awarded ticket type if any.
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<TicketType | null> => {
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number }> => {
     if (!db) return;
 
     const battle = battles.find(b => b.id === battleId);
@@ -238,7 +239,20 @@ export function useMegalockerStorage() {
             setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
           }
         }
-        return ticketType;
+        // Check region completion, then return ticket type
+        const regionBattles2 = newBattles.filter(b => b.regionId === battle.regionId);
+        const allCompleted2 = regionBattles2.every(b => b.completed);
+        let wc = 0;
+        if (allCompleted2) {
+          const region2 = regions.find(r => r.id === battle.regionId);
+          if (region2 && region2.remainingLives > 0) {
+            wc = await applyGlobalLives(globalState.totalLives + region2.remainingLives);
+            const updatedRegion2 = { ...region2, remainingLives: 0 };
+            await db.put('regions', updatedRegion2);
+            setRegions(prev => prev.map(r => r.id === region2.id ? updatedRegion2 : r));
+          }
+        }
+        return { ticket: ticketType, wildcardsAwarded: wc };
       }
     }
 
@@ -250,14 +264,15 @@ export function useMegalockerStorage() {
       if (allCompleted) {
         const region = regions.find(r => r.id === battle.regionId);
         if (region && region.remainingLives > 0) {
-          await applyGlobalLives(globalState.totalLives + region.remainingLives);
+          const wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
           const updatedRegion = { ...region, remainingLives: 0 };
           await db.put('regions', updatedRegion);
           setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+          return { ticket: null, wildcardsAwarded: wc };
         }
       }
     }
-    return null;
+    return { ticket: null, wildcardsAwarded: 0 };
   }, [db, battles, regions, globalState, tickets, applyGlobalLives]);
 
   // Use a ticket
@@ -272,8 +287,8 @@ export function useMegalockerStorage() {
   }, [db, tickets]);
 
   // Apply prize: recover lives (fill current region first, overflow to global)
-  const recoverLives = useCallback(async (amount: number, regionId?: string) => {
-    if (!db) return;
+  const recoverLives = useCallback(async (amount: number, regionId?: string): Promise<number> => {
+    if (!db) return 0;
 
     let remaining = amount;
 
@@ -296,8 +311,9 @@ export function useMegalockerStorage() {
 
     // Overflow (or all if no region) goes to global
     if (remaining > 0) {
-      await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
+      return await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
     }
+    return 0;
   }, [db, globalState, regions, applyGlobalLives]);
 
   // Add a buff from a prize
