@@ -80,15 +80,19 @@ export default function RegionDetailPage() {
   const completedCount = battles.filter(b => b.completed).length;
   const progress = battles.length > 0 ? Math.round((completedCount / battles.length) * 100) : 0;
 
-  const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string }[] = [
+  // Check if this region has elite/champion battles (for league revives visibility)
+  const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
+
+  const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
     { key: 'revives', emoji: '✨', label: 'Revivir Pokémon' },
+    { key: 'leagueRevives', emoji: '⚔️', label: 'Revivir (Liga/Campeón)', leagueOnly: true },
     { key: 'extraCaptureRoutes', emoji: '🗺️', label: 'Captura extra (rutas)' },
     { key: 'wildcards', emoji: '🃏', label: 'Comodines' },
     { key: 'wipeouts', emoji: '🔄', label: 'Wipeos' },
   ];
 
-  const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0);
+  const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0 && (!b.leagueOnly || hasLeagueBattles));
 
   const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
     const success = await useBuff(key);

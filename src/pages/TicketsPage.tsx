@@ -55,6 +55,9 @@ export default function TicketsPage() {
     } else if (prize.effectType === 'revive_pokemon') {
       await addBuff('revives', prize.value);
       toast.success(`¡Puedes revivir ${prize.value} Pokémon!`, { icon: '✨' });
+    } else if (prize.effectType === 'revive_pokemon_league') {
+      await addBuff('leagueRevives', prize.value);
+      toast.success(`¡Revivir ${prize.value} Pokémon en Liga/Campeón!`, { icon: '⚔️' });
     } else if (prize.effectType === 'extra_capture_routes') {
       await addBuff('extraCaptureRoutes', prize.value);
       toast.success(`¡Captura extra por ${prize.value} rutas!`, { icon: '🗺️' });
@@ -205,14 +208,14 @@ export default function TicketsPage() {
               <span className="text-lg">🌟</span>
               <div>
                 <span className="font-semibold text-primary">Premium:</span>
-                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir pokémon (liga). Milagro: 1%</span>
+                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir 1 pokémon (liga/campeón). Milagro: 1%</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> +7/8/9/10 vidas, comodín de cambio, wipeo. Milagro: 5%</span>
+                <span className="text-muted-foreground"> Comodín de cambio, wipeo, revivir 2 pokémon (liga/campeón). Milagro: 5%</span>
               </div>
             </div>
             <div className="flex items-start gap-2 mt-2 pt-2 border-t border-border/50">
