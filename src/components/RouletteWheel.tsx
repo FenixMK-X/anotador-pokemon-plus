@@ -25,7 +25,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
 
-  const prizes = getPrizesForTicket(ticketType);
+  const prizes = getPrizesForTicket(ticketType, currentLeagueRevives);
 
   const spin = useCallback(() => {
     if (isSpinning) return;
