@@ -234,6 +234,7 @@ export function useMegalockerStorage() {
         // 60% Premium, 40% God
         if (roll < 40) ticketType = 'god';
         else ticketType = 'premium';
+      }
       // Champion does not award tickets
 
       if (ticketType) {
