@@ -179,6 +179,14 @@ export function useMegalockerStorage() {
     return wildcardsToAdd;
   }, [db, globalState, buffs]);
 
+  // Reset all non-life buffs when a region is completed
+  const resetBuffsOnRegionComplete = useCallback(async () => {
+    if (!db) return;
+    const resetBuffs: ActiveBuffs = { ...buffs, ...RESET_BUFFS_ON_REGION_COMPLETE };
+    await db.put('buffs', resetBuffs, 'main');
+    setBuffs(resetBuffs);
+  }, [db, buffs]);
+
   // Lose a life
   const loseLife = useCallback(async (regionId: string) => {
     if (!db || globalState.isMegalockerLost) return;
