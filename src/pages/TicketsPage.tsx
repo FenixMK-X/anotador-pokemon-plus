@@ -234,6 +234,7 @@ export default function TicketsPage() {
         {activeRoulette && (
           <RouletteWheel
             ticketType={activeRoulette}
+            currentLeagueRevives={buffs.leagueRevives}
             onResult={handlePrizeResult}
             onClose={() => setActiveRoulette(null)}
           />
