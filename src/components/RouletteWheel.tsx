@@ -15,11 +15,12 @@ const EFFECT_ICONS: Record<string, React.ReactNode> = {
 
 interface RouletteWheelProps {
   ticketType: TicketType;
+  currentLeagueRevives?: number;
   onResult: (prize: PrizeResult) => void;
   onClose: () => void;
 }
 
-export function RouletteWheel({ ticketType, onResult, onClose }: RouletteWheelProps) {
+export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, onClose }: RouletteWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
