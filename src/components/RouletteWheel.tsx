@@ -38,7 +38,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
       sequence.push(prizes[Math.floor(Math.random() * prizes.length)]);
     }
     // The final prize (uses weighted spin with miracle chance)
-    const finalPrize = spinRoulette(ticketType);
+    const finalPrize = spinRoulette(ticketType, currentLeagueRevives);
     sequence.push(finalPrize);
     setDisplayedPrizes(sequence);
 
