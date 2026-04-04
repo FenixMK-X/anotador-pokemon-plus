@@ -78,6 +78,16 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
 const GLOBAL_LIVES_CAP = 100;
 const GLOBAL_LIVES_RESET = 50;
 
+/** Buffs reset to zero on region completion, except lives-related ones stay */
+const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
+  extraCaptures: 0,
+  revives: 0,
+  leagueRevives: 0,
+  extraCaptureRoutes: 0,
+  wildcards: 0,
+  wipeouts: 0,
+};
+
 export function useMegalockerStorage() {
   const [db, setDb] = useState<IDBPDatabase<MegalockerDB> | null>(null);
   const [globalState, setGlobalState] = useState<GlobalState>({
