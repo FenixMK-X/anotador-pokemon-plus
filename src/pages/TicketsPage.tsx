@@ -16,7 +16,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
+  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   // Current region = first non-completed region
