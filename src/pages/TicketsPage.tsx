@@ -16,7 +16,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
+  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   // Current region = first non-completed region
@@ -56,8 +56,11 @@ export default function TicketsPage() {
       await addBuff('revives', prize.value);
       toast.success(`¡Puedes revivir ${prize.value} Pokémon!`, { icon: '✨' });
     } else if (prize.effectType === 'revive_pokemon_league') {
-      await addBuff('leagueRevives', prize.value);
-      toast.success(`¡Revivir ${prize.value} Pokémon en Liga/Campeón!`, { icon: '⚔️' });
+      const capped = Math.min(prize.value, 6 - buffs.leagueRevives);
+      if (capped > 0) {
+        await addBuff('leagueRevives', capped);
+        toast.success(`¡Revivir ${capped} Pokémon en Liga/Campeón!`, { icon: '⚔️' });
+      }
     } else if (prize.effectType === 'extra_capture_routes') {
       await addBuff('extraCaptureRoutes', prize.value);
       toast.success(`¡Captura extra por ${prize.value} rutas!`, { icon: '🗺️' });
@@ -234,6 +237,7 @@ export default function TicketsPage() {
         {activeRoulette && (
           <RouletteWheel
             ticketType={activeRoulette}
+            currentLeagueRevives={buffs.leagueRevives}
             onResult={handlePrizeResult}
             onClose={() => setActiveRoulette(null)}
           />

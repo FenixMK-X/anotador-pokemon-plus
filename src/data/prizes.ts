@@ -15,13 +15,13 @@ const PREMIUM_PRIZES: PrizeResult[] = [
   { id: 'recover_5', name: 'Recuperar 5 vidas', description: '+5 vidas', tier: 'premium', effectType: 'recover_lives', value: 5 },
   { id: 'recover_6', name: 'Recuperar 6 vidas', description: '+6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
   { id: 'extra_capture_2', name: '2 Capturas a decisión', description: 'Elige 2 capturas en cualquier ruta', tier: 'premium', effectType: 'extra_capture', value: 2 },
-  { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon en Alto Mando/Campeón', tier: 'premium', effectType: 'revive_pokemon_league', value: 1 },
+  { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'premium', effectType: 'revive_pokemon_league', value: 1 },
 ];
 
 const GOD_PRIZES: PrizeResult[] = [
   { id: 'wildcard', name: 'Comodín de cambio', description: 'Cambia un Pokémon de tu equipo', tier: 'god', effectType: 'wildcard_change', value: 1 },
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
-  { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
+  { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
 ];
 
 // The miracle prize — added to every tier with different probabilities
@@ -36,26 +36,39 @@ const MIRACLE_CHANCE: Record<TicketType, number> = {
   god: 5,
 };
 
-export function getPrizesForTicket(ticketType: TicketType): PrizeResult[] {
+export const LEAGUE_REVIVES_CAP = 6;
+
+export function getPrizesForTicket(ticketType: TicketType, currentLeagueRevives = 0): PrizeResult[] {
+  let prizes: PrizeResult[];
   switch (ticketType) {
     case 'normal':
-      return [...NORMAL_PRIZES];
+      prizes = [...NORMAL_PRIZES];
+      break;
     case 'premium':
-      return [...PREMIUM_PRIZES];
+      prizes = [...PREMIUM_PRIZES];
+      break;
     case 'god':
-      return [...GOD_PRIZES];
+      prizes = [...GOD_PRIZES];
+      break;
   }
+
+  // Filter out league revive prizes if at cap
+  if (currentLeagueRevives >= LEAGUE_REVIVES_CAP) {
+    prizes = prizes.filter(p => p.effectType !== 'revive_pokemon_league');
+  }
+
+  return prizes;
 }
 
 /** Weighted spin: first checks miracle chance, then picks equally from the tier pool */
-export function spinRoulette(ticketType: TicketType): PrizeResult {
+export function spinRoulette(ticketType: TicketType, currentLeagueRevives = 0): PrizeResult {
   // Check miracle first
   const miracleRoll = Math.random() * 100;
   if (miracleRoll < MIRACLE_CHANCE[ticketType]) {
     return { ...MIRACLE_PRIZE, tier: ticketType };
   }
 
-  const prizes = getPrizesForTicket(ticketType);
+  const prizes = getPrizesForTicket(ticketType, currentLeagueRevives);
   const randomIndex = Math.floor(Math.random() * prizes.length);
   return prizes[randomIndex];
 }

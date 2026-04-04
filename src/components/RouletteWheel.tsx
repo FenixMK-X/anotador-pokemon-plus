@@ -15,16 +15,17 @@ const EFFECT_ICONS: Record<string, React.ReactNode> = {
 
 interface RouletteWheelProps {
   ticketType: TicketType;
+  currentLeagueRevives?: number;
   onResult: (prize: PrizeResult) => void;
   onClose: () => void;
 }
 
-export function RouletteWheel({ ticketType, onResult, onClose }: RouletteWheelProps) {
+export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, onClose }: RouletteWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
 
-  const prizes = getPrizesForTicket(ticketType);
+  const prizes = getPrizesForTicket(ticketType, currentLeagueRevives);
 
   const spin = useCallback(() => {
     if (isSpinning) return;
@@ -37,7 +38,7 @@ export function RouletteWheel({ ticketType, onResult, onClose }: RouletteWheelPr
       sequence.push(prizes[Math.floor(Math.random() * prizes.length)]);
     }
     // The final prize (uses weighted spin with miracle chance)
-    const finalPrize = spinRoulette(ticketType);
+    const finalPrize = spinRoulette(ticketType, currentLeagueRevives);
     sequence.push(finalPrize);
     setDisplayedPrizes(sequence);
 
