@@ -78,6 +78,16 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
 const GLOBAL_LIVES_CAP = 100;
 const GLOBAL_LIVES_RESET = 50;
 
+/** Buffs reset to zero on region completion, except lives-related ones stay */
+const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
+  extraCaptures: 0,
+  revives: 0,
+  leagueRevives: 0,
+  extraCaptureRoutes: 0,
+  wildcards: 0,
+  wipeouts: 0,
+};
+
 export function useMegalockerStorage() {
   const [db, setDb] = useState<IDBPDatabase<MegalockerDB> | null>(null);
   const [globalState, setGlobalState] = useState<GlobalState>({
@@ -169,6 +179,14 @@ export function useMegalockerStorage() {
     return wildcardsToAdd;
   }, [db, globalState, buffs]);
 
+  // Reset all non-life buffs when a region is completed
+  const resetBuffsOnRegionComplete = useCallback(async () => {
+    if (!db) return;
+    const resetBuffs: ActiveBuffs = { ...buffs, ...RESET_BUFFS_ON_REGION_COMPLETE };
+    await db.put('buffs', resetBuffs, 'main');
+    setBuffs(resetBuffs);
+  }, [db, buffs]);
+
   // Lose a life
   const loseLife = useCallback(async (regionId: string) => {
     if (!db || globalState.isMegalockerLost) return;
@@ -227,53 +245,44 @@ export function useMegalockerStorage() {
         await db.put('tickets', newTickets, 'main');
         setTickets(newTickets);
         
-        // Check region completion, then return ticket type
+        // Check region completion
         const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
         const allCompleted = regionBattles.every(b => b.completed);
+        let wc = 0;
         if (allCompleted) {
           const region = regions.find(r => r.id === battle.regionId);
           if (region && region.remainingLives > 0) {
-          await applyGlobalLives(globalState.totalLives + region.remainingLives);
+            wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
             const updatedRegion = { ...region, remainingLives: 0 };
             await db.put('regions', updatedRegion);
             setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
           }
-        }
-        // Check region completion, then return ticket type
-        const regionBattles2 = newBattles.filter(b => b.regionId === battle.regionId);
-        const allCompleted2 = regionBattles2.every(b => b.completed);
-        let wc = 0;
-        if (allCompleted2) {
-          const region2 = regions.find(r => r.id === battle.regionId);
-          if (region2 && region2.remainingLives > 0) {
-            wc = await applyGlobalLives(globalState.totalLives + region2.remainingLives);
-            const updatedRegion2 = { ...region2, remainingLives: 0 };
-            await db.put('regions', updatedRegion2);
-            setRegions(prev => prev.map(r => r.id === region2.id ? updatedRegion2 : r));
-          }
+          await resetBuffsOnRegionComplete();
         }
         return { ticket: ticketType, wildcardsAwarded: wc };
       }
     }
 
-    // Check if region is now complete and transfer remaining lives to global (if not already handled above)
+    // Check if region is now complete (no ticket awarded path)
     if (updatedBattle.completed) {
       const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
       const allCompleted = regionBattles.every(b => b.completed);
       
       if (allCompleted) {
+        let wc = 0;
         const region = regions.find(r => r.id === battle.regionId);
         if (region && region.remainingLives > 0) {
-          const wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
+          wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
           const updatedRegion = { ...region, remainingLives: 0 };
           await db.put('regions', updatedRegion);
           setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
-          return { ticket: null, wildcardsAwarded: wc };
         }
+        await resetBuffsOnRegionComplete();
+        return { ticket: null, wildcardsAwarded: wc };
       }
     }
     return { ticket: null, wildcardsAwarded: 0 };
-  }, [db, battles, regions, globalState, tickets, applyGlobalLives]);
+  }, [db, battles, regions, globalState, tickets, applyGlobalLives, resetBuffsOnRegionComplete]);
 
   // Use a ticket
   const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {
