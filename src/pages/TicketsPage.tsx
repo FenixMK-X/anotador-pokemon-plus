@@ -183,7 +183,7 @@ export default function TicketsPage() {
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold">Campeón:</span>
-                <span className="text-muted-foreground"> 40% Premium, 60% God</span>
+                <span className="text-muted-foreground"> No otorga tickets</span>
               </div>
             </div>
           </div>
