@@ -208,11 +208,11 @@ export function useMegalockerStorage() {
   }, [db, regions, globalState]);
 
   // Toggle battle completion (+ award ticket). Returns awarded ticket type if any.
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number }> => {
-    if (!db) return;
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean }> => {
+    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false };
 
     const battle = battles.find(b => b.id === battleId);
-    if (!battle) return;
+    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
@@ -220,66 +220,53 @@ export function useMegalockerStorage() {
     const newBattles = battles.map(b => b.id === battleId ? updatedBattle : b);
     setBattles(newBattles);
 
+    if (!updatedBattle.completed) {
+      return { ticket: null, wildcardsAwarded: 0, championReward: false };
+    }
+
     // Award ticket on completion (probability-based)
-    if (updatedBattle.completed) {
-      let ticketType: TicketType | null = null;
-      const roll = Math.random() * 100;
+    let ticketType: TicketType | null = null;
+    let championReward = false;
+    const roll = Math.random() * 100;
 
-      if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
-        // 60% Normal, 30% Premium, 10% God
-        if (roll < 10) ticketType = 'god';
-        else if (roll < 40) ticketType = 'premium';
-        else ticketType = 'normal';
-      } else if (battle.category === 'elite') {
-        // 60% Premium, 40% God
-        if (roll < 40) ticketType = 'god';
-        else ticketType = 'premium';
-      }
-      // Champion does not award tickets
-
-      if (ticketType) {
-        const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
-        await db.put('tickets', newTickets, 'main');
-        setTickets(newTickets);
-        
-        // Check region completion
-        const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
-        const allCompleted = regionBattles.every(b => b.completed);
-        let wc = 0;
-        if (allCompleted) {
-          const region = regions.find(r => r.id === battle.regionId);
-          if (region && region.remainingLives > 0) {
-            wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
-            const updatedRegion = { ...region, remainingLives: 0 };
-            await db.put('regions', updatedRegion);
-            setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
-          }
-          await resetBuffsOnRegionComplete();
-        }
-        return { ticket: ticketType, wildcardsAwarded: wc };
-      }
+    if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
+      if (roll < 10) ticketType = 'god';
+      else if (roll < 40) ticketType = 'premium';
+      else ticketType = 'normal';
+    } else if (battle.category === 'elite') {
+      if (roll < 40) ticketType = 'god';
+      else ticketType = 'premium';
+    } else if (battle.category === 'champion') {
+      // Champion special reward: +5 global lives + 1 wildcard
+      championReward = true;
+      const wcFromLives = await applyGlobalLives(globalState.totalLives + 5);
+      const newBuffs = { ...buffs, wildcards: buffs.wildcards + 1 + wcFromLives };
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
     }
 
-    // Check if region is now complete (no ticket awarded path)
-    if (updatedBattle.completed) {
-      const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
-      const allCompleted = regionBattles.every(b => b.completed);
-      
-      if (allCompleted) {
-        let wc = 0;
-        const region = regions.find(r => r.id === battle.regionId);
-        if (region && region.remainingLives > 0) {
-          wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
-          const updatedRegion = { ...region, remainingLives: 0 };
-          await db.put('regions', updatedRegion);
-          setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
-        }
-        await resetBuffsOnRegionComplete();
-        return { ticket: null, wildcardsAwarded: wc };
-      }
+    if (ticketType) {
+      const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
+      await db.put('tickets', newTickets, 'main');
+      setTickets(newTickets);
     }
-    return { ticket: null, wildcardsAwarded: 0 };
-  }, [db, battles, regions, globalState, tickets, applyGlobalLives, resetBuffsOnRegionComplete]);
+
+    // Check region completion
+    const regionBattles = newBattles.filter(b => b.regionId === battle.regionId);
+    const allCompleted = regionBattles.every(b => b.completed);
+    let wc = 0;
+    if (allCompleted) {
+      const region = regions.find(r => r.id === battle.regionId);
+      if (region && region.remainingLives > 0) {
+        wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
+        const updatedRegion = { ...region, remainingLives: 0 };
+        await db.put('regions', updatedRegion);
+        setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+      }
+      await resetBuffsOnRegionComplete();
+    }
+    return { ticket: ticketType, wildcardsAwarded: wc, championReward };
+  }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete]);
 
   // Use a ticket
   const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {
