@@ -306,6 +306,12 @@ export default function RegionDetailPage() {
                     battle={battle} 
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
+                      if (result.championReward) {
+                        toast.success('👑 ¡Campeón derrotado! +5 vidas globales y +1 comodín', {
+                          duration: 6000,
+                          description: 'Recompensa especial por vencer al Campeón',
+                        });
+                      }
                       if (result.ticket) {
                         const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
                         toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });

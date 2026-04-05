@@ -183,7 +183,7 @@ export default function TicketsPage() {
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold">Campeón:</span>
-                <span className="text-muted-foreground"> No otorga tickets</span>
+                <span className="text-muted-foreground"> No otorga tickets. Recompensa especial: +5 vidas globales + 1 comodín</span>
               </div>
             </div>
           </div>
