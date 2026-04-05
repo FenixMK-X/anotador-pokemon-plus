@@ -16,18 +16,12 @@ export function LivesDisplay({
   showLabel = true,
   label = 'Vidas'
 }: LivesDisplayProps) {
-  const percentage = (current / max) * 100;
+  const percentage = max > 0 ? (current / max) * 100 : 0;
   
   const getStatusColor = () => {
     if (percentage > 50) return 'text-success';
     if (percentage > 25) return 'text-warning';
-    return 'text-danger';
-  };
-
-  const getGlowClass = () => {
-    if (percentage > 50) return '';
-    if (percentage > 25) return '';
-    return 'animate-pulse-glow glow-danger';
+    return 'text-destructive';
   };
 
   const sizeClasses = {
@@ -49,17 +43,17 @@ export function LivesDisplay({
           {label}
         </span>
       )}
-      <div className={`flex items-center gap-2 ${getGlowClass()}`}>
+      <div className="flex items-center gap-2">
         <motion.div
-          animate={percentage <= 25 ? { scale: [1, 1.1, 1] } : {}}
+          animate={percentage <= 25 ? { scale: [1, 1.15, 1] } : {}}
           transition={{ repeat: Infinity, duration: 0.8 }}
         >
           <Heart 
             size={iconSizes[size]} 
-            className={`${getStatusColor()} fill-current`} 
+            className={`${getStatusColor()} fill-current transition-colors duration-500`} 
           />
         </motion.div>
-        <span className={`font-display font-bold ${sizeClasses[size]} ${getStatusColor()}`}>
+        <span className={`font-display font-bold ${sizeClasses[size]} ${getStatusColor()} transition-colors duration-500`}>
           {current}
           <span className="text-muted-foreground font-normal">/{max}</span>
         </span>

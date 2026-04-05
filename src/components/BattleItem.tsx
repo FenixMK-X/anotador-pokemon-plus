@@ -3,7 +3,6 @@ import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
 import { Battle, BattleCategory, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
 import { cn } from '@/lib/utils';
 
-// Icons for each battle category
 const BATTLE_CATEGORY_ICONS: Record<BattleCategory, React.ReactNode> = {
   gym: <Medal size={16} className="text-primary" />,
   dominant: <Flame size={16} className="text-warning" />,
@@ -33,20 +32,21 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
       whileTap={{ scale: 0.97 }}
       onClick={onToggle}
       className={cn(
-        "glass-card p-4 cursor-pointer transition-all border-l-[3px]",
+        "glass-card p-4 cursor-pointer transition-all duration-300 border-l-[3px]",
         CATEGORY_BORDER_COLORS[battle.category],
         battle.completed && "opacity-50 border-l-success/40"
       )}
     >
       <div className="flex items-center gap-4">
         {/* Completion checkbox */}
-        <div 
+        <motion.div 
           className={cn(
             "w-8 h-8 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-300",
             battle.completed 
               ? "bg-success border-success shadow-[0_0_10px_hsl(142_71%_45%/0.3)]" 
               : "border-muted-foreground/30 hover:border-primary hover:shadow-[0_0_8px_hsl(45_93%_58%/0.2)]"
           )}
+          whileHover={!battle.completed ? { scale: 1.1 } : {}}
         >
           {battle.completed && (
             <motion.div
@@ -57,14 +57,14 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
               <Check size={18} className="text-success-foreground" />
             </motion.div>
           )}
-        </div>
+        </motion.div>
         
         {/* Battle Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             {CategoryIcon}
             <span className={cn(
-              "font-semibold truncate transition-all",
+              "font-semibold truncate transition-all duration-300",
               battle.completed && "line-through text-muted-foreground"
             )}>
               {battle.name}
@@ -74,7 +74,7 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
         
         {/* Max Level Badge */}
         <div className={cn(
-          "px-3 py-1 rounded-full text-sm font-bold border flex-shrink-0 transition-all",
+          "px-3 py-1 rounded-full text-sm font-bold border flex-shrink-0 transition-all duration-300",
           BATTLE_CATEGORY_COLORS[battle.category],
           battle.completed && "opacity-60"
         )}>
