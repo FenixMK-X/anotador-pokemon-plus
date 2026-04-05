@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -25,15 +25,13 @@ export default function Dashboard() {
     return regionBattles.length > 0 && regionBattles.every(b => b.completed);
   }).length;
 
-  // Get current region (first non-completed)
   const currentRegion = regions.find(r => {
     const regionBattles = battles.filter(b => b.regionId === r.id);
     return regionBattles.some(b => !b.completed);
   });
 
-  // Progress ring SVG params
-  const ringSize = 80;
-  const strokeWidth = 6;
+  const ringSize = 90;
+  const strokeWidth = 7;
   const radius = (ringSize - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (overallProgress / 100) * circumference;
@@ -41,19 +39,47 @@ export default function Dashboard() {
   return (
     <Layout>
       <div className="p-4 space-y-6">
-        {/* Header with gradient background */}
+        {/* Hero Header */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center pt-6 pb-2"
+          className="relative text-center pt-8 pb-4 overflow-hidden"
         >
-          <div className="flex items-center justify-center gap-2.5 mb-1">
-            <div className="w-9 h-9 rounded-xl gradient-gold flex items-center justify-center">
-              <Zap className="text-primary-foreground" size={20} />
-            </div>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight">Megalocker</h1>
+          {/* Decorative background particles */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <motion.div
+              animate={{ y: [-20, 20, -20], opacity: [0.1, 0.3, 0.1] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute top-2 left-8 w-2 h-2 rounded-full bg-primary/30"
+            />
+            <motion.div
+              animate={{ y: [15, -15, 15], opacity: [0.15, 0.35, 0.15] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+              className="absolute top-6 right-12 w-1.5 h-1.5 rounded-full bg-accent/30"
+            />
+            <motion.div
+              animate={{ y: [-10, 10, -10], opacity: [0.1, 0.25, 0.1] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+              className="absolute bottom-2 left-1/4 w-1 h-1 rounded-full bg-primary/20"
+            />
           </div>
-          <p className="text-muted-foreground text-sm">Tracker de Reto Pokémon</p>
+
+          <div className="relative flex items-center justify-center gap-3 mb-2">
+            <motion.div 
+              className="w-11 h-11 rounded-2xl gradient-gold flex items-center justify-center shadow-lg"
+              whileHover={{ rotate: 15, scale: 1.1 }}
+              transition={{ type: 'spring', stiffness: 300 }}
+              style={{ boxShadow: '0 4px 20px hsl(45 93% 58% / 0.35)' }}
+            >
+              <Zap className="text-primary-foreground" size={22} />
+            </motion.div>
+            <div>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text">
+                Megalocker
+              </h1>
+              <p className="text-muted-foreground text-xs tracking-widest uppercase">Tracker de Reto Pokémon</p>
+            </div>
+          </div>
         </motion.div>
 
         {/* Megalocker Lost State */}
@@ -61,29 +87,44 @@ export default function Dashboard() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="glass-card p-6 text-center gradient-danger"
+            className="glass-card p-6 text-center gradient-danger relative overflow-hidden"
           >
-            <Skull size={48} className="mx-auto mb-4 text-danger-foreground" />
-            <h2 className="font-display text-2xl font-bold text-danger-foreground mb-2">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+            <Skull size={48} className="mx-auto mb-4 text-danger-foreground relative z-10" />
+            <h2 className="font-display text-2xl font-bold text-danger-foreground mb-2 relative z-10">
               ¡Megalocker Perdido!
             </h2>
-            <p className="text-danger-foreground/80">
+            <p className="text-danger-foreground/80 relative z-10">
               Has agotado todas tus vidas. Ve a Ajustes para reiniciar el reto.
             </p>
           </motion.div>
         ) : (
           <>
-            {/* Global Lives + Progress Ring Card */}
+            {/* Main Stats Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="glass-card-elevated p-6"
+              className="relative overflow-hidden rounded-2xl border border-border/40 p-6"
+              style={{
+                background: 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 9%) 50%, hsl(222 47% 12%) 100%)',
+                boxShadow: '0 8px 32px -8px hsl(222 47% 4% / 0.6), inset 0 1px 0 hsl(210 40% 96% / 0.04)',
+              }}
             >
-              <div className="flex items-center gap-6">
+              {/* Subtle glow accent */}
+              <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-16 -left-16 w-32 h-32 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
+              
+              <div className="relative flex items-center gap-6">
                 {/* Progress Ring */}
                 <div className="relative flex-shrink-0">
-                  <svg width={ringSize} height={ringSize} className="progress-ring">
+                  <svg width={ringSize} height={ringSize} className="progress-ring drop-shadow-lg">
+                    <defs>
+                      <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="hsl(45 93% 58%)" />
+                        <stop offset="100%" stopColor="hsl(38 92% 50%)" />
+                      </linearGradient>
+                    </defs>
                     <circle
                       cx={ringSize / 2}
                       cy={ringSize / 2}
@@ -91,23 +132,24 @@ export default function Dashboard() {
                       fill="none"
                       stroke="hsl(var(--secondary))"
                       strokeWidth={strokeWidth}
+                      opacity={0.5}
                     />
                     <motion.circle
                       cx={ringSize / 2}
                       cy={ringSize / 2}
                       r={radius}
                       fill="none"
-                      stroke="hsl(var(--primary))"
+                      stroke="url(#ringGradient)"
                       strokeWidth={strokeWidth}
                       strokeLinecap="round"
                       strokeDasharray={circumference}
                       initial={{ strokeDashoffset: circumference }}
                       animate={{ strokeDashoffset }}
-                      transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
+                      transition={{ duration: 1.2, ease: 'easeOut', delay: 0.3 }}
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="font-display font-extrabold text-lg text-primary">{overallProgress}%</span>
+                    <span className="font-display font-extrabold text-xl text-primary drop-shadow-sm">{overallProgress}%</span>
                   </div>
                 </div>
 
@@ -123,31 +165,32 @@ export default function Dashboard() {
               </div>
               
               {/* Stats row */}
-              <div className="mt-5 grid grid-cols-3 gap-3">
-                <div className="stat-card text-center">
-                  <TrendingUp size={14} className="text-primary mx-auto mb-1" />
-                  <div className="text-lg font-display font-bold text-primary">
-                    {overallProgress}%
-                  </div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Progreso</div>
-                </div>
-                <div className="stat-card text-center">
-                  <Swords size={14} className="text-accent mx-auto mb-1" />
-                  <div className="text-lg font-display font-bold">
-                    {totalCompletedBattles}<span className="text-muted-foreground font-normal text-sm">/{totalBattles}</span>
-                  </div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Combates</div>
-                </div>
-                <div className="stat-card text-center">
-                  <Map size={14} className="text-success mx-auto mb-1" />
-                  <div className="text-lg font-display font-bold">
-                    {completedRegions}<span className="text-muted-foreground font-normal text-sm">/{regions.length}</span>
-                  </div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Regiones</div>
-                </div>
+              <div className="relative mt-5 grid grid-cols-3 gap-2.5">
+                {[
+                  { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
+                  { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
+                  { icon: Map, value: completedRegions, suffix: `/${regions.length}`, label: 'Regiones', color: 'text-success' },
+                ].map((stat, i) => (
+                  <motion.div
+                    key={stat.label}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 + i * 0.1 }}
+                    className="relative text-center rounded-xl border border-border/20 p-3 overflow-hidden group"
+                    style={{ background: 'linear-gradient(180deg, hsl(222 47% 16% / 0.6) 0%, hsl(222 47% 12% / 0.4) 100%)' }}
+                  >
+                    <stat.icon size={14} className={`${stat.color} mx-auto mb-1.5 transition-transform group-hover:scale-110`} />
+                    <div className="text-lg font-display font-bold leading-none">
+                      <span className={stat.color}>{stat.value}</span>
+                      {stat.suffix && <span className="text-muted-foreground font-normal text-sm">{stat.suffix}</span>}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1">{stat.label}</div>
+                  </motion.div>
+                ))}
               </div>
             </motion.div>
 
+            {/* Current Region */}
             {currentRegion && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -155,9 +198,12 @@ export default function Dashboard() {
                 transition={{ delay: 0.2 }}
               >
                 <div className="category-divider">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                    Región Actual
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <Sparkles size={14} className="text-primary" />
+                    <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                      Región Actual
+                    </h2>
+                  </div>
                 </div>
                 <RegionCard 
                   region={currentRegion} 
@@ -171,14 +217,23 @@ export default function Dashboard() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card-elevated p-6 text-center glow-gold"
+                className="relative overflow-hidden rounded-2xl border border-primary/30 p-8 text-center"
+                style={{
+                  background: 'linear-gradient(135deg, hsl(45 93% 58% / 0.08) 0%, hsl(222 47% 12%) 50%, hsl(45 93% 58% / 0.05) 100%)',
+                  boxShadow: '0 0 40px hsl(45 93% 58% / 0.15)',
+                }}
               >
-                <Trophy size={48} className="mx-auto mb-4 text-primary" />
+                <motion.div
+                  animate={{ rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Trophy size={52} className="mx-auto mb-4 text-primary drop-shadow-lg" />
+                </motion.div>
                 <h2 className="font-display text-2xl font-bold text-primary mb-2">
                   ¡Megalocker Completado!
                 </h2>
                 <p className="text-muted-foreground">
-                  Has completado el reto con {globalState.totalLives} vidas restantes.
+                  Has completado el reto con <span className="text-primary font-semibold">{globalState.totalLives}</span> vidas restantes.
                 </p>
               </motion.div>
             )}
@@ -190,9 +245,12 @@ export default function Dashboard() {
               transition={{ delay: 0.3 }}
             >
               <div className="category-divider">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Todas las Regiones
-                </h2>
+                <div className="flex items-center gap-2">
+                  <Map size={14} className="text-muted-foreground" />
+                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                    Todas las Regiones
+                  </h2>
+                </div>
               </div>
               <div className="space-y-3">
                 {regions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
@@ -200,7 +258,7 @@ export default function Dashboard() {
                     key={region.id}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 + index * 0.08 }}
+                    transition={{ delay: 0.4 + index * 0.06 }}
                   >
                     <RegionCard 
                       region={region} 
