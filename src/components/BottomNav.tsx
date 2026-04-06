@@ -2,17 +2,23 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Home, Map, Sparkles, Zap, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { useMegalocker } from '@/contexts/MegalockerContext';
 
-const navItems = [
-  { path: '/', icon: Home, label: 'Inicio' },
-  { path: '/regions', icon: Map, label: 'Regiones' },
-  { path: '/pokedex', icon: BookOpen, label: 'Pokédex' },
-  { path: '/natures', icon: Sparkles, label: 'Natur.' },
-  { path: '/abilities', icon: Zap, label: 'Habil.' },
+const allNavItems = [
+  { path: '/', icon: Home, label: 'Inicio', modes: ['megalocker', 'randomlocke'] },
+  { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
+  { path: '/pokedex', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'randomlocke'] },
+  { path: '/natures', icon: Sparkles, label: 'Natur.', modes: ['megalocker', 'randomlocke'] },
+  { path: '/abilities', icon: Zap, label: 'Habil.', modes: ['megalocker', 'randomlocke'] },
 ];
 
 export function BottomNav() {
   const location = useLocation();
+  const { globalState } = useMegalocker();
+  
+  const navItems = allNavItems.filter(item => 
+    item.modes.includes(globalState.gameMode || 'megalocker')
+  );
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-area-bottom">
