@@ -18,6 +18,7 @@ interface MegalockerContextType {
   recoverLives: (amount: number, regionId?: string) => Promise<number>;
   addBuff: (buffKey: keyof ActiveBuffs, amount: number) => Promise<void>;
   useBuff: (buffKey: keyof ActiveBuffs) => Promise<boolean>;
+  setGameMode: (mode: 'megalocker' | 'randomlocke', regionId: string | null) => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);
