@@ -85,9 +85,11 @@ export default function Dashboard() {
             </motion.div>
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text">
-                Megalocker
+                {isRandomlocke ? 'Randomlocke' : 'Megalocker'}
               </h1>
-              <p className="text-muted-foreground text-xs tracking-widest uppercase">Tracker de Reto Pokémon</p>
+              <p className="text-muted-foreground text-xs tracking-widest uppercase">
+                {isRandomlocke ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
+              </p>
             </div>
           </div>
         </motion.div>
@@ -102,7 +104,7 @@ export default function Dashboard() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
             <Skull size={48} className="mx-auto mb-4 text-danger-foreground relative z-10" />
             <h2 className="font-display text-2xl font-bold text-danger-foreground mb-2 relative z-10">
-              ¡Megalocker Perdido!
+              {isRandomlocke ? '¡Randomlocke Perdido!' : '¡Megalocker Perdido!'}
             </h2>
             <p className="text-danger-foreground/80 relative z-10">
               Has agotado todas tus vidas. Ve a Ajustes para reiniciar el reto.
@@ -165,22 +167,34 @@ export default function Dashboard() {
 
                 {/* Lives */}
                 <div className="flex-1">
-                  <LivesDisplay 
-                    current={globalState.totalLives} 
-                    max={INITIAL_GLOBAL_LIVES} 
-                    size="lg"
-                    label="Vidas Globales"
-                  />
+                  {isRandomlocke && currentRegion ? (
+                    <LivesDisplay 
+                      current={currentRegion.remainingLives} 
+                      max={INITIAL_REGION_LIVES} 
+                      size="lg"
+                      label="Vidas de Región"
+                    />
+                  ) : (
+                    <LivesDisplay 
+                      current={globalState.totalLives} 
+                      max={INITIAL_GLOBAL_LIVES} 
+                      size="lg"
+                      label="Vidas Globales"
+                    />
+                  )}
                 </div>
               </div>
               
               {/* Stats row */}
-              <div className="relative mt-5 grid grid-cols-3 gap-2.5">
-                {[
+              <div className={`relative mt-5 grid ${isRandomlocke ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5`}>
+                {(isRandomlocke ? [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
-                  { icon: Map, value: completedRegions, suffix: `/${regions.length}`, label: 'Regiones', color: 'text-success' },
-                ].map((stat, i) => (
+                ] : [
+                  { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
+                  { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
+                  { icon: Map, value: completedRegions, suffix: `/${activeRegions.length}`, label: 'Regiones', color: 'text-success' },
+                ]).map((stat, i) => (
                   <motion.div
                     key={stat.label}
                     initial={{ opacity: 0, y: 10 }}
