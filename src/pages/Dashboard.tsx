@@ -6,7 +6,7 @@ import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
+import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading } = useMegalocker();
@@ -16,17 +16,27 @@ export default function Dashboard() {
     return <LoadingScreen />;
   }
 
-  const totalCompletedBattles = battles.filter(b => b.completed).length;
-  const totalBattles = battles.length;
+  const isRandomlocke = globalState.gameMode === 'randomlocke';
+
+  // In randomlocke mode, filter to only the selected region
+  const activeRegions = isRandomlocke && globalState.selectedRegionId
+    ? regions.filter(r => r.id === globalState.selectedRegionId)
+    : regions;
+  const activeBattles = isRandomlocke && globalState.selectedRegionId
+    ? battles.filter(b => b.regionId === globalState.selectedRegionId)
+    : battles;
+
+  const totalCompletedBattles = activeBattles.filter(b => b.completed).length;
+  const totalBattles = activeBattles.length;
   const overallProgress = totalBattles > 0 ? Math.round((totalCompletedBattles / totalBattles) * 100) : 0;
   
-  const completedRegions = regions.filter(r => {
-    const regionBattles = battles.filter(b => b.regionId === r.id);
+  const completedRegions = activeRegions.filter(r => {
+    const regionBattles = activeBattles.filter(b => b.regionId === r.id);
     return regionBattles.length > 0 && regionBattles.every(b => b.completed);
   }).length;
 
-  const currentRegion = regions.find(r => {
-    const regionBattles = battles.filter(b => b.regionId === r.id);
+  const currentRegion = activeRegions.find(r => {
+    const regionBattles = activeBattles.filter(b => b.regionId === r.id);
     return regionBattles.some(b => !b.completed);
   });
 
@@ -75,9 +85,11 @@ export default function Dashboard() {
             </motion.div>
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text">
-                Megalocker
+                {isRandomlocke ? 'Randomlocke' : 'Megalocker'}
               </h1>
-              <p className="text-muted-foreground text-xs tracking-widest uppercase">Tracker de Reto Pokémon</p>
+              <p className="text-muted-foreground text-xs tracking-widest uppercase">
+                {isRandomlocke ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
+              </p>
             </div>
           </div>
         </motion.div>
@@ -92,7 +104,7 @@ export default function Dashboard() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
             <Skull size={48} className="mx-auto mb-4 text-danger-foreground relative z-10" />
             <h2 className="font-display text-2xl font-bold text-danger-foreground mb-2 relative z-10">
-              ¡Megalocker Perdido!
+              {isRandomlocke ? '¡Randomlocke Perdido!' : '¡Megalocker Perdido!'}
             </h2>
             <p className="text-danger-foreground/80 relative z-10">
               Has agotado todas tus vidas. Ve a Ajustes para reiniciar el reto.
@@ -155,22 +167,34 @@ export default function Dashboard() {
 
                 {/* Lives */}
                 <div className="flex-1">
-                  <LivesDisplay 
-                    current={globalState.totalLives} 
-                    max={INITIAL_GLOBAL_LIVES} 
-                    size="lg"
-                    label="Vidas Globales"
-                  />
+                  {isRandomlocke && currentRegion ? (
+                    <LivesDisplay 
+                      current={currentRegion.remainingLives} 
+                      max={INITIAL_REGION_LIVES} 
+                      size="lg"
+                      label="Vidas de Región"
+                    />
+                  ) : (
+                    <LivesDisplay 
+                      current={globalState.totalLives} 
+                      max={INITIAL_GLOBAL_LIVES} 
+                      size="lg"
+                      label="Vidas Globales"
+                    />
+                  )}
                 </div>
               </div>
               
               {/* Stats row */}
-              <div className="relative mt-5 grid grid-cols-3 gap-2.5">
-                {[
+              <div className={`relative mt-5 grid ${isRandomlocke ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5`}>
+                {(isRandomlocke ? [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
-                  { icon: Map, value: completedRegions, suffix: `/${regions.length}`, label: 'Regiones', color: 'text-success' },
-                ].map((stat, i) => (
+                ] : [
+                  { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
+                  { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
+                  { icon: Map, value: completedRegions, suffix: `/${activeRegions.length}`, label: 'Regiones', color: 'text-success' },
+                ]).map((stat, i) => (
                   <motion.div
                     key={stat.label}
                     initial={{ opacity: 0, y: 10 }}
@@ -230,7 +254,7 @@ export default function Dashboard() {
                   <Trophy size={52} className="mx-auto mb-4 text-primary drop-shadow-lg" />
                 </motion.div>
                 <h2 className="font-display text-2xl font-bold text-primary mb-2">
-                  ¡Megalocker Completado!
+                  {isRandomlocke ? '¡Randomlocke Completado!' : '¡Megalocker Completado!'}
                 </h2>
                 <p className="text-muted-foreground">
                   Has completado el reto con <span className="text-primary font-semibold">{globalState.totalLives}</span> vidas restantes.
@@ -238,36 +262,38 @@ export default function Dashboard() {
               </motion.div>
             )}
 
-            {/* All Regions */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <div className="category-divider">
-                <div className="flex items-center gap-2">
-                  <Map size={14} className="text-muted-foreground" />
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                    Todas las Regiones
-                  </h2>
+            {/* All Regions - only in megalocker mode */}
+            {!isRandomlocke && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <div className="category-divider">
+                  <div className="flex items-center gap-2">
+                    <Map size={14} className="text-muted-foreground" />
+                    <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                      Todas las Regiones
+                    </h2>
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-3">
-                {regions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
-                  <motion.div
-                    key={region.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 + index * 0.06 }}
-                  >
-                    <RegionCard 
-                      region={region} 
-                      battles={battles.filter(b => b.regionId === region.id)} 
-                    />
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
+                <div className="space-y-3">
+                  {regions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
+                    <motion.div
+                      key={region.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.4 + index * 0.06 }}
+                    >
+                      <RegionCard 
+                        region={region} 
+                        battles={battles.filter(b => b.regionId === region.id)} 
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
           </>
         )}
       </div>
