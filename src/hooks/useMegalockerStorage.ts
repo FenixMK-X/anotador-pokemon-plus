@@ -93,6 +93,8 @@ export function useMegalockerStorage() {
   const [globalState, setGlobalState] = useState<GlobalState>({
     totalLives: INITIAL_GLOBAL_LIVES,
     isMegalockerLost: false,
+    gameMode: null,
+    selectedRegionId: null,
   });
   const [regions, setRegions] = useState<Region[]>([]);
   const [battles, setBattles] = useState<Battle[]>([]);
@@ -112,6 +114,8 @@ export function useMegalockerStorage() {
         await database.put('globalState', {
           totalLives: INITIAL_GLOBAL_LIVES,
           isMegalockerLost: false,
+          gameMode: null,
+          selectedRegionId: null,
         }, 'main');
         
         for (const region of INITIAL_REGIONS) {
@@ -137,6 +141,11 @@ export function useMegalockerStorage() {
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
+      // Migrate old data missing gameMode
+      if (loadedGlobalState && loadedGlobalState.gameMode === undefined) {
+        loadedGlobalState.gameMode = null;
+        loadedGlobalState.selectedRegionId = null;
+      }
       const loadedRegions = await database.getAllFromIndex('regions', 'by-order');
       const loadedBattles = await database.getAll('battles');
       const loadedTickets = await database.get('tickets', 'main');
@@ -201,7 +210,7 @@ export function useMegalockerStorage() {
     } else if (globalState.totalLives > 0) {
       const newTotalLives = globalState.totalLives - 1;
       const isMegalockerLost = newTotalLives <= 0;
-      const newGlobalState = { totalLives: newTotalLives, isMegalockerLost };
+      const newGlobalState: GlobalState = { ...globalState, totalLives: newTotalLives, isMegalockerLost };
       await db.put('globalState', newGlobalState, 'main');
       setGlobalState(newGlobalState);
     }
@@ -341,7 +350,12 @@ export function useMegalockerStorage() {
   const resetAll = useCallback(async () => {
     if (!db) return;
 
-    const newGlobalState = { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false };
+    const newGlobalState: GlobalState = {
+      totalLives: INITIAL_GLOBAL_LIVES,
+      isMegalockerLost: false,
+      gameMode: null,
+      selectedRegionId: null,
+    };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
 
@@ -364,6 +378,18 @@ export function useMegalockerStorage() {
     setBuffs(INITIAL_BUFFS);
   }, [db]);
 
+  // Set game mode
+  const setGameMode = useCallback(async (mode: 'megalocker' | 'randomlocke', regionId: string | null) => {
+    if (!db) return;
+    const newGlobalState: GlobalState = {
+      ...globalState,
+      gameMode: mode,
+      selectedRegionId: regionId,
+    };
+    await db.put('globalState', newGlobalState, 'main');
+    setGlobalState(newGlobalState);
+  }, [db, globalState]);
+
   return {
     globalState,
     regions,
@@ -380,5 +406,6 @@ export function useMegalockerStorage() {
     recoverLives,
     addBuff,
     useBuff,
+    setGameMode,
   };
 }
