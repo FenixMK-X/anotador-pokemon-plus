@@ -233,25 +233,28 @@ export function useMegalockerStorage() {
       return { ticket: null, wildcardsAwarded: 0, championReward: false };
     }
 
-    // Award ticket on completion (probability-based)
+    // Award ticket on completion (probability-based) — only in megalocker mode
     let ticketType: TicketType | null = null;
     let championReward = false;
+    const isMegalocker = globalState.gameMode === 'megalocker';
     const roll = Math.random() * 100;
 
-    if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
-      if (roll < 10) ticketType = 'god';
-      else if (roll < 40) ticketType = 'premium';
-      else ticketType = 'normal';
-    } else if (battle.category === 'elite') {
-      if (roll < 40) ticketType = 'god';
-      else ticketType = 'premium';
-    } else if (battle.category === 'champion') {
-      // Champion special reward: +5 global lives + 1 wildcard
-      championReward = true;
-      const wcFromLives = await applyGlobalLives(globalState.totalLives + 5);
-      const newBuffs = { ...buffs, wildcards: buffs.wildcards + 1 + wcFromLives };
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
+    if (isMegalocker) {
+      if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
+        if (roll < 10) ticketType = 'god';
+        else if (roll < 40) ticketType = 'premium';
+        else ticketType = 'normal';
+      } else if (battle.category === 'elite') {
+        if (roll < 40) ticketType = 'god';
+        else ticketType = 'premium';
+      } else if (battle.category === 'champion') {
+        // Champion special reward: +5 global lives + 1 wildcard
+        championReward = true;
+        const wcFromLives = await applyGlobalLives(globalState.totalLives + 5);
+        const newBuffs = { ...buffs, wildcards: buffs.wildcards + 1 + wcFromLives };
+        await db.put('buffs', newBuffs, 'main');
+        setBuffs(newBuffs);
+      }
     }
 
     if (ticketType) {
