@@ -6,7 +6,7 @@ import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
+import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading } = useMegalocker();
@@ -16,17 +16,27 @@ export default function Dashboard() {
     return <LoadingScreen />;
   }
 
-  const totalCompletedBattles = battles.filter(b => b.completed).length;
-  const totalBattles = battles.length;
+  const isRandomlocke = globalState.gameMode === 'randomlocke';
+
+  // In randomlocke mode, filter to only the selected region
+  const activeRegions = isRandomlocke && globalState.selectedRegionId
+    ? regions.filter(r => r.id === globalState.selectedRegionId)
+    : regions;
+  const activeBattles = isRandomlocke && globalState.selectedRegionId
+    ? battles.filter(b => b.regionId === globalState.selectedRegionId)
+    : battles;
+
+  const totalCompletedBattles = activeBattles.filter(b => b.completed).length;
+  const totalBattles = activeBattles.length;
   const overallProgress = totalBattles > 0 ? Math.round((totalCompletedBattles / totalBattles) * 100) : 0;
   
-  const completedRegions = regions.filter(r => {
-    const regionBattles = battles.filter(b => b.regionId === r.id);
+  const completedRegions = activeRegions.filter(r => {
+    const regionBattles = activeBattles.filter(b => b.regionId === r.id);
     return regionBattles.length > 0 && regionBattles.every(b => b.completed);
   }).length;
 
-  const currentRegion = regions.find(r => {
-    const regionBattles = battles.filter(b => b.regionId === r.id);
+  const currentRegion = activeRegions.find(r => {
+    const regionBattles = activeBattles.filter(b => b.regionId === r.id);
     return regionBattles.some(b => !b.completed);
   });
 
