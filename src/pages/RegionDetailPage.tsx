@@ -115,6 +115,20 @@ export default function RegionDetailPage() {
   const handleLoseLife = async () => {
     setShowLoseLifeDialog(false);
     await loseLife(region.id);
+    
+    const isRandomlocke = globalState.gameMode === 'randomlocke';
+    // Check if this life loss causes game over
+    if (isRandomlocke && region.remainingLives <= 1) {
+      toast.error('¡Has perdido el Randomlocke!', {
+        description: 'Has agotado todas tus vidas. Ve a Ajustes para reiniciar.',
+        duration: 5000,
+      });
+    } else if (!isRandomlocke && region.remainingLives <= 0 && globalState.totalLives <= 1) {
+      toast.error('¡Has perdido el Megalocker!', {
+        description: 'Has agotado todas tus vidas globales. Ve a Ajustes para reiniciar.',
+        duration: 5000,
+      });
+    }
   };
 
   return (
@@ -215,9 +229,11 @@ export default function RegionDetailPage() {
               <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
                 <Shield size={14} className="flex-shrink-0 mt-0.5 text-primary/60" />
                 <span>
-                  {region.remainingLives > 0 
-                    ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
-                    : 'Las vidas de la región agotadas. Se descuentan de las globales.'
+                  {globalState.gameMode === 'randomlocke'
+                    ? `Tienes ${region.remainingLives} vidas restantes. Si llegan a 0, pierdes el reto.`
+                    : region.remainingLives > 0 
+                      ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
+                      : 'Las vidas de la región agotadas. Se descuentan de las globales.'
                   }
                 </span>
               </div>
@@ -225,31 +241,33 @@ export default function RegionDetailPage() {
           )}
         </motion.div>
 
-        {/* Tickets Quick Access */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          onClick={() => navigate('/tickets')}
-          className="glass-card p-4 cursor-pointer active:scale-[0.98] transition-transform group"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
-                <Ticket className="text-primary" size={22} />
+        {/* Tickets Quick Access - hidden in Randomlocke */}
+        {globalState.gameMode !== 'randomlocke' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            onClick={() => navigate('/tickets')}
+            className="glass-card p-4 cursor-pointer active:scale-[0.98] transition-transform group"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
+                  <Ticket className="text-primary" size={22} />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-sm">Premios y Tickets</h3>
+                  <p className="text-muted-foreground text-xs">Gira la ruleta</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-display font-bold text-sm">Premios y Tickets</h3>
-                <p className="text-muted-foreground text-xs">Gira la ruleta</p>
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded-full">🎟️{tickets.normal}</span>
+                <span className="text-xs text-primary bg-primary/10 px-2 py-1 rounded-full">🌟{tickets.premium}</span>
+                <span className="text-xs text-accent bg-accent/10 px-2 py-1 rounded-full">👑{tickets.god}</span>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs text-muted-foreground bg-secondary/50 px-2 py-1 rounded-full">🎟️{tickets.normal}</span>
-              <span className="text-xs text-primary bg-primary/10 px-2 py-1 rounded-full">🌟{tickets.premium}</span>
-              <span className="text-xs text-accent bg-accent/10 px-2 py-1 rounded-full">👑{tickets.god}</span>
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
 
         {/* Active Buffs */}
         {activeBuffs.length > 0 && (
