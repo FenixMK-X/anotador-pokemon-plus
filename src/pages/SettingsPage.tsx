@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
 
 export default function SettingsPage() {
   const { globalState, regions, battles, resetAll, isLoading } = useMegalocker();
+  const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
 
   if (isLoading) {
@@ -31,6 +32,7 @@ export default function SettingsPage() {
     setIsResetting(true);
     await resetAll();
     setIsResetting(false);
+    navigate('/');
   };
 
   const completedBattles = battles.filter(b => b.completed).length;
