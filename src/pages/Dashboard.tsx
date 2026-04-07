@@ -6,7 +6,7 @@ import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
+import { INITIAL_GLOBAL_LIVES, RANDOMLOCKE_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading } = useMegalocker();
@@ -170,9 +170,9 @@ export default function Dashboard() {
                   {isRandomlocke && currentRegion ? (
                     <LivesDisplay 
                       current={currentRegion.remainingLives} 
-                      max={INITIAL_REGION_LIVES} 
+                      max={RANDOMLOCKE_REGION_LIVES} 
                       size="lg"
-                      label="Vidas de Región"
+                      label="Vidas"
                     />
                   ) : (
                     <LivesDisplay 
