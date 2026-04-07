@@ -9,6 +9,7 @@ import {
   ActiveBuffs,
   INITIAL_GLOBAL_LIVES,
   INITIAL_BUFFS,
+  RANDOMLOCKE_REGION_LIVES,
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 
@@ -203,11 +204,22 @@ export function useMegalockerStorage() {
     const region = regions.find(r => r.id === regionId);
     if (!region) return;
 
+    const isRandomlocke = globalState.gameMode === 'randomlocke';
+
     if (region.remainingLives > 0) {
-      const updatedRegion = { ...region, remainingLives: region.remainingLives - 1 };
+      const newLives = region.remainingLives - 1;
+      const updatedRegion = { ...region, remainingLives: newLives };
       await db.put('regions', updatedRegion);
       setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
-    } else if (globalState.totalLives > 0) {
+
+      // In Randomlocke, game over when region lives reach 0
+      if (isRandomlocke && newLives <= 0) {
+        const newGlobalState: GlobalState = { ...globalState, isMegalockerLost: true };
+        await db.put('globalState', newGlobalState, 'main');
+        setGlobalState(newGlobalState);
+      }
+    } else if (!isRandomlocke && globalState.totalLives > 0) {
+      // Only use global lives in Megalocker mode
       const newTotalLives = globalState.totalLives - 1;
       const isMegalockerLost = newTotalLives <= 0;
       const newGlobalState: GlobalState = { ...globalState, totalLives: newTotalLives, isMegalockerLost };
@@ -391,7 +403,17 @@ export function useMegalockerStorage() {
     };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
-  }, [db, globalState]);
+
+    // For Randomlocke, set the selected region to 25 lives
+    if (mode === 'randomlocke' && regionId) {
+      const region = regions.find(r => r.id === regionId);
+      if (region) {
+        const updatedRegion = { ...region, startingLives: RANDOMLOCKE_REGION_LIVES, remainingLives: RANDOMLOCKE_REGION_LIVES };
+        await db.put('regions', updatedRegion);
+        setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
+      }
+    }
+  }, [db, globalState, regions]);
 
   return {
     globalState,
