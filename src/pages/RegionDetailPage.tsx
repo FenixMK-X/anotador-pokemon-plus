@@ -184,15 +184,19 @@ export default function RegionDetailPage() {
                     current={region.remainingLives} 
                     max={region.startingLives} 
                     size="md"
-                    label="Región"
+                    label={globalState.gameMode === 'randomlocke' ? 'Vidas' : 'Región'}
                   />
-                  <div className="h-10 w-px bg-border/30" />
-                  <LivesDisplay 
-                    current={globalState.totalLives} 
-                    max={INITIAL_GLOBAL_LIVES} 
-                    size="md"
-                    label="Globales"
-                  />
+                  {globalState.gameMode !== 'randomlocke' && (
+                    <>
+                      <div className="h-10 w-px bg-border/30" />
+                      <LivesDisplay 
+                        current={globalState.totalLives} 
+                        max={INITIAL_GLOBAL_LIVES} 
+                        size="md"
+                        label="Globales"
+                      />
+                    </>
+                  )}
                 </div>
                 
                 <Button
@@ -357,9 +361,11 @@ export default function RegionDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Perder una vida?</AlertDialogTitle>
             <AlertDialogDescription>
-              {region.remainingLives > 0 
-                ? `Se descontará de las vidas de ${region.name} (${region.remainingLives} restantes).`
-                : `Se descontará de las vidas globales (${globalState.totalLives} restantes).`
+              {globalState.gameMode === 'randomlocke'
+                ? `Se descontará de tus vidas (${region.remainingLives} restantes).`
+                : region.remainingLives > 0 
+                  ? `Se descontará de las vidas de ${region.name} (${region.remainingLives} restantes).`
+                  : `Se descontará de las vidas globales (${globalState.totalLives} restantes).`
               }
             </AlertDialogDescription>
           </AlertDialogHeader>
