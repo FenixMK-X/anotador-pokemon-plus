@@ -269,8 +269,8 @@ export default function RegionDetailPage() {
           </motion.div>
         )}
 
-        {/* Active Buffs */}
-        {activeBuffs.length > 0 && (
+        {/* Active Buffs - hidden in Randomlocke */}
+        {globalState.gameMode !== 'randomlocke' && activeBuffs.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
