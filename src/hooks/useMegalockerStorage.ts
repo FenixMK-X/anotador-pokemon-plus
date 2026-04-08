@@ -96,6 +96,7 @@ export function useMegalockerStorage() {
     isMegalockerLost: false,
     gameMode: null,
     selectedRegionId: null,
+    difficulty: 'marco',
   });
   const [regions, setRegions] = useState<Region[]>([]);
   const [battles, setBattles] = useState<Battle[]>([]);
@@ -117,6 +118,7 @@ export function useMegalockerStorage() {
           isMegalockerLost: false,
           gameMode: null,
           selectedRegionId: null,
+          difficulty: 'marco',
         }, 'main');
         
         for (const region of INITIAL_REGIONS) {
@@ -370,6 +372,7 @@ export function useMegalockerStorage() {
       isMegalockerLost: false,
       gameMode: null,
       selectedRegionId: null,
+      difficulty: 'marco',
     };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
@@ -394,12 +397,13 @@ export function useMegalockerStorage() {
   }, [db]);
 
   // Set game mode
-  const setGameMode = useCallback(async (mode: 'megalocker' | 'randomlocke', regionId: string | null) => {
+  const setGameMode = useCallback(async (mode: 'megalocker' | 'randomlocke', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco') => {
     if (!db) return;
     const newGlobalState: GlobalState = {
       ...globalState,
       gameMode: mode,
       selectedRegionId: regionId,
+      difficulty,
     };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
