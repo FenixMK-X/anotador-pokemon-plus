@@ -1,7 +1,8 @@
 // Megalocker Challenge Types
 
-export type GameMode = 'megalocker' | 'randomlocke' | null;
+export type GameMode = 'megalocker' | 'unilocker' | null;
 export type Difficulty = 'normal' | 'marco';
+export type LockVariant = 'nuzlocke' | 'randomlocke';
 
 export interface GlobalState {
   totalLives: number;
@@ -9,6 +10,7 @@ export interface GlobalState {
   gameMode: GameMode;
   selectedRegionId: string | null;
   difficulty: Difficulty;
+  lockVariant: LockVariant;
 }
 
 export interface Region {
@@ -48,7 +50,7 @@ export interface MegalockerData {
 
 export const INITIAL_GLOBAL_LIVES = 50;
 export const INITIAL_REGION_LIVES = 10;
-export const RANDOMLOCKE_REGION_LIVES = 25;
+export const UNILOCKER_REGION_LIVES = 25;
 
 export const BATTLE_CATEGORY_LABELS: Record<BattleCategory, string> = {
   gym: 'Líderes de Gimnasio',
