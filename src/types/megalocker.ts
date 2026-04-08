@@ -1,12 +1,14 @@
 // Megalocker Challenge Types
 
 export type GameMode = 'megalocker' | 'randomlocke' | null;
+export type Difficulty = 'normal' | 'marco';
 
 export interface GlobalState {
   totalLives: number;
   isMegalockerLost: boolean;
   gameMode: GameMode;
   selectedRegionId: string | null;
+  difficulty: Difficulty;
 }
 
 export interface Region {
