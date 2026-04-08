@@ -119,7 +119,7 @@ export default function RegionDetailPage() {
     const isUnilocker = globalState.gameMode === 'unilocker';
     // Check if this life loss causes game over
     if (isUnilocker && region.remainingLives <= 1) {
-      toast.error('¡Has perdido el Randomlocke!', {
+      toast.error(`¡Has perdido el ${globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke'}!`, {
         description: 'Has agotado todas tus vidas. Ve a Ajustes para reiniciar.',
         duration: 5000,
       });

@@ -17,6 +17,7 @@ export default function Dashboard() {
   }
 
   const isUnilocker = globalState.gameMode === 'unilocker';
+  const variantLabel = globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke';
 
   // In randomlocke mode, filter to only the selected region
   const activeRegions = isUnilocker && globalState.selectedRegionId
@@ -85,7 +86,7 @@ export default function Dashboard() {
             </motion.div>
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text">
-                {isUnilocker ? 'Randomlocke' : 'Megalocker'}
+                {isUnilocker ? variantLabel : 'Megalocker'}
               </h1>
               <p className="text-muted-foreground text-xs tracking-widest uppercase">
                 {isUnilocker ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
@@ -104,7 +105,7 @@ export default function Dashboard() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
             <Skull size={48} className="mx-auto mb-4 text-danger-foreground relative z-10" />
             <h2 className="font-display text-2xl font-bold text-danger-foreground mb-2 relative z-10">
-              {isUnilocker ? '¡Randomlocke Perdido!' : '¡Megalocker Perdido!'}
+              {isUnilocker ? `¡${variantLabel} Perdido!` : '¡Megalocker Perdido!'}
             </h2>
             <p className="text-danger-foreground/80 relative z-10">
               Has agotado todas tus vidas. Ve a Ajustes para reiniciar el reto.
@@ -254,7 +255,7 @@ export default function Dashboard() {
                   <Trophy size={52} className="mx-auto mb-4 text-primary drop-shadow-lg" />
                 </motion.div>
                 <h2 className="font-display text-2xl font-bold text-primary mb-2">
-                  {isUnilocker ? '¡Randomlocke Completado!' : '¡Megalocker Completado!'}
+                  {isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
                 </h2>
                 <p className="text-muted-foreground">
                   Has completado el reto con <span className="text-primary font-semibold">{globalState.totalLives}</span> vidas restantes.
