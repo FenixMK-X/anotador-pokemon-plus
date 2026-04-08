@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
 import { Battle, BattleCategory, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
+import { useMegalocker } from '@/contexts/MegalockerContext';
 import { cn } from '@/lib/utils';
 
 const BATTLE_CATEGORY_ICONS: Record<BattleCategory, React.ReactNode> = {
@@ -25,7 +26,11 @@ interface BattleItemProps {
 }
 
 export function BattleItem({ battle, onToggle }: BattleItemProps) {
+  const { globalState } = useMegalocker();
   const CategoryIcon = BATTLE_CATEGORY_ICONS[battle.category];
+  const displayLevel = globalState.difficulty === 'normal'
+    ? Math.round(battle.maxLevel / 1.5)
+    : battle.maxLevel;
 
   return (
     <motion.div
@@ -78,7 +83,7 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
           BATTLE_CATEGORY_COLORS[battle.category],
           battle.completed && "opacity-60"
         )}>
-          Nv.{battle.maxLevel}
+          Nv.{displayLevel}
         </div>
       </div>
     </motion.div>
