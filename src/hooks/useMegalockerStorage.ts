@@ -154,6 +154,13 @@ export function useMegalockerStorage() {
       if (loadedGlobalState && (loadedGlobalState as any).difficulty === undefined) {
         loadedGlobalState.difficulty = 'marco';
       }
+      if (loadedGlobalState && (loadedGlobalState as any).lockVariant === undefined) {
+        loadedGlobalState.lockVariant = 'randomlocke';
+      }
+      // Migrate old 'randomlocke' gameMode to 'unilocker'
+      if (loadedGlobalState && (loadedGlobalState as any).gameMode === 'randomlocke') {
+        (loadedGlobalState as any).gameMode = 'unilocker';
+      }
       const loadedRegions = await database.getAllFromIndex('regions', 'by-order');
       const loadedBattles = await database.getAll('battles');
       const loadedTickets = await database.get('tickets', 'main');
