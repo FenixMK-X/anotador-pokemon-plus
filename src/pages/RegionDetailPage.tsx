@@ -116,14 +116,14 @@ export default function RegionDetailPage() {
     setShowLoseLifeDialog(false);
     await loseLife(region.id);
     
-    const isRandomlocke = globalState.gameMode === 'unilocker';
+    const isUnilocker = globalState.gameMode === 'unilocker';
     // Check if this life loss causes game over
-    if (isRandomlocke && region.remainingLives <= 1) {
+    if (isUnilocker && region.remainingLives <= 1) {
       toast.error('¡Has perdido el Randomlocke!', {
         description: 'Has agotado todas tus vidas. Ve a Ajustes para reiniciar.',
         duration: 5000,
       });
-    } else if (!isRandomlocke && region.remainingLives <= 0 && globalState.totalLives <= 1) {
+    } else if (!isUnilocker && region.remainingLives <= 0 && globalState.totalLives <= 1) {
       toast.error('¡Has perdido el Megalocker!', {
         description: 'Has agotado todas tus vidas globales. Ve a Ajustes para reiniciar.',
         duration: 5000,

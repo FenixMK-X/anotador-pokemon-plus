@@ -16,13 +16,13 @@ export default function Dashboard() {
     return <LoadingScreen />;
   }
 
-  const isRandomlocke = globalState.gameMode === 'unilocker';
+  const isUnilocker = globalState.gameMode === 'unilocker';
 
   // In randomlocke mode, filter to only the selected region
-  const activeRegions = isRandomlocke && globalState.selectedRegionId
+  const activeRegions = isUnilocker && globalState.selectedRegionId
     ? regions.filter(r => r.id === globalState.selectedRegionId)
     : regions;
-  const activeBattles = isRandomlocke && globalState.selectedRegionId
+  const activeBattles = isUnilocker && globalState.selectedRegionId
     ? battles.filter(b => b.regionId === globalState.selectedRegionId)
     : battles;
 
@@ -85,10 +85,10 @@ export default function Dashboard() {
             </motion.div>
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text">
-                {isRandomlocke ? 'Randomlocke' : 'Megalocker'}
+                {isUnilocker ? 'Randomlocke' : 'Megalocker'}
               </h1>
               <p className="text-muted-foreground text-xs tracking-widest uppercase">
-                {isRandomlocke ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
+                {isUnilocker ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
               </p>
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function Dashboard() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
             <Skull size={48} className="mx-auto mb-4 text-danger-foreground relative z-10" />
             <h2 className="font-display text-2xl font-bold text-danger-foreground mb-2 relative z-10">
-              {isRandomlocke ? '¡Randomlocke Perdido!' : '¡Megalocker Perdido!'}
+              {isUnilocker ? '¡Randomlocke Perdido!' : '¡Megalocker Perdido!'}
             </h2>
             <p className="text-danger-foreground/80 relative z-10">
               Has agotado todas tus vidas. Ve a Ajustes para reiniciar el reto.
@@ -167,7 +167,7 @@ export default function Dashboard() {
 
                 {/* Lives */}
                 <div className="flex-1">
-                  {isRandomlocke && currentRegion ? (
+                  {isUnilocker && currentRegion ? (
                     <LivesDisplay 
                       current={currentRegion.remainingLives} 
                       max={UNILOCKER_REGION_LIVES} 
@@ -186,8 +186,8 @@ export default function Dashboard() {
               </div>
               
               {/* Stats row */}
-              <div className={`relative mt-5 grid ${isRandomlocke ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5`}>
-                {(isRandomlocke ? [
+              <div className={`relative mt-5 grid ${isUnilocker ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5`}>
+                {(isUnilocker ? [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
                 ] : [
@@ -254,7 +254,7 @@ export default function Dashboard() {
                   <Trophy size={52} className="mx-auto mb-4 text-primary drop-shadow-lg" />
                 </motion.div>
                 <h2 className="font-display text-2xl font-bold text-primary mb-2">
-                  {isRandomlocke ? '¡Randomlocke Completado!' : '¡Megalocker Completado!'}
+                  {isUnilocker ? '¡Randomlocke Completado!' : '¡Megalocker Completado!'}
                 </h2>
                 <p className="text-muted-foreground">
                   Has completado el reto con <span className="text-primary font-semibold">{globalState.totalLives}</span> vidas restantes.
@@ -263,7 +263,7 @@ export default function Dashboard() {
             )}
 
             {/* All Regions - only in megalocker mode */}
-            {!isRandomlocke && (
+            {!isUnilocker && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}

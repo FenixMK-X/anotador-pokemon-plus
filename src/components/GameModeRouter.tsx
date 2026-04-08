@@ -25,18 +25,18 @@ export function GameModeRouter() {
     return <ModeSelectionPage />;
   }
 
-  const isRandomlocke = globalState.gameMode === 'unilocker';
+  const isUnilocker = globalState.gameMode === 'unilocker';
 
   return (
     <Routes>
       <Route path="/" element={<Dashboard />} />
-      {!isRandomlocke && <Route path="/regions" element={<RegionsPage />} />}
+      {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
       <Route path="/region/:regionId" element={<RegionDetailPage />} />
       <Route path="/natures" element={<NaturesPage />} />
       <Route path="/abilities" element={<AbilitiesPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/pokedex" element={<PokedexPage />} />
-      {!isRandomlocke && <Route path="/tickets" element={<TicketsPage />} />}
+      {!isUnilocker && <Route path="/tickets" element={<TicketsPage />} />}
       <Route path="/install" element={<InstallPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
