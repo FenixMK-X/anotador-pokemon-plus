@@ -144,10 +144,13 @@ export function useMegalockerStorage() {
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
-      // Migrate old data missing gameMode
+      // Migrate old data missing gameMode / difficulty
       if (loadedGlobalState && loadedGlobalState.gameMode === undefined) {
         loadedGlobalState.gameMode = null;
         loadedGlobalState.selectedRegionId = null;
+      }
+      if (loadedGlobalState && (loadedGlobalState as any).difficulty === undefined) {
+        loadedGlobalState.difficulty = 'marco';
       }
       const loadedRegions = await database.getAllFromIndex('regions', 'by-order');
       const loadedBattles = await database.getAll('battles');
