@@ -5,11 +5,11 @@ import { motion } from 'framer-motion';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 
 const allNavItems = [
-  { path: '/', icon: Home, label: 'Inicio', modes: ['megalocker', 'randomlocke'] },
+  { path: '/', icon: Home, label: 'Inicio', modes: ['megalocker', 'unilocker'] },
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
-  { path: '/pokedex', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'randomlocke'] },
-  { path: '/natures', icon: Sparkles, label: 'Natur.', modes: ['megalocker', 'randomlocke'] },
-  { path: '/abilities', icon: Zap, label: 'Habil.', modes: ['megalocker', 'randomlocke'] },
+  { path: '/pokedex', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'unilocker'] },
+  { path: '/natures', icon: Sparkles, label: 'Natur.', modes: ['megalocker', 'unilocker'] },
+  { path: '/abilities', icon: Zap, label: 'Habil.', modes: ['megalocker', 'unilocker'] },
 ];
 
 export function BottomNav() {

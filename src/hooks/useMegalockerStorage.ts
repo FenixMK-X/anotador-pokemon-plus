@@ -9,7 +9,7 @@ import {
   ActiveBuffs,
   INITIAL_GLOBAL_LIVES,
   INITIAL_BUFFS,
-  RANDOMLOCKE_REGION_LIVES,
+  UNILOCKER_REGION_LIVES,
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 
@@ -209,7 +209,7 @@ export function useMegalockerStorage() {
     const region = regions.find(r => r.id === regionId);
     if (!region) return;
 
-    const isRandomlocke = globalState.gameMode === 'randomlocke';
+    const isRandomlocke = globalState.gameMode === 'unilocker';
 
     if (region.remainingLives > 0) {
       const newLives = region.remainingLives - 1;
@@ -400,7 +400,7 @@ export function useMegalockerStorage() {
   }, [db]);
 
   // Set game mode
-  const setGameMode = useCallback(async (mode: 'megalocker' | 'randomlocke', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco') => {
+  const setGameMode = useCallback(async (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco') => {
     if (!db) return;
     const newGlobalState: GlobalState = {
       ...globalState,
@@ -412,10 +412,10 @@ export function useMegalockerStorage() {
     setGlobalState(newGlobalState);
 
     // For Randomlocke, set the selected region to 25 lives
-    if (mode === 'randomlocke' && regionId) {
+    if (mode === 'unilocker' && regionId) {
       const region = regions.find(r => r.id === regionId);
       if (region) {
-        const updatedRegion = { ...region, startingLives: RANDOMLOCKE_REGION_LIVES, remainingLives: RANDOMLOCKE_REGION_LIVES };
+        const updatedRegion = { ...region, startingLives: UNILOCKER_REGION_LIVES, remainingLives: UNILOCKER_REGION_LIVES };
         await db.put('regions', updatedRegion);
         setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
       }

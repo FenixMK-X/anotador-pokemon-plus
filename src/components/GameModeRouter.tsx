@@ -25,7 +25,7 @@ export function GameModeRouter() {
     return <ModeSelectionPage />;
   }
 
-  const isRandomlocke = globalState.gameMode === 'randomlocke';
+  const isRandomlocke = globalState.gameMode === 'unilocker';
 
   return (
     <Routes>

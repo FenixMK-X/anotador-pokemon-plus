@@ -116,7 +116,7 @@ export default function RegionDetailPage() {
     setShowLoseLifeDialog(false);
     await loseLife(region.id);
     
-    const isRandomlocke = globalState.gameMode === 'randomlocke';
+    const isRandomlocke = globalState.gameMode === 'unilocker';
     // Check if this life loss causes game over
     if (isRandomlocke && region.remainingLives <= 1) {
       toast.error('¡Has perdido el Randomlocke!', {
@@ -198,9 +198,9 @@ export default function RegionDetailPage() {
                     current={region.remainingLives} 
                     max={region.startingLives} 
                     size="md"
-                    label={globalState.gameMode === 'randomlocke' ? 'Vidas' : 'Región'}
+                    label={globalState.gameMode === 'unilocker' ? 'Vidas' : 'Región'}
                   />
-                  {globalState.gameMode !== 'randomlocke' && (
+                  {globalState.gameMode !== 'unilocker' && (
                     <>
                       <div className="h-10 w-px bg-border/30" />
                       <LivesDisplay 
@@ -229,7 +229,7 @@ export default function RegionDetailPage() {
               <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
                 <Shield size={14} className="flex-shrink-0 mt-0.5 text-primary/60" />
                 <span>
-                  {globalState.gameMode === 'randomlocke'
+                  {globalState.gameMode === 'unilocker'
                     ? `Tienes ${region.remainingLives} vidas restantes. Si llegan a 0, pierdes el reto.`
                     : region.remainingLives > 0 
                       ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
@@ -242,7 +242,7 @@ export default function RegionDetailPage() {
         </motion.div>
 
         {/* Tickets Quick Access - hidden in Randomlocke */}
-        {globalState.gameMode !== 'randomlocke' && (
+        {globalState.gameMode !== 'unilocker' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -270,7 +270,7 @@ export default function RegionDetailPage() {
         )}
 
         {/* Active Buffs - hidden in Randomlocke */}
-        {globalState.gameMode !== 'randomlocke' && activeBuffs.length > 0 && (
+        {globalState.gameMode !== 'unilocker' && activeBuffs.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -379,7 +379,7 @@ export default function RegionDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Perder una vida?</AlertDialogTitle>
             <AlertDialogDescription>
-              {globalState.gameMode === 'randomlocke'
+              {globalState.gameMode === 'unilocker'
                 ? `Se descontará de tus vidas (${region.remainingLives} restantes).`
                 : region.remainingLives > 0 
                   ? `Se descontará de las vidas de ${region.name} (${region.remainingLives} restantes).`
