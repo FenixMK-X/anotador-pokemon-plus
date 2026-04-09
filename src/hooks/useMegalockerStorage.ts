@@ -243,11 +243,11 @@ export function useMegalockerStorage() {
   }, [db, regions, globalState]);
 
   // Toggle battle completion (+ award ticket). Returns awarded ticket type if any.
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean }> => {
-    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false };
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean }> => {
+    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false };
 
     const battle = battles.find(b => b.id === battleId);
-    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false };
+    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
@@ -256,7 +256,7 @@ export function useMegalockerStorage() {
     setBattles(newBattles);
 
     if (!updatedBattle.completed) {
-      return { ticket: null, wildcardsAwarded: 0, championReward: false };
+      return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false };
     }
 
     // Award ticket on completion (probability-based) — only in megalocker mode
@@ -283,6 +283,16 @@ export function useMegalockerStorage() {
       }
     }
 
+    // Unilocker: award 1 wildcard (revive or extra capture) for important battles
+    let unilockerWildcard = false;
+    const isUnilocker = globalState.gameMode === 'unilocker';
+    if (isUnilocker && ['gym', 'dominant', 'kahuna', 'elite', 'champion'].includes(battle.category)) {
+      unilockerWildcard = true;
+      const newBuffs = { ...buffs, wildcards: buffs.wildcards + 1 };
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
+    }
+
     if (ticketType) {
       const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
       await db.put('tickets', newTickets, 'main');
@@ -303,7 +313,7 @@ export function useMegalockerStorage() {
       }
       await resetBuffsOnRegionComplete();
     }
-    return { ticket: ticketType, wildcardsAwarded: wc, championReward };
+    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard };
   }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete]);
 
   // Use a ticket
