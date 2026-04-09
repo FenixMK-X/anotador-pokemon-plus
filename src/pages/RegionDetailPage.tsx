@@ -328,6 +328,12 @@ export default function RegionDetailPage() {
                     battle={battle} 
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
+                      if (result.unilockerWildcard) {
+                        toast.success('🃏 ¡Comodín obtenido! Úsalo como revivir o captura extra', {
+                          duration: 4000,
+                          description: 'Recompensa por combate importante',
+                        });
+                      }
                       if (result.championReward) {
                         toast.success('👑 ¡Campeón derrotado! +5 vidas globales y +1 comodín', {
                           duration: 6000,
