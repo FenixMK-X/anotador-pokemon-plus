@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy, Swords, ChevronUp } from 'lucide-react';
+import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy, Swords, ChevronUp, Sparkles } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -8,6 +8,7 @@ import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -25,6 +26,7 @@ import {
   INITIAL_GLOBAL_LIVES,
   ActiveBuffs
 } from '@/types/megalocker';
+import { getStarterById, StarterPokemon } from '@/data/starters';
 
 export default function RegionDetailPage() {
   const { regionId } = useParams<{ regionId: string }>();
@@ -37,10 +39,13 @@ export default function RegionDetailPage() {
     loseLife, 
     tickets,
     buffs,
+    starterQueue,
     useBuff,
+    useWildcard,
     isLoading 
   } = useMegalocker();
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
+  const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -71,17 +76,15 @@ export default function RegionDetailPage() {
     return acc;
   }, {} as Record<BattleCategory, typeof battles>);
 
-  // Order categories
   const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
   const sortedCategories = categoryOrder.filter(cat => battlesByCategory[cat]?.length > 0);
 
-  // Check if region is complete
   const isRegionComplete = battles.length > 0 && battles.every(b => b.completed);
   const completedCount = battles.filter(b => b.completed).length;
   const progress = battles.length > 0 ? Math.round((completedCount / battles.length) * 100) : 0;
 
-  // Check if this region has elite/champion battles (for league revives visibility)
   const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
+  const isUnilocker = globalState.gameMode === 'unilocker';
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
@@ -95,13 +98,28 @@ export default function RegionDetailPage() {
   const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0 && (!b.leagueOnly || hasLeagueBattles));
 
   const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
+    if (key === 'wildcards') {
+      // Wildcards use special random logic
+      const result = await useWildcard();
+      if (!result) return;
+      if (result.effect === 'revive') {
+        toast.success('✨ ¡Revivir Pokémon obtenido!', { description: 'Comodín usado: revivir', duration: 4000 });
+      } else if (result.effect === 'extra_capture') {
+        toast.success('🎯 ¡Captura extra obtenida!', { description: 'Comodín usado: captura extra', duration: 4000 });
+      } else if (result.effect === 'starter' && result.starterId) {
+        const starter = getStarterById(result.starterId);
+        if (starter) {
+          setRevealStarter(starter);
+        }
+      }
+      return;
+    }
     const success = await useBuff(key);
     if (success) {
       toast.success(`${label} usado`, { icon: '✅' });
     }
   };
 
-  // Find first uncompleted battle for floating indicator
   const nextBattle = battles.find(b => !b.completed);
   const firstUncompletedId = nextBattle?.id;
 
@@ -116,8 +134,6 @@ export default function RegionDetailPage() {
     setShowLoseLifeDialog(false);
     await loseLife(region.id);
     
-    const isUnilocker = globalState.gameMode === 'unilocker';
-    // Check if this life loss causes game over
     if (isUnilocker && region.remainingLives <= 1) {
       toast.error(`¡Has perdido el ${globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke'}!`, {
         description: 'Has agotado todas tus vidas. Ve a Ajustes para reiniciar.',
@@ -155,7 +171,6 @@ export default function RegionDetailPage() {
             <div className="flex-1">
               <h1 className="font-display text-2xl font-extrabold">{region.name}</h1>
               <p className="text-muted-foreground text-sm">{region.game}</p>
-              {/* Mini progress bar under title */}
               <div className="mt-2 flex items-center gap-2">
                 <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                   <motion.div
@@ -170,6 +185,48 @@ export default function RegionDetailPage() {
             </div>
           </div>
         </motion.div>
+
+        {/* Unilocker Wildcard Counter */}
+        {isUnilocker && buffs.wildcards > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="glass-card p-3 flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-accent/15 flex items-center justify-center">
+                <span className="text-xl">🃏</span>
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-sm">Comodines</h3>
+                <p className="text-muted-foreground text-[11px]">Revivir, captura extra o inicial</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-display text-2xl font-bold text-accent">{buffs.wildcards}</span>
+              <button
+                onClick={() => handleUseBuff('wildcards', 'Comodín')}
+                className="px-3 py-1.5 rounded-lg font-display font-bold text-xs gradient-gold text-primary-foreground active:scale-95 transition-all"
+              >
+                Usar
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Starter Queue Info */}
+        {starterQueue.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08 }}
+            className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 rounded-lg px-3 py-2"
+          >
+            <Sparkles size={12} className="text-accent/60" />
+            <span>Iniciales disponibles: <span className="font-bold text-foreground">{starterQueue.length}</span></span>
+          </motion.div>
+        )}
 
         {/* Lives Status */}
         <motion.div
@@ -198,9 +255,9 @@ export default function RegionDetailPage() {
                     current={region.remainingLives} 
                     max={region.startingLives} 
                     size="md"
-                    label={globalState.gameMode === 'unilocker' ? 'Vidas' : 'Región'}
+                    label={isUnilocker ? 'Vidas' : 'Región'}
                   />
-                  {globalState.gameMode !== 'unilocker' && (
+                  {!isUnilocker && (
                     <>
                       <div className="h-10 w-px bg-border/30" />
                       <LivesDisplay 
@@ -225,11 +282,10 @@ export default function RegionDetailPage() {
                 </Button>
               </div>
               
-              {/* Info about lives */}
               <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
                 <Shield size={14} className="flex-shrink-0 mt-0.5 text-primary/60" />
                 <span>
-                  {globalState.gameMode === 'unilocker'
+                  {isUnilocker
                     ? `Tienes ${region.remainingLives} vidas restantes. Si llegan a 0, pierdes el reto.`
                     : region.remainingLives > 0 
                       ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
@@ -241,8 +297,8 @@ export default function RegionDetailPage() {
           )}
         </motion.div>
 
-        {/* Tickets Quick Access - hidden in Randomlocke */}
-        {globalState.gameMode !== 'unilocker' && (
+        {/* Tickets Quick Access - hidden in Unilocker */}
+        {!isUnilocker && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -269,8 +325,8 @@ export default function RegionDetailPage() {
           </motion.div>
         )}
 
-        {/* Active Buffs - hidden in Randomlocke */}
-        {globalState.gameMode !== 'unilocker' && activeBuffs.length > 0 && (
+        {/* Active Buffs (non-wildcard for unilocker, all for megalocker) */}
+        {activeBuffs.filter(b => isUnilocker ? b.key !== 'wildcards' : true).length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -281,7 +337,7 @@ export default function RegionDetailPage() {
               Bonificaciones activas
             </h3>
             <div className="space-y-2">
-              {activeBuffs.map(buff => (
+              {activeBuffs.filter(b => isUnilocker ? b.key !== 'wildcards' : true).map(buff => (
                 <div key={buff.key} className="flex items-center justify-between bg-secondary/30 rounded-lg p-2.5">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">{buff.emoji}</span>
@@ -328,8 +384,14 @@ export default function RegionDetailPage() {
                     battle={battle} 
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
+                      if (result.livesRecovered > 0) {
+                        toast.success(`❤️ +${result.livesRecovered} vidas recuperadas`, {
+                          description: 'Recompensa por victoria en Unilocker',
+                          duration: 3000,
+                        });
+                      }
                       if (result.unilockerWildcard) {
-                        toast.success('🃏 ¡Comodín obtenido! Úsalo como revivir o captura extra', {
+                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o inicial', {
                           duration: 4000,
                           description: 'Recompensa por combate importante',
                         });
@@ -379,13 +441,23 @@ export default function RegionDetailPage() {
         )}
       </AnimatePresence>
 
+      {/* Starter Reveal Animation */}
+      <AnimatePresence>
+        {revealStarter && (
+          <StarterRevealAnimation
+            starter={revealStarter}
+            onClose={() => setRevealStarter(null)}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Lose Life Confirmation Dialog */}
       <AlertDialog open={showLoseLifeDialog} onOpenChange={setShowLoseLifeDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Perder una vida?</AlertDialogTitle>
             <AlertDialogDescription>
-              {globalState.gameMode === 'unilocker'
+              {isUnilocker
                 ? `Se descontará de tus vidas (${region.remainingLives} restantes).`
                 : region.remainingLives > 0 
                   ? `Se descontará de las vidas de ${region.name} (${region.remainingLives} restantes).`

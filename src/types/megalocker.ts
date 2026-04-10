@@ -95,7 +95,15 @@ export type PrizeEffectType =
   | 'extra_capture_routes'
   | 'wildcard_change'
   | 'wipeout'
-  | 'nuzlocke_miracle';
+  | 'nuzlocke_miracle'
+  | 'starter_pokemon';
+
+export type WildcardEffect = 'revive' | 'extra_capture' | 'starter';
+
+export interface WildcardResult {
+  effect: WildcardEffect;
+  starterId?: string;
+}
 
 // Active buffs that persist and are manually decremented
 export interface ActiveBuffs {
