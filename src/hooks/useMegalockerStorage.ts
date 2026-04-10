@@ -7,13 +7,11 @@ import {
   Tickets,
   TicketType,
   ActiveBuffs,
-  WildcardResult,
   INITIAL_GLOBAL_LIVES,
   INITIAL_BUFFS,
   UNILOCKER_REGION_LIVES,
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
-import { getStarterIdsForRegion, getStarterById } from '@/data/starters';
 
 interface MegalockerDB extends DBSchema {
   globalState: {
@@ -38,39 +36,41 @@ interface MegalockerDB extends DBSchema {
     key: string;
     value: ActiveBuffs;
   };
-  starterQueue: {
-    key: string;
-    value: string[];
-  };
 }
 
 const DB_NAME = 'megalocker-db';
-const DB_VERSION = 4;
+const DB_VERSION = 3;
 
 const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
 async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
   return openDB<MegalockerDB>(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion) {
+      // Global state store
       if (!db.objectStoreNames.contains('globalState')) {
         db.createObjectStore('globalState');
       }
+      
+      // Regions store
       if (!db.objectStoreNames.contains('regions')) {
         const regionStore = db.createObjectStore('regions', { keyPath: 'id' });
         regionStore.createIndex('by-order', 'orderIndex');
       }
+      
+      // Battles store
       if (!db.objectStoreNames.contains('battles')) {
         const battleStore = db.createObjectStore('battles', { keyPath: 'id' });
         battleStore.createIndex('by-region', 'regionId');
       }
+
+      // Tickets store (added in v2)
       if (!db.objectStoreNames.contains('tickets')) {
         db.createObjectStore('tickets');
       }
+
+      // Buffs store (added in v3)
       if (!db.objectStoreNames.contains('buffs')) {
         db.createObjectStore('buffs');
-      }
-      if (!db.objectStoreNames.contains('starterQueue')) {
-        db.createObjectStore('starterQueue');
       }
     },
   });
@@ -79,6 +79,7 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
 const GLOBAL_LIVES_CAP = 100;
 const GLOBAL_LIVES_RESET = 50;
 
+/** Buffs reset to zero on region completion, except lives-related ones stay */
 const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
   extraCaptures: 0,
   revives: 0,
@@ -86,14 +87,6 @@ const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
   extraCaptureRoutes: 0,
   wildcards: 0,
   wipeouts: 0,
-};
-
-// Unilocker life recovery per battle category
-const UNILOCKER_LIFE_RECOVERY: Partial<Record<string, number>> = {
-  gym: 3,
-  dominant: 2,
-  kahuna: 4,
-  elite: 1,
 };
 
 export function useMegalockerStorage() {
@@ -110,7 +103,6 @@ export function useMegalockerStorage() {
   const [battles, setBattles] = useState<Battle[]>([]);
   const [tickets, setTickets] = useState<Tickets>(INITIAL_TICKETS);
   const [buffs, setBuffs] = useState<ActiveBuffs>(INITIAL_BUFFS);
-  const [starterQueue, setStarterQueue] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize database
@@ -118,6 +110,7 @@ export function useMegalockerStorage() {
     initDB().then(async (database) => {
       setDb(database);
       
+      // Check if data exists, if not initialize
       const existingGlobalState = await database.get('globalState', 'main');
       
       if (!existingGlobalState) {
@@ -133,28 +126,27 @@ export function useMegalockerStorage() {
         for (const region of INITIAL_REGIONS) {
           await database.put('regions', region);
         }
+        
         for (const battle of INITIAL_BATTLES) {
           await database.put('battles', battle);
         }
       }
 
+      // Initialize tickets if not present
       const existingTickets = await database.get('tickets', 'main');
       if (!existingTickets) {
         await database.put('tickets', INITIAL_TICKETS, 'main');
       }
 
+      // Initialize buffs if not present
       const existingBuffs = await database.get('buffs', 'main');
       if (!existingBuffs) {
         await database.put('buffs', INITIAL_BUFFS, 'main');
       }
-
-      const existingStarterQueue = await database.get('starterQueue', 'main');
-      if (!existingStarterQueue) {
-        await database.put('starterQueue', [] as string[], 'main');
-      }
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
+      // Migrate old data missing gameMode / difficulty
       if (loadedGlobalState && loadedGlobalState.gameMode === undefined) {
         loadedGlobalState.gameMode = null;
         loadedGlobalState.selectedRegionId = null;
@@ -165,6 +157,7 @@ export function useMegalockerStorage() {
       if (loadedGlobalState && (loadedGlobalState as any).lockVariant === undefined) {
         loadedGlobalState.lockVariant = 'randomlocke';
       }
+      // Migrate old 'randomlocke' gameMode to 'unilocker'
       if (loadedGlobalState && (loadedGlobalState as any).gameMode === 'randomlocke') {
         (loadedGlobalState as any).gameMode = 'unilocker';
       }
@@ -172,14 +165,12 @@ export function useMegalockerStorage() {
       const loadedBattles = await database.getAll('battles');
       const loadedTickets = await database.get('tickets', 'main');
       const loadedBuffs = await database.get('buffs', 'main');
-      const loadedStarterQueue = await database.get('starterQueue', 'main');
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
       setBattles(loadedBattles);
       if (loadedTickets) setTickets(loadedTickets);
       if (loadedBuffs) setBuffs(loadedBuffs);
-      if (loadedStarterQueue) setStarterQueue(loadedStarterQueue);
       setIsLoading(false);
     });
   }, []);
@@ -212,6 +203,7 @@ export function useMegalockerStorage() {
     return wildcardsToAdd;
   }, [db, globalState, buffs]);
 
+  // Reset all non-life buffs when a region is completed
   const resetBuffsOnRegionComplete = useCallback(async () => {
     if (!db) return;
     const resetBuffs: ActiveBuffs = { ...buffs, ...RESET_BUFFS_ON_REGION_COMPLETE };
@@ -226,7 +218,7 @@ export function useMegalockerStorage() {
     const region = regions.find(r => r.id === regionId);
     if (!region) return;
 
-    const isUnilocker = globalState.gameMode === 'unilocker';
+    const isRandomlocke = globalState.gameMode === 'unilocker';
 
     if (region.remainingLives > 0) {
       const newLives = region.remainingLives - 1;
@@ -234,12 +226,14 @@ export function useMegalockerStorage() {
       await db.put('regions', updatedRegion);
       setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
 
-      if (isUnilocker && newLives <= 0) {
+      // In Randomlocke, game over when region lives reach 0
+      if (isRandomlocke && newLives <= 0) {
         const newGlobalState: GlobalState = { ...globalState, isMegalockerLost: true };
         await db.put('globalState', newGlobalState, 'main');
         setGlobalState(newGlobalState);
       }
-    } else if (!isUnilocker && globalState.totalLives > 0) {
+    } else if (!isRandomlocke && globalState.totalLives > 0) {
+      // Only use global lives in Megalocker mode
       const newTotalLives = globalState.totalLives - 1;
       const isMegalockerLost = newTotalLives <= 0;
       const newGlobalState: GlobalState = { ...globalState, totalLives: newTotalLives, isMegalockerLost };
@@ -248,69 +242,12 @@ export function useMegalockerStorage() {
     }
   }, [db, regions, globalState]);
 
-  // Refresh starter queue for a region
-  const refreshStarterQueue = useCallback(async (regionId: string) => {
-    if (!db) return;
-    const ids = getStarterIdsForRegion(regionId);
-    await db.put('starterQueue', ids, 'main');
-    setStarterQueue(ids);
-  }, [db]);
-
-  // Remove a starter from the queue
-  const removeStarterFromQueue = useCallback(async (starterId: string): Promise<void> => {
-    if (!db) return;
-    const newQueue = starterQueue.filter(id => id !== starterId);
-    await db.put('starterQueue', newQueue, 'main');
-    setStarterQueue(newQueue);
-  }, [db, starterQueue]);
-
-  // Pick a random starter from the queue, remove it, return it
-  const pickRandomStarter = useCallback(async (): Promise<string | null> => {
-    if (!db || starterQueue.length === 0) return null;
-    const randomIndex = Math.floor(Math.random() * starterQueue.length);
-    const starterId = starterQueue[randomIndex];
-    await removeStarterFromQueue(starterId);
-    return starterId;
-  }, [db, starterQueue, removeStarterFromQueue]);
-
-  // Use a wildcard: random effect (revive, extra capture, or starter)
-  const useWildcard = useCallback(async (): Promise<WildcardResult | null> => {
-    if (!db || buffs.wildcards <= 0) return null;
-
-    // Decrement wildcard
-    const newBuffs = { ...buffs, wildcards: buffs.wildcards - 1 };
-
-    // Determine available effects
-    const effects: Array<'revive' | 'extra_capture' | 'starter'> = ['revive', 'extra_capture'];
-    if (starterQueue.length > 0) effects.push('starter');
-
-    const chosenEffect = effects[Math.floor(Math.random() * effects.length)];
-
-    if (chosenEffect === 'revive') {
-      newBuffs.revives = newBuffs.revives + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'revive' };
-    } else if (chosenEffect === 'extra_capture') {
-      newBuffs.extraCaptures = newBuffs.extraCaptures + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'extra_capture' };
-    } else {
-      // starter
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      const starterId = await pickRandomStarter();
-      return { effect: 'starter', starterId: starterId || undefined };
-    }
-  }, [db, buffs, starterQueue, pickRandomStarter]);
-
-  // Toggle battle completion
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }> => {
-    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
+  // Toggle battle completion (+ award ticket). Returns awarded ticket type if any.
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean }> => {
+    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false };
 
     const battle = battles.find(b => b.id === battleId);
-    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
+    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
@@ -319,14 +256,13 @@ export function useMegalockerStorage() {
     setBattles(newBattles);
 
     if (!updatedBattle.completed) {
-      return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
+      return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false };
     }
 
-    // Award ticket on completion — only in megalocker mode
+    // Award ticket on completion (probability-based) — only in megalocker mode
     let ticketType: TicketType | null = null;
     let championReward = false;
     const isMegalocker = globalState.gameMode === 'megalocker';
-    const isUnilocker = globalState.gameMode === 'unilocker';
     const roll = Math.random() * 100;
 
     if (isMegalocker) {
@@ -338,41 +274,23 @@ export function useMegalockerStorage() {
         if (roll < 40) ticketType = 'god';
         else ticketType = 'premium';
       } else if (battle.category === 'champion') {
+        // Champion special reward: +5 global lives + 1 wildcard
         championReward = true;
         const wcFromLives = await applyGlobalLives(globalState.totalLives + 5);
-        const newBuffs2 = { ...buffs, wildcards: buffs.wildcards + 1 + wcFromLives };
-        await db.put('buffs', newBuffs2, 'main');
-        setBuffs(newBuffs2);
+        const newBuffs = { ...buffs, wildcards: buffs.wildcards + 1 + wcFromLives };
+        await db.put('buffs', newBuffs, 'main');
+        setBuffs(newBuffs);
       }
     }
 
-    // Unilocker: award 1 wildcard for important battles
+    // Unilocker: award 1 wildcard (revive or extra capture) for important battles
     let unilockerWildcard = false;
+    const isUnilocker = globalState.gameMode === 'unilocker';
     if (isUnilocker && ['gym', 'dominant', 'kahuna', 'elite', 'champion'].includes(battle.category)) {
       unilockerWildcard = true;
-      const newBuffs2 = { ...buffs, wildcards: buffs.wildcards + 1 };
-      await db.put('buffs', newBuffs2, 'main');
-      setBuffs(newBuffs2);
-    }
-
-    // Unilocker: life recovery per battle type (except champion)
-    let livesRecovered = 0;
-    if (isUnilocker && battle.category !== 'champion') {
-      const recovery = UNILOCKER_LIFE_RECOVERY[battle.category] || 0;
-      if (recovery > 0) {
-        const region = regions.find(r => r.id === battle.regionId);
-        if (region) {
-          const maxLives = region.startingLives;
-          const canAdd = Math.max(0, maxLives - region.remainingLives);
-          const actualRecovery = Math.min(recovery, canAdd);
-          if (actualRecovery > 0) {
-            const updatedRegion = { ...region, remainingLives: region.remainingLives + actualRecovery };
-            await db.put('regions', updatedRegion);
-            setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
-            livesRecovered = actualRecovery;
-          }
-        }
-      }
+      const newBuffs = { ...buffs, wildcards: buffs.wildcards + 1 };
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
     }
 
     if (ticketType) {
@@ -394,40 +312,35 @@ export function useMegalockerStorage() {
         setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
       }
       await resetBuffsOnRegionComplete();
-
-      // In Megalocker, refresh starter queue for next region
-      if (isMegalocker) {
-        const currentIdx = regions.findIndex(r => r.id === battle.regionId);
-        if (currentIdx >= 0 && currentIdx < regions.length - 1) {
-          const nextRegion = regions[currentIdx + 1];
-          await refreshStarterQueue(nextRegion.id);
-        }
-      }
     }
-    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered };
-  }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete, refreshStarterQueue]);
+    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard };
+  }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete]);
 
   // Use a ticket
   const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {
     if (!db) return false;
     if (tickets[ticketType] <= 0) return false;
+
     const newTickets = { ...tickets, [ticketType]: tickets[ticketType] - 1 };
     await db.put('tickets', newTickets, 'main');
     setTickets(newTickets);
     return true;
   }, [db, tickets]);
 
-  // Apply prize: recover lives
+  // Apply prize: recover lives (fill current region first, overflow to global)
   const recoverLives = useCallback(async (amount: number, regionId?: string): Promise<number> => {
     if (!db) return 0;
+
     let remaining = amount;
 
+    // Try to fill region lives first (up to startingLives, default 10)
     if (regionId) {
       const region = regions.find(r => r.id === regionId);
       if (region) {
         const maxLives = region.startingLives;
         const canAdd = Math.max(0, maxLives - region.remainingLives);
         const regionAdd = Math.min(remaining, canAdd);
+
         if (regionAdd > 0) {
           const updatedRegion = { ...region, remainingLives: region.remainingLives + regionAdd };
           await db.put('regions', updatedRegion);
@@ -437,6 +350,7 @@ export function useMegalockerStorage() {
       }
     }
 
+    // Overflow (or all if no region) goes to global
     if (remaining > 0) {
       return await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
     }
@@ -474,6 +388,7 @@ export function useMegalockerStorage() {
   // Reset all progress
   const resetAll = useCallback(async () => {
     if (!db) return;
+
     const newGlobalState: GlobalState = {
       totalLives: INITIAL_GLOBAL_LIVES,
       isMegalockerLost: false,
@@ -495,14 +410,13 @@ export function useMegalockerStorage() {
     }
     setBattles(INITIAL_BATTLES);
 
+    // Reset tickets
     await db.put('tickets', INITIAL_TICKETS, 'main');
     setTickets(INITIAL_TICKETS);
 
+    // Reset buffs
     await db.put('buffs', INITIAL_BUFFS, 'main');
     setBuffs(INITIAL_BUFFS);
-
-    await db.put('starterQueue', [] as string[], 'main');
-    setStarterQueue([]);
   }, [db]);
 
   // Set game mode
@@ -518,7 +432,7 @@ export function useMegalockerStorage() {
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
 
-    // For Unilocker, set the selected region to 25 lives
+    // For Randomlocke, set the selected region to 25 lives
     if (mode === 'unilocker' && regionId) {
       const region = regions.find(r => r.id === regionId);
       if (region) {
@@ -526,15 +440,8 @@ export function useMegalockerStorage() {
         await db.put('regions', updatedRegion);
         setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
       }
-      // Init starter queue based on selected region
-      await refreshStarterQueue(regionId);
     }
-
-    // For Megalocker, init starter queue for first region (kanto)
-    if (mode === 'megalocker') {
-      await refreshStarterQueue('kanto');
-    }
-  }, [db, globalState, regions, refreshStarterQueue]);
+  }, [db, globalState, regions]);
 
   return {
     globalState,
@@ -542,7 +449,6 @@ export function useMegalockerStorage() {
     battles,
     tickets,
     buffs,
-    starterQueue,
     isLoading,
     loseLife,
     toggleBattleComplete,
@@ -553,9 +459,6 @@ export function useMegalockerStorage() {
     recoverLives,
     addBuff,
     useBuff,
-    useWildcard,
-    pickRandomStarter,
-    removeStarterFromQueue,
     setGameMode,
   };
 }

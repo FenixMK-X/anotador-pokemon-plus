@@ -24,10 +24,6 @@ const GOD_PRIZES: PrizeResult[] = [
   { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
 ];
 
-const STARTER_PRIZE: PrizeResult = {
-  id: 'starter_pokemon', name: '🥚 Pokémon Inicial', description: 'Obtén un Pokémon inicial aleatorio', tier: 'normal', effectType: 'starter_pokemon', value: 1,
-};
-
 // The miracle prize — added to every tier with different probabilities
 const MIRACLE_PRIZE: PrizeResult = {
   id: 'nuzlocke_miracle', name: '🌈 Milagro del Nuzlocke', description: 'Todos los Pokémon muertos durante toda la run vuelven a la vida', tier: 'god', effectType: 'nuzlocke_miracle', value: 1,
@@ -38,13 +34,6 @@ const MIRACLE_CHANCE: Record<TicketType, number> = {
   normal: 0.01,
   premium: 1,
   god: 5,
-};
-
-// Starter chance per tier (percentage)
-export const STARTER_CHANCE: Record<TicketType, number> = {
-  normal: 10,
-  premium: 30,
-  god: 45,
 };
 
 export const LEAGUE_REVIVES_CAP = 6;
@@ -71,20 +60,12 @@ export function getPrizesForTicket(ticketType: TicketType, currentLeagueRevives 
   return prizes;
 }
 
-/** Weighted spin: checks miracle → starter → normal pool */
-export function spinRoulette(ticketType: TicketType, currentLeagueRevives = 0, startersAvailable = false): PrizeResult {
+/** Weighted spin: first checks miracle chance, then picks equally from the tier pool */
+export function spinRoulette(ticketType: TicketType, currentLeagueRevives = 0): PrizeResult {
   // Check miracle first
   const miracleRoll = Math.random() * 100;
   if (miracleRoll < MIRACLE_CHANCE[ticketType]) {
     return { ...MIRACLE_PRIZE, tier: ticketType };
-  }
-
-  // Check starter chance
-  if (startersAvailable) {
-    const starterRoll = Math.random() * 100;
-    if (starterRoll < STARTER_CHANCE[ticketType]) {
-      return { ...STARTER_PRIZE, tier: ticketType };
-    }
   }
 
   const prizes = getPrizesForTicket(ticketType, currentLeagueRevives);

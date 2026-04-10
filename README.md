@@ -1,137 +1,73 @@
-// Megalocker Challenge Types
+# Welcome to your Lovable project
 
-export type GameMode = 'megalocker' | 'unilocker' | null;
-export type Difficulty = 'normal' | 'marco';
-export type LockVariant = 'nuzlocke' | 'randomlocke';
+## Project info
 
-export interface GlobalState {
-  totalLives: number;
-  isMegalockerLost: boolean;
-  gameMode: GameMode;
-  selectedRegionId: string | null;
-  difficulty: Difficulty;
-  lockVariant: LockVariant;
-}
+**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
 
-export interface Region {
-  id: string;
-  name: string;
-  game: string;
-  startingLives: number;
-  remainingLives: number;
-  orderIndex: number;
-  icon: string;
-}
+## How can I edit this code?
 
-export type BattleCategory = 'gym' | 'dominant' | 'kahuna' | 'elite' | 'champion';
+There are several ways of editing your application.
 
-export interface Battle {
-  id: string;
-  name: string;
-  category: BattleCategory;
-  maxLevel: number;
-  completed: boolean;
-  regionId: string;
-}
+**Use Lovable**
 
-export interface Nature {
-  id: string;
-  name: string;
-  nameEs: string;
-  statUp: string | null;
-  statDown: string | null;
-}
+Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
 
-export interface MegalockerData {
-  globalState: GlobalState;
-  regions: Region[];
-  battles: Battle[];
-}
+Changes made via Lovable will be committed automatically to this repo.
 
-export const INITIAL_GLOBAL_LIVES = 50;
-export const INITIAL_REGION_LIVES = 10;
-export const UNILOCKER_REGION_LIVES = 25;
+**Use your preferred IDE**
 
-export const BATTLE_CATEGORY_LABELS: Record<BattleCategory, string> = {
-  gym: 'Líderes de Gimnasio',
-  dominant: 'Pokémon Dominantes',
-  kahuna: 'Kahunas',
-  elite: 'Alto Mando',
-  champion: 'Campeón',
-};
+If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
 
-export const BATTLE_CATEGORY_COLORS: Record<BattleCategory, string> = {
-  gym: 'bg-primary/20 text-primary border-primary/30',
-  dominant: 'bg-warning/20 text-warning border-warning/30',
-  kahuna: 'bg-accent/20 text-accent border-accent/30',
-  elite: 'bg-success/20 text-success border-success/30',
-  champion: 'bg-primary text-primary-foreground border-primary',
-};
+The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 
-// ── Ticket & Prize System ──
+Follow these steps:
 
-export type TicketType = 'normal' | 'premium' | 'god';
+```sh
+# Step 1: Clone the repository using the project's Git URL.
+git clone <YOUR_GIT_URL>
 
-export interface Tickets {
-  normal: number;
-  premium: number;
-  god: number;
-}
+# Step 2: Navigate to the project directory.
+cd <YOUR_PROJECT_NAME>
 
-export interface PrizeResult {
-  id: string;
-  name: string;
-  description: string;
-  tier: TicketType;
-  effectType: PrizeEffectType;
-  value: number;
-}
+# Step 3: Install the necessary dependencies.
+npm i
 
-export type PrizeEffectType =
-  | 'recover_lives'
-  | 'extra_capture'
-  | 'revive_pokemon'
-  | 'revive_pokemon_league'
-  | 'extra_capture_routes'
-  | 'wildcard_change'
-  | 'wipeout'
-  | 'nuzlocke_miracle'
-  | 'starter_pokemon';
+# Step 4: Start the development server with auto-reloading and an instant preview.
+npm run dev
+```
 
-export type WildcardEffect = 'revive' | 'extra_capture' | 'starter';
+**Edit a file directly in GitHub**
 
-export interface WildcardResult {
-  effect: WildcardEffect;
-  starterId?: string;
-}
+- Navigate to the desired file(s).
+- Click the "Edit" button (pencil icon) at the top right of the file view.
+- Make your changes and commit the changes.
 
-// Active buffs that persist and are manually decremented
-export interface ActiveBuffs {
-  extraCaptures: number;
-  revives: number;
-  leagueRevives: number;
-  extraCaptureRoutes: number;
-  wildcards: number;
-  wipeouts: number;
-}
+**Use GitHub Codespaces**
 
-export const INITIAL_BUFFS: ActiveBuffs = {
-  extraCaptures: 0,
-  revives: 0,
-  leagueRevives: 0,
-  extraCaptureRoutes: 0,
-  wildcards: 0,
-  wipeouts: 0,
-};
+- Navigate to the main page of your repository.
+- Click on the "Code" button (green button) near the top right.
+- Select the "Codespaces" tab.
+- Click on "New codespace" to launch a new Codespace environment.
+- Edit files directly within the Codespace and commit and push your changes once you're done.
 
-export const TICKET_LABELS: Record<TicketType, string> = {
-  normal: 'Ticket Normal',
-  premium: 'Ticket Premium',
-  god: 'Ticket God',
-};
+## What technologies are used for this project?
 
-export const TICKET_COLORS: Record<TicketType, string> = {
-  normal: 'bg-muted text-foreground border-border',
-  premium: 'bg-primary/20 text-primary border-primary/30',
-  god: 'bg-accent/20 text-accent border-accent/30',
-};
+This project is built with:
+
+- Vite
+- TypeScript
+- React
+- shadcn-ui
+- Tailwind CSS
+
+## How can I deploy this project?
+
+Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+
+## Can I connect a custom domain to my Lovable project?
+
+Yes, you can!
+
+To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+
+Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
-import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult } from '@/types/megalocker';
+import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant } from '@/types/megalocker';
 
 interface MegalockerContextType {
   globalState: GlobalState;
@@ -8,10 +8,9 @@ interface MegalockerContextType {
   battles: Battle[];
   tickets: Tickets;
   buffs: ActiveBuffs;
-  starterQueue: string[];
   isLoading: boolean;
   loseLife: (regionId: string) => Promise<void>;
-  toggleBattleComplete: (battleId: string) => Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }>;
+  toggleBattleComplete: (battleId: string) => Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean }>;
   getBattlesForRegion: (regionId: string) => Battle[];
   getRegion: (regionId: string) => Region | undefined;
   resetAll: () => Promise<void>;
@@ -19,9 +18,6 @@ interface MegalockerContextType {
   recoverLives: (amount: number, regionId?: string) => Promise<number>;
   addBuff: (buffKey: keyof ActiveBuffs, amount: number) => Promise<void>;
   useBuff: (buffKey: keyof ActiveBuffs) => Promise<boolean>;
-  useWildcard: () => Promise<WildcardResult | null>;
-  pickRandomStarter: () => Promise<string | null>;
-  removeStarterFromQueue: (starterId: string) => Promise<void>;
   setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant) => Promise<void>;
 }
 

@@ -1,52 +1,19 @@
-import { motion } from 'framer-motion';
-import { Map } from 'lucide-react';
-import { useMegalocker } from '@/contexts/MegalockerContext';
-import { Layout } from '@/components/Layout';
-import { RegionCard } from '@/components/RegionCard';
-import { LoadingScreen } from '@/components/LoadingScreen';
+import type { CapacitorConfig } from '@capacitor/cli';
 
-export default function RegionsPage() {
-  const { regions, battles, isLoading } = useMegalocker();
-
-  if (isLoading) {
-    return <LoadingScreen />;
+const config: CapacitorConfig = {
+  appId: 'app.lovable.30ff756db4c548e99f1cc809b44c3f84',
+  appName: 'Megalocker Tracker',
+  webDir: 'dist',
+  server: {
+    // Hot-reload desde el sandbox de Lovable (para desarrollo)
+    // Comenta estas líneas para producción/APK final
+    url: 'https://30ff756d-b4c5-48e9-9f1c-c809b44c3f84.lovableproject.com?forceHideBadge=true',
+    cleartext: true
+  },
+  android: {
+    backgroundColor: '#0F172A',
+    allowMixedContent: true
   }
+};
 
-  return (
-    <Layout>
-      <div className="p-4 space-y-6">
-        {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="pt-4"
-        >
-          <div className="flex items-center gap-3 mb-2">
-            <Map className="text-primary" size={28} />
-            <h1 className="font-display text-2xl font-bold">Regiones</h1>
-          </div>
-          <p className="text-muted-foreground text-sm">
-            Selecciona una región para ver sus combates
-          </p>
-        </motion.div>
-
-        {/* Regions List */}
-        <div className="space-y-3">
-          {regions.map((region, index) => (
-            <motion.div
-              key={region.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-            >
-              <RegionCard 
-                region={region} 
-                battles={battles.filter(b => b.regionId === region.id)} 
-              />
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </Layout>
-  );
-}
+export default config;
