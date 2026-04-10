@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TicketType, PrizeResult } from '@/types/megalocker';
 import { getPrizesForTicket, spinRoulette } from '@/data/prizes';
-import { Heart, Crosshair, RotateCcw, Shuffle, Sparkles, Swords } from 'lucide-react';
+import { Heart, Crosshair, RotateCcw, Shuffle, Sparkles, Swords, Egg } from 'lucide-react';
 
 const EFFECT_ICONS: Record<string, React.ReactNode> = {
   recover_lives: <Heart size={28} className="text-success fill-current" />,
@@ -11,16 +11,18 @@ const EFFECT_ICONS: Record<string, React.ReactNode> = {
   revive_pokemon_league: <Swords size={28} className="text-accent" />,
   extra_capture_routes: <Crosshair size={28} className="text-primary" />,
   wildcard_change: <Shuffle size={28} className="text-warning" />,
+  starter_pokemon: <Egg size={28} className="text-accent" />,
 };
 
 interface RouletteWheelProps {
   ticketType: TicketType;
   currentLeagueRevives?: number;
+  startersAvailable?: boolean;
   onResult: (prize: PrizeResult) => void;
   onClose: () => void;
 }
 
-export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, onClose }: RouletteWheelProps) {
+export function RouletteWheel({ ticketType, currentLeagueRevives = 0, startersAvailable = false, onResult, onClose }: RouletteWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
@@ -32,23 +34,20 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
     setIsSpinning(true);
     setResult(null);
 
-    // Generate a long sequence of random prizes for the scroll animation
     const sequence: PrizeResult[] = [];
     for (let i = 0; i < 20; i++) {
       sequence.push(prizes[Math.floor(Math.random() * prizes.length)]);
     }
-    // The final prize (uses weighted spin with miracle chance)
-    const finalPrize = spinRoulette(ticketType, currentLeagueRevives);
+    const finalPrize = spinRoulette(ticketType, currentLeagueRevives, startersAvailable);
     sequence.push(finalPrize);
     setDisplayedPrizes(sequence);
 
-    // After animation ends, show result
     setTimeout(() => {
       setIsSpinning(false);
       setResult(finalPrize);
       onResult(finalPrize);
     }, 3000);
-  }, [isSpinning, prizes, onResult]);
+  }, [isSpinning, prizes, onResult, startersAvailable]);
 
   const tierColors = {
     normal: 'from-muted to-secondary',
@@ -83,7 +82,6 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
 
         {/* Roulette Display */}
         <div className={`relative overflow-hidden rounded-xl bg-gradient-to-b ${tierColors[ticketType]} h-24 mb-6 border border-border/50`}>
-          {/* Center indicator */}
           <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-20 border-y-2 border-primary/50 z-10 pointer-events-none" />
           
           {isSpinning && displayedPrizes.length > 0 ? (
@@ -95,7 +93,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
             >
               {displayedPrizes.map((prize, i) => (
                 <div key={i} className="h-24 flex items-center justify-center gap-3 px-4 min-w-0">
-                  {EFFECT_ICONS[prize.effectType]}
+                  {EFFECT_ICONS[prize.effectType] || <Sparkles size={28} />}
                   <span className="font-display font-bold text-sm truncate">{prize.name}</span>
                 </div>
               ))}
@@ -106,7 +104,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
               animate={{ scale: 1, opacity: 1 }}
               className="h-24 flex items-center justify-center gap-3 px-4"
             >
-              {EFFECT_ICONS[result.effectType]}
+              {EFFECT_ICONS[result.effectType] || <Sparkles size={28} />}
               <div className="text-center">
                 <span className="font-display font-bold text-lg block">{result.name}</span>
                 <span className="text-muted-foreground text-xs">{result.description}</span>
