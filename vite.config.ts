@@ -1,19 +1,120 @@
-import type { CapacitorConfig } from '@capacitor/cli';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react-swc";
+import path from "path";
+import { componentTagger } from "lovable-tagger";
+import { VitePWA } from "vite-plugin-pwa";
 
-const config: CapacitorConfig = {
-  appId: 'app.lovable.30ff756db4c548e99f1cc809b44c3f84',
-  appName: 'Megalocker Tracker',
-  webDir: 'dist',
+// https://vitejs.dev/config/
+export default defineConfig(({ mode }) => ({
   server: {
-    // Hot-reload desde el sandbox de Lovable (para desarrollo)
-    // Comenta estas líneas para producción/APK final
-    url: 'https://30ff756d-b4c5-48e9-9f1c-c809b44c3f84.lovableproject.com?forceHideBadge=true',
-    cleartext: true
+    host: "::",
+    port: 8080,
+    hmr: {
+      overlay: false,
+    },
   },
-  android: {
-    backgroundColor: '#0F172A',
-    allowMixedContent: true
-  }
-};
-
-export default config;
+  plugins: [
+    react(),
+    mode === "development" && componentTagger(),
+    VitePWA({
+      registerType: "autoUpdate",
+      includeAssets: ["favicon.ico", "robots.txt"],
+      manifest: {
+        name: "Megalocker Tracker",
+        short_name: "Megalocker",
+        description: "Tracker offline para el reto Pokémon Megalocker",
+        theme_color: "#DC2626",
+        background_color: "#0F172A",
+        display: "fullscreen",
+        orientation: "portrait",
+        lang: "es",
+        id: "com.megalocker.tracker",
+        scope: "/",
+        start_url: "/",
+        categories: ["games", "utilities"],
+        icons: [
+          {
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-512x512-maskable.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,woff,ttf,json}"],
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-webfonts",
+              expiration: {
+                maxEntries: 20,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: ({ request }) => request.destination === "document",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "html-cache",
+              networkTimeoutSeconds: 3,
+            },
+          },
+          {
+            urlPattern: ({ request }) =>
+              request.destination === "script" || request.destination === "style",
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "static-resources",
+            },
+          },
+          {
+            urlPattern: ({ request }) => request.destination === "image",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "image-cache",
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+        ],
+      },
+    }),
+  ].filter(Boolean),
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
+}));
