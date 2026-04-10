@@ -1,0 +1,44 @@
+import { Routes, Route } from "react-router-dom";
+import { useMegalocker } from "@/contexts/MegalockerContext";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import ModeSelectionPage from "@/pages/ModeSelectionPage";
+import Dashboard from "@/pages/Dashboard";
+import RegionsPage from "@/pages/RegionsPage";
+import RegionDetailPage from "@/pages/RegionDetailPage";
+import NaturesPage from "@/pages/NaturesPage";
+import AbilitiesPage from "@/pages/AbilitiesPage";
+import SettingsPage from "@/pages/SettingsPage";
+import InstallPage from "@/pages/InstallPage";
+import TicketsPage from "@/pages/TicketsPage";
+import NotFound from "@/pages/NotFound";
+import PokedexPage from "@/pages/PokedexPage";
+
+export function GameModeRouter() {
+  const { globalState, isLoading } = useMegalocker();
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  // No mode selected yet → show selection screen
+  if (!globalState.gameMode) {
+    return <ModeSelectionPage />;
+  }
+
+  const isUnilocker = globalState.gameMode === 'unilocker';
+
+  return (
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
+      <Route path="/region/:regionId" element={<RegionDetailPage />} />
+      <Route path="/natures" element={<NaturesPage />} />
+      <Route path="/abilities" element={<AbilitiesPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/pokedex" element={<PokedexPage />} />
+      {!isUnilocker && <Route path="/tickets" element={<TicketsPage />} />}
+      <Route path="/install" element={<InstallPage />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
