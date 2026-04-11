@@ -84,16 +84,14 @@ const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
   revives: 0,
   leagueRevives: 0,
   extraCaptureRoutes: 0,
-  wildcards: 0,
   wipeouts: 0,
 };
 
 // Unilocker life recovery per battle category
 const UNILOCKER_LIFE_RECOVERY: Partial<Record<string, number>> = {
-  gym: 3,
-  dominant: 2,
-  kahuna: 4,
-  elite: 1,
+  gym: 2,
+  dominant: 1,
+  kahuna: 2,
 };
 
 export function useMegalockerStorage() {
@@ -214,7 +212,11 @@ export function useMegalockerStorage() {
 
   const resetBuffsOnRegionComplete = useCallback(async () => {
     if (!db) return;
-    const resetBuffs: ActiveBuffs = { ...buffs, ...RESET_BUFFS_ON_REGION_COMPLETE };
+    const latestBuffs = await db.get('buffs', 'main');
+    const resetBuffs: ActiveBuffs = {
+      ...(latestBuffs ?? buffs),
+      ...RESET_BUFFS_ON_REGION_COMPLETE,
+    };
     await db.put('buffs', resetBuffs, 'main');
     setBuffs(resetBuffs);
   }, [db, buffs]);
@@ -322,12 +324,17 @@ export function useMegalockerStorage() {
       return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
     }
 
+    // Use a local copy of buffs to accumulate changes without stale closure issues
+    let currentBuffs = { ...buffs };
+    let buffsChanged = false;
+
     // Award ticket on completion — only in megalocker mode
     let ticketType: TicketType | null = null;
     let championReward = false;
     const isMegalocker = globalState.gameMode === 'megalocker';
     const isUnilocker = globalState.gameMode === 'unilocker';
     const roll = Math.random() * 100;
+    let currentTotalLives = globalState.totalLives;
 
     if (isMegalocker) {
       if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
@@ -339,10 +346,12 @@ export function useMegalockerStorage() {
         else ticketType = 'premium';
       } else if (battle.category === 'champion') {
         championReward = true;
-        const wcFromLives = await applyGlobalLives(globalState.totalLives + 5);
-        const newBuffs2 = { ...buffs, wildcards: buffs.wildcards + 1 + wcFromLives };
-        await db.put('buffs', newBuffs2, 'main');
-        setBuffs(newBuffs2);
+        const wcFromLives = await applyGlobalLives(currentTotalLives + 5);
+        // Read updated totalLives from DB
+        const updatedGS = await db.get('globalState', 'main');
+        if (updatedGS) currentTotalLives = updatedGS.totalLives;
+        currentBuffs.wildcards += 1 + wcFromLives;
+        buffsChanged = true;
       }
     }
 
@@ -350,9 +359,8 @@ export function useMegalockerStorage() {
     let unilockerWildcard = false;
     if (isUnilocker && ['gym', 'dominant', 'kahuna', 'elite', 'champion'].includes(battle.category)) {
       unilockerWildcard = true;
-      const newBuffs2 = { ...buffs, wildcards: buffs.wildcards + 1 };
-      await db.put('buffs', newBuffs2, 'main');
-      setBuffs(newBuffs2);
+      currentBuffs.wildcards += 1;
+      buffsChanged = true;
     }
 
     // Unilocker: life recovery per battle type (except champion)
@@ -388,12 +396,15 @@ export function useMegalockerStorage() {
     if (allCompleted) {
       const region = regions.find(r => r.id === battle.regionId);
       if (region && region.remainingLives > 0) {
-        wc = await applyGlobalLives(globalState.totalLives + region.remainingLives);
+        wc = await applyGlobalLives(currentTotalLives + region.remainingLives);
+        currentBuffs.wildcards += wc;
         const updatedRegion = { ...region, remainingLives: 0 };
         await db.put('regions', updatedRegion);
         setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
       }
-      await resetBuffsOnRegionComplete();
+      // Reset consumable buffs but preserve wildcards
+      currentBuffs = { ...currentBuffs, ...RESET_BUFFS_ON_REGION_COMPLETE };
+      buffsChanged = true;
 
       // In Megalocker, refresh starter queue for next region
       if (isMegalocker) {
@@ -404,6 +415,13 @@ export function useMegalockerStorage() {
         }
       }
     }
+
+    // Write buffs once at the end
+    if (buffsChanged) {
+      await db.put('buffs', currentBuffs, 'main');
+      setBuffs(currentBuffs);
+    }
+
     return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered };
   }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete, refreshStarterQueue]);
 
