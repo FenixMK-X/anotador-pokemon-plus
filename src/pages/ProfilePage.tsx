@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { User, Trophy, LogIn, LogOut, Cloud, CloudOff, Edit3, Save, X } from 'lucide-react';
+import { User, Trophy, LogIn, LogOut, Cloud, CloudOff, Edit3, Save, X, Users, Copy, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrophies } from '@/hooks/useTrophies';
+import { useFriends } from '@/hooks/useFriends';
 import { ALL_TROPHIES, Trophy as TrophyDef } from '@/data/trophies';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -20,6 +21,7 @@ const LOCAL_NAME_KEY = 'megalocker-local-name';
 export default function ProfilePage() {
   const { user, profile, signOut, updateProfile, loading } = useAuth();
   const { unlocked } = useTrophies();
+  const { accepted, incomingPending } = useFriends();
 
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState(profile?.display_name ?? localStorage.getItem(LOCAL_NAME_KEY) ?? 'Entrenador');
@@ -141,9 +143,22 @@ export default function ProfilePage() {
           {/* Auth actions */}
           <div className="pt-3 border-t border-border/40">
             {user ? (
-              <Button variant="outline" size="sm" onClick={handleSignOut} className="w-full">
-                <LogOut size={14} className="mr-2" /> Cerrar sesión
-              </Button>
+              <div className="space-y-2">
+                {profile?.friend_code && (
+                  <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30 border border-border/40">
+                    <div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Código de amigo</div>
+                      <div className="font-mono font-bold text-primary tracking-widest">{profile.friend_code}</div>
+                    </div>
+                    <Button size="icon" variant="ghost" onClick={() => { navigator.clipboard.writeText(profile.friend_code!); toast.success('Copiado'); }}>
+                      <Copy size={14} />
+                    </Button>
+                  </div>
+                )}
+                <Button variant="outline" size="sm" onClick={handleSignOut} className="w-full">
+                  <LogOut size={14} className="mr-2" /> Cerrar sesión
+                </Button>
+              </div>
             ) : (
               <Link to="/auth">
                 <Button variant="default" size="sm" className="w-full">
@@ -153,6 +168,53 @@ export default function ProfilePage() {
             )}
           </div>
         </motion.div>
+
+        {/* Friends section */}
+        {user && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="glass-card p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-semibold text-lg flex items-center gap-2">
+                <Users size={18} className="text-success" />
+                Amigos
+                <Badge variant="secondary">{accepted.length}</Badge>
+                {incomingPending.length > 0 && (
+                  <Badge variant="destructive" className="ml-1">{incomingPending.length} nueva{incomingPending.length > 1 ? 's' : ''}</Badge>
+                )}
+              </h2>
+              <Link to="/friends">
+                <Button size="sm" variant="ghost" className="gap-1">
+                  Gestionar <ChevronRight size={14} />
+                </Button>
+              </Link>
+            </div>
+
+            {accepted.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Aún no tienes amigos. <Link to="/friends" className="text-primary underline">Añadir uno</Link>
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {accepted.map(f => (
+                  <div key={f.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/30 border border-border/40">
+                    <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center font-bold flex-shrink-0">
+                      {(f.profile.display_name ?? '?').charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-sm truncate">{f.profile.display_name ?? 'Sin nombre'}</div>
+                      {f.profile.bio && <div className="text-[11px] text-muted-foreground truncate">{f.profile.bio}</div>}
+                    </div>
+                    <Badge variant="outline" className="text-[9px] font-mono">{f.profile.friend_code}</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* Trophies summary */}
         <motion.div

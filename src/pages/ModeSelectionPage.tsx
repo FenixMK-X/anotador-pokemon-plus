@@ -1,17 +1,28 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
+import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock, User, Users } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/hooks/useAuth';
+import { useFriends } from '@/hooks/useFriends';
+import { supabase } from '@/integrations/supabase/client';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+
+type PlayMode = 'solo' | 'dual';
 
 export default function ModeSelectionPage() {
   const { setGameMode } = useMegalocker();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [selectedMode, setSelectedMode] = useState<GameMode>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
   const [selectedVariant, setSelectedVariant] = useState<LockVariant>('randomlocke');
+  const [selectedPlayMode, setSelectedPlayMode] = useState<PlayMode>('solo');
+  const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'region'>('mode');
+  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region'>('mode');
 
   const handleModeSelect = (mode: GameMode) => {
     setSelectedMode(mode);
@@ -27,13 +38,32 @@ export default function ModeSelectionPage() {
   };
 
   const handleVariantConfirm = () => {
+    setStep('playmode');
+  };
+
+  const handlePlayModeConfirm = () => {
     setStep('region');
   };
 
-  const handleConfirmRegion = () => {
-    if (selectedRegion) {
-      setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+  const handleConfirmRegion = async () => {
+    if (!selectedRegion) return;
+    // If dual, create dual_session
+    if (selectedPlayMode === 'dual' && selectedFriendId && user) {
+      const { error } = await supabase.from('dual_sessions').insert({
+        host_id: user.id,
+        partner_id: selectedFriendId,
+        region_id: selectedRegion,
+        difficulty: selectedDifficulty,
+        variant: selectedVariant,
+        status: 'active',
+      });
+      if (error) {
+        toast.error('No se pudo crear la sesión dual', { description: error.message });
+        return;
+      }
+      toast.success('Sesión dual creada — tu compañero la verá en su perfil');
     }
+    setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
   };
 
   return (
@@ -44,23 +74,35 @@ export default function ModeSelectionPage() {
       </div>
 
       <AnimatePresence mode="wait">
-        {step === 'mode' && <ModeStep key="mode" onSelect={handleModeSelect} />}
+        {step === 'mode' && <ModeStep key="mode" onSelect={handleModeSelect} onBack={() => navigate('/home')} />}
         {step === 'difficulty' && (
           <DifficultyStep key="difficulty" selected={selectedDifficulty} onSelect={setSelectedDifficulty} onConfirm={handleDifficultyConfirm} onBack={() => { setStep('mode'); setSelectedMode(null); }} />
         )}
         {step === 'variant' && (
           <VariantStep key="variant" selected={selectedVariant} onSelect={setSelectedVariant} onConfirm={handleVariantConfirm} onBack={() => setStep('difficulty')} />
         )}
+        {step === 'playmode' && (
+          <PlayModeStep
+            key="playmode"
+            selected={selectedPlayMode}
+            onSelect={setSelectedPlayMode}
+            selectedFriendId={selectedFriendId}
+            onSelectFriend={setSelectedFriendId}
+            onConfirm={handlePlayModeConfirm}
+            onBack={() => setStep('variant')}
+          />
+        )}
         {step === 'region' && (
-          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('variant')} />
+          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('playmode')} />
         )}
       </AnimatePresence>
     </div>
   );
 }
 
+
 /* ── Mode Step ── */
-function ModeStep({ onSelect }: { onSelect: (mode: GameMode) => void }) {
+function ModeStep({ onSelect, onBack }: { onSelect: (mode: GameMode) => void; onBack: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10">
       <div className="text-center space-y-2">
@@ -110,11 +152,102 @@ function ModeStep({ onSelect }: { onSelect: (mode: GameMode) => void }) {
           </div>
         </motion.button>
       </div>
+
+      <motion.button whileTap={{ scale: 0.95 }} onClick={onBack} className="w-full py-3 rounded-xl border border-border/40 text-muted-foreground font-medium text-sm transition-colors hover:border-border/60">Volver al inicio</motion.button>
     </motion.div>
   );
 }
 
-/* ── Difficulty Step ── */
+/* ── PlayMode Step (Solo / Dual) ── */
+function PlayModeStep({ selected, onSelect, selectedFriendId, onSelectFriend, onConfirm, onBack }: {
+  selected: PlayMode;
+  onSelect: (m: PlayMode) => void;
+  selectedFriendId: string | null;
+  onSelectFriend: (id: string | null) => void;
+  onConfirm: () => void;
+  onBack: () => void;
+}) {
+  const { user } = useAuth();
+  const { accepted, loading } = useFriends();
+  const navigate = useNavigate();
+
+  const canConfirm = selected === 'solo' || (selected === 'dual' && !!selectedFriendId);
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-5 relative z-10">
+      <div className="text-center space-y-1">
+        <h2 className="font-display text-2xl font-bold">Modo de Juego</h2>
+        <p className="text-muted-foreground text-sm">¿Quieres jugar solo o en pareja con un amigo?</p>
+      </div>
+
+      <div className="space-y-3">
+        {/* Solo */}
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => { onSelect('solo'); onSelectFriend(null); }} className={`w-full text-left rounded-2xl border p-4 transition-all ${selected === 'solo' ? 'border-primary bg-primary/10' : 'border-border/30'}`} style={selected !== 'solo' ? { background: 'linear-gradient(135deg, hsl(222 47% 14% / 0.6) 0%, hsl(222 47% 11% / 0.6) 100%)' } : undefined}>
+          <div className="flex items-center gap-3">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${selected === 'solo' ? 'bg-primary/20 border-primary/40' : 'bg-muted/20 border-border/30'}`}>
+              <User size={20} className={selected === 'solo' ? 'text-primary' : 'text-muted-foreground'} />
+            </div>
+            <div className="flex-1">
+              <h3 className={`font-display font-bold ${selected === 'solo' ? 'text-primary' : 'text-foreground'}`}>Solo</h3>
+              <p className="text-muted-foreground text-xs">Tu reto, tus reglas, tu progreso.</p>
+            </div>
+            {selected === 'solo' && <Shield size={14} className="text-primary" />}
+          </div>
+        </motion.button>
+
+        {/* Dual */}
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('dual')} disabled={!user} className={`w-full text-left rounded-2xl border p-4 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${selected === 'dual' ? 'border-success bg-success/10' : 'border-border/30'}`} style={selected !== 'dual' ? { background: 'linear-gradient(135deg, hsl(222 47% 14% / 0.6) 0%, hsl(222 47% 11% / 0.6) 100%)' } : undefined}>
+          <div className="flex items-center gap-3">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${selected === 'dual' ? 'bg-success/20 border-success/40' : 'bg-muted/20 border-border/30'}`}>
+              <Users size={20} className={selected === 'dual' ? 'text-success' : 'text-muted-foreground'} />
+            </div>
+            <div className="flex-1">
+              <h3 className={`font-display font-bold ${selected === 'dual' ? 'text-success' : 'text-foreground'}`}>Dual</h3>
+              <p className="text-muted-foreground text-xs">Misma región con un amigo. Vidas independientes, progreso compartido.</p>
+              {!user && <p className="text-[10px] text-warning mt-1">Inicia sesión para usar este modo</p>}
+            </div>
+            {selected === 'dual' && <Shield size={14} className="text-success" />}
+          </div>
+        </motion.button>
+      </div>
+
+      {/* Friend picker */}
+      {selected === 'dual' && user && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2 overflow-hidden">
+          <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Elige tu compañero</p>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Cargando amigos...</p>
+          ) : accepted.length === 0 ? (
+            <div className="rounded-xl border border-border/40 p-4 text-center space-y-2">
+              <p className="text-sm text-muted-foreground">No tienes amigos aún</p>
+              <button onClick={() => navigate('/friends')} className="text-primary text-sm font-semibold underline">Ir a Amigos</button>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+              {accepted.map(f => (
+                <button key={f.id} onClick={() => onSelectFriend(f.profile.id)} className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${selectedFriendId === f.profile.id ? 'border-success bg-success/10' : 'border-border/30 hover:border-border/60'}`}>
+                  <div className="w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center font-bold text-sm">
+                    {(f.profile.display_name ?? '?').charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 text-left">
+                    <div className="font-semibold text-sm">{f.profile.display_name ?? 'Sin nombre'}</div>
+                    <div className="text-[10px] text-muted-foreground font-mono">{f.profile.friend_code}</div>
+                  </div>
+                  {selectedFriendId === f.profile.id && <Shield size={14} className="text-success" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      <div className="flex gap-3">
+        <motion.button whileTap={{ scale: 0.95 }} onClick={onBack} className="flex-1 py-3 rounded-xl border border-border/40 text-muted-foreground font-medium text-sm">Atrás</motion.button>
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }} onClick={onConfirm} disabled={!canConfirm} className="flex-1 py-3 rounded-xl font-bold text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed bg-primary text-primary-foreground" style={canConfirm ? { boxShadow: '0 4px 20px hsl(45 93% 58% / 0.3)' } : {}}>Continuar</motion.button>
+      </div>
+    </motion.div>
+  );
+}
 function DifficultyStep({ selected, onSelect, onConfirm, onBack }: { selected: Difficulty; onSelect: (d: Difficulty) => void; onConfirm: () => void; onBack: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10">

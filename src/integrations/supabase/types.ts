@@ -14,12 +14,88 @@ export type Database = {
   }
   public: {
     Tables: {
+      dual_sessions: {
+        Row: {
+          created_at: string
+          difficulty: string
+          host_completed_battles: Json
+          host_id: string
+          host_lives: number
+          id: string
+          partner_completed_battles: Json
+          partner_id: string
+          partner_lives: number
+          region_id: string
+          status: string
+          updated_at: string
+          variant: string
+        }
+        Insert: {
+          created_at?: string
+          difficulty: string
+          host_completed_battles?: Json
+          host_id: string
+          host_lives?: number
+          id?: string
+          partner_completed_battles?: Json
+          partner_id: string
+          partner_lives?: number
+          region_id: string
+          status?: string
+          updated_at?: string
+          variant: string
+        }
+        Update: {
+          created_at?: string
+          difficulty?: string
+          host_completed_battles?: Json
+          host_id?: string
+          host_lives?: number
+          id?: string
+          partner_completed_battles?: Json
+          partner_id?: string
+          partner_lives?: number
+          region_id?: string
+          status?: string
+          updated_at?: string
+          variant?: string
+        }
+        Relationships: []
+      }
+      friendships: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           bio: string | null
           created_at: string
           display_name: string | null
+          friend_code: string
           id: string
           updated_at: string
         }
@@ -28,6 +104,7 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          friend_code: string
           id: string
           updated_at?: string
         }
@@ -36,6 +113,7 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          friend_code?: string
           id?: string
           updated_at?: string
         }
@@ -67,7 +145,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_friend_code: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never

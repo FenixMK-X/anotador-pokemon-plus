@@ -7,6 +7,7 @@ export interface Profile {
   display_name: string | null;
   avatar_url: string | null;
   bio: string | null;
+  friend_code: string | null;
 }
 
 export function useAuth() {
@@ -41,7 +42,7 @@ export function useAuth() {
   const fetchProfile = async (userId: string) => {
     const { data } = await supabase
       .from('profiles')
-      .select('id, display_name, avatar_url, bio')
+      .select('id, display_name, avatar_url, bio, friend_code')
       .eq('id', userId)
       .maybeSingle();
     if (data) setProfile(data);
