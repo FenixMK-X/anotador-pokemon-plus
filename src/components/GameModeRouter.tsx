@@ -5,8 +5,7 @@ import ModeSelectionPage from "@/pages/ModeSelectionPage";
 import Dashboard from "@/pages/Dashboard";
 import RegionsPage from "@/pages/RegionsPage";
 import RegionDetailPage from "@/pages/RegionDetailPage";
-import NaturesPage from "@/pages/NaturesPage";
-import AbilitiesPage from "@/pages/AbilitiesPage";
+import PokedataPage from "@/pages/PokedataPage";
 import SettingsPage from "@/pages/SettingsPage";
 import InstallPage from "@/pages/InstallPage";
 import TicketsPage from "@/pages/TicketsPage";
@@ -42,8 +41,9 @@ export function GameModeRouter() {
       <Route path="/" element={<Dashboard />} />
       {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
       <Route path="/region/:regionId" element={<RegionDetailPage />} />
-      <Route path="/natures" element={<NaturesPage />} />
-      <Route path="/abilities" element={<AbilitiesPage />} />
+      <Route path="/pokedata" element={<PokedataPage />} />
+      <Route path="/natures" element={<PokedataPage />} />
+      <Route path="/abilities" element={<PokedataPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/pokedex" element={<PokedexPage />} />
       <Route path="/profile" element={<ProfilePage />} />
