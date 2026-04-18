@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, BookMarked, BookOpen, User } from 'lucide-react';
+import { Home, Map, BookMarked, BookOpen, User, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -9,6 +9,7 @@ const allNavItems = [
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
   { path: '/pokedex', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'unilocker'] },
   { path: '/pokedata', icon: BookMarked, label: 'Datos', modes: ['megalocker', 'unilocker'] },
+  { path: '/friends', icon: Users, label: 'Amigos', modes: ['megalocker', 'unilocker'] },
   { path: '/profile', icon: User, label: 'Perfil', modes: ['megalocker', 'unilocker'] },
 ];
 

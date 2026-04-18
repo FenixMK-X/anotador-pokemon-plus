@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { User, Trophy, LogIn, LogOut, Cloud, CloudOff, Edit3, Save, X } from 'lucide-react';
+import { User, Trophy, LogIn, LogOut, Cloud, CloudOff, Edit3, Save, X, Users, Copy, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrophies } from '@/hooks/useTrophies';
+import { useFriends } from '@/hooks/useFriends';
 import { ALL_TROPHIES, Trophy as TrophyDef } from '@/data/trophies';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';

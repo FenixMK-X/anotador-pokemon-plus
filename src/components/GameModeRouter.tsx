@@ -1,6 +1,7 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useMegalocker } from "@/contexts/MegalockerContext";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import HomePage from "@/pages/HomePage";
 import ModeSelectionPage from "@/pages/ModeSelectionPage";
 import Dashboard from "@/pages/Dashboard";
 import RegionsPage from "@/pages/RegionsPage";
@@ -13,6 +14,7 @@ import NotFound from "@/pages/NotFound";
 import PokedexPage from "@/pages/PokedexPage";
 import ProfilePage from "@/pages/ProfilePage";
 import AuthPage from "@/pages/AuthPage";
+import FriendsPage from "@/pages/FriendsPage";
 import { useTrophyWatcher } from "@/hooks/useTrophyWatcher";
 
 export function GameModeRouter() {
@@ -23,13 +25,17 @@ export function GameModeRouter() {
     return <LoadingScreen />;
   }
 
-  // No mode selected yet → show selection screen
+  // No mode selected yet → show home/auth/profile/friends/select
   if (!globalState.gameMode) {
     return (
       <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/home" element={<HomePage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="*" element={<ModeSelectionPage />} />
+        <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/select-mode" element={<ModeSelectionPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
   }
@@ -39,6 +45,7 @@ export function GameModeRouter() {
   return (
     <Routes>
       <Route path="/" element={<Dashboard />} />
+      <Route path="/home" element={<HomePage />} />
       {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
       <Route path="/region/:regionId" element={<RegionDetailPage />} />
       <Route path="/pokedata" element={<PokedataPage />} />
@@ -47,6 +54,7 @@ export function GameModeRouter() {
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/pokedex" element={<PokedexPage />} />
       <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/friends" element={<FriendsPage />} />
       <Route path="/auth" element={<AuthPage />} />
       {!isUnilocker && <Route path="/tickets" element={<TicketsPage />} />}
       <Route path="/install" element={<InstallPage />} />
