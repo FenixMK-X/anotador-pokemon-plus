@@ -1,17 +1,28 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
+import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock, User, Users } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/hooks/useAuth';
+import { useFriends } from '@/hooks/useFriends';
+import { supabase } from '@/integrations/supabase/client';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+
+type PlayMode = 'solo' | 'dual';
 
 export default function ModeSelectionPage() {
   const { setGameMode } = useMegalocker();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [selectedMode, setSelectedMode] = useState<GameMode>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
   const [selectedVariant, setSelectedVariant] = useState<LockVariant>('randomlocke');
+  const [selectedPlayMode, setSelectedPlayMode] = useState<PlayMode>('solo');
+  const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'region'>('mode');
+  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region'>('mode');
 
   const handleModeSelect = (mode: GameMode) => {
     setSelectedMode(mode);
@@ -27,13 +38,32 @@ export default function ModeSelectionPage() {
   };
 
   const handleVariantConfirm = () => {
+    setStep('playmode');
+  };
+
+  const handlePlayModeConfirm = () => {
     setStep('region');
   };
 
-  const handleConfirmRegion = () => {
-    if (selectedRegion) {
-      setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+  const handleConfirmRegion = async () => {
+    if (!selectedRegion) return;
+    // If dual, create dual_session
+    if (selectedPlayMode === 'dual' && selectedFriendId && user) {
+      const { error } = await supabase.from('dual_sessions').insert({
+        host_id: user.id,
+        partner_id: selectedFriendId,
+        region_id: selectedRegion,
+        difficulty: selectedDifficulty,
+        variant: selectedVariant,
+        status: 'active',
+      });
+      if (error) {
+        toast.error('No se pudo crear la sesión dual', { description: error.message });
+        return;
+      }
+      toast.success('Sesión dual creada — tu compañero la verá en su perfil');
     }
+    setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
   };
 
   return (
@@ -44,23 +74,35 @@ export default function ModeSelectionPage() {
       </div>
 
       <AnimatePresence mode="wait">
-        {step === 'mode' && <ModeStep key="mode" onSelect={handleModeSelect} />}
+        {step === 'mode' && <ModeStep key="mode" onSelect={handleModeSelect} onBack={() => navigate('/home')} />}
         {step === 'difficulty' && (
           <DifficultyStep key="difficulty" selected={selectedDifficulty} onSelect={setSelectedDifficulty} onConfirm={handleDifficultyConfirm} onBack={() => { setStep('mode'); setSelectedMode(null); }} />
         )}
         {step === 'variant' && (
           <VariantStep key="variant" selected={selectedVariant} onSelect={setSelectedVariant} onConfirm={handleVariantConfirm} onBack={() => setStep('difficulty')} />
         )}
+        {step === 'playmode' && (
+          <PlayModeStep
+            key="playmode"
+            selected={selectedPlayMode}
+            onSelect={setSelectedPlayMode}
+            selectedFriendId={selectedFriendId}
+            onSelectFriend={setSelectedFriendId}
+            onConfirm={handlePlayModeConfirm}
+            onBack={() => setStep('variant')}
+          />
+        )}
         {step === 'region' && (
-          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('variant')} />
+          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('playmode')} />
         )}
       </AnimatePresence>
     </div>
   );
 }
 
+
 /* ── Mode Step ── */
-function ModeStep({ onSelect }: { onSelect: (mode: GameMode) => void }) {
+function ModeStep({ onSelect, onBack }: { onSelect: (mode: GameMode) => void; onBack: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10">
       <div className="text-center space-y-2">
