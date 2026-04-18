@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, Sparkles, Zap, BookOpen } from 'lucide-react';
+import { Home, Map, Sparkles, BookOpen, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -9,7 +9,7 @@ const allNavItems = [
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
   { path: '/pokedex', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'unilocker'] },
   { path: '/natures', icon: Sparkles, label: 'Natur.', modes: ['megalocker', 'unilocker'] },
-  { path: '/abilities', icon: Zap, label: 'Habil.', modes: ['megalocker', 'unilocker'] },
+  { path: '/profile', icon: User, label: 'Perfil', modes: ['megalocker', 'unilocker'] },
 ];
 
 export function BottomNav() {

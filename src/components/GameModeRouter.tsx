@@ -12,9 +12,13 @@ import InstallPage from "@/pages/InstallPage";
 import TicketsPage from "@/pages/TicketsPage";
 import NotFound from "@/pages/NotFound";
 import PokedexPage from "@/pages/PokedexPage";
+import ProfilePage from "@/pages/ProfilePage";
+import AuthPage from "@/pages/AuthPage";
+import { useTrophyWatcher } from "@/hooks/useTrophyWatcher";
 
 export function GameModeRouter() {
   const { globalState, isLoading } = useMegalocker();
+  useTrophyWatcher();
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -22,7 +26,13 @@ export function GameModeRouter() {
 
   // No mode selected yet → show selection screen
   if (!globalState.gameMode) {
-    return <ModeSelectionPage />;
+    return (
+      <Routes>
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="*" element={<ModeSelectionPage />} />
+      </Routes>
+    );
   }
 
   const isUnilocker = globalState.gameMode === 'unilocker';
@@ -36,6 +46,8 @@ export function GameModeRouter() {
       <Route path="/abilities" element={<AbilitiesPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/pokedex" element={<PokedexPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/auth" element={<AuthPage />} />
       {!isUnilocker && <Route path="/tickets" element={<TicketsPage />} />}
       <Route path="/install" element={<InstallPage />} />
       <Route path="*" element={<NotFound />} />
