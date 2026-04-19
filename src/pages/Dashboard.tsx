@@ -1,16 +1,25 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { VictoryOverlay } from '@/components/VictoryOverlay';
+import { DualChallengeDialog } from '@/components/DualChallengeDialog';
+import { useDualSession } from '@/hooks/useDualSession';
+import { Button } from '@/components/ui/button';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, isLoading } = useMegalocker();
+  const { globalState, regions, battles, isLoading, resetAll } = useMegalocker();
   const navigate = useNavigate();
+  const { session: dualSession, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
+  const [showVictory, setShowVictory] = useState(false);
+  const [showChallenge, setShowChallenge] = useState(false);
+  const [challengeDone, setChallengeDone] = useState(false);
 
   if (isLoading) {
     return <LoadingScreen />;
