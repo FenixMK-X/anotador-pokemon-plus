@@ -248,18 +248,57 @@ export default function Dashboard() {
 
             {/* Completed indicator */}
             {!currentRegion && totalCompletedBattles === totalBattles && totalBattles > 0 && (
-              <CompletionHandler
-                isUnilocker={isUnilocker}
-                isDual={!!dualSession}
-                challengeDone={challengeDone}
-                onShowChallenge={() => setShowChallenge(true)}
-                onShowVictory={() => setShowVictory(true)}
-                variantLabel={variantLabel}
-                totalLives={globalState.totalLives}
-                partnerName={partnerName}
-                partnerLives={partnerLives}
-                partnerCompleted={partnerCompleted.length}
-                totalBattles={totalBattles}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="glass-card p-6 text-center relative overflow-hidden"
+              >
+                <Trophy size={48} className="mx-auto mb-3 text-primary" />
+                <h2 className="font-display text-2xl font-bold mb-2">
+                  ¡{isUnilocker ? variantLabel : 'Megalocker'} Completado!
+                </h2>
+                {dualSession && !challengeDone ? (
+                  <>
+                    <p className="text-muted-foreground text-sm mb-4">
+                      Es hora del Desafío Final contra {partnerName}. 3 batallas decidirán al ganador.
+                    </p>
+                    <Button onClick={() => setShowChallenge(true)} className="gradient-gold text-primary-foreground font-bold">
+                      <Crown size={18} className="mr-2" />
+                      Iniciar Desafío
+                    </Button>
+                  </>
+                ) : (
+                  <Button onClick={() => setShowVictory(true)} className="gradient-gold text-primary-foreground font-bold">
+                    Ver Victoria
+                  </Button>
+                )}
+              </motion.div>
+            )}
+
+            {/* Dual challenge dialog */}
+            {dualSession && (
+              <DualChallengeDialog
+                open={showChallenge}
+                onOpenChange={setShowChallenge}
+                dualSessionId={dualSession.id}
+                onComplete={() => {
+                  setChallengeDone(true);
+                  setShowChallenge(false);
+                  setShowVictory(true);
+                }}
+              />
+            )}
+
+            {/* Victory overlay */}
+            {showVictory && (
+              <VictoryOverlay
+                title={isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
+                subtitle={dualSession ? `Tú: ${totalCompletedBattles} · ${partnerName}: ${partnerCompleted.length}` : `${totalCompletedBattles}/${totalBattles} combates`}
+                onDone={async () => {
+                  if (dualSession) await finishDual();
+                  await resetAll();
+                  navigate('/home');
+                }}
               />
             )}
 
