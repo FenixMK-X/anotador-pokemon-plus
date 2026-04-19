@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
