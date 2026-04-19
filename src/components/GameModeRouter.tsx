@@ -15,6 +15,7 @@ import PokedexPage from "@/pages/PokedexPage";
 import ProfilePage from "@/pages/ProfilePage";
 import AuthPage from "@/pages/AuthPage";
 import FriendsPage from "@/pages/FriendsPage";
+import FriendProfilePage from "@/pages/FriendProfilePage";
 import { useTrophyWatcher } from "@/hooks/useTrophyWatcher";
 
 export function GameModeRouter() {
@@ -34,6 +35,7 @@ export function GameModeRouter() {
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/friend/:friendId" element={<FriendProfilePage />} />
         <Route path="/select-mode" element={<ModeSelectionPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -55,6 +57,7 @@ export function GameModeRouter() {
       <Route path="/pokedex" element={<PokedexPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/friends" element={<FriendsPage />} />
+      <Route path="/friend/:friendId" element={<FriendProfilePage />} />
       <Route path="/auth" element={<AuthPage />} />
       {!isUnilocker && <Route path="/tickets" element={<TicketsPage />} />}
       <Route path="/install" element={<InstallPage />} />

@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      dual_challenges: {
+        Row: {
+          created_at: string
+          dual_session_id: string
+          host_id: string
+          host_results: Json
+          id: string
+          partner_id: string
+          partner_results: Json
+          status: string
+          updated_at: string
+          winner_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          dual_session_id: string
+          host_id: string
+          host_results?: Json
+          id?: string
+          partner_id: string
+          partner_results?: Json
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          dual_session_id?: string
+          host_id?: string
+          host_results?: Json
+          id?: string
+          partner_id?: string
+          partner_results?: Json
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
       dual_sessions: {
         Row: {
           created_at: string
@@ -86,6 +125,48 @@ export type Database = {
           requester_id?: string
           status?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      game_snapshots: {
+        Row: {
+          battles: Json
+          buffs: Json
+          created_at: string
+          device_label: string | null
+          global_state: Json
+          id: string
+          regions: Json
+          starter_queue: Json
+          tickets: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          battles?: Json
+          buffs?: Json
+          created_at?: string
+          device_label?: string | null
+          global_state?: Json
+          id?: string
+          regions?: Json
+          starter_queue?: Json
+          tickets?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          battles?: Json
+          buffs?: Json
+          created_at?: string
+          device_label?: string | null
+          global_state?: Json
+          id?: string
+          regions?: Json
+          starter_queue?: Json
+          tickets?: Json
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

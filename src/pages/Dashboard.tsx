@@ -1,16 +1,25 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { VictoryOverlay } from '@/components/VictoryOverlay';
+import { DualChallengeDialog } from '@/components/DualChallengeDialog';
+import { useDualSession } from '@/hooks/useDualSession';
+import { Button } from '@/components/ui/button';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, isLoading } = useMegalocker();
+  const { globalState, regions, battles, isLoading, resetAll } = useMegalocker();
   const navigate = useNavigate();
+  const { session: dualSession, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
+  const [showVictory, setShowVictory] = useState(false);
+  const [showChallenge, setShowChallenge] = useState(false);
+  const [challengeDone, setChallengeDone] = useState(false);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -239,28 +248,19 @@ export default function Dashboard() {
 
             {/* Completed indicator */}
             {!currentRegion && totalCompletedBattles === totalBattles && totalBattles > 0 && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="relative overflow-hidden rounded-2xl border border-primary/30 p-8 text-center"
-                style={{
-                  background: 'linear-gradient(135deg, hsl(45 93% 58% / 0.08) 0%, hsl(222 47% 12%) 50%, hsl(45 93% 58% / 0.05) 100%)',
-                  boxShadow: '0 0 40px hsl(45 93% 58% / 0.15)',
-                }}
-              >
-                <motion.div
-                  animate={{ rotate: [0, 5, -5, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <Trophy size={52} className="mx-auto mb-4 text-primary drop-shadow-lg" />
-                </motion.div>
-                <h2 className="font-display text-2xl font-bold text-primary mb-2">
-                  {isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
-                </h2>
-                <p className="text-muted-foreground">
-                  Has completado el reto con <span className="text-primary font-semibold">{globalState.totalLives}</span> vidas restantes.
-                </p>
-              </motion.div>
+              <CompletionHandler
+                isUnilocker={isUnilocker}
+                isDual={!!dualSession}
+                challengeDone={challengeDone}
+                onShowChallenge={() => setShowChallenge(true)}
+                onShowVictory={() => setShowVictory(true)}
+                variantLabel={variantLabel}
+                totalLives={globalState.totalLives}
+                partnerName={partnerName}
+                partnerLives={partnerLives}
+                partnerCompleted={partnerCompleted.length}
+                totalBattles={totalBattles}
+              />
             )}
 
             {/* All Regions - only in megalocker mode */}

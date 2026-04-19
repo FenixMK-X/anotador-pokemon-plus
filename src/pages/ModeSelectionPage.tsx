@@ -29,9 +29,11 @@ export default function ModeSelectionPage() {
     setStep('difficulty');
   };
 
-  const handleDifficultyConfirm = () => {
+  const handleDifficultyConfirm = async () => {
     if (selectedMode === 'megalocker') {
-      setGameMode('megalocker', null, selectedDifficulty);
+      await setGameMode('megalocker', null, selectedDifficulty);
+      // Navigate to dashboard so the new router doesn't 404 on /select-mode
+      navigate('/', { replace: true });
     } else {
       setStep('variant');
     }
@@ -63,7 +65,8 @@ export default function ModeSelectionPage() {
       }
       toast.success('Sesión dual creada — tu compañero la verá en su perfil');
     }
-    setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+    await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+    navigate('/', { replace: true });
   };
 
   return (

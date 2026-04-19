@@ -57,17 +57,17 @@ export function useTrophies() {
   }, [user]);
 
   const unlock = useCallback(async (trophyId: string): Promise<boolean> => {
+    // Trophies only count when logged in
+    if (!user) return false;
     if (unlocked.has(trophyId)) return false;
     const next = new Set(unlocked);
     next.add(trophyId);
     setUnlocked(next);
     saveLocal(next);
-    if (user) {
-      await supabase
-        .from('user_trophies')
-        .insert({ user_id: user.id, trophy_id: trophyId })
-        .then(() => {}, () => {}); // ignore unique violation
-    }
+    await supabase
+      .from('user_trophies')
+      .insert({ user_id: user.id, trophy_id: trophyId })
+      .then(() => {}, () => {});
     return true;
   }, [unlocked, user]);
 
