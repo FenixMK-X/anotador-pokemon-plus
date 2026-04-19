@@ -279,8 +279,11 @@ export default function Dashboard() {
             {dualSession && (
               <DualChallengeDialog
                 open={showChallenge}
-                onOpenChange={setShowChallenge}
+                onClose={() => setShowChallenge(false)}
                 dualSessionId={dualSession.id}
+                hostId={dualSession.host_id}
+                partnerId={dualSession.partner_id}
+                partnerName={partnerName || 'Rival'}
                 onComplete={() => {
                   setChallengeDone(true);
                   setShowChallenge(false);
@@ -290,17 +293,16 @@ export default function Dashboard() {
             )}
 
             {/* Victory overlay */}
-            {showVictory && (
-              <VictoryOverlay
-                title={isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
-                subtitle={dualSession ? `Tú: ${totalCompletedBattles} · ${partnerName}: ${partnerCompleted.length}` : `${totalCompletedBattles}/${totalBattles} combates`}
-                onDone={async () => {
-                  if (dualSession) await finishDual();
-                  await resetAll();
-                  navigate('/home');
-                }}
-              />
-            )}
+            <VictoryOverlay
+              open={showVictory}
+              title={isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
+              subtitle={dualSession ? `Tú: ${totalCompletedBattles} · ${partnerName}: ${partnerCompleted.length}` : `${totalCompletedBattles}/${totalBattles} combates`}
+              onComplete={async () => {
+                if (dualSession) await finishDual();
+                await resetAll();
+                navigate('/home');
+              }}
+            />
 
             {/* All Regions - only in megalocker mode */}
             {!isUnilocker && (
