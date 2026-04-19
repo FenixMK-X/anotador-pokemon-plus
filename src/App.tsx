@@ -4,18 +4,28 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { MegalockerProvider } from "@/contexts/MegalockerContext";
+import { FriendNotificationsProvider } from "@/contexts/FriendNotificationsContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
+import { useCloudSync } from "@/hooks/useCloudSync";
 
 const queryClient = new QueryClient();
+
+function CloudSyncBridge() {
+  useCloudSync();
+  return null;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <MegalockerProvider>
-        <Toaster />
-        <Sonner />
         <BrowserRouter>
-          <GameModeRouter />
+          <FriendNotificationsProvider>
+            <CloudSyncBridge />
+            <Toaster />
+            <Sonner />
+            <GameModeRouter />
+          </FriendNotificationsProvider>
         </BrowserRouter>
       </MegalockerProvider>
     </TooltipProvider>
