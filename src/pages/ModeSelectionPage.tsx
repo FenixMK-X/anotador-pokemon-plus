@@ -22,7 +22,8 @@ export default function ModeSelectionPage() {
   const [selectedPlayMode, setSelectedPlayMode] = useState<PlayMode>('solo');
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region'>('mode');
+  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region' | 'waiting'>('mode');
+  const [pendingSessionId, setPendingSessionId] = useState<string | null>(null);
 
   const handleModeSelect = (mode: GameMode) => {
     setSelectedMode(mode);
