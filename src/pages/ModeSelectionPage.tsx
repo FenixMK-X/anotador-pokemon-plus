@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock, User, Users } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -50,24 +50,67 @@ export default function ModeSelectionPage() {
 
   const handleConfirmRegion = async () => {
     if (!selectedRegion) return;
-    // If dual, create dual_session
+    // Dual: create PENDING session, wait for partner. Don't enter game yet.
     if (selectedPlayMode === 'dual' && selectedFriendId && user) {
-      const { error } = await supabase.from('dual_sessions').insert({
+      const { data, error } = await supabase.from('dual_sessions').insert({
         host_id: user.id,
         partner_id: selectedFriendId,
         region_id: selectedRegion,
         difficulty: selectedDifficulty,
         variant: selectedVariant,
-        status: 'active',
-      });
-      if (error) {
-        toast.error('No se pudo crear la sesión dual', { description: error.message });
+        status: 'pending',
+      }).select().single();
+      if (error || !data) {
+        toast.error('No se pudo enviar la invitación', { description: error?.message });
         return;
       }
-      toast.success('Sesión dual creada — tu compañero la verá en su perfil');
+      setPendingSessionId(data.id);
+      setStep('waiting');
+      toast.success('Invitación enviada — esperando a tu compañero');
+      return;
     }
+    // Solo: enter immediately
     await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
     navigate('/', { replace: true });
+  };
+
+  // Watch the pending session: if accepted → start; if rejected/deleted → back home
+  useEffect(() => {
+    if (!pendingSessionId || !user) return;
+    const channel = supabase
+      .channel(`pending-dual:${pendingSessionId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dual_sessions', filter: `id=eq.${pendingSessionId}` }, async (payload) => {
+        const row: any = payload.new;
+        if (payload.eventType === 'DELETE') {
+          toast.error('La invitación fue cancelada');
+          setPendingSessionId(null);
+          navigate('/home', { replace: true });
+          return;
+        }
+        if (row?.status === 'active') {
+          try { const s = new Set(JSON.parse(localStorage.getItem('dual_started_sessions_v1') ?? '[]')); s.add(row.id); localStorage.setItem('dual_started_sessions_v1', JSON.stringify(Array.from(s))); } catch {}
+          await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant);
+          toast.success('¡Tu compañero aceptó! Comenzando reto...');
+          setPendingSessionId(null);
+          navigate('/', { replace: true });
+        }
+        if (row?.status === 'rejected') {
+          toast.error('Tu compañero rechazó el reto');
+          await supabase.from('dual_sessions').delete().eq('id', pendingSessionId);
+          setPendingSessionId(null);
+          navigate('/home', { replace: true });
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [pendingSessionId, user?.id, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, navigate]);
+
+  const handleCancelWaiting = async () => {
+    if (pendingSessionId) {
+      await supabase.from('dual_sessions').delete().eq('id', pendingSessionId);
+    }
+    setPendingSessionId(null);
+    navigate('/home', { replace: true });
   };
 
   return (
