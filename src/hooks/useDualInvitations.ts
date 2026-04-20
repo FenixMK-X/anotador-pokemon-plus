@@ -40,10 +40,12 @@ export function useDualInvitations() {
     }
 
     const otherIds = Array.from(new Set(data.map(s => s.host_id === user.id ? s.partner_id : s.host_id)));
-    const { data: profiles } = await supabase
-      .from('profiles')
-      .select('id, display_name, friend_code')
-      .in('id', otherIds);
+    const { data: profiles } = otherIds.length === 0
+      ? { data: [] }
+      : await supabase
+          .from('profiles')
+          .select('id, display_name, friend_code')
+          .in('id', otherIds);
     const nameMap = new Map((profiles ?? []).map(p => [p.id, p.display_name ?? p.friend_code ?? 'Entrenador']));
 
     const inc: PendingInvitation[] = [];
@@ -63,6 +65,8 @@ export function useDualInvitations() {
       };
       if (isHost) out.push(item); else inc.push(item);
     }
+    inc.sort((a, b) => a.id.localeCompare(b.id));
+    out.sort((a, b) => a.id.localeCompare(b.id));
     setIncoming(inc);
     setOutgoing(out);
   }, [user?.id]);
@@ -76,6 +80,23 @@ export function useDualInvitations() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'dual_sessions' }, () => fetchAll())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
+  }, [user?.id, fetchAll]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const refresh = () => { fetchAll().catch(() => {}); };
+    const interval = window.setInterval(refresh, 4000);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refresh);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [user?.id, fetchAll]);
 
   const accept = useCallback(async (id: string) => {
