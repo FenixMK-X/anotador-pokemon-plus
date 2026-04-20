@@ -29,6 +29,7 @@ export function DualInvitationDialog() {
   const { setGameMode, globalState } = useMegalocker();
   const navigate = useNavigate();
   const lastSeenRef = useRef<Set<string>>(new Set());
+  const acceptingRef = useRef(false);
 
   const current = incoming[0];
 
@@ -70,6 +71,8 @@ export function DualInvitationDialog() {
   const region = INITIAL_REGIONS.find(r => r.id === current.region_id);
 
   const handleAccept = async () => {
+    if (acceptingRef.current) return;
+    acceptingRef.current = true;
     await accept(current.id);
     markStarted(current.id);
     toast.success('Aceptado — preparando reto...');
