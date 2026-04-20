@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock, User, Users } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -22,7 +22,8 @@ export default function ModeSelectionPage() {
   const [selectedPlayMode, setSelectedPlayMode] = useState<PlayMode>('solo');
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region'>('mode');
+  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region' | 'waiting'>('mode');
+  const [pendingSessionId, setPendingSessionId] = useState<string | null>(null);
 
   const handleModeSelect = (mode: GameMode) => {
     setSelectedMode(mode);
@@ -49,24 +50,67 @@ export default function ModeSelectionPage() {
 
   const handleConfirmRegion = async () => {
     if (!selectedRegion) return;
-    // If dual, create dual_session
+    // Dual: create PENDING session, wait for partner. Don't enter game yet.
     if (selectedPlayMode === 'dual' && selectedFriendId && user) {
-      const { error } = await supabase.from('dual_sessions').insert({
+      const { data, error } = await supabase.from('dual_sessions').insert({
         host_id: user.id,
         partner_id: selectedFriendId,
         region_id: selectedRegion,
         difficulty: selectedDifficulty,
         variant: selectedVariant,
-        status: 'active',
-      });
-      if (error) {
-        toast.error('No se pudo crear la sesión dual', { description: error.message });
+        status: 'pending',
+      }).select().single();
+      if (error || !data) {
+        toast.error('No se pudo enviar la invitación', { description: error?.message });
         return;
       }
-      toast.success('Sesión dual creada — tu compañero la verá en su perfil');
+      setPendingSessionId(data.id);
+      setStep('waiting');
+      toast.success('Invitación enviada — esperando a tu compañero');
+      return;
     }
+    // Solo: enter immediately
     await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
     navigate('/', { replace: true });
+  };
+
+  // Watch the pending session: if accepted → start; if rejected/deleted → back home
+  useEffect(() => {
+    if (!pendingSessionId || !user) return;
+    const channel = supabase
+      .channel(`pending-dual:${pendingSessionId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dual_sessions', filter: `id=eq.${pendingSessionId}` }, async (payload) => {
+        const row: any = payload.new;
+        if (payload.eventType === 'DELETE') {
+          toast.error('La invitación fue cancelada');
+          setPendingSessionId(null);
+          navigate('/home', { replace: true });
+          return;
+        }
+        if (row?.status === 'active') {
+          try { const s = new Set(JSON.parse(localStorage.getItem('dual_started_sessions_v1') ?? '[]')); s.add(row.id); localStorage.setItem('dual_started_sessions_v1', JSON.stringify(Array.from(s))); } catch {}
+          await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant);
+          toast.success('¡Tu compañero aceptó! Comenzando reto...');
+          setPendingSessionId(null);
+          navigate('/', { replace: true });
+        }
+        if (row?.status === 'rejected') {
+          toast.error('Tu compañero rechazó el reto');
+          await supabase.from('dual_sessions').delete().eq('id', pendingSessionId);
+          setPendingSessionId(null);
+          navigate('/home', { replace: true });
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [pendingSessionId, user?.id, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, navigate]);
+
+  const handleCancelWaiting = async () => {
+    if (pendingSessionId) {
+      await supabase.from('dual_sessions').delete().eq('id', pendingSessionId);
+    }
+    setPendingSessionId(null);
+    navigate('/home', { replace: true });
   };
 
   return (
@@ -97,6 +141,9 @@ export default function ModeSelectionPage() {
         )}
         {step === 'region' && (
           <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('playmode')} />
+        )}
+        {step === 'waiting' && (
+          <WaitingStep key="waiting" onCancel={handleCancelWaiting} />
         )}
       </AnimatePresence>
     </div>
@@ -379,3 +426,32 @@ function RegionStep({ selectedRegion, onSelect, onConfirm, onBack }: { selectedR
     </motion.div>
   );
 }
+
+/* ── Waiting for partner to accept ── */
+function WaitingStep({ onCancel }: { onCancel: () => void }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10 text-center">
+      <motion.div
+        className="w-20 h-20 rounded-3xl gradient-gold flex items-center justify-center mx-auto"
+        animate={{ scale: [1, 1.1, 1], rotate: [0, 10, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ boxShadow: '0 8px 40px hsl(45 93% 58% / 0.4)' }}
+      >
+        <Users className="text-primary-foreground" size={36} />
+      </motion.div>
+      <div className="space-y-2">
+        <h2 className="font-display text-2xl font-bold">Esperando a tu compañero...</h2>
+        <p className="text-muted-foreground text-sm">Le ha llegado la invitación. El reto comenzará automáticamente cuando acepte.</p>
+      </div>
+      <div className="flex justify-center gap-1">
+        {[0, 1, 2].map(i => (
+          <motion.div key={i} className="w-2 h-2 rounded-full bg-primary" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }} />
+        ))}
+      </div>
+      <motion.button whileTap={{ scale: 0.95 }} onClick={onCancel} className="w-full py-3 rounded-xl border border-destructive/40 text-destructive font-medium text-sm hover:bg-destructive/10 transition-colors">
+        Cancelar invitación
+      </motion.button>
+    </motion.div>
+  );
+}
+

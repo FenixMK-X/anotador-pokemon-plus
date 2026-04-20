@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import { MegalockerProvider } from "@/contexts/MegalockerContext";
 import { FriendNotificationsProvider } from "@/contexts/FriendNotificationsContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
+import { DualInvitationDialog } from "@/components/DualInvitationDialog";
 import { useCloudSync } from "@/hooks/useCloudSync";
 
 const queryClient = new QueryClient();
@@ -25,6 +26,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <GameModeRouter />
+            <DualInvitationDialog />
           </FriendNotificationsProvider>
         </BrowserRouter>
       </MegalockerProvider>
