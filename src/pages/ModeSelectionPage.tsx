@@ -142,6 +142,9 @@ export default function ModeSelectionPage() {
         {step === 'region' && (
           <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('playmode')} />
         )}
+        {step === 'waiting' && (
+          <WaitingStep key="waiting" onCancel={handleCancelWaiting} />
+        )}
       </AnimatePresence>
     </div>
   );
