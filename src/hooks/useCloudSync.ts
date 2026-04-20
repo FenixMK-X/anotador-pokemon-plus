@@ -150,9 +150,10 @@ export function useCloudSync() {
         const { usedRemote } = await pullAndMerge(user.id);
         if (cancelled) return;
         if (usedRemote) {
-          toast.info('Progreso restaurado desde la nube', { description: 'Recarga si no ves los cambios' });
-          // Force a soft reload so the in-memory state in the app refreshes
-          setTimeout(() => window.location.reload(), 1200);
+          toast.info('Progreso restaurado desde la nube');
+          // Do NOT reload — IndexedDB write triggers consumers via storage events / next mount.
+          // The user will see updated state on the next navigation. To force-refresh in-memory now:
+          window.dispatchEvent(new Event('megalocker:cloud-restored'));
           return;
         }
         // Push local up
@@ -166,13 +167,14 @@ export function useCloudSync() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  // Auto-push every 15s if there is a pending flag or a recent local change
+  // Auto-push only when dirty flag is set (set by 'megalocker:state-changed')
   useEffect(() => {
     if (!user) return;
     const interval = setInterval(() => {
       if (!navigator.onLine) return;
+      if (localStorage.getItem(PENDING_PUSH_KEY) !== '1') return;
       pushSnapshot(user.id).catch(() => {});
-    }, 15000);
+    }, 30000);
     return () => clearInterval(interval);
   }, [user?.id]);
 
