@@ -14,6 +14,7 @@ const DB_VERSION = 4;
 
 const PENDING_PUSH_KEY = 'megalocker-cloud-pending-push';
 const LAST_PULL_KEY = 'megalocker-cloud-last-pull';
+const LAST_PUSH_HASH_KEY = 'megalocker-cloud-last-push-hash';
 
 interface FullSnapshot {
   global_state: any;
@@ -23,6 +24,19 @@ interface FullSnapshot {
   buffs: any;
   starter_queue: string[];
   updated_at: string;
+}
+
+function createSnapshotFingerprint(snapshot: Omit<FullSnapshot, 'updated_at'> | FullSnapshot | null): string | null {
+  if (!snapshot) return null;
+
+  return JSON.stringify({
+    global_state: snapshot.global_state,
+    regions: snapshot.regions,
+    battles: snapshot.battles,
+    tickets: snapshot.tickets,
+    buffs: snapshot.buffs,
+    starter_queue: snapshot.starter_queue,
+  });
 }
 
 async function readLocalSnapshot(): Promise<FullSnapshot | null> {
@@ -39,8 +53,8 @@ async function readLocalSnapshot(): Promise<FullSnapshot | null> {
     if (!global_state) return null;
     return {
       global_state,
-      regions: regions ?? [],
-      battles: battles ?? [],
+      regions: [...(regions ?? [])].sort((a, b) => String(a.id).localeCompare(String(b.id))),
+      battles: [...(battles ?? [])].sort((a, b) => String(a.id).localeCompare(String(b.id))),
       tickets: tickets ?? {},
       buffs: buffs ?? {},
       starter_queue: (starter_queue as string[]) ?? [],
@@ -71,6 +85,7 @@ async function writeLocalSnapshot(snap: FullSnapshot) {
 async function pushSnapshot(userId: string): Promise<boolean> {
   const local = await readLocalSnapshot();
   if (!local) return false;
+  const fingerprint = createSnapshotFingerprint(local);
   const { error } = await supabase.from('game_snapshots').upsert({
     user_id: userId,
     global_state: local.global_state,
@@ -88,20 +103,30 @@ async function pushSnapshot(userId: string): Promise<boolean> {
   }
   localStorage.removeItem(PENDING_PUSH_KEY);
   localStorage.setItem(LAST_PULL_KEY, new Date().toISOString());
+  if (fingerprint) localStorage.setItem(LAST_PUSH_HASH_KEY, fingerprint);
   return true;
 }
 
-async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemote: boolean }> {
+async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemote: boolean; fingerprint: string | null }> {
   const { data, error } = await supabase
     .from('game_snapshots')
     .select('*')
     .eq('user_id', userId)
     .maybeSingle();
 
-  if (error || !data) return { pulled: false, usedRemote: false };
+  if (error || !data) return { pulled: false, usedRemote: false, fingerprint: null };
 
   const local = await readLocalSnapshot();
   const remoteTime = new Date(data.updated_at).getTime();
+  const remoteFingerprint = createSnapshotFingerprint({
+    global_state: data.global_state,
+    regions: (data.regions as any[]) ?? [],
+    battles: (data.battles as any[]) ?? [],
+    tickets: data.tickets,
+    buffs: data.buffs,
+    starter_queue: (data.starter_queue as string[]) ?? [],
+    updated_at: data.updated_at,
+  });
 
   // First-time login: no local game in progress (no gameMode) → pull remote
   const localHasGame = local?.global_state?.gameMode != null;
@@ -118,13 +143,15 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
       updated_at: data.updated_at,
     });
     localStorage.setItem(LAST_PULL_KEY, data.updated_at);
-    return { pulled: true, usedRemote: true };
+    if (remoteFingerprint) localStorage.setItem(LAST_PUSH_HASH_KEY, remoteFingerprint);
+    localStorage.removeItem(PENDING_PUSH_KEY);
+    return { pulled: true, usedRemote: true, fingerprint: remoteFingerprint };
   }
 
   // Both have a game in progress: trust local (offline-first). Just record that
   // we synced at this remote time so future auto-pushes don't trigger a re-pull.
   localStorage.setItem(LAST_PULL_KEY, new Date(Math.max(remoteTime, Date.now())).toISOString());
-  return { pulled: true, usedRemote: false };
+  return { pulled: true, usedRemote: false, fingerprint: remoteFingerprint };
 }
 
 /**
