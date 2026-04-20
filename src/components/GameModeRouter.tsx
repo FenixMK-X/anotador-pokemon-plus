@@ -59,6 +59,8 @@ export function GameModeRouter() {
       <Route path="/friends" element={<FriendsPage />} />
       <Route path="/friend/:friendId" element={<FriendProfilePage />} />
       <Route path="/auth" element={<AuthPage />} />
+      {/* Keep /select-mode reachable to avoid 404 flash during async setGameMode */}
+      <Route path="/select-mode" element={<Navigate to="/" replace />} />
       {!isUnilocker && <Route path="/tickets" element={<TicketsPage />} />}
       <Route path="/install" element={<InstallPage />} />
       <Route path="*" element={<NotFound />} />

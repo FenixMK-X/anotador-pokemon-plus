@@ -426,3 +426,32 @@ function RegionStep({ selectedRegion, onSelect, onConfirm, onBack }: { selectedR
     </motion.div>
   );
 }
+
+/* ── Waiting for partner to accept ── */
+function WaitingStep({ onCancel }: { onCancel: () => void }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10 text-center">
+      <motion.div
+        className="w-20 h-20 rounded-3xl gradient-gold flex items-center justify-center mx-auto"
+        animate={{ scale: [1, 1.1, 1], rotate: [0, 10, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ boxShadow: '0 8px 40px hsl(45 93% 58% / 0.4)' }}
+      >
+        <Users className="text-primary-foreground" size={36} />
+      </motion.div>
+      <div className="space-y-2">
+        <h2 className="font-display text-2xl font-bold">Esperando a tu compañero...</h2>
+        <p className="text-muted-foreground text-sm">Le ha llegado la invitación. El reto comenzará automáticamente cuando acepte.</p>
+      </div>
+      <div className="flex justify-center gap-1">
+        {[0, 1, 2].map(i => (
+          <motion.div key={i} className="w-2 h-2 rounded-full bg-primary" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }} />
+        ))}
+      </div>
+      <motion.button whileTap={{ scale: 0.95 }} onClick={onCancel} className="w-full py-3 rounded-xl border border-destructive/40 text-destructive font-medium text-sm hover:bg-destructive/10 transition-colors">
+        Cancelar invitación
+      </motion.button>
+    </motion.div>
+  );
+}
+
