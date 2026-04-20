@@ -117,28 +117,13 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
       starter_queue: (data.starter_queue as string[]) ?? [],
       updated_at: data.updated_at,
     });
+    localStorage.setItem(LAST_PULL_KEY, data.updated_at);
     return { pulled: true, usedRemote: true };
   }
 
-  // Both have data: pick most recent. Local has no timestamp, so we treat any prior
-  // saved updated_at as authoritative for remote vs in-memory comparison.
-  const lastPull = localStorage.getItem(LAST_PULL_KEY);
-  const lastPullTime = lastPull ? new Date(lastPull).getTime() : 0;
-
-  if (remoteTime > lastPullTime + 2000 && remoteHasGame) {
-    // Remote is newer than what we last synced → adopt remote
-    await writeLocalSnapshot({
-      global_state: data.global_state,
-      regions: data.regions as any[],
-      battles: data.battles as any[],
-      tickets: data.tickets,
-      buffs: data.buffs,
-      starter_queue: (data.starter_queue as string[]) ?? [],
-      updated_at: data.updated_at,
-    });
-    return { pulled: true, usedRemote: true };
-  }
-
+  // Both have a game in progress: trust local (offline-first). Just record that
+  // we synced at this remote time so future auto-pushes don't trigger a re-pull.
+  localStorage.setItem(LAST_PULL_KEY, new Date(Math.max(remoteTime, Date.now())).toISOString());
   return { pulled: true, usedRemote: false };
 }
 
@@ -165,9 +150,10 @@ export function useCloudSync() {
         const { usedRemote } = await pullAndMerge(user.id);
         if (cancelled) return;
         if (usedRemote) {
-          toast.info('Progreso restaurado desde la nube', { description: 'Recarga si no ves los cambios' });
-          // Force a soft reload so the in-memory state in the app refreshes
-          setTimeout(() => window.location.reload(), 1200);
+          toast.info('Progreso restaurado desde la nube');
+          // Do NOT reload — IndexedDB write triggers consumers via storage events / next mount.
+          // The user will see updated state on the next navigation. To force-refresh in-memory now:
+          window.dispatchEvent(new Event('megalocker:cloud-restored'));
           return;
         }
         // Push local up
@@ -181,13 +167,14 @@ export function useCloudSync() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  // Auto-push every 15s if there is a pending flag or a recent local change
+  // Auto-push only when dirty flag is set (set by 'megalocker:state-changed')
   useEffect(() => {
     if (!user) return;
     const interval = setInterval(() => {
       if (!navigator.onLine) return;
+      if (localStorage.getItem(PENDING_PUSH_KEY) !== '1') return;
       pushSnapshot(user.id).catch(() => {});
-    }, 15000);
+    }, 30000);
     return () => clearInterval(interval);
   }, [user?.id]);
 
@@ -203,17 +190,22 @@ export function useCloudSync() {
     return () => window.removeEventListener('online', handler);
   }, [user?.id]);
 
-  // Mark dirty whenever IndexedDB changes (we approximate by listening to a custom event)
+  // Mark dirty whenever IndexedDB changes; debounce push by 5s
   useEffect(() => {
     if (!user) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const handler = () => {
       localStorage.setItem(PENDING_PUSH_KEY, '1');
-      if (navigator.onLine) {
-        pushSnapshot(user.id).catch(() => {});
-      }
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (navigator.onLine) pushSnapshot(user.id).catch(() => {});
+      }, 5000);
     };
     window.addEventListener('megalocker:state-changed', handler);
-    return () => window.removeEventListener('megalocker:state-changed', handler);
+    return () => {
+      window.removeEventListener('megalocker:state-changed', handler);
+      if (timer) clearTimeout(timer);
+    };
   }, [user?.id]);
 }
 

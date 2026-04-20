@@ -16,10 +16,21 @@ import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading, resetAll } = useMegalocker();
   const navigate = useNavigate();
-  const { session: dualSession, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
+  const { session: dualSessionRaw, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
   const [showVictory, setShowVictory] = useState(false);
   const [showChallenge, setShowChallenge] = useState(false);
   const [challengeDone, setChallengeDone] = useState(false);
+
+  // Only treat the dual session as relevant if it matches the CURRENT unilocker run
+  // (same region). Otherwise it's a leftover session from a previous game and Solo
+  // mode should ignore it.
+  const isUnilockerMode = globalState.gameMode === 'unilocker';
+  const dualSession = (
+    isUnilockerMode &&
+    dualSessionRaw &&
+    dualSessionRaw.region_id === globalState.selectedRegionId &&
+    dualSessionRaw.status === 'active'
+  ) ? dualSessionRaw : null;
 
   if (isLoading) {
     return <LoadingScreen />;
