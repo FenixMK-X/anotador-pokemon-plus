@@ -164,6 +164,7 @@ export function useCloudSync() {
   const { user } = useAuth();
   const userIdRef = useRef<string | null>(null);
   const initialDoneRef = useRef(false);
+  const syncingRef = useRef(false);
 
   useEffect(() => {
     userIdRef.current = user?.id ?? null;
@@ -174,6 +175,7 @@ export function useCloudSync() {
     let cancelled = false;
     (async () => {
       try {
+        syncingRef.current = true;
         const { usedRemote } = await pullAndMerge(user.id);
         if (cancelled) return;
         if (usedRemote) {
@@ -181,6 +183,7 @@ export function useCloudSync() {
           // Do NOT reload — IndexedDB write triggers consumers via storage events / next mount.
           // The user will see updated state on the next navigation. To force-refresh in-memory now:
           window.dispatchEvent(new Event('megalocker:cloud-restored'));
+          initialDoneRef.current = true;
           return;
         }
         // Push local up
@@ -188,6 +191,8 @@ export function useCloudSync() {
         initialDoneRef.current = true;
       } catch (e) {
         // ignore
+      } finally {
+        syncingRef.current = false;
       }
     })();
 
@@ -222,10 +227,28 @@ export function useCloudSync() {
     if (!user) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const handler = () => {
+      if (!initialDoneRef.current || syncingRef.current) return;
       localStorage.setItem(PENDING_PUSH_KEY, '1');
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        if (navigator.onLine) pushSnapshot(user.id).catch(() => {});
+        if (!navigator.onLine || syncingRef.current) return;
+        readLocalSnapshot()
+          .then((snapshot) => {
+            const fingerprint = createSnapshotFingerprint(snapshot);
+            const lastFingerprint = localStorage.getItem(LAST_PUSH_HASH_KEY);
+            if (!fingerprint || fingerprint === lastFingerprint) {
+              localStorage.removeItem(PENDING_PUSH_KEY);
+              return;
+            }
+
+            syncingRef.current = true;
+            pushSnapshot(user.id)
+              .catch(() => {})
+              .finally(() => {
+                syncingRef.current = false;
+              });
+          })
+          .catch(() => {});
       }, 5000);
     };
     window.addEventListener('megalocker:state-changed', handler);
