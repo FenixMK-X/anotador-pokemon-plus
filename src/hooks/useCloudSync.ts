@@ -190,17 +190,22 @@ export function useCloudSync() {
     return () => window.removeEventListener('online', handler);
   }, [user?.id]);
 
-  // Mark dirty whenever IndexedDB changes (we approximate by listening to a custom event)
+  // Mark dirty whenever IndexedDB changes; debounce push by 5s
   useEffect(() => {
     if (!user) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const handler = () => {
       localStorage.setItem(PENDING_PUSH_KEY, '1');
-      if (navigator.onLine) {
-        pushSnapshot(user.id).catch(() => {});
-      }
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (navigator.onLine) pushSnapshot(user.id).catch(() => {});
+      }, 5000);
     };
     window.addEventListener('megalocker:state-changed', handler);
-    return () => window.removeEventListener('megalocker:state-changed', handler);
+    return () => {
+      window.removeEventListener('megalocker:state-changed', handler);
+      if (timer) clearTimeout(timer);
+    };
   }, [user?.id]);
 }
 
