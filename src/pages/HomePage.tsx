@@ -30,7 +30,7 @@ export default function HomePage() {
           >
             <Zap className="text-primary-foreground" size={36} />
           </motion.div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Megalocker</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">Megalocker v15.5</h1>
           {user && (
             <p className="text-sm text-muted-foreground">
               Bienvenido, <span className="text-primary font-semibold">{displayName}</span>
