@@ -117,28 +117,13 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
       starter_queue: (data.starter_queue as string[]) ?? [],
       updated_at: data.updated_at,
     });
+    localStorage.setItem(LAST_PULL_KEY, data.updated_at);
     return { pulled: true, usedRemote: true };
   }
 
-  // Both have data: pick most recent. Local has no timestamp, so we treat any prior
-  // saved updated_at as authoritative for remote vs in-memory comparison.
-  const lastPull = localStorage.getItem(LAST_PULL_KEY);
-  const lastPullTime = lastPull ? new Date(lastPull).getTime() : 0;
-
-  if (remoteTime > lastPullTime + 2000 && remoteHasGame) {
-    // Remote is newer than what we last synced → adopt remote
-    await writeLocalSnapshot({
-      global_state: data.global_state,
-      regions: data.regions as any[],
-      battles: data.battles as any[],
-      tickets: data.tickets,
-      buffs: data.buffs,
-      starter_queue: (data.starter_queue as string[]) ?? [],
-      updated_at: data.updated_at,
-    });
-    return { pulled: true, usedRemote: true };
-  }
-
+  // Both have a game in progress: trust local (offline-first). Just record that
+  // we synced at this remote time so future auto-pushes don't trigger a re-pull.
+  localStorage.setItem(LAST_PULL_KEY, new Date(Math.max(remoteTime, Date.now())).toISOString());
   return { pulled: true, usedRemote: false };
 }
 
