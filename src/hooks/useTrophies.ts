@@ -1,26 +1,37 @@
+// Trophies with a per-trophy counter (`times_unlocked`) so getting the same one
+// repeatedly increments a count instead of duplicating entries.
+// - When NOT logged in: trophies do NOT count (returns false from `unlock`).
+// - On login: pull remote → merge with local → push merged map.
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
-const LOCAL_KEY = 'megalocker-trophies-local';
+const LOCAL_KEY = 'megalocker-trophies-local-v2';
 
-function loadLocal(): Set<string> {
+type CountMap = Record<string, number>;
+
+function loadLocal(): CountMap {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    if (!raw) return new Set();
-    return new Set(JSON.parse(raw) as string[]);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      // migrate legacy v1 (string[])
+      return Object.fromEntries(parsed.map((id: string) => [id, 1]));
+    }
+    return parsed as CountMap;
   } catch {
-    return new Set();
+    return {};
   }
 }
 
-function saveLocal(set: Set<string>) {
-  localStorage.setItem(LOCAL_KEY, JSON.stringify([...set]));
+function saveLocal(map: CountMap) {
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(map));
 }
 
 export function useTrophies() {
   const { user } = useAuth();
-  const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
+  const [counts, setCounts] = useState<CountMap>({});
   const [loading, setLoading] = useState(true);
 
   // Initial load + sync when auth changes
@@ -30,48 +41,69 @@ export function useTrophies() {
       setLoading(true);
       const local = loadLocal();
       if (user) {
-        // Fetch remote
         const { data } = await supabase
           .from('user_trophies')
-          .select('trophy_id')
+          .select('trophy_id, times_unlocked')
           .eq('user_id', user.id);
-        const remote = new Set((data ?? []).map(r => r.trophy_id));
-        // Merge local → remote (push any local-only trophies up)
-        const localOnly = [...local].filter(id => !remote.has(id));
-        if (localOnly.length > 0) {
-          await supabase.from('user_trophies').insert(
-            localOnly.map(trophy_id => ({ user_id: user.id, trophy_id }))
-          );
-          localOnly.forEach(id => remote.add(id));
+
+        const remote: CountMap = {};
+        for (const row of data ?? []) {
+          remote[row.trophy_id] = (row as any).times_unlocked ?? 1;
         }
+
+        // Merge: take max(local, remote) per trophy
+        const merged: CountMap = { ...remote };
+        for (const [id, c] of Object.entries(local)) {
+          merged[id] = Math.max(merged[id] ?? 0, c);
+        }
+
+        // Push any trophies that need updating
+        const toUpsert = Object.entries(merged)
+          .filter(([id, c]) => c !== (remote[id] ?? 0))
+          .map(([trophy_id, times_unlocked]) => ({
+            user_id: user.id,
+            trophy_id,
+            times_unlocked,
+          }));
+        if (toUpsert.length > 0) {
+          await supabase
+            .from('user_trophies')
+            .upsert(toUpsert as any, { onConflict: 'user_id,trophy_id' });
+        }
+
         if (!cancelled) {
-          setUnlocked(remote);
-          saveLocal(remote);
+          setCounts(merged);
+          saveLocal(merged);
         }
       } else {
-        if (!cancelled) setUnlocked(local);
+        if (!cancelled) setCounts(local);
       }
       if (!cancelled) setLoading(false);
     })();
     return () => { cancelled = true; };
   }, [user]);
 
+  // Unlock (or increment) a trophy. Only counts when logged in.
   const unlock = useCallback(async (trophyId: string): Promise<boolean> => {
-    // Trophies only count when logged in
-    if (!user) return false;
-    if (unlocked.has(trophyId)) return false;
-    const next = new Set(unlocked);
-    next.add(trophyId);
-    setUnlocked(next);
+    if (!user) return false; // trophies require auth
+    const next: CountMap = { ...counts, [trophyId]: (counts[trophyId] ?? 0) + 1 };
+    setCounts(next);
     saveLocal(next);
     await supabase
       .from('user_trophies')
-      .insert({ user_id: user.id, trophy_id: trophyId })
+      .upsert(
+        { user_id: user.id, trophy_id: trophyId, times_unlocked: next[trophyId] },
+        { onConflict: 'user_id,trophy_id' },
+      )
       .then(() => {}, () => {});
     return true;
-  }, [unlocked, user]);
+  }, [counts, user]);
 
-  const isUnlocked = useCallback((trophyId: string) => unlocked.has(trophyId), [unlocked]);
+  const isUnlocked = useCallback((trophyId: string) => (counts[trophyId] ?? 0) > 0, [counts]);
+  const getCount = useCallback((trophyId: string) => counts[trophyId] ?? 0, [counts]);
 
-  return { unlocked, isUnlocked, unlock, loading };
+  // Backwards-compatible: a Set of unlocked ids
+  const unlocked = new Set(Object.entries(counts).filter(([, c]) => c > 0).map(([id]) => id));
+
+  return { unlocked, counts, isUnlocked, getCount, unlock, loading };
 }
