@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
+import { Check, Medal, Crown, Star, Shield, Flame, Swords } from 'lucide-react';
 import { Battle, BattleCategory, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { cn } from '@/lib/utils';
@@ -23,9 +23,10 @@ const CATEGORY_BORDER_COLORS: Record<BattleCategory, string> = {
 interface BattleItemProps {
   battle: Battle;
   onToggle: () => void;
+  onChallenge?: () => void; // Only set in Dual mode
 }
 
-export function BattleItem({ battle, onToggle }: BattleItemProps) {
+export function BattleItem({ battle, onToggle, onChallenge }: BattleItemProps) {
   const { globalState } = useMegalocker();
   const CategoryIcon = BATTLE_CATEGORY_ICONS[battle.category];
   const displayLevel = globalState.difficulty === 'normal'
@@ -85,6 +86,18 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
         )}>
           Nv.{displayLevel}
         </div>
+
+        {/* ⚔️ Challenge button (Dual mode only) */}
+        {onChallenge && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onChallenge(); }}
+            title="Reto 1v1 con tu compañero"
+            className="flex-shrink-0 w-9 h-9 rounded-xl bg-warning/15 hover:bg-warning/25 border border-warning/40 text-warning flex items-center justify-center active:scale-90 transition-all"
+            aria-label="Iniciar reto de batalla"
+          >
+            <Swords size={16} />
+          </button>
+        )}
       </div>
     </motion.div>
   );
