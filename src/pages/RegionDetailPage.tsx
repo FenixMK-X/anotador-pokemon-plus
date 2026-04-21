@@ -9,6 +9,8 @@ import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
+import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
+import { useDualSession } from '@/hooks/useDualSession';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
