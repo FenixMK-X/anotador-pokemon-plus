@@ -396,7 +396,39 @@ export default function RegionDetailPage() {
                 >
                   <BattleItem 
                     battle={battle} 
+                    onChallenge={isDualMode ? () => setChallengeBattleId(battle.id) : undefined}
                     onToggle={async () => {
+                      const result = await toggleBattleComplete(battle.id);
+                      if (result.livesRecovered > 0) {
+                        toast.success(`❤️ +${result.livesRecovered} vidas recuperadas`, {
+                          description: 'Recompensa por victoria en Unilocker',
+                          duration: 3000,
+                        });
+                      }
+                      if (result.unilockerWildcard) {
+                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o inicial', {
+                          duration: 4000,
+                          description: 'Recompensa por combate importante',
+                        });
+                      }
+                      if (result.championReward) {
+                        toast.success('👑 ¡Campeón derrotado! +5 vidas globales y +1 comodín', {
+                          duration: 6000,
+                          description: 'Recompensa especial por vencer al Campeón',
+                        });
+                      }
+                      if (result.ticket) {
+                        const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+                        toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
+                      }
+                      if (result.wildcardsAwarded > 0) {
+                        toast('🃏 ¡Vidas al máximo! Reset a 50 + comodín', {
+                          description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
+                          duration: 5000,
+                        });
+                      }
+                    }} 
+                  />
                       const result = await toggleBattleComplete(battle.id);
                       if (result.livesRecovered > 0) {
                         toast.success(`❤️ +${result.livesRecovered} vidas recuperadas`, {
