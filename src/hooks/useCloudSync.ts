@@ -1,8 +1,4 @@
 // Cloud sync of full game state (offline-first).
-// On login: pulls remote snapshot, merges with local (most recent wins by updated_at), pushes back.
-// While online + logged in: debounced auto-push every time game state changes.
-// Listens to the 'online' event to flush pending pushes.
-
 import { useEffect, useRef } from 'react';
 import { openDB } from 'idb';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,6 +11,7 @@ const DB_VERSION = 4;
 const PENDING_PUSH_KEY = 'megalocker-cloud-pending-push';
 const LAST_PULL_KEY = 'megalocker-cloud-last-pull';
 const LAST_PUSH_HASH_KEY = 'megalocker-cloud-last-push-hash';
+const SUPPRESS_PULL_KEY = 'megalocker-cloud-suppress-pull';
 
 interface FullSnapshot {
   global_state: any;
@@ -28,7 +25,6 @@ interface FullSnapshot {
 
 function createSnapshotFingerprint(snapshot: Omit<FullSnapshot, 'updated_at'> | FullSnapshot | null): string | null {
   if (!snapshot) return null;
-
   return JSON.stringify({
     global_state: snapshot.global_state,
     regions: snapshot.regions,
@@ -69,7 +65,6 @@ async function writeLocalSnapshot(snap: FullSnapshot) {
   const db = await openDB(DB_NAME, DB_VERSION);
   const tx = db.transaction(['globalState', 'regions', 'battles', 'tickets', 'buffs', 'starterQueue'], 'readwrite');
   await tx.objectStore('globalState').put(snap.global_state, 'main');
-  // Replace regions/battles
   const regionStore = tx.objectStore('regions');
   await regionStore.clear();
   for (const r of snap.regions) await regionStore.put(r);
@@ -108,6 +103,12 @@ async function pushSnapshot(userId: string): Promise<boolean> {
 }
 
 async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemote: boolean; fingerprint: string | null }> {
+  // Suppress pull when we just did a hard reset locally
+  if (localStorage.getItem(SUPPRESS_PULL_KEY) === '1') {
+    localStorage.removeItem(SUPPRESS_PULL_KEY);
+    return { pulled: false, usedRemote: false, fingerprint: null };
+  }
+
   const { data, error } = await supabase
     .from('game_snapshots')
     .select('*')
@@ -117,7 +118,6 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
   if (error || !data) return { pulled: false, usedRemote: false, fingerprint: null };
 
   const local = await readLocalSnapshot();
-  const remoteTime = new Date(data.updated_at).getTime();
   const remoteFingerprint = createSnapshotFingerprint({
     global_state: data.global_state,
     regions: (data.regions as any[]) ?? [],
@@ -128,7 +128,6 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
     updated_at: data.updated_at,
   });
 
-  // First-time login: no local game in progress (no gameMode) → pull remote
   const localHasGame = local?.global_state?.gameMode != null;
   const remoteHasGame = (data.global_state as any)?.gameMode != null;
 
@@ -148,18 +147,10 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
     return { pulled: true, usedRemote: true, fingerprint: remoteFingerprint };
   }
 
-  // Both have a game in progress: trust local (offline-first). Just record that
-  // we synced at this remote time so future auto-pushes don't trigger a re-pull.
-  localStorage.setItem(LAST_PULL_KEY, new Date(Math.max(remoteTime, Date.now())).toISOString());
+  localStorage.setItem(LAST_PULL_KEY, new Date().toISOString());
   return { pulled: true, usedRemote: false, fingerprint: remoteFingerprint };
 }
 
-/**
- * Hook that manages cloud sync. Place once at app root (inside provider).
- * - On login: pull → merge → push
- * - Periodic auto-push (every 15s if dirty flag)
- * - On 'online' event: flush pending push
- */
 export function useCloudSync() {
   const { user } = useAuth();
   const userIdRef = useRef<string | null>(null);
@@ -180,16 +171,13 @@ export function useCloudSync() {
         if (cancelled) return;
         if (usedRemote) {
           toast.info('Progreso restaurado desde la nube');
-          // Do NOT reload — IndexedDB write triggers consumers via storage events / next mount.
-          // The user will see updated state on the next navigation. To force-refresh in-memory now:
           window.dispatchEvent(new Event('megalocker:cloud-restored'));
           initialDoneRef.current = true;
           return;
         }
-        // Push local up
         await pushSnapshot(user.id);
         initialDoneRef.current = true;
-      } catch (e) {
+      } catch {
         // ignore
       } finally {
         syncingRef.current = false;
@@ -199,7 +187,7 @@ export function useCloudSync() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  // Auto-push only when dirty flag is set (set by 'megalocker:state-changed')
+  // Auto-push only when dirty flag is set
   useEffect(() => {
     if (!user) return;
     const interval = setInterval(() => {
@@ -240,13 +228,10 @@ export function useCloudSync() {
               localStorage.removeItem(PENDING_PUSH_KEY);
               return;
             }
-
             syncingRef.current = true;
             pushSnapshot(user.id)
               .catch(() => {})
-              .finally(() => {
-                syncingRef.current = false;
-              });
+              .finally(() => { syncingRef.current = false; });
           })
           .catch(() => {});
       }, 5000);
@@ -262,4 +247,13 @@ export function useCloudSync() {
 /** Manually trigger a push. */
 export async function pushCloudSync(userId: string) {
   return pushSnapshot(userId);
+}
+
+/** Delete cloud snapshot — used during full reset to prevent re-pull. */
+export async function clearCloudSnapshot(userId: string) {
+  // Suppress next pull on this device too
+  localStorage.setItem(SUPPRESS_PULL_KEY, '1');
+  localStorage.removeItem(LAST_PUSH_HASH_KEY);
+  localStorage.removeItem(PENDING_PUSH_KEY);
+  await supabase.from('game_snapshots').delete().eq('user_id', userId);
 }
