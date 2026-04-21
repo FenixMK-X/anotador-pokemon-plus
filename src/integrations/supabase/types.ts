@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      dual_battle_challenges: {
+        Row: {
+          battle_id: string
+          created_at: string
+          dual_session_id: string
+          host_id: string
+          host_result: string | null
+          id: string
+          partner_id: string
+          partner_result: string | null
+          rewarded: boolean
+          status: string
+          updated_at: string
+          winner_id: string | null
+        }
+        Insert: {
+          battle_id: string
+          created_at?: string
+          dual_session_id: string
+          host_id: string
+          host_result?: string | null
+          id?: string
+          partner_id: string
+          partner_result?: string | null
+          rewarded?: boolean
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Update: {
+          battle_id?: string
+          created_at?: string
+          dual_session_id?: string
+          host_id?: string
+          host_result?: string | null
+          id?: string
+          partner_id?: string
+          partner_result?: string | null
+          rewarded?: boolean
+          status?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
       dual_challenges: {
         Row: {
           created_at: string

@@ -9,6 +9,8 @@ import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
+import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
+import { useDualSession } from '@/hooks/useDualSession';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -46,6 +48,8 @@ export default function RegionDetailPage() {
   } = useMegalocker();
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
   const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
+  const [challengeBattleId, setChallengeBattleId] = useState<string | null>(null);
+  const { session: dualSessionRaw, partnerName } = useDualSession();
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -85,6 +89,16 @@ export default function RegionDetailPage() {
 
   const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
   const isUnilocker = globalState.gameMode === 'unilocker';
+
+  // Per-battle ⚔️ challenge button only available in true Dual mode for THIS region
+  const dualSession = (
+    isUnilocker &&
+    dualSessionRaw &&
+    dualSessionRaw.status === 'active' &&
+    dualSessionRaw.region_id === region.id
+  ) ? dualSessionRaw : null;
+  const isDualMode = !!dualSession;
+  const challengeBattle = challengeBattleId ? battles.find(b => b.id === challengeBattleId) : null;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
@@ -382,6 +396,7 @@ export default function RegionDetailPage() {
                 >
                   <BattleItem 
                     battle={battle} 
+                    onChallenge={isDualMode ? () => setChallengeBattleId(battle.id) : undefined}
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
                       if (result.livesRecovered > 0) {
@@ -473,6 +488,20 @@ export default function RegionDetailPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Per-battle Dual Challenge Dialog */}
+      {dualSession && challengeBattle && (
+        <BattleChallengeDialog
+          open={!!challengeBattleId}
+          onClose={() => setChallengeBattleId(null)}
+          dualSessionId={dualSession.id}
+          battleId={challengeBattle.id}
+          battleName={challengeBattle.name}
+          hostId={dualSession.host_id}
+          partnerId={dualSession.partner_id}
+          partnerName={partnerName || 'Rival'}
+        />
+      )}
     </Layout>
   );
 }
