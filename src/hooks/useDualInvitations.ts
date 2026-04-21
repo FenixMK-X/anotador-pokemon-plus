@@ -1,9 +1,12 @@
 // Watches dual_sessions where I'm partner_id and status='pending' to show invitations.
 // Also watches sessions I created (host) to know when partner accepts/rejects.
+// Auto-cancels invitations older than 2 minutes (client-side janitor).
 
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+
+const INVITATION_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
 
 export interface PendingInvitation {
   id: string;
@@ -14,6 +17,7 @@ export interface PendingInvitation {
   variant: string;
   status: string;
   host_name: string;
+  created_at: string;
 }
 
 export function useDualInvitations() {
@@ -39,7 +43,16 @@ export function useDualInvitations() {
       return;
     }
 
-    const otherIds = Array.from(new Set(data.map(s => s.host_id === user.id ? s.partner_id : s.host_id)));
+    // Auto-cancel any invitation older than 2 minutes
+    const now = Date.now();
+    const stale = data.filter(s => now - new Date(s.created_at).getTime() > INVITATION_TIMEOUT_MS);
+    if (stale.length > 0) {
+      const ids = stale.map(s => s.id);
+      await supabase.from('dual_sessions').delete().in('id', ids);
+    }
+    const fresh = data.filter(s => now - new Date(s.created_at).getTime() <= INVITATION_TIMEOUT_MS);
+
+    const otherIds = Array.from(new Set(fresh.map(s => s.host_id === user.id ? s.partner_id : s.host_id)));
     const { data: profiles } = otherIds.length === 0
       ? { data: [] }
       : await supabase
@@ -50,7 +63,7 @@ export function useDualInvitations() {
 
     const inc: PendingInvitation[] = [];
     const out: PendingInvitation[] = [];
-    for (const s of data) {
+    for (const s of fresh) {
       const isHost = s.host_id === user.id;
       const otherId = isHost ? s.partner_id : s.host_id;
       const item: PendingInvitation = {
@@ -62,6 +75,7 @@ export function useDualInvitations() {
         variant: s.variant,
         status: s.status,
         host_name: nameMap.get(otherId) ?? 'Entrenador',
+        created_at: s.created_at,
       };
       if (isHost) out.push(item); else inc.push(item);
     }
@@ -113,5 +127,5 @@ export function useDualInvitations() {
     await supabase.from('dual_sessions').delete().eq('id', id);
   }, []);
 
-  return { incoming, outgoing, accept, reject, cancel, refresh: fetchAll };
+  return { incoming, outgoing, accept, reject, cancel, refresh: fetchAll, INVITATION_TIMEOUT_MS };
 }

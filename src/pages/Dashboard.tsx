@@ -21,15 +21,16 @@ export default function Dashboard() {
   const [showChallenge, setShowChallenge] = useState(false);
   const [challengeDone, setChallengeDone] = useState(false);
 
-  // Only treat the dual session as relevant if it matches the CURRENT unilocker run
-  // (same region). Otherwise it's a leftover session from a previous game and Solo
-  // mode should ignore it.
+  // STRICT: only treat as a Dual run if the active dual_session matches the
+  // CURRENT unilocker region. Solo runs (no live session for this region) must
+  // never see the dual-challenge button — even if a leftover session exists.
   const isUnilockerMode = globalState.gameMode === 'unilocker';
   const dualSession = (
     isUnilockerMode &&
     dualSessionRaw &&
+    dualSessionRaw.status === 'active' &&
     dualSessionRaw.region_id === globalState.selectedRegionId &&
-    dualSessionRaw.status === 'active'
+    (dualSessionRaw.host_id && dualSessionRaw.partner_id)
   ) ? dualSessionRaw : null;
 
   if (isLoading) {

@@ -203,18 +203,21 @@ export type Database = {
       user_trophies: {
         Row: {
           id: string
+          times_unlocked: number
           trophy_id: string
           unlocked_at: string
           user_id: string
         }
         Insert: {
           id?: string
+          times_unlocked?: number
           trophy_id: string
           unlocked_at?: string
           user_id: string
         }
         Update: {
           id?: string
+          times_unlocked?: number
           trophy_id?: string
           unlocked_at?: string
           user_id?: string

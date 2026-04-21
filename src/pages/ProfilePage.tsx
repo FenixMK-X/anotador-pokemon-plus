@@ -20,7 +20,7 @@ const LOCAL_NAME_KEY = 'megalocker-local-name';
 
 export default function ProfilePage() {
   const { user, profile, signOut, updateProfile, loading } = useAuth();
-  const { unlocked } = useTrophies();
+  const { unlocked, getCount } = useTrophies();
   const { accepted, incomingPending } = useFriends();
 
   const [editing, setEditing] = useState(false);
@@ -248,13 +248,13 @@ export default function ProfilePage() {
             </TabsList>
 
             <TabsContent value="milestones">
-              <TrophyGrid trophies={grouped.milestones} unlocked={unlocked} />
+              <TrophyGrid trophies={grouped.milestones} unlocked={unlocked} getCount={getCount} />
             </TabsContent>
             <TabsContent value="megalocker">
-              <TrophyGrid trophies={grouped.megalocker} unlocked={unlocked} />
+              <TrophyGrid trophies={grouped.megalocker} unlocked={unlocked} getCount={getCount} />
             </TabsContent>
             <TabsContent value="unilocker">
-              <TrophyGrid trophies={grouped.unilocker} unlocked={unlocked} />
+              <TrophyGrid trophies={grouped.unilocker} unlocked={unlocked} getCount={getCount} />
             </TabsContent>
           </Tabs>
         </motion.div>
@@ -263,21 +263,27 @@ export default function ProfilePage() {
   );
 }
 
-function TrophyGrid({ trophies, unlocked }: { trophies: TrophyDef[]; unlocked: Set<string> }) {
+function TrophyGrid({ trophies, unlocked, getCount }: { trophies: TrophyDef[]; unlocked: Set<string>; getCount: (id: string) => number }) {
   return (
     <div className="grid grid-cols-2 gap-2 max-h-[400px] overflow-y-auto pr-1">
       {trophies.map(t => {
         const got = unlocked.has(t.id);
+        const count = getCount(t.id);
         return (
           <div
             key={t.id}
             className={cn(
-              'p-3 rounded-lg border transition-all',
+              'relative p-3 rounded-lg border transition-all',
               got
                 ? 'bg-warning/10 border-warning/40 shadow-sm'
                 : 'bg-muted/30 border-border/40 opacity-60 grayscale'
             )}
           >
+            {got && count > 1 && (
+              <span className="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-warning text-warning-foreground text-[10px] font-bold flex items-center justify-center border border-background">
+                ×{count}
+              </span>
+            )}
             <div className="text-2xl mb-1">{got ? t.icon : '🔒'}</div>
             <div className="text-xs font-semibold leading-tight">{t.name}</div>
             <div className="text-[10px] text-muted-foreground mt-1 leading-snug">{t.description}</div>

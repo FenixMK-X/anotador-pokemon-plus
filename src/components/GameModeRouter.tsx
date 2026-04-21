@@ -6,7 +6,7 @@ import ModeSelectionPage from "@/pages/ModeSelectionPage";
 import Dashboard from "@/pages/Dashboard";
 import RegionsPage from "@/pages/RegionsPage";
 import RegionDetailPage from "@/pages/RegionDetailPage";
-import PokedataPage from "@/pages/PokedataPage";
+// Pokedata is now folded into PokedexPage as a tab. Old routes redirect there.
 import SettingsPage from "@/pages/SettingsPage";
 import InstallPage from "@/pages/InstallPage";
 import TicketsPage from "@/pages/TicketsPage";
@@ -50,9 +50,9 @@ export function GameModeRouter() {
       <Route path="/home" element={<HomePage />} />
       {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
       <Route path="/region/:regionId" element={<RegionDetailPage />} />
-      <Route path="/pokedata" element={<PokedataPage />} />
-      <Route path="/natures" element={<PokedataPage />} />
-      <Route path="/abilities" element={<PokedataPage />} />
+      <Route path="/pokedata" element={<Navigate to="/pokedex?tab=natures" replace />} />
+      <Route path="/natures" element={<Navigate to="/pokedex?tab=natures" replace />} />
+      <Route path="/abilities" element={<Navigate to="/pokedex?tab=abilities" replace />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/pokedex" element={<PokedexPage />} />
       <Route path="/profile" element={<ProfilePage />} />
