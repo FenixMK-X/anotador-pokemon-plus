@@ -488,6 +488,20 @@ export default function RegionDetailPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Per-battle Dual Challenge Dialog */}
+      {dualSession && challengeBattle && (
+        <BattleChallengeDialog
+          open={!!challengeBattleId}
+          onClose={() => setChallengeBattleId(null)}
+          dualSessionId={dualSession.id}
+          battleId={challengeBattle.id}
+          battleName={challengeBattle.name}
+          hostId={dualSession.host_id}
+          partnerId={dualSession.partner_id}
+          partnerName={partnerName || 'Rival'}
+        />
+      )}
     </Layout>
   );
 }
