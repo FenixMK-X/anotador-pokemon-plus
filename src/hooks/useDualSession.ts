@@ -44,6 +44,8 @@ export function useDualSession() {
       setSession(null);
       setPartnerName(null);
       setLoading(false);
+      // Notify the app: any active dual ended (cancelled / finished / rejected)
+      window.dispatchEvent(new Event('megalocker:dual-ended'));
       return;
     }
     const s: DualSession = {

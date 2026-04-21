@@ -33,7 +33,8 @@ export function DualInvitationDialog() {
 
   const current = incoming[0];
 
-  // Watch active dual sessions where I'm a participant → start unilocker locally if not yet
+  // Watch active dual sessions where I'm a participant → start unilocker locally if not yet,
+  // and react to cancellation by the partner.
   useEffect(() => {
     if (!user) return;
     const channel = supabase
@@ -50,6 +51,10 @@ export function DualInvitationDialog() {
         }
         if (row.status === 'rejected' && row.host_id === user.id) {
           toast.error('Tu compañero rechazó el reto');
+        }
+        if (row.status === 'cancelled') {
+          toast.warning('El reto dual fue cancelado por el otro jugador');
+          window.dispatchEvent(new Event('megalocker:dual-ended'));
         }
       })
       .subscribe();
