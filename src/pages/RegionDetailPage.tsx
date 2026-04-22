@@ -10,7 +10,9 @@ import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
 import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
+import { ChallengeBattlePicker } from '@/components/ChallengeBattlePicker';
 import { useDualSession } from '@/hooks/useDualSession';
+import { useIncomingBattleChallenge } from '@/hooks/useIncomingBattleChallenge';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
