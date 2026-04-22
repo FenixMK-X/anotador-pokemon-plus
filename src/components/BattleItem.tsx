@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, Medal, Crown, Star, Shield, Flame, Swords } from 'lucide-react';
+import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
 import { Battle, BattleCategory, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { cn } from '@/lib/utils';
