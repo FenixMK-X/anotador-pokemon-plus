@@ -396,7 +396,6 @@ export default function RegionDetailPage() {
                 >
                   <BattleItem 
                     battle={battle} 
-                    onChallenge={isDualMode ? () => setChallengeBattleId(battle.id) : undefined}
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
                       if (result.livesRecovered > 0) {
