@@ -93,7 +93,7 @@ export default function RegionDetailPage() {
   const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
   const isUnilocker = globalState.gameMode === 'unilocker';
 
-  // Per-battle ⚔️ challenge button only available in true Dual mode for THIS region
+  // Single "Retar" button + auto-open dialog only in true Dual mode for THIS region
   const dualSession = (
     isUnilocker &&
     dualSessionRaw &&
@@ -101,7 +101,11 @@ export default function RegionDetailPage() {
     dualSessionRaw.region_id === region.id
   ) ? dualSessionRaw : null;
   const isDualMode = !!dualSession;
-  const challengeBattle = challengeBattleId ? battles.find(b => b.id === challengeBattleId) : null;
+  const { incoming, dismiss: dismissIncoming } = useIncomingBattleChallenge(dualSession?.id ?? null);
+
+  // Effective battle to show in dialog: locally picked OR incoming from partner
+  const effectiveBattleId = challengeBattleId ?? incoming?.battle_id ?? null;
+  const challengeBattle = effectiveBattleId ? battles.find(b => b.id === effectiveBattleId) : null;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
