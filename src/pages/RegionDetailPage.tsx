@@ -10,7 +10,9 @@ import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
 import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
+import { ChallengeBattlePicker } from '@/components/ChallengeBattlePicker';
 import { useDualSession } from '@/hooks/useDualSession';
+import { useIncomingBattleChallenge } from '@/hooks/useIncomingBattleChallenge';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -49,6 +51,7 @@ export default function RegionDetailPage() {
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
   const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
   const [challengeBattleId, setChallengeBattleId] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const { session: dualSessionRaw, partnerName } = useDualSession();
 
   if (isLoading) {
@@ -90,7 +93,7 @@ export default function RegionDetailPage() {
   const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
   const isUnilocker = globalState.gameMode === 'unilocker';
 
-  // Per-battle ⚔️ challenge button only available in true Dual mode for THIS region
+  // Single "Retar" button + auto-open dialog only in true Dual mode for THIS region
   const dualSession = (
     isUnilocker &&
     dualSessionRaw &&
@@ -98,7 +101,11 @@ export default function RegionDetailPage() {
     dualSessionRaw.region_id === region.id
   ) ? dualSessionRaw : null;
   const isDualMode = !!dualSession;
-  const challengeBattle = challengeBattleId ? battles.find(b => b.id === challengeBattleId) : null;
+  const { incoming, dismiss: dismissIncoming } = useIncomingBattleChallenge(dualSession?.id ?? null);
+
+  // Effective battle to show in dialog: locally picked OR incoming from partner
+  const effectiveBattleId = challengeBattleId ?? incoming?.battle_id ?? null;
+  const challengeBattle = effectiveBattleId ? battles.find(b => b.id === effectiveBattleId) : null;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
@@ -284,16 +291,29 @@ export default function RegionDetailPage() {
                   )}
                 </div>
                 
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => setShowLoseLifeDialog(true)}
-                  disabled={globalState.isMegalockerLost}
-                  className="flex items-center gap-2 rounded-xl"
-                >
-                  <Minus size={16} />
-                  <Heart size={16} />
-                </Button>
+                <div className="flex items-center gap-2">
+                  {isDualMode && (
+                    <Button
+                      size="sm"
+                      onClick={() => setPickerOpen(true)}
+                      className="flex items-center gap-1.5 rounded-xl bg-warning/15 text-warning border border-warning/40 hover:bg-warning/25"
+                      title={`Retar a ${partnerName ?? 'tu compañero'}`}
+                    >
+                      <Swords size={14} />
+                      <span className="text-xs font-bold">Retar</span>
+                    </Button>
+                  )}
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setShowLoseLifeDialog(true)}
+                    disabled={globalState.isMegalockerLost}
+                    className="flex items-center gap-2 rounded-xl"
+                  >
+                    <Minus size={16} />
+                    <Heart size={16} />
+                  </Button>
+                </div>
               </div>
               
               <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
@@ -396,7 +416,6 @@ export default function RegionDetailPage() {
                 >
                   <BattleItem 
                     battle={battle} 
-                    onChallenge={isDualMode ? () => setChallengeBattleId(battle.id) : undefined}
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
                       if (result.livesRecovered > 0) {
@@ -489,11 +508,25 @@ export default function RegionDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Per-battle Dual Challenge Dialog */}
+      {/* Battle picker (Dual mode only) */}
+      {dualSession && (
+        <ChallengeBattlePicker
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          battles={battles}
+          partnerName={partnerName || 'tu compañero'}
+          onPick={(id) => setChallengeBattleId(id)}
+        />
+      )}
+
+      {/* Dual Challenge Dialog — opens for initiator AND auto-opens for partner via realtime */}
       {dualSession && challengeBattle && (
         <BattleChallengeDialog
-          open={!!challengeBattleId}
-          onClose={() => setChallengeBattleId(null)}
+          open={!!effectiveBattleId}
+          onClose={() => {
+            setChallengeBattleId(null);
+            if (incoming) dismissIncoming(incoming.id);
+          }}
           dualSessionId={dualSession.id}
           battleId={challengeBattle.id}
           battleName={challengeBattle.name}
