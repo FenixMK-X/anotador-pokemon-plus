@@ -83,16 +83,17 @@ export function useTrophies() {
     return () => { cancelled = true; };
   }, [user]);
 
-  // Unlock (or increment) a trophy. Only counts when logged in.
+  // Unlock a trophy ONCE. Re-unlocking is a no-op so trophies never duplicate.
   const unlock = useCallback(async (trophyId: string): Promise<boolean> => {
     if (!user) return false; // trophies require auth
-    const next: CountMap = { ...counts, [trophyId]: (counts[trophyId] ?? 0) + 1 };
+    if ((counts[trophyId] ?? 0) > 0) return false; // already owned → never increment
+    const next: CountMap = { ...counts, [trophyId]: 1 };
     setCounts(next);
     saveLocal(next);
     await supabase
       .from('user_trophies')
       .upsert(
-        { user_id: user.id, trophy_id: trophyId, times_unlocked: next[trophyId] },
+        { user_id: user.id, trophy_id: trophyId, times_unlocked: 1 },
         { onConflict: 'user_id,trophy_id' },
       )
       .then(() => {}, () => {});
