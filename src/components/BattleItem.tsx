@@ -23,10 +23,9 @@ const CATEGORY_BORDER_COLORS: Record<BattleCategory, string> = {
 interface BattleItemProps {
   battle: Battle;
   onToggle: () => void;
-  onChallenge?: () => void; // Only set in Dual mode
 }
 
-export function BattleItem({ battle, onToggle, onChallenge }: BattleItemProps) {
+export function BattleItem({ battle, onToggle }: BattleItemProps) {
   const { globalState } = useMegalocker();
   const CategoryIcon = BATTLE_CATEGORY_ICONS[battle.category];
   const displayLevel = globalState.difficulty === 'normal'
