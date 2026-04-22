@@ -2,8 +2,8 @@
 // Both participants pick "Gané" / "Perdí". When both have answered, the
 // winner gets +1 wildcard (granted only once via the `rewarded` flag).
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Swords, Crown, Check, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Swords, Crown, Check, X, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useDualBattleChallenge } from '@/hooks/useDualBattleChallenge';
