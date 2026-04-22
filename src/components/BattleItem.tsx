@@ -90,6 +90,3 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
     </motion.div>
   );
 }
-    </motion.div>
-  );
-}
