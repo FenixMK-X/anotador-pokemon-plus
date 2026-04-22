@@ -508,11 +508,25 @@ export default function RegionDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Per-battle Dual Challenge Dialog */}
+      {/* Battle picker (Dual mode only) */}
+      {dualSession && (
+        <ChallengeBattlePicker
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          battles={battles}
+          partnerName={partnerName || 'tu compañero'}
+          onPick={(id) => setChallengeBattleId(id)}
+        />
+      )}
+
+      {/* Dual Challenge Dialog — opens for initiator AND auto-opens for partner via realtime */}
       {dualSession && challengeBattle && (
         <BattleChallengeDialog
-          open={!!challengeBattleId}
-          onClose={() => setChallengeBattleId(null)}
+          open={!!effectiveBattleId}
+          onClose={() => {
+            setChallengeBattleId(null);
+            if (incoming) dismissIncoming(incoming.id);
+          }}
           dualSessionId={dualSession.id}
           battleId={challengeBattle.id}
           battleName={challengeBattle.name}
