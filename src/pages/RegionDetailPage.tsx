@@ -291,16 +291,29 @@ export default function RegionDetailPage() {
                   )}
                 </div>
                 
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => setShowLoseLifeDialog(true)}
-                  disabled={globalState.isMegalockerLost}
-                  className="flex items-center gap-2 rounded-xl"
-                >
-                  <Minus size={16} />
-                  <Heart size={16} />
-                </Button>
+                <div className="flex items-center gap-2">
+                  {isDualMode && (
+                    <Button
+                      size="sm"
+                      onClick={() => setPickerOpen(true)}
+                      className="flex items-center gap-1.5 rounded-xl bg-warning/15 text-warning border border-warning/40 hover:bg-warning/25"
+                      title={`Retar a ${partnerName ?? 'tu compañero'}`}
+                    >
+                      <Swords size={14} />
+                      <span className="text-xs font-bold">Retar</span>
+                    </Button>
+                  )}
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setShowLoseLifeDialog(true)}
+                    disabled={globalState.isMegalockerLost}
+                    className="flex items-center gap-2 rounded-xl"
+                  >
+                    <Minus size={16} />
+                    <Heart size={16} />
+                  </Button>
+                </div>
               </div>
               
               <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
