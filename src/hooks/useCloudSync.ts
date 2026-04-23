@@ -282,11 +282,24 @@ export async function pushCloudSync(userId: string) {
   return pushSnapshot(userId);
 }
 
-/** Delete cloud snapshot — used during full reset to prevent re-pull. */
+/** Reset cloud snapshot — used during full reset. We keep the active slot row
+ *  but blank its contents, so the slot itself stays in the user's slot list. */
 export async function clearCloudSnapshot(userId: string) {
   // Suppress next pull on this device too
   localStorage.setItem(SUPPRESS_PULL_KEY, '1');
   localStorage.removeItem(LAST_PUSH_HASH_KEY);
   localStorage.removeItem(PENDING_PUSH_KEY);
-  await supabase.from('game_snapshots').delete().eq('user_id', userId);
+  await supabase
+    .from('game_snapshots')
+    .update({
+      global_state: {},
+      regions: [],
+      battles: [],
+      tickets: {},
+      buffs: {},
+      starter_queue: [],
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', userId)
+    .eq('is_active', true);
 }
