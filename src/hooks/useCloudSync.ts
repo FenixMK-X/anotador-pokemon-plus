@@ -81,8 +81,17 @@ async function pushSnapshot(userId: string): Promise<boolean> {
   const local = await readLocalSnapshot();
   if (!local) return false;
   const fingerprint = createSnapshotFingerprint(local);
-  const { error } = await supabase.from('game_snapshots').upsert({
-    user_id: userId,
+
+  // Find the user's currently active slot. Multi-slot model: there is exactly
+  // one active row per user, OR none if the user has just signed up.
+  const { data: activeRow } = await supabase
+    .from('game_snapshots')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  const payload = {
     global_state: local.global_state,
     regions: local.regions,
     battles: local.battles,
@@ -91,7 +100,28 @@ async function pushSnapshot(userId: string): Promise<boolean> {
     starter_queue: local.starter_queue,
     device_label: navigator.userAgent.slice(0, 60),
     updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
+  };
+
+  let error;
+  if (activeRow) {
+    ({ error } = await supabase
+      .from('game_snapshots')
+      .update(payload)
+      .eq('id', activeRow.id)
+      .eq('user_id', userId));
+  } else {
+    // First-ever snapshot for this user → create the initial slot as active.
+    ({ error } = await supabase
+      .from('game_snapshots')
+      .insert({
+        user_id: userId,
+        slot_name: 'Partida 1',
+        slot_order: 0,
+        is_active: true,
+        ...payload,
+      }));
+  }
+
   if (error) {
     localStorage.setItem(PENDING_PUSH_KEY, '1');
     return false;
@@ -109,10 +139,13 @@ async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemo
     return { pulled: false, usedRemote: false, fingerprint: null };
   }
 
+  // Only pull the ACTIVE slot (multi-slot model). If none exists yet,
+  // there's nothing to restore.
   const { data, error } = await supabase
     .from('game_snapshots')
     .select('*')
     .eq('user_id', userId)
+    .eq('is_active', true)
     .maybeSingle();
 
   if (error || !data) return { pulled: false, usedRemote: false, fingerprint: null };
