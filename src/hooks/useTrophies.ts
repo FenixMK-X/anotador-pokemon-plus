@@ -76,7 +76,8 @@ export function useTrophies() {
           saveLocal(merged);
         }
       } else {
-        if (!cancelled) setCounts(local);
+        // Guest mode: do NOT persist or load trophies. Behaves like a fresh account.
+        if (!cancelled) setCounts({});
       }
       if (!cancelled) setLoading(false);
     })();
