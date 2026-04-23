@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Play, User, Users, Zap } from 'lucide-react';
+import { Play, User, Users, Zap, Layers } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useFriends } from '@/hooks/useFriends';
@@ -65,6 +65,34 @@ export default function HomePage() {
               </div>
             </div>
           </motion.button>
+
+          {/* Mis partidas — only for logged-in users (multi-slot is account-bound) */}
+          {user && (
+            <motion.button
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.13 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate('/slots')}
+              className="w-full text-left relative overflow-hidden rounded-2xl border border-warning/30 p-5 transition-all"
+              style={{
+                background: 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 10%) 100%)',
+                boxShadow: '0 4px 20px hsl(38 92% 50% / 0.15)',
+              }}
+            >
+              <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-warning/10 blur-2xl" />
+              <div className="relative flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-warning/20 flex items-center justify-center flex-shrink-0 border border-warning/30">
+                  <Layers size={26} className="text-warning" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-warning">Mis partidas</h3>
+                  <p className="text-muted-foreground text-sm mt-0.5">Cambia entre retos paralelos</p>
+                </div>
+              </div>
+            </motion.button>
+          )}
 
           {/* Perfil */}
           <motion.button
