@@ -201,9 +201,12 @@ export function useGameSlots() {
         buffs: target.buffs,
         starter_queue: (target.starter_queue as string[]) ?? [],
       });
-      // Tell the rest of the app the local DB was hot-swapped — they should re-read.
-      window.dispatchEvent(new Event('megalocker:slot-switched'));
+      // Hot-swapping IndexedDB while the app is running would leave the React
+      // tree out of sync. Easiest correct fix: reload — the app boots into the
+      // new slot's state. This only happens on explicit user action.
       await refresh();
+      toast.success('Cambiando partida...');
+      setTimeout(() => window.location.assign('/'), 250);
     } finally { setBusy(false); }
   }, [user, slots, pushLocalIntoSlot, refresh]);
 
