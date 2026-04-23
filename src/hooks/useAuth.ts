@@ -64,6 +64,11 @@ export function useAuth() {
   };
 
   const signOut = async () => {
+    // Clear guest-side trophy cache so logging out behaves like a fresh account.
+    try {
+      localStorage.removeItem('megalocker-trophies-local-v2');
+      localStorage.removeItem('megalocker-trophies-local'); // legacy v1
+    } catch {}
     await supabase.auth.signOut();
   };
 
