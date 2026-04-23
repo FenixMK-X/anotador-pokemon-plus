@@ -181,7 +181,10 @@ export type Database = {
           device_label: string | null
           global_state: Json
           id: string
+          is_active: boolean
           regions: Json
+          slot_name: string
+          slot_order: number
           starter_queue: Json
           tickets: Json
           updated_at: string
@@ -194,7 +197,10 @@ export type Database = {
           device_label?: string | null
           global_state?: Json
           id?: string
+          is_active?: boolean
           regions?: Json
+          slot_name?: string
+          slot_order?: number
           starter_queue?: Json
           tickets?: Json
           updated_at?: string
@@ -207,7 +213,10 @@ export type Database = {
           device_label?: string | null
           global_state?: Json
           id?: string
+          is_active?: boolean
           regions?: Json
+          slot_name?: string
+          slot_order?: number
           starter_queue?: Json
           tickets?: Json
           updated_at?: string
