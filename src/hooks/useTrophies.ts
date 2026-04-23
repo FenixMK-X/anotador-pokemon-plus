@@ -39,8 +39,8 @@ export function useTrophies() {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const local = loadLocal();
       if (user) {
+        const local = loadLocal();
         const { data } = await supabase
           .from('user_trophies')
           .select('trophy_id, times_unlocked')
