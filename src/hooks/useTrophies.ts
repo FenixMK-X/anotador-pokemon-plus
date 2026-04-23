@@ -39,8 +39,8 @@ export function useTrophies() {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const local = loadLocal();
       if (user) {
+        const local = loadLocal();
         const { data } = await supabase
           .from('user_trophies')
           .select('trophy_id, times_unlocked')
@@ -76,7 +76,8 @@ export function useTrophies() {
           saveLocal(merged);
         }
       } else {
-        if (!cancelled) setCounts(local);
+        // Guest mode: do NOT persist or load trophies. Behaves like a fresh account.
+        if (!cancelled) setCounts({});
       }
       if (!cancelled) setLoading(false);
     })();
