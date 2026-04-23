@@ -49,11 +49,17 @@ export function useAuth() {
   };
 
   const signUp = async (email: string, password: string, displayName: string) => {
+    // Always redirect verification links to the published app, never to the
+    // Lovable preview/editor (which would prompt the user to log into Lovable).
+    const PUBLISHED_URL = 'https://megatraker-v15-5.lovable.app';
+    const isPreview = window.location.hostname.includes('lovable.app') &&
+      window.location.hostname.includes('preview');
+    const redirectBase = isPreview ? PUBLISHED_URL : window.location.origin;
     return await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: `${redirectBase}/`,
         data: { display_name: displayName },
       },
     });
