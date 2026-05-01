@@ -10,11 +10,15 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { VictoryOverlay } from '@/components/VictoryOverlay';
 import { DualChallengeDialog } from '@/components/DualChallengeDialog';
 import { useDualSession } from '@/hooks/useDualSession';
+import { useAuth } from '@/hooks/useAuth';
+import { pushCloudSync, pauseCloudPush } from '@/hooks/useCloudSync';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading, resetAll } = useMegalocker();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { session: dualSessionRaw, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
   const [showVictory, setShowVictory] = useState(false);
