@@ -12,6 +12,7 @@ const PENDING_PUSH_KEY = 'megalocker-cloud-pending-push';
 const LAST_PULL_KEY = 'megalocker-cloud-last-pull';
 const LAST_PUSH_HASH_KEY = 'megalocker-cloud-last-push-hash';
 const SUPPRESS_PULL_KEY = 'megalocker-cloud-suppress-pull';
+const SUPPRESS_PUSH_KEY = 'megalocker-cloud-suppress-push';
 
 interface FullSnapshot {
   global_state: any;
@@ -78,6 +79,9 @@ async function writeLocalSnapshot(snap: FullSnapshot) {
 }
 
 async function pushSnapshot(userId: string): Promise<boolean> {
+  // Paused: user exited to home. Don't overwrite the cloud slot with the
+  // local "no game mode" placeholder until they explicitly continue/activate.
+  if (localStorage.getItem(SUPPRESS_PUSH_KEY) === '1') return false;
   const local = await readLocalSnapshot();
   if (!local) return false;
   const fingerprint = createSnapshotFingerprint(local);
