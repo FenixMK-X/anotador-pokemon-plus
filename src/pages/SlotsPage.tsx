@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Plus, Trash2, Edit3, Save, X, Check, Layers, Loader2, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ function describeSlot(slot: GameSlot): string {
 
 export default function SlotsPage() {
   const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const { slots, loading, busy, createSlot, renameSlot, deleteSlot, activateSlot } = useGameSlots();
   const [newName, setNewName] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -168,11 +169,17 @@ export default function SlotsPage() {
                   {renamingId !== slot.id && (
                     <div className="flex gap-2 mt-3 pt-3 border-t border-border/40">
                       {slot.is_active ? (
-                        <Link to="/" className="flex-1">
-                          <Button size="sm" className="w-full" variant="default">
-                            <Play size={14} className="mr-1" /> Continuar
-                          </Button>
-                        </Link>
+                        <Button
+                          size="sm"
+                          className="flex-1"
+                          variant="default"
+                          onClick={() => {
+                            // Hard navigate to ensure Dashboard mounts with active slot state
+                            window.location.href = '/';
+                          }}
+                        >
+                          <Play size={14} className="mr-1" /> Continuar
+                        </Button>
                       ) : (
                         <Button
                           size="sm"
