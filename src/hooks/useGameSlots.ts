@@ -128,7 +128,11 @@ export function useGameSlots() {
         })
         .select()
         .single();
-      if (error || !data) { toast.error('No se pudo crear la partida'); return null; }
+      if (error || !data) {
+        console.error('[createSlot] insert failed:', error);
+        toast.error(error?.message ? `No se pudo crear: ${error.message}` : 'No se pudo crear la partida');
+        return null;
+      }
       await refresh();
       if (activate) await activateSlot(data.id);
       return data.id;
