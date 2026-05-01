@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users, Crown } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users, Crown, Home as HomeIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -95,6 +95,20 @@ export default function Dashboard() {
               className="absolute bottom-2 left-1/4 w-1 h-1 rounded-full bg-primary/20"
             />
           </div>
+
+          {/* Top-right: back to Home (to switch slots) */}
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => navigate('/home')}
+            className="absolute top-2 right-2 z-20 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            title="Volver al inicio (cambiar de partida)"
+          >
+            <HomeIcon size={14} />
+            <span className="hidden sm:inline">Inicio</span>
+          </motion.button>
 
           <div className="relative flex items-center justify-center gap-3 mb-2">
             <motion.div 
