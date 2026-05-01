@@ -106,7 +106,23 @@ export default function Dashboard() {
             animate={{ opacity: 1, scale: 1 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/home')}
+            onClick={async () => {
+              // Pause the active slot: save progress to cloud, then clear local
+              // state so the user must explicitly "Continuar" from Mis Partidas
+              // to come back. "Iniciar" will then take them to /select-mode.
+              try {
+                if (user) {
+                  toast.loading('Guardando partida...', { id: 'pause-game' });
+                  await pushCloudSync(user.id);
+                }
+                pauseCloudPush();
+                await resetAll();
+                toast.success('Partida guardada', { id: 'pause-game' });
+              } catch {
+                toast.error('No se pudo guardar', { id: 'pause-game' });
+              }
+              navigate('/home');
+            }}
             className="absolute top-2 right-2 z-20 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
             title="Volver al inicio (cambiar de partida)"
           >
