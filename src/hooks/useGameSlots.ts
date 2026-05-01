@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { openDB } from 'idb';
 import { supabase } from '@/integrations/supabase/client';
+import { resumeCloudPush } from './useCloudSync';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 
