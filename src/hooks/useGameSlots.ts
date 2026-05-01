@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { openDB } from 'idb';
 import { supabase } from '@/integrations/supabase/client';
+import { resumeCloudPush } from './useCloudSync';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 
@@ -212,6 +213,8 @@ export function useGameSlots() {
         buffs: target.buffs,
         starter_queue: (target.starter_queue as string[]) ?? [],
       });
+      // Resume cloud auto-push (in case we were paused after "exit to home").
+      resumeCloudPush();
       // Hot-swapping IndexedDB while the app is running would leave the React
       // tree out of sync. Easiest correct fix: reload — the app boots into the
       // new slot's state. This only happens on explicit user action.

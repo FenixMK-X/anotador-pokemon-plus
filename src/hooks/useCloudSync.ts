@@ -12,6 +12,7 @@ const PENDING_PUSH_KEY = 'megalocker-cloud-pending-push';
 const LAST_PULL_KEY = 'megalocker-cloud-last-pull';
 const LAST_PUSH_HASH_KEY = 'megalocker-cloud-last-push-hash';
 const SUPPRESS_PULL_KEY = 'megalocker-cloud-suppress-pull';
+const SUPPRESS_PUSH_KEY = 'megalocker-cloud-suppress-push';
 
 interface FullSnapshot {
   global_state: any;
@@ -78,6 +79,9 @@ async function writeLocalSnapshot(snap: FullSnapshot) {
 }
 
 async function pushSnapshot(userId: string): Promise<boolean> {
+  // Paused: user exited to home. Don't overwrite the cloud slot with the
+  // local "no game mode" placeholder until they explicitly continue/activate.
+  if (localStorage.getItem(SUPPRESS_PUSH_KEY) === '1') return false;
   const local = await readLocalSnapshot();
   if (!local) return false;
   const fingerprint = createSnapshotFingerprint(local);
@@ -277,9 +281,25 @@ export function useCloudSync() {
   }, [user?.id]);
 }
 
-/** Manually trigger a push. */
+/** Manually trigger a push. Bypasses the suppress flag (used right before pausing). */
 export async function pushCloudSync(userId: string) {
-  return pushSnapshot(userId);
+  // Temporarily lift suppress to allow this explicit save
+  const wasSuppressed = localStorage.getItem(SUPPRESS_PUSH_KEY) === '1';
+  if (wasSuppressed) localStorage.removeItem(SUPPRESS_PUSH_KEY);
+  const ok = await pushSnapshot(userId);
+  if (wasSuppressed) localStorage.setItem(SUPPRESS_PUSH_KEY, '1');
+  return ok;
+}
+
+/** Pause auto-push so the local "no game mode" placeholder doesn't pollute the cloud slot. */
+export function pauseCloudPush() {
+  localStorage.setItem(SUPPRESS_PUSH_KEY, '1');
+  localStorage.removeItem(PENDING_PUSH_KEY);
+}
+
+/** Resume auto-push (called when activating/continuing a slot). */
+export function resumeCloudPush() {
+  localStorage.removeItem(SUPPRESS_PUSH_KEY);
 }
 
 /** Reset cloud snapshot — used during full reset. We keep the active slot row

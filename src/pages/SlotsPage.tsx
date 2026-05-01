@@ -168,30 +168,16 @@ export default function SlotsPage() {
 
                   {renamingId !== slot.id && (
                     <div className="flex gap-2 mt-3 pt-3 border-t border-border/40">
-                      {slot.is_active ? (
-                        <Button
-                          size="sm"
-                          className="flex-1"
-                          variant="default"
-                          onClick={() => {
-                            // Hard navigate to ensure Dashboard mounts with active slot state
-                            window.location.href = '/';
-                          }}
-                        >
-                          <Play size={14} className="mr-1" /> Continuar
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          className="flex-1"
-                          variant="default"
-                          disabled={busy}
-                          onClick={() => activateSlot(slot.id)}
-                        >
-                          {busy ? <Loader2 size={14} className="animate-spin mr-1" /> : <Play size={14} className="mr-1" />}
-                          Activar
-                        </Button>
-                      )}
+                      <Button
+                        size="sm"
+                        className="flex-1"
+                        variant="default"
+                        disabled={busy}
+                        onClick={() => activateSlot(slot.id, { skipPushCurrent: true })}
+                      >
+                        {busy ? <Loader2 size={14} className="animate-spin mr-1" /> : <Play size={14} className="mr-1" />}
+                        {slot.is_active ? 'Continuar' : 'Activar'}
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"
