@@ -107,7 +107,14 @@ export function useGameSlots() {
     if (!user) return null;
     setBusy(true);
     try {
-      const nextOrder = slots.length;
+      // Compute next slot_order from DB to avoid stale-state collisions.
+      const { data: existing } = await supabase
+        .from('game_snapshots')
+        .select('slot_order')
+        .eq('user_id', user.id)
+        .order('slot_order', { ascending: false })
+        .limit(1);
+      const nextOrder = (existing && existing[0]?.slot_order != null) ? (existing[0].slot_order + 1) : 0;
       // Empty slot has a fresh "no game mode selected" state so user lands on /select-mode after activating.
       const empty = {
         global_state: { totalLives: 100, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' },
@@ -128,12 +135,16 @@ export function useGameSlots() {
         })
         .select()
         .single();
-      if (error || !data) { toast.error('No se pudo crear la partida'); return null; }
+      if (error || !data) {
+        console.error('[createSlot] insert failed:', error);
+        toast.error(error?.message ? `No se pudo crear: ${error.message}` : 'No se pudo crear la partida');
+        return null;
+      }
       await refresh();
       if (activate) await activateSlot(data.id);
       return data.id;
     } finally { setBusy(false); }
-  }, [user, slots.length, refresh]);
+  }, [user, refresh]);
 
   const renameSlot = useCallback(async (slotId: string, name: string) => {
     if (!user) return;
