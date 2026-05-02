@@ -62,6 +62,17 @@ async function writeLocal(snap: Pick<GameSlot, 'global_state' | 'regions' | 'bat
   await tx.done;
 }
 
+function buildEmptySlotState() {
+  return {
+    global_state: { totalLives: 100, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' },
+    regions: [],
+    battles: [],
+    tickets: { normal: 0, premium: 0, god: 0 },
+    buffs: { healingPotion: 0, recoveryPotion: 0, fullRecovery: 0 },
+    starter_queue: [],
+  };
+}
+
 export function useGameSlots() {
   const { user } = useAuth();
   const [slots, setSlots] = useState<GameSlot[]>([]);
@@ -117,14 +128,7 @@ export function useGameSlots() {
         .limit(1);
       const nextOrder = (existing && existing[0]?.slot_order != null) ? (existing[0].slot_order + 1) : 0;
       // Empty slot has a fresh "no game mode selected" state so user lands on /select-mode after activating.
-      const empty = {
-        global_state: { totalLives: 100, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' },
-        regions: [],
-        battles: [],
-        tickets: { normal: 0, premium: 0, god: 0 },
-        buffs: { healingPotion: 0, recoveryPotion: 0, fullRecovery: 0 },
-        starter_queue: [],
-      };
+      const empty = buildEmptySlotState();
       const { data, error } = await supabase
         .from('game_snapshots')
         .insert({
@@ -143,6 +147,52 @@ export function useGameSlots() {
       }
       await refresh();
       if (activate) await activateSlot(data.id);
+      return data.id;
+    } finally { setBusy(false); }
+  }, [user, refresh]);
+
+  // Create a new active EMPTY slot for a brand-new run from "Iniciar".
+  // This prevents the new run from overwriting the previously active slot.
+  const createFreshActiveSlot = useCallback(async (name?: string) => {
+    if (!user) return null;
+    setBusy(true);
+    try {
+      const { data: existing } = await supabase
+        .from('game_snapshots')
+        .select('slot_order')
+        .eq('user_id', user.id)
+        .order('slot_order', { ascending: false })
+        .limit(1);
+      const nextOrder = (existing && existing[0]?.slot_order != null) ? (existing[0].slot_order + 1) : 0;
+
+      // Deactivate first so the partial unique index never blocks the new active slot.
+      const { error: deactivateError } = await supabase
+        .from('game_snapshots')
+        .update({ is_active: false })
+        .eq('user_id', user.id)
+        .eq('is_active', true);
+      if (deactivateError) {
+        toast.error('No se pudo preparar una nueva partida');
+        return null;
+      }
+
+      const { data, error } = await supabase
+        .from('game_snapshots')
+        .insert({
+          user_id: user.id,
+          slot_name: name || `Partida ${nextOrder + 1}`,
+          slot_order: nextOrder,
+          is_active: true,
+          ...buildEmptySlotState(),
+        })
+        .select()
+        .single();
+      if (error || !data) {
+        toast.error(error?.message ? `No se pudo crear: ${error.message}` : 'No se pudo crear la partida');
+        return null;
+      }
+      resumeCloudPush();
+      await refresh();
       return data.id;
     } finally { setBusy(false); }
   }, [user, refresh]);
@@ -191,7 +241,15 @@ export function useGameSlots() {
       if (!opts?.skipPushCurrent && current && current.id !== slotId) {
         await pushLocalIntoSlot(current.id);
       }
-      // 2) Mark target slot as active. DB trigger deactivates the previous one.
+      // 2) Mark target slot as active. Deactivate current first to avoid unique-index conflicts.
+      if (!target?.is_active) {
+        const { error: deactivateError } = await supabase
+          .from('game_snapshots')
+          .update({ is_active: false })
+          .eq('user_id', user.id)
+          .eq('is_active', true);
+        if (deactivateError) { toast.error('No se pudo activar la partida'); return; }
+      }
       const { error: updErr } = await supabase
         .from('game_snapshots')
         .update({ is_active: true, updated_at: new Date().toISOString() })
@@ -226,5 +284,5 @@ export function useGameSlots() {
 
   const activeSlot = slots.find(s => s.is_active) ?? null;
 
-  return { slots, activeSlot, loading, busy, refresh, createSlot, renameSlot, deleteSlot, activateSlot };
+  return { slots, activeSlot, loading, busy, refresh, createSlot, createFreshActiveSlot, renameSlot, deleteSlot, activateSlot };
 }
