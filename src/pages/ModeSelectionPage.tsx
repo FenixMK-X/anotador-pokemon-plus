@@ -93,6 +93,7 @@ export default function ModeSelectionPage() {
         }
         if (row?.status === 'active') {
           try { const s = new Set(JSON.parse(localStorage.getItem('dual_started_sessions_v1') ?? '[]')); s.add(row.id); localStorage.setItem('dual_started_sessions_v1', JSON.stringify(Array.from(s))); } catch {}
+          if (user) await createFreshActiveSlot();
           await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant);
           toast.success('¡Tu compañero aceptó! Comenzando reto...');
           setPendingSessionId(null);
@@ -107,7 +108,7 @@ export default function ModeSelectionPage() {
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [pendingSessionId, user?.id, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, navigate]);
+  }, [pendingSessionId, user?.id, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, navigate, createFreshActiveSlot]);
 
   const handleCancelWaiting = async () => {
     if (pendingSessionId) {
