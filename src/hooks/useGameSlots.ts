@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { resumeCloudPush } from './useCloudSync';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
+import { INITIAL_BATTLES, INITIAL_REGIONS } from '@/data/initialData';
+import { INITIAL_BUFFS, INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
 
 const DB_NAME = 'megalocker-db';
 const DB_VERSION = 4;
@@ -64,11 +66,11 @@ async function writeLocal(snap: Pick<GameSlot, 'global_state' | 'regions' | 'bat
 
 function buildEmptySlotState() {
   return {
-    global_state: { totalLives: 100, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' },
-    regions: [],
-    battles: [],
+    global_state: { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' },
+    regions: INITIAL_REGIONS.map(region => ({ ...region })),
+    battles: INITIAL_BATTLES.map(battle => ({ ...battle })),
     tickets: { normal: 0, premium: 0, god: 0 },
-    buffs: { healingPotion: 0, recoveryPotion: 0, fullRecovery: 0 },
+    buffs: { ...INITIAL_BUFFS },
     starter_queue: [],
   };
 }
