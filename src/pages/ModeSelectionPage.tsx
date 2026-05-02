@@ -96,8 +96,9 @@ export default function ModeSelectionPage() {
         }
         if (row?.status === 'active') {
           try { const s = new Set(JSON.parse(localStorage.getItem('dual_started_sessions_v1') ?? '[]')); s.add(row.id); localStorage.setItem('dual_started_sessions_v1', JSON.stringify(Array.from(s))); } catch {}
-          if (user) await createFreshActiveSlot();
+          if (user && !(await createFreshActiveSlot())) return;
           await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant);
+          if (user) await pushCloudSync(user.id);
           toast.success('¡Tu compañero aceptó! Comenzando reto...');
           setPendingSessionId(null);
           navigate('/', { replace: true });
