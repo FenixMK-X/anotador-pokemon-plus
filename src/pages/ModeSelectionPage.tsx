@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 type PlayMode = 'solo' | 'dual';
 
 export default function ModeSelectionPage() {
-  const { setGameMode } = useMegalocker();
+  const { globalState, setGameMode, resetAll } = useMegalocker();
   const { user } = useAuth();
   const { createFreshActiveSlot } = useGameSlots();
   const navigate = useNavigate();
@@ -35,7 +35,9 @@ export default function ModeSelectionPage() {
 
   const handleDifficultyConfirm = async () => {
     if (selectedMode === 'megalocker') {
+      if (user && globalState.gameMode) await pushCloudSync(user.id);
       if (user && !(await createFreshActiveSlot())) return;
+      await resetAll();
       await setGameMode('megalocker', null, selectedDifficulty);
       if (user) await pushCloudSync(user.id);
       // Navigate to dashboard so the new router doesn't 404 on /select-mode
@@ -75,7 +77,9 @@ export default function ModeSelectionPage() {
       return;
     }
     // Solo: enter immediately
+    if (user && globalState.gameMode) await pushCloudSync(user.id);
     if (user && !(await createFreshActiveSlot())) return;
+    await resetAll();
     await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
     if (user) await pushCloudSync(user.id);
     navigate('/', { replace: true });
@@ -96,7 +100,9 @@ export default function ModeSelectionPage() {
         }
         if (row?.status === 'active') {
           try { const s = new Set(JSON.parse(localStorage.getItem('dual_started_sessions_v1') ?? '[]')); s.add(row.id); localStorage.setItem('dual_started_sessions_v1', JSON.stringify(Array.from(s))); } catch {}
+          if (user && globalState.gameMode) await pushCloudSync(user.id);
           if (user && !(await createFreshActiveSlot())) return;
+          await resetAll();
           await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant);
           if (user) await pushCloudSync(user.id);
           toast.success('¡Tu compañero aceptó! Comenzando reto...');
@@ -112,7 +118,7 @@ export default function ModeSelectionPage() {
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [pendingSessionId, user?.id, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, navigate, createFreshActiveSlot]);
+  }, [pendingSessionId, user?.id, globalState.gameMode, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, resetAll, navigate, createFreshActiveSlot]);
 
   const handleCancelWaiting = async () => {
     if (pendingSessionId) {
