@@ -242,7 +242,7 @@ export function useGameSlots() {
         await pushLocalIntoSlot(current.id);
       }
       // 2) Mark target slot as active. Deactivate current first to avoid unique-index conflicts.
-      if (!target?.is_active) {
+      if (current && current.id !== slotId) {
         const { error: deactivateError } = await supabase
           .from('game_snapshots')
           .update({ is_active: false })
