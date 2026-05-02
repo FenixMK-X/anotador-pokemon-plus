@@ -137,6 +137,12 @@ async function pushSnapshot(userId: string): Promise<boolean> {
 }
 
 async function pullAndMerge(userId: string): Promise<{ pulled: boolean; usedRemote: boolean; fingerprint: string | null }> {
+  // Paused: user exited to home. Don't auto-restore the active slot until
+  // they explicitly press "Continuar" in Mis partidas.
+  if (localStorage.getItem(SUPPRESS_PUSH_KEY) === '1') {
+    return { pulled: false, usedRemote: false, fingerprint: null };
+  }
+
   // Suppress pull when we just did a hard reset locally
   if (localStorage.getItem(SUPPRESS_PULL_KEY) === '1') {
     localStorage.removeItem(SUPPRESS_PULL_KEY);
