@@ -4,6 +4,7 @@ import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock, Us
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useFriends } from '@/hooks/useFriends';
+import { useGameSlots } from '@/hooks/useGameSlots';
 import { supabase } from '@/integrations/supabase/client';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
@@ -15,6 +16,7 @@ type PlayMode = 'solo' | 'dual';
 export default function ModeSelectionPage() {
   const { setGameMode } = useMegalocker();
   const { user } = useAuth();
+  const { createFreshActiveSlot } = useGameSlots();
   const navigate = useNavigate();
   const [selectedMode, setSelectedMode] = useState<GameMode>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
@@ -32,6 +34,7 @@ export default function ModeSelectionPage() {
 
   const handleDifficultyConfirm = async () => {
     if (selectedMode === 'megalocker') {
+      if (user) await createFreshActiveSlot();
       await setGameMode('megalocker', null, selectedDifficulty);
       // Navigate to dashboard so the new router doesn't 404 on /select-mode
       navigate('/', { replace: true });
@@ -70,6 +73,7 @@ export default function ModeSelectionPage() {
       return;
     }
     // Solo: enter immediately
+    if (user) await createFreshActiveSlot();
     await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
     navigate('/', { replace: true });
   };
