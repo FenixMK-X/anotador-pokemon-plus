@@ -5,6 +5,7 @@ import { useMegalocker } from '@/contexts/MegalockerContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useFriends } from '@/hooks/useFriends';
 import { useGameSlots } from '@/hooks/useGameSlots';
+import { pushCloudSync } from '@/hooks/useCloudSync';
 import { supabase } from '@/integrations/supabase/client';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
@@ -34,8 +35,9 @@ export default function ModeSelectionPage() {
 
   const handleDifficultyConfirm = async () => {
     if (selectedMode === 'megalocker') {
-      if (user) await createFreshActiveSlot();
+      if (user && !(await createFreshActiveSlot())) return;
       await setGameMode('megalocker', null, selectedDifficulty);
+      if (user) await pushCloudSync(user.id);
       // Navigate to dashboard so the new router doesn't 404 on /select-mode
       navigate('/', { replace: true });
     } else {
@@ -73,8 +75,9 @@ export default function ModeSelectionPage() {
       return;
     }
     // Solo: enter immediately
-    if (user) await createFreshActiveSlot();
+    if (user && !(await createFreshActiveSlot())) return;
     await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+    if (user) await pushCloudSync(user.id);
     navigate('/', { replace: true });
   };
 
