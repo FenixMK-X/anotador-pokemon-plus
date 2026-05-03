@@ -57,6 +57,7 @@ export default function RegionDetailPage() {
   const [challengeBattleId, setChallengeBattleId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const { session: dualSessionRaw, partnerName } = useDualSession();
+  const { user } = useAuth();
 
   if (isLoading) {
     return <LoadingScreen />;
