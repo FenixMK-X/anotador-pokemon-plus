@@ -11,8 +11,12 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
 import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
 import { ChallengeBattlePicker } from '@/components/ChallengeBattlePicker';
+import { BattleInvitationDialog } from '@/components/BattleInvitationDialog';
+import { BattleWaitingDialog } from '@/components/BattleWaitingDialog';
 import { useDualSession } from '@/hooks/useDualSession';
 import { useIncomingBattleChallenge } from '@/hooks/useIncomingBattleChallenge';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -53,6 +57,7 @@ export default function RegionDetailPage() {
   const [challengeBattleId, setChallengeBattleId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const { session: dualSessionRaw, partnerName } = useDualSession();
+  const { user } = useAuth();
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -101,11 +106,19 @@ export default function RegionDetailPage() {
     dualSessionRaw.region_id === region.id
   ) ? dualSessionRaw : null;
   const isDualMode = !!dualSession;
-  const { incoming, dismiss: dismissIncoming } = useIncomingBattleChallenge(dualSession?.id ?? null);
+  const { incoming, dismiss: dismissIncoming, acceptInvitation, rejectInvitation } =
+    useIncomingBattleChallenge(dualSession?.id ?? null);
 
-  // Effective battle to show in dialog: locally picked OR incoming from partner
-  const effectiveBattleId = challengeBattleId ?? incoming?.battle_id ?? null;
+  // Distinguish: am I the initiator waiting, or the recipient being asked?
+  const incomingIsForMe = !!incoming && incoming.initiator_id !== user?.id && !incoming.accepted;
+  const incomingIsMine = !!incoming && incoming.initiator_id === user?.id && !incoming.accepted;
+  const acceptedChallenge = incoming?.accepted ? incoming : null;
+
+  // Effective battle to show in dialog only when the challenge is accepted by both.
+  const effectiveBattleId = acceptedChallenge?.battle_id ?? null;
   const challengeBattle = effectiveBattleId ? battles.find(b => b.id === effectiveBattleId) : null;
+  const incomingBattle = incoming ? battles.find(b => b.id === incoming.battle_id) : null;
+  const myPendingBattle = incomingIsMine && incoming ? battles.find(b => b.id === incoming.battle_id) : null;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
@@ -526,24 +539,66 @@ export default function RegionDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Battle picker (Dual mode only) */}
+      {/* Battle picker (Dual mode only) — sends invitation, doesn't open dialog yet */}
       {dualSession && (
         <ChallengeBattlePicker
           open={pickerOpen}
           onClose={() => setPickerOpen(false)}
           battles={battles}
           partnerName={partnerName || 'tu compañero'}
-          onPick={(id) => setChallengeBattleId(id)}
+          onPick={async (id) => {
+            if (!user) return;
+            // Clean previous challenge for this battle (e.g. finished or abandoned).
+            await supabase
+              .from('dual_battle_challenges')
+              .delete()
+              .eq('dual_session_id', dualSession.id)
+              .eq('battle_id', id);
+            const { error } = await supabase.from('dual_battle_challenges').insert({
+              dual_session_id: dualSession.id,
+              battle_id: id,
+              host_id: dualSession.host_id,
+              partner_id: dualSession.partner_id,
+              initiator_id: user.id,
+              accepted: false,
+            });
+            if (error) {
+              toast.error('No se pudo enviar el reto', { description: error.message });
+              return;
+            }
+            toast.success('Reto enviado — esperando respuesta');
+          }}
         />
       )}
 
-      {/* Dual Challenge Dialog — opens for initiator AND auto-opens for partner via realtime */}
-      {dualSession && challengeBattle && (
+      {/* Recipient: invitation prompt */}
+      {dualSession && incomingIsForMe && incomingBattle && (
+        <BattleInvitationDialog
+          open
+          battleName={incomingBattle.name}
+          initiatorName={partnerName || 'Tu rival'}
+          onAccept={() => acceptInvitation(incoming!.id)}
+          onReject={() => rejectInvitation(incoming!.id)}
+        />
+      )}
+
+      {/* Initiator: waiting screen */}
+      {dualSession && incomingIsMine && myPendingBattle && (
+        <BattleWaitingDialog
+          open
+          battleName={myPendingBattle.name}
+          partnerName={partnerName || 'tu rival'}
+          onCancel={() => rejectInvitation(incoming!.id)}
+        />
+      )}
+
+      {/* Both accepted → real battle dialog */}
+      {dualSession && challengeBattle && acceptedChallenge && (
         <BattleChallengeDialog
-          open={!!effectiveBattleId}
+          open
           onClose={() => {
             setChallengeBattleId(null);
-            if (incoming) dismissIncoming(incoming.id);
+            dismissIncoming(acceptedChallenge.id);
           }}
           dualSessionId={dualSession.id}
           battleId={challengeBattle.id}

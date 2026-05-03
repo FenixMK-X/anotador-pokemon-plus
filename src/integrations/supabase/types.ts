@@ -16,12 +16,14 @@ export type Database = {
     Tables: {
       dual_battle_challenges: {
         Row: {
+          accepted: boolean
           battle_id: string
           created_at: string
           dual_session_id: string
           host_id: string
           host_result: string | null
           id: string
+          initiator_id: string | null
           partner_id: string
           partner_result: string | null
           rewarded: boolean
@@ -30,12 +32,14 @@ export type Database = {
           winner_id: string | null
         }
         Insert: {
+          accepted?: boolean
           battle_id: string
           created_at?: string
           dual_session_id: string
           host_id: string
           host_result?: string | null
           id?: string
+          initiator_id?: string | null
           partner_id: string
           partner_result?: string | null
           rewarded?: boolean
@@ -44,12 +48,14 @@ export type Database = {
           winner_id?: string | null
         }
         Update: {
+          accepted?: boolean
           battle_id?: string
           created_at?: string
           dual_session_id?: string
           host_id?: string
           host_result?: string | null
           id?: string
+          initiator_id?: string | null
           partner_id?: string
           partner_result?: string | null
           rewarded?: boolean

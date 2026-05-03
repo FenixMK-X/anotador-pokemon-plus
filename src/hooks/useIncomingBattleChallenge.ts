@@ -1,29 +1,31 @@
-// Watches the active dual session's battle challenges and surfaces the most
-// recent ACTIVE one so the partner UI can auto-open the BattleChallengeDialog
-// when the other player initiates a 1v1.
+// Watches the active dual session's battle challenges. Returns the latest
+// active challenge row so the UI can decide whether to show:
+//  - an invitation prompt (recipient, not yet accepted)
+//  - the actual BattleChallengeDialog (accepted by both)
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
-interface IncomingChallenge {
+export interface IncomingChallenge {
   id: string;
   battle_id: string;
   host_id: string;
   partner_id: string;
+  initiator_id: string | null;
+  accepted: boolean;
   status: string;
 }
 
 export function useIncomingBattleChallenge(dualSessionId: string | null) {
   const { user } = useAuth();
   const [incoming, setIncoming] = useState<IncomingChallenge | null>(null);
-  // IDs the user has explicitly dismissed (so we don't re-open after closing)
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   const fetchActive = useCallback(async () => {
     if (!dualSessionId || !user) return;
     const { data } = await supabase
       .from('dual_battle_challenges')
-      .select('id, battle_id, host_id, partner_id, status')
+      .select('id, battle_id, host_id, partner_id, initiator_id, accepted, status')
       .eq('dual_session_id', dualSessionId)
       .eq('status', 'active')
       .order('created_at', { ascending: false })
@@ -38,19 +40,13 @@ export function useIncomingBattleChallenge(dualSessionId: string | null) {
 
   useEffect(() => { fetchActive(); }, [fetchActive]);
 
-  // Realtime subscription
   useEffect(() => {
     if (!dualSessionId) return;
     const channel = supabase
       .channel(`incoming-battle:${dualSessionId}`)
       .on(
         'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'dual_battle_challenges',
-          filter: `dual_session_id=eq.${dualSessionId}`,
-        },
+        { event: '*', schema: 'public', table: 'dual_battle_challenges', filter: `dual_session_id=eq.${dualSessionId}` },
         () => fetchActive(),
       )
       .subscribe();
@@ -66,5 +62,14 @@ export function useIncomingBattleChallenge(dualSessionId: string | null) {
     setIncoming(null);
   }, []);
 
-  return { incoming, dismiss };
+  const acceptInvitation = useCallback(async (id: string) => {
+    await supabase.from('dual_battle_challenges').update({ accepted: true }).eq('id', id);
+  }, []);
+
+  const rejectInvitation = useCallback(async (id: string) => {
+    await supabase.from('dual_battle_challenges').delete().eq('id', id);
+    dismiss(id);
+  }, [dismiss]);
+
+  return { incoming, dismiss, acceptInvitation, rejectInvitation };
 }
