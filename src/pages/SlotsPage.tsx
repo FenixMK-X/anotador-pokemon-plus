@@ -17,7 +17,17 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/hooks/useAuth';
 import { useGameSlots, GameSlot } from '@/hooks/useGameSlots';
+import { INITIAL_REGIONS } from '@/data/initialData';
 import { cn } from '@/lib/utils';
+
+function getRegionLabel(slot: GameSlot): { name: string; icon: string } | null {
+  const gs: any = slot.global_state ?? {};
+  if (gs.gameMode === 'megalocker') return { name: 'Todas las regiones', icon: '🌍' };
+  const id = gs.selectedRegionId;
+  if (!id) return null;
+  const r = INITIAL_REGIONS.find(x => x.id === id);
+  return r ? { name: r.name, icon: r.icon } : null;
+}
 
 function describeSlot(slot: GameSlot): string {
   const gs: any = slot.global_state ?? {};
@@ -173,6 +183,15 @@ export default function SlotsPage() {
                               </Badge>
                             )}
                           </div>
+                          {(() => {
+                            const region = getRegionLabel(slot);
+                            return region ? (
+                              <p className="text-xs font-medium mt-1 flex items-center gap-1">
+                                <span>{region.icon}</span>
+                                <span className="text-foreground/90">{region.name}</span>
+                              </p>
+                            ) : null;
+                          })()}
                           <p className="text-xs text-muted-foreground mt-0.5">{describeSlot(slot)}</p>
                           <p className="text-[10px] text-muted-foreground/70 mt-0.5">
                             Última actividad: {new Date(slot.updated_at).toLocaleString()}
