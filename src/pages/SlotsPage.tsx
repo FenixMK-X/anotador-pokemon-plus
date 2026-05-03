@@ -183,6 +183,15 @@ export default function SlotsPage() {
                               </Badge>
                             )}
                           </div>
+                          {(() => {
+                            const region = getRegionLabel(slot);
+                            return region ? (
+                              <p className="text-xs font-medium mt-1 flex items-center gap-1">
+                                <span>{region.icon}</span>
+                                <span className="text-foreground/90">{region.name}</span>
+                              </p>
+                            ) : null;
+                          })()}
                           <p className="text-xs text-muted-foreground mt-0.5">{describeSlot(slot)}</p>
                           <p className="text-[10px] text-muted-foreground/70 mt-0.5">
                             Última actividad: {new Date(slot.updated_at).toLocaleString()}
