@@ -548,7 +548,12 @@ export default function RegionDetailPage() {
           partnerName={partnerName || 'tu compañero'}
           onPick={async (id) => {
             if (!user) return;
-            // Try insert; if there's already an active challenge for this battle, surface that.
+            // Clean previous challenge for this battle (e.g. finished or abandoned).
+            await supabase
+              .from('dual_battle_challenges')
+              .delete()
+              .eq('dual_session_id', dualSession.id)
+              .eq('battle_id', id);
             const { error } = await supabase.from('dual_battle_challenges').insert({
               dual_session_id: dualSession.id,
               battle_id: id,
@@ -557,7 +562,7 @@ export default function RegionDetailPage() {
               initiator_id: user.id,
               accepted: false,
             });
-            if (error && !/duplicate/i.test(error.message)) {
+            if (error) {
               toast.error('No se pudo enviar el reto', { description: error.message });
               return;
             }
