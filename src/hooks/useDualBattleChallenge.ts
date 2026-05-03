@@ -15,6 +15,8 @@ export interface DualBattleChallenge {
   battle_id: string;
   host_id: string;
   partner_id: string;
+  initiator_id: string | null;
+  accepted: boolean;
   host_result: BattleResult;
   partner_result: BattleResult;
   winner_id: string | null;
