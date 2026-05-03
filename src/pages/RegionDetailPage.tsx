@@ -539,24 +539,61 @@ export default function RegionDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Battle picker (Dual mode only) */}
+      {/* Battle picker (Dual mode only) — sends invitation, doesn't open dialog yet */}
       {dualSession && (
         <ChallengeBattlePicker
           open={pickerOpen}
           onClose={() => setPickerOpen(false)}
           battles={battles}
           partnerName={partnerName || 'tu compañero'}
-          onPick={(id) => setChallengeBattleId(id)}
+          onPick={async (id) => {
+            if (!user) return;
+            // Try insert; if there's already an active challenge for this battle, surface that.
+            const { error } = await supabase.from('dual_battle_challenges').insert({
+              dual_session_id: dualSession.id,
+              battle_id: id,
+              host_id: dualSession.host_id,
+              partner_id: dualSession.partner_id,
+              initiator_id: user.id,
+              accepted: false,
+            });
+            if (error && !/duplicate/i.test(error.message)) {
+              toast.error('No se pudo enviar el reto', { description: error.message });
+              return;
+            }
+            toast.success('Reto enviado — esperando respuesta');
+          }}
         />
       )}
 
-      {/* Dual Challenge Dialog — opens for initiator AND auto-opens for partner via realtime */}
-      {dualSession && challengeBattle && (
+      {/* Recipient: invitation prompt */}
+      {dualSession && incomingIsForMe && incomingBattle && (
+        <BattleInvitationDialog
+          open
+          battleName={incomingBattle.name}
+          initiatorName={partnerName || 'Tu rival'}
+          onAccept={() => acceptInvitation(incoming!.id)}
+          onReject={() => rejectInvitation(incoming!.id)}
+        />
+      )}
+
+      {/* Initiator: waiting screen */}
+      {dualSession && incomingIsMine && myPendingBattle && (
+        <BattleWaitingDialog
+          open
+          battleName={myPendingBattle.name}
+          partnerName={partnerName || 'tu rival'}
+          onCancel={() => rejectInvitation(incoming!.id)}
+        />
+      )}
+
+      {/* Both accepted → real battle dialog */}
+      {dualSession && challengeBattle && acceptedChallenge && (
         <BattleChallengeDialog
-          open={!!effectiveBattleId}
+          open
           onClose={() => {
             setChallengeBattleId(null);
-            if (incoming) dismissIncoming(incoming.id);
+            dismissIncoming(acceptedChallenge.id);
           }}
           dualSessionId={dualSession.id}
           battleId={challengeBattle.id}
