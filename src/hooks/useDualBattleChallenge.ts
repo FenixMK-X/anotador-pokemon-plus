@@ -92,6 +92,8 @@ export function useDualBattleChallenge(
         battle_id: battleId,
         host_id: hostId,
         partner_id: partnerId,
+        initiator_id: user.id,
+        accepted: false,
       })
       .select()
       .single();
