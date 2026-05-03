@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Plus, Trash2, Edit3, Save, X, Check, Layers, Loader2, Play } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Edit3, Save, X, Check, Layers, Loader2, Play, Users, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +26,11 @@ function describeSlot(slot: GameSlot): string {
   const diff = gs.difficulty === 'marco' ? 'Marco' : 'Normal';
   const variant = gs.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke';
   return `${mode} · ${diff} · ${variant}`;
+}
+
+function isDualSlot(slot: GameSlot): boolean {
+  const gs: any = slot.global_state ?? {};
+  return gs.playMode === 'dual';
 }
 
 export default function SlotsPage() {
@@ -151,6 +156,17 @@ export default function SlotsPage() {
                         <>
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-semibold truncate">{slot.slot_name}</h3>
+                            {(slot.global_state as any)?.gameMode && (
+                              isDualSlot(slot) ? (
+                                <Badge variant="secondary" className="gap-1 text-[10px] border-success/40 bg-success/15 text-success">
+                                  <Users size={10} /> Dual
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground">
+                                  <User size={10} /> Solo
+                                </Badge>
+                              )
+                            )}
                             {slot.is_active && (
                               <Badge variant="default" className="gap-1 text-[10px]">
                                 <Check size={10} /> Activa

@@ -103,7 +103,7 @@ export default function ModeSelectionPage() {
           if (user && globalState.gameMode) await pushCloudSync(user.id);
           if (user && !(await createFreshActiveSlot())) return;
           await resetAll();
-          await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant);
+          await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant, 'dual');
           if (user) await pushCloudSync(user.id);
           toast.success('¡Tu compañero aceptó! Comenzando reto...');
           setPendingSessionId(null);
