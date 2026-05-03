@@ -22,7 +22,7 @@ interface MegalockerContextType {
   useWildcard: () => Promise<WildcardResult | null>;
   pickRandomStarter: () => Promise<string | null>;
   removeStarterFromQueue: (starterId: string) => Promise<void>;
-  setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant) => Promise<void>;
+  setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant, playMode?: 'solo' | 'dual') => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);
