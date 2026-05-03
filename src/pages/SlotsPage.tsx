@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/hooks/useAuth';
 import { useGameSlots, GameSlot } from '@/hooks/useGameSlots';
+import { INITIAL_REGIONS } from '@/data/initialData';
 import { cn } from '@/lib/utils';
 
 function describeSlot(slot: GameSlot): string {
