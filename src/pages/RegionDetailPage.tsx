@@ -55,6 +55,7 @@ export default function RegionDetailPage() {
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
   const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
   const [challengeBattleId, setChallengeBattleId] = useState<string | null>(null);
+  void challengeBattleId; void setChallengeBattleId;
   const [pickerOpen, setPickerOpen] = useState(false);
   const { session: dualSessionRaw, partnerName } = useDualSession();
   const { user } = useAuth();
