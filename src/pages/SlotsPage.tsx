@@ -157,6 +157,15 @@ export default function SlotsPage() {
                         <>
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-semibold truncate">{slot.slot_name}</h3>
+                            {isDualSlot(slot) ? (
+                              <Badge variant="secondary" className="gap-1 text-[10px] border-success/40 bg-success/15 text-success">
+                                <Users size={10} /> Dual
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground">
+                                <User size={10} /> Solo
+                              </Badge>
+                            )}
                             {slot.is_active && (
                               <Badge variant="default" className="gap-1 text-[10px]">
                                 <Check size={10} /> Activa
