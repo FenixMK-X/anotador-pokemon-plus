@@ -29,6 +29,11 @@ function describeSlot(slot: GameSlot): string {
   return `${mode} · ${diff} · ${variant}`;
 }
 
+function isDualSlot(slot: GameSlot): boolean {
+  const gs: any = slot.global_state ?? {};
+  return gs.playMode === 'dual';
+}
+
 export default function SlotsPage() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
