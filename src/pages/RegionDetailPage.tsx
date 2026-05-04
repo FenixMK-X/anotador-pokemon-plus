@@ -548,7 +548,18 @@ export default function RegionDetailPage() {
           partnerName={partnerName || 'tu compañero'}
           onPick={async (id) => {
             if (!user) return;
-            // Clean previous challenge for this battle (e.g. finished or abandoned).
+            // Block if there's already an active challenge in this session.
+            const { data: existingActive } = await supabase
+              .from('dual_battle_challenges')
+              .select('id')
+              .eq('dual_session_id', dualSession.id)
+              .eq('status', 'active')
+              .limit(1);
+            if (existingActive && existingActive.length > 0) {
+              toast.error('Ya hay un reto activo', { description: 'Espera a que termine antes de enviar otro.' });
+              return;
+            }
+            // Clean previous finished challenge for this battle.
             await supabase
               .from('dual_battle_challenges')
               .delete()
