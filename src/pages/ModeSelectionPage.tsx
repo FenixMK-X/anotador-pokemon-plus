@@ -128,12 +128,42 @@ export default function ModeSelectionPage() {
     navigate('/home', { replace: true });
   };
 
+  // Build dynamic stepper based on selected mode
+  const stepsList: { key: typeof step; label: string }[] = selectedMode === 'unilocker'
+    ? [
+        { key: 'mode', label: 'Modo' },
+        { key: 'difficulty', label: 'Dificultad' },
+        { key: 'variant', label: 'Reto' },
+        { key: 'playmode', label: 'Jugadores' },
+        { key: 'region', label: 'Región' },
+      ]
+    : selectedMode === 'megalocker'
+      ? [
+          { key: 'mode', label: 'Modo' },
+          { key: 'difficulty', label: 'Dificultad' },
+        ]
+      : [{ key: 'mode', label: 'Modo' }];
+  const currentStepIdx = Math.max(0, stepsList.findIndex(s => s.key === step));
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 -left-20 w-60 h-60 rounded-full bg-primary/5 blur-[80px]" />
         <div className="absolute bottom-1/4 -right-20 w-60 h-60 rounded-full bg-accent/5 blur-[80px]" />
       </div>
+
+      {step !== 'waiting' && stepsList.length > 1 && (
+        <div className="w-full max-w-md mb-6 relative z-10">
+          <div className="flex items-center gap-1.5">
+            {stepsList.map((s, i) => (
+              <div key={s.key} className="flex-1 flex flex-col items-center gap-1">
+                <div className={`h-1.5 w-full rounded-full transition-all ${i <= currentStepIdx ? 'bg-primary' : 'bg-muted/40'}`} />
+                <span className={`text-[10px] font-medium tracking-wide transition-colors ${i === currentStepIdx ? 'text-primary' : i < currentStepIdx ? 'text-foreground/70' : 'text-muted-foreground/60'}`}>{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <AnimatePresence mode="wait">
         {step === 'mode' && <ModeStep key="mode" onSelect={handleModeSelect} onBack={() => navigate('/home')} />}
