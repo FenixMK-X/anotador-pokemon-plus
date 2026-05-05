@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Plus, Trash2, Edit3, Save, X, Check, Layers, Loader2, Play, Users, User } from 'lucide-react';
+import { ArrowLeft, Trash2, Edit3, Save, X, Check, Layers, Loader2, Play, Users, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -46,8 +46,7 @@ function isDualSlot(slot: GameSlot): boolean {
 export default function SlotsPage() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { slots, loading, busy, createSlot, renameSlot, deleteSlot, activateSlot } = useGameSlots();
-  const [newName, setNewName] = useState('');
+  const { slots, loading, busy, renameSlot, deleteSlot, activateSlot } = useGameSlots();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [pendingDelete, setPendingDelete] = useState<GameSlot | null>(null);
@@ -85,28 +84,6 @@ export default function SlotsPage() {
           <h1 className="font-display text-2xl font-bold mb-1">Mis partidas</h1>
           <p className="text-sm text-muted-foreground">
             Lleva varios retos en paralelo. Cambia entre ellos cuando quieras.
-          </p>
-        </div>
-
-        {/* Create new */}
-        <div className="glass-card p-4 mb-4">
-          <label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">
-            Nueva partida
-          </label>
-          <div className="flex gap-2">
-            <Input
-              value={newName}
-              onChange={e => setNewName(e.target.value)}
-              placeholder={`Partida ${slots.length + 1}`}
-              maxLength={40}
-              onKeyDown={e => { if (e.key === 'Enter') handleCreate(); }}
-            />
-            <Button onClick={handleCreate} disabled={busy} className="flex-shrink-0">
-              <Plus size={16} className="mr-1" /> Crear
-            </Button>
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-2">
-            Se crea vacía. Actívala y elige modo desde "Iniciar".
           </p>
         </div>
 
