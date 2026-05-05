@@ -53,11 +53,7 @@ export default function SlotsPage() {
 
   if (!authLoading && !user) return <Navigate to="/auth" replace />;
 
-  const handleCreate = async () => {
-    const name = newName.trim() || `Partida ${slots.length + 1}`;
-    await createSlot(name, false);
-    setNewName('');
-  };
+
 
   const handleRename = async (slot: GameSlot) => {
     const name = renameValue.trim();
