@@ -214,15 +214,10 @@ export function useGameSlots() {
     if (!user) return;
     const target = slots.find(s => s.id === slotId);
     if (!target) return;
-    if (slots.length <= 1) { toast.error('Debes tener al menos una partida'); return; }
     setBusy(true);
     try {
-      // If we're deleting the active one, we must activate another first
-      // (otherwise the device is left without an active slot).
-      if (target.is_active) {
-        const fallback = slots.find(s => s.id !== slotId);
-        if (fallback) await activateSlot(fallback.id, { skipPushCurrent: true });
-      }
+      // Just delete. Do NOT auto-activate another slot — the user explicitly
+      // wants deletion to be a clean removal, not a "switch to next" action.
       const { error } = await supabase
         .from('game_snapshots')
         .delete()
@@ -230,6 +225,7 @@ export function useGameSlots() {
         .eq('user_id', user.id);
       if (error) { toast.error('No se pudo eliminar'); return; }
       await refresh();
+      toast.success('Partida eliminada');
     } finally { setBusy(false); }
   }, [user, slots, refresh]);
 

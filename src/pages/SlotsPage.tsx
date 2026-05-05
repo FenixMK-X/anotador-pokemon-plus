@@ -197,7 +197,6 @@ export default function SlotsPage() {
                         size="sm"
                         variant="ghost"
                         className="text-destructive hover:text-destructive"
-                        disabled={slots.length <= 1}
                         onClick={() => setPendingDelete(slot)}
                       >
                         <Trash2 size={14} />
