@@ -44,6 +44,35 @@ export default function HomePage() {
 
         {/* Actions */}
         <div className="space-y-3">
+          {/* Continuar — only when there's an active game */}
+          {hasActiveGame && (
+            <motion.button
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate('/')}
+              className="w-full text-left relative overflow-hidden rounded-2xl border border-success/40 p-5 transition-all"
+              style={{
+                background: 'linear-gradient(135deg, hsl(142 71% 20%) 0%, hsl(142 71% 12%) 100%)',
+                boxShadow: '0 4px 24px hsl(142 71% 45% / 0.25)',
+              }}
+            >
+              <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-success/20 blur-2xl" />
+              <div className="relative flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-success/30 flex items-center justify-center flex-shrink-0 border border-success/40 relative">
+                  <Play size={26} className="text-success ml-1" />
+                  <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-success animate-pulse" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-success">Continuar</h3>
+                  <p className="text-muted-foreground text-sm mt-0.5">Reto en curso · {activeModeLabel}</p>
+                </div>
+                <ChevronRight className="text-success/70" size={20} />
+              </div>
+            </motion.button>
+          )}
+
           {/* Iniciar */}
           <motion.button
             initial={{ opacity: 0, x: -20 }}
