@@ -43,17 +43,19 @@ export function GameModeRouter() {
   // No mode selected yet → show home/auth/profile/friends/select
   if (!globalState.gameMode) {
     return (
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/home" element={<HomePage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/friends" element={<FriendsPage />} />
-        <Route path="/friend/:friendId" element={<FriendProfilePage />} />
-        <Route path="/slots" element={<SlotsPage />} />
-        <Route path="/select-mode" element={<ModeSelectionPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Page><HomePage /></Page>} />
+          <Route path="/home" element={<Page><HomePage /></Page>} />
+          <Route path="/auth" element={<Page><AuthPage /></Page>} />
+          <Route path="/profile" element={<Page><ProfilePage /></Page>} />
+          <Route path="/friends" element={<Page><FriendsPage /></Page>} />
+          <Route path="/friend/:friendId" element={<Page><FriendProfilePage /></Page>} />
+          <Route path="/slots" element={<Page><SlotsPage /></Page>} />
+          <Route path="/select-mode" element={<Page><ModeSelectionPage /></Page>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AnimatePresence>
     );
   }
 
