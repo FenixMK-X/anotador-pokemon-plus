@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { useMegalocker } from "@/contexts/MegalockerContext";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import HomePage from "@/pages/HomePage";
