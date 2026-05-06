@@ -1,15 +1,19 @@
 import { motion } from 'framer-motion';
-import { Play, User, Users, Zap, Layers } from 'lucide-react';
+import { Play, User, Users, Zap, Layers, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useFriends } from '@/hooks/useFriends';
+import { useMegalocker } from '@/contexts/MegalockerContext';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { incomingPending } = useFriends();
+  const { globalState } = useMegalocker();
 
   const displayName = profile?.display_name ?? user?.email?.split('@')[0] ?? 'Entrenador';
+  const hasActiveGame = !!globalState.gameMode;
+  const activeModeLabel = globalState.gameMode === 'megalocker' ? 'Megalocker' : globalState.gameMode === 'unilocker' ? 'Unilocker' : '';
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
