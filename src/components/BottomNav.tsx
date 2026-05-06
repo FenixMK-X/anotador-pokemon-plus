@@ -45,6 +45,9 @@ export function BottomNav() {
                 onClick={() => { if (item.path === '/profile') clear(); }}
                 className="relative flex flex-col items-center gap-0.5 p-2 min-w-[52px] flex-1"
               >
+                {item.path === '/' && globalState.gameMode && (
+                  <span className="absolute top-1 right-3 z-20 w-2 h-2 rounded-full bg-success animate-pulse border border-background" />
+                )}
                 {item.path === '/profile' && unseen > 0 && (
                   <span className="absolute top-0 right-2 z-20 min-w-[16px] h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center border border-background">
                     {unseen > 9 ? '9+' : unseen}
