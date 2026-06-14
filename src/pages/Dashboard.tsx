@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users, Crown, Home as HomeIcon } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Home as HomeIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -8,34 +8,13 @@ import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { VictoryOverlay } from '@/components/VictoryOverlay';
-import { DualChallengeDialog } from '@/components/DualChallengeDialog';
-import { useDualSession } from '@/hooks/useDualSession';
-import { useAuth } from '@/hooks/useAuth';
-import { pushCloudSync, pauseCloudPush } from '@/hooks/useCloudSync';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
   const { globalState, regions, battles, isLoading, resetAll } = useMegalocker();
-  const { user } = useAuth();
   const navigate = useNavigate();
-  const { session: dualSessionRaw, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
   const [showVictory, setShowVictory] = useState(false);
-  const [showChallenge, setShowChallenge] = useState(false);
-  const [challengeDone, setChallengeDone] = useState(false);
-
-  // STRICT: only treat as a Dual run if the active dual_session matches the
-  // CURRENT unilocker region. Solo runs (no live session for this region) must
-  // never see the dual-challenge button — even if a leftover session exists.
-  const isUnilockerMode = globalState.gameMode === 'unilocker';
-  const dualSession = (
-    isUnilockerMode &&
-    dualSessionRaw &&
-    dualSessionRaw.status === 'active' &&
-    dualSessionRaw.region_id === globalState.selectedRegionId &&
-    (dualSessionRaw.host_id && dualSessionRaw.partner_id)
-  ) ? dualSessionRaw : null;
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -44,7 +23,7 @@ export default function Dashboard() {
   const isUnilocker = globalState.gameMode === 'unilocker';
   const variantLabel = globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke';
 
-  // In randomlocke mode, filter to only the selected region
+  // In unilocker mode, filter to only the selected region
   const activeRegions = isUnilocker && globalState.selectedRegionId
     ? regions.filter(r => r.id === globalState.selectedRegionId)
     : regions;
@@ -55,7 +34,7 @@ export default function Dashboard() {
   const totalCompletedBattles = activeBattles.filter(b => b.completed).length;
   const totalBattles = activeBattles.length;
   const overallProgress = totalBattles > 0 ? Math.round((totalCompletedBattles / totalBattles) * 100) : 0;
-  
+
   const completedRegions = activeRegions.filter(r => {
     const regionBattles = activeBattles.filter(b => b.regionId === r.id);
     return regionBattles.length > 0 && regionBattles.every(b => b.completed);
@@ -76,7 +55,7 @@ export default function Dashboard() {
     <Layout>
       <div className="p-4 space-y-6">
         {/* Hero Header */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="relative text-center pt-8 pb-4 overflow-hidden"
@@ -100,38 +79,22 @@ export default function Dashboard() {
             />
           </div>
 
-          {/* Top-right: back to Home (to switch slots) */}
+          {/* Top-right: back to Home */}
           <motion.button
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={async () => {
-              // Pause the active slot: save progress to cloud, then clear local
-              // state so the user must explicitly "Continuar" from Mis Partidas
-              // to come back. "Iniciar" will then take them to /select-mode.
-              try {
-                if (user) {
-                  toast.loading('Guardando partida...', { id: 'pause-game' });
-                  await pushCloudSync(user.id);
-                }
-                pauseCloudPush();
-                await resetAll();
-                toast.success('Partida guardada', { id: 'pause-game' });
-              } catch {
-                toast.error('No se pudo guardar', { id: 'pause-game' });
-              }
-              navigate('/home');
-            }}
+            onClick={() => navigate('/home')}
             className="absolute top-2 right-2 z-20 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-            title="Volver al inicio (cambiar de partida)"
+            title="Volver al inicio"
           >
             <HomeIcon size={14} />
             <span className="hidden sm:inline">Inicio</span>
           </motion.button>
 
           <div className="relative flex items-center justify-center gap-3 mb-2">
-            <motion.div 
+            <motion.div
               className="w-11 h-11 rounded-2xl gradient-gold flex items-center justify-center shadow-lg"
               whileHover={{ rotate: 15, scale: 1.1 }}
               transition={{ type: 'spring', stiffness: 300 }}
@@ -179,12 +142,10 @@ export default function Dashboard() {
                 boxShadow: '0 8px 32px -8px hsl(222 47% 4% / 0.6), inset 0 1px 0 hsl(210 40% 96% / 0.04)',
               }}
             >
-              {/* Subtle glow accent */}
               <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
               <div className="absolute -bottom-16 -left-16 w-32 h-32 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
-              
+
               <div className="relative flex items-center gap-6">
-                {/* Progress Ring */}
                 <div className="relative flex-shrink-0">
                   <svg width={ringSize} height={ringSize} className="progress-ring drop-shadow-lg">
                     <defs>
@@ -221,27 +182,25 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Lives */}
                 <div className="flex-1">
                   {isUnilocker && currentRegion ? (
-                    <LivesDisplay 
-                      current={currentRegion.remainingLives} 
-                      max={UNILOCKER_REGION_LIVES} 
+                    <LivesDisplay
+                      current={currentRegion.remainingLives}
+                      max={UNILOCKER_REGION_LIVES}
                       size="lg"
                       label="Vidas"
                     />
                   ) : (
-                    <LivesDisplay 
-                      current={globalState.totalLives} 
-                      max={INITIAL_GLOBAL_LIVES} 
+                    <LivesDisplay
+                      current={globalState.totalLives}
+                      max={INITIAL_GLOBAL_LIVES}
                       size="lg"
                       label="Vidas Globales"
                     />
                   )}
                 </div>
               </div>
-              
-              {/* Stats row */}
+
               <div className={`relative mt-5 grid ${isUnilocker ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5`}>
                 {(isUnilocker ? [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
@@ -285,9 +244,9 @@ export default function Dashboard() {
                     </h2>
                   </div>
                 </div>
-                <RegionCard 
-                  region={currentRegion} 
-                  battles={battles.filter(b => b.regionId === currentRegion.id)} 
+                <RegionCard
+                  region={currentRegion}
+                  battles={battles.filter(b => b.regionId === currentRegion.id)}
                 />
               </motion.div>
             )}
@@ -303,48 +262,18 @@ export default function Dashboard() {
                 <h2 className="font-display text-2xl font-bold mb-2">
                   ¡{isUnilocker ? variantLabel : 'Megalocker'} Completado!
                 </h2>
-                {dualSession && !challengeDone ? (
-                  <>
-                    <p className="text-muted-foreground text-sm mb-4">
-                      Es hora del Desafío Final contra {partnerName}. 3 batallas decidirán al ganador.
-                    </p>
-                    <Button onClick={() => setShowChallenge(true)} className="gradient-gold text-primary-foreground font-bold">
-                      <Crown size={18} className="mr-2" />
-                      Iniciar Desafío
-                    </Button>
-                  </>
-                ) : (
-                  <Button onClick={() => setShowVictory(true)} className="gradient-gold text-primary-foreground font-bold">
-                    Ver Victoria
-                  </Button>
-                )}
+                <Button onClick={() => setShowVictory(true)} className="gradient-gold text-primary-foreground font-bold">
+                  Ver Victoria
+                </Button>
               </motion.div>
-            )}
-
-            {/* Dual challenge dialog */}
-            {dualSession && (
-              <DualChallengeDialog
-                open={showChallenge}
-                onClose={() => setShowChallenge(false)}
-                dualSessionId={dualSession.id}
-                hostId={dualSession.host_id}
-                partnerId={dualSession.partner_id}
-                partnerName={partnerName || 'Rival'}
-                onComplete={() => {
-                  setChallengeDone(true);
-                  setShowChallenge(false);
-                  setShowVictory(true);
-                }}
-              />
             )}
 
             {/* Victory overlay */}
             <VictoryOverlay
               open={showVictory}
               title={isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
-              subtitle={dualSession ? `Tú: ${totalCompletedBattles} · ${partnerName}: ${partnerCompleted.length}` : `${totalCompletedBattles}/${totalBattles} combates`}
+              subtitle={`${totalCompletedBattles}/${totalBattles} combates`}
               onComplete={async () => {
-                if (dualSession) await finishDual();
                 await resetAll();
                 navigate('/home');
               }}
@@ -373,9 +302,9 @@ export default function Dashboard() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.4 + index * 0.06 }}
                     >
-                      <RegionCard 
-                        region={region} 
-                        battles={battles.filter(b => b.regionId === region.id)} 
+                      <RegionCard
+                        region={region}
+                        battles={battles.filter(b => b.regionId === region.id)}
                       />
                     </motion.div>
                   ))}
