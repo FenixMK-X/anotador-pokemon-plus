@@ -51,7 +51,7 @@ export default function TicketsPage() {
           return;
         }
       }
-      toast.info('No quedan iniciales disponibles. ¡Premio convertido en captura extra!');
+      toast.info('No quedan huevos disponibles. ¡Premio convertido en captura extra!');
       await addBuff('extraCaptures', 1);
       return;
     }
