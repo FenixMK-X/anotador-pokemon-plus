@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Settings } from 'lucide-react';
 import { BottomNav } from './BottomNav';
-import { OnlineStatusIndicator } from './OnlineStatusIndicator';
+
 
 interface LayoutProps {
   children: ReactNode;
