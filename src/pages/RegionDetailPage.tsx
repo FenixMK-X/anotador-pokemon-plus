@@ -234,7 +234,7 @@ export default function RegionDetailPage() {
               </div>
               <div>
                 <h3 className="font-display font-bold text-sm">Comodines</h3>
-                <p className="text-muted-foreground text-[11px]">Revivir, captura extra o inicial</p>
+                <p className="text-muted-foreground text-[11px]">Revivir, captura extra o huevo</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
