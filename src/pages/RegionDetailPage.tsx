@@ -86,27 +86,7 @@ export default function RegionDetailPage() {
   const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
   const isUnilocker = globalState.gameMode === 'unilocker';
 
-  // Single "Retar" button + auto-open dialog only in true Dual mode for THIS region
-  const dualSession = (
-    isUnilocker &&
-    dualSessionRaw &&
-    dualSessionRaw.status === 'active' &&
-    dualSessionRaw.region_id === region.id
-  ) ? dualSessionRaw : null;
-  const isDualMode = !!dualSession;
-  const { incoming, dismiss: dismissIncoming, acceptInvitation, rejectInvitation } =
-    useIncomingBattleChallenge(dualSession?.id ?? null);
-
-  // Distinguish: am I the initiator waiting, or the recipient being asked?
-  const incomingIsForMe = !!incoming && incoming.initiator_id !== user?.id && !incoming.accepted;
-  const incomingIsMine = !!incoming && incoming.initiator_id === user?.id && !incoming.accepted;
-  const acceptedChallenge = incoming?.accepted ? incoming : null;
-
-  // Effective battle to show in dialog only when the challenge is accepted by both.
-  const effectiveBattleId = acceptedChallenge?.battle_id ?? null;
-  const challengeBattle = effectiveBattleId ? battles.find(b => b.id === effectiveBattleId) : null;
-  const incomingBattle = incoming ? battles.find(b => b.id === incoming.battle_id) : null;
-  const myPendingBattle = incomingIsMine && incoming ? battles.find(b => b.id === incoming.battle_id) : null;
+  const isDualMode = false;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
