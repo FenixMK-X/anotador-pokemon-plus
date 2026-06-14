@@ -273,35 +273,6 @@ export default function RegionDetailPage() {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                  {isDualMode && (
-                    <motion.button
-                      onClick={() => setPickerOpen(true)}
-                      title={`Retar a ${partnerName ?? 'tu compañero'}`}
-                      initial={{ opacity: 0, scale: 0.8, y: -6 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-                      whileHover={{ scale: 1.06, y: -1 }}
-                      whileTap={{ scale: 0.94 }}
-                      className="relative flex items-center gap-1.5 h-9 px-3 rounded-xl bg-warning/15 text-warning border border-warning/50 overflow-hidden group"
-                      style={{ boxShadow: '0 0 0 0 hsl(var(--warning) / 0.4)' }}
-                    >
-                      <span
-                        className="pointer-events-none absolute inset-0 rounded-xl"
-                        style={{
-                          animation: 'pulse-glow 2.4s ease-in-out infinite',
-                          boxShadow: '0 0 14px hsl(var(--warning) / 0.45)',
-                        }}
-                      />
-                      <motion.span
-                        className="relative flex items-center"
-                        animate={{ rotate: [0, -12, 12, -8, 8, 0] }}
-                        transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2.4, ease: 'easeInOut' }}
-                      >
-                        <Swords size={14} />
-                      </motion.span>
-                      <span className="relative text-xs font-bold tracking-wide">Retar</span>
-                    </motion.button>
-                  )}
                   <Button
                     variant="destructive"
                     size="sm"
