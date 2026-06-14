@@ -180,10 +180,10 @@ export default function TicketsPage() {
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg">🥚</span>
-              <h3 className="font-display font-bold text-sm">Iniciales disponibles</h3>
+              <h3 className="font-display font-bold text-sm">Huevos disponibles</h3>
             </div>
             <p className="text-muted-foreground text-xs">
-              {starterQueue.length} Pokémon inicial(es) en la cola de premios
+              {starterQueue.length} huevo(s) en la cola de premios
             </p>
           </motion.div>
         )}
