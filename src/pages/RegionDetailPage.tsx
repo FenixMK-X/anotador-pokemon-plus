@@ -9,14 +9,6 @@ import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
-import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
-import { ChallengeBattlePicker } from '@/components/ChallengeBattlePicker';
-import { BattleInvitationDialog } from '@/components/BattleInvitationDialog';
-import { BattleWaitingDialog } from '@/components/BattleWaitingDialog';
-import { useDualSession } from '@/hooks/useDualSession';
-import { useIncomingBattleChallenge } from '@/hooks/useIncomingBattleChallenge';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -54,10 +46,6 @@ export default function RegionDetailPage() {
   } = useMegalocker();
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
   const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
-  const [challengeBattleId, setChallengeBattleId] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const { session: dualSessionRaw, partnerName } = useDualSession();
-  const { user } = useAuth();
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -98,27 +86,7 @@ export default function RegionDetailPage() {
   const hasLeagueBattles = battles.some(b => b.category === 'elite' || b.category === 'champion');
   const isUnilocker = globalState.gameMode === 'unilocker';
 
-  // Single "Retar" button + auto-open dialog only in true Dual mode for THIS region
-  const dualSession = (
-    isUnilocker &&
-    dualSessionRaw &&
-    dualSessionRaw.status === 'active' &&
-    dualSessionRaw.region_id === region.id
-  ) ? dualSessionRaw : null;
-  const isDualMode = !!dualSession;
-  const { incoming, dismiss: dismissIncoming, acceptInvitation, rejectInvitation } =
-    useIncomingBattleChallenge(dualSession?.id ?? null);
-
-  // Distinguish: am I the initiator waiting, or the recipient being asked?
-  const incomingIsForMe = !!incoming && incoming.initiator_id !== user?.id && !incoming.accepted;
-  const incomingIsMine = !!incoming && incoming.initiator_id === user?.id && !incoming.accepted;
-  const acceptedChallenge = incoming?.accepted ? incoming : null;
-
-  // Effective battle to show in dialog only when the challenge is accepted by both.
-  const effectiveBattleId = acceptedChallenge?.battle_id ?? null;
-  const challengeBattle = effectiveBattleId ? battles.find(b => b.id === effectiveBattleId) : null;
-  const incomingBattle = incoming ? battles.find(b => b.id === incoming.battle_id) : null;
-  const myPendingBattle = incomingIsMine && incoming ? battles.find(b => b.id === incoming.battle_id) : null;
+  const isDualMode = false;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
@@ -305,35 +273,6 @@ export default function RegionDetailPage() {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                  {isDualMode && (
-                    <motion.button
-                      onClick={() => setPickerOpen(true)}
-                      title={`Retar a ${partnerName ?? 'tu compañero'}`}
-                      initial={{ opacity: 0, scale: 0.8, y: -6 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-                      whileHover={{ scale: 1.06, y: -1 }}
-                      whileTap={{ scale: 0.94 }}
-                      className="relative flex items-center gap-1.5 h-9 px-3 rounded-xl bg-warning/15 text-warning border border-warning/50 overflow-hidden group"
-                      style={{ boxShadow: '0 0 0 0 hsl(var(--warning) / 0.4)' }}
-                    >
-                      <span
-                        className="pointer-events-none absolute inset-0 rounded-xl"
-                        style={{
-                          animation: 'pulse-glow 2.4s ease-in-out infinite',
-                          boxShadow: '0 0 14px hsl(var(--warning) / 0.45)',
-                        }}
-                      />
-                      <motion.span
-                        className="relative flex items-center"
-                        animate={{ rotate: [0, -12, 12, -8, 8, 0] }}
-                        transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2.4, ease: 'easeInOut' }}
-                      >
-                        <Swords size={14} />
-                      </motion.span>
-                      <span className="relative text-xs font-bold tracking-wide">Retar</span>
-                    </motion.button>
-                  )}
                   <Button
                     variant="destructive"
                     size="sm"
@@ -539,86 +478,6 @@ export default function RegionDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Battle picker (Dual mode only) — sends invitation, doesn't open dialog yet */}
-      {dualSession && (
-        <ChallengeBattlePicker
-          open={pickerOpen}
-          onClose={() => setPickerOpen(false)}
-          battles={battles}
-          partnerName={partnerName || 'tu compañero'}
-          onPick={async (id) => {
-            if (!user) return;
-            // Block if there's already an active challenge in this session.
-            const { data: existingActive } = await supabase
-              .from('dual_battle_challenges')
-              .select('id')
-              .eq('dual_session_id', dualSession.id)
-              .eq('status', 'active')
-              .limit(1);
-            if (existingActive && existingActive.length > 0) {
-              toast.error('Ya hay un reto activo', { description: 'Espera a que termine antes de enviar otro.' });
-              return;
-            }
-            // Clean previous finished challenge for this battle.
-            await supabase
-              .from('dual_battle_challenges')
-              .delete()
-              .eq('dual_session_id', dualSession.id)
-              .eq('battle_id', id);
-            const { error } = await supabase.from('dual_battle_challenges').insert({
-              dual_session_id: dualSession.id,
-              battle_id: id,
-              host_id: dualSession.host_id,
-              partner_id: dualSession.partner_id,
-              initiator_id: user.id,
-              accepted: false,
-            });
-            if (error) {
-              toast.error('No se pudo enviar el reto', { description: error.message });
-              return;
-            }
-            toast.success('Reto enviado — esperando respuesta');
-          }}
-        />
-      )}
-
-      {/* Recipient: invitation prompt */}
-      {dualSession && incomingIsForMe && incomingBattle && (
-        <BattleInvitationDialog
-          open
-          battleName={incomingBattle.name}
-          initiatorName={partnerName || 'Tu rival'}
-          onAccept={() => acceptInvitation(incoming!.id)}
-          onReject={() => rejectInvitation(incoming!.id)}
-        />
-      )}
-
-      {/* Initiator: waiting screen */}
-      {dualSession && incomingIsMine && myPendingBattle && (
-        <BattleWaitingDialog
-          open
-          battleName={myPendingBattle.name}
-          partnerName={partnerName || 'tu rival'}
-          onCancel={() => rejectInvitation(incoming!.id)}
-        />
-      )}
-
-      {/* Both accepted → real battle dialog */}
-      {dualSession && challengeBattle && acceptedChallenge && (
-        <BattleChallengeDialog
-          open
-          onClose={() => {
-            setChallengeBattleId(null);
-            dismissIncoming(acceptedChallenge.id);
-          }}
-          dualSessionId={dualSession.id}
-          battleId={challengeBattle.id}
-          battleName={challengeBattle.name}
-          hostId={dualSession.host_id}
-          partnerId={dualSession.partner_id}
-          partnerName={partnerName || 'Rival'}
-        />
-      )}
     </Layout>
   );
 }
