@@ -17,7 +17,6 @@ export function Layout({ children }: LayoutProps) {
         <div className="absolute -bottom-32 right-0 w-64 h-64 rounded-full bg-accent/3 blur-[80px]" />
       </div>
       
-      <OnlineStatusIndicator />
       <Link 
         to="/settings" 
         className="fixed top-4 left-4 z-50 p-2.5 rounded-xl border border-border/30 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all duration-200"
