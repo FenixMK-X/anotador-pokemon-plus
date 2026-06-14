@@ -25,7 +25,7 @@ const GOD_PRIZES: PrizeResult[] = [
 ];
 
 const STARTER_PRIZE: PrizeResult = {
-  id: 'starter_pokemon', name: '🥚 Pokémon Inicial', description: 'Obtén un Pokémon inicial aleatorio', tier: 'normal', effectType: 'starter_pokemon', value: 1,
+  id: 'starter_pokemon', name: '🥚 Huevo Aleatorio', description: 'Obtén un huevo Pokémon aleatorio', tier: 'normal', effectType: 'starter_pokemon', value: 1,
 };
 
 // The miracle prize — added to every tier with different probabilities

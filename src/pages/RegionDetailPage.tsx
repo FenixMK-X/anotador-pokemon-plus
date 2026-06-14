@@ -234,7 +234,7 @@ export default function RegionDetailPage() {
               </div>
               <div>
                 <h3 className="font-display font-bold text-sm">Comodines</h3>
-                <p className="text-muted-foreground text-[11px]">Revivir, captura extra o inicial</p>
+                <p className="text-muted-foreground text-[11px]">Revivir, captura extra o huevo</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ export default function RegionDetailPage() {
             className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 rounded-lg px-3 py-2"
           >
             <Sparkles size={12} className="text-accent/60" />
-            <span>Iniciales disponibles: <span className="font-bold text-foreground">{starterQueue.length}</span></span>
+            <span>Huevos disponibles: <span className="font-bold text-foreground">{starterQueue.length}</span></span>
           </motion.div>
         )}
 
@@ -456,7 +456,7 @@ export default function RegionDetailPage() {
                         });
                       }
                       if (result.unilockerWildcard) {
-                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o inicial', {
+                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o huevo', {
                           duration: 4000,
                           description: 'Recompensa por combate importante',
                         });

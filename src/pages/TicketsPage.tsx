@@ -51,7 +51,7 @@ export default function TicketsPage() {
           return;
         }
       }
-      toast.info('No quedan iniciales disponibles. ¡Premio convertido en captura extra!');
+      toast.info('No quedan huevos disponibles. ¡Premio convertido en captura extra!');
       await addBuff('extraCaptures', 1);
       return;
     }
@@ -180,10 +180,10 @@ export default function TicketsPage() {
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg">🥚</span>
-              <h3 className="font-display font-bold text-sm">Iniciales disponibles</h3>
+              <h3 className="font-display font-bold text-sm">Huevos disponibles</h3>
             </div>
             <p className="text-muted-foreground text-xs">
-              {starterQueue.length} Pokémon inicial(es) en la cola de premios
+              {starterQueue.length} huevo(s) en la cola de premios
             </p>
           </motion.div>
         )}
@@ -238,35 +238,35 @@ export default function TicketsPage() {
               <span className="text-lg">🎟️</span>
               <div>
                 <span className="font-semibold">Normal:</span>
-                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra, revivir pokémon. Inicial: 10%. Milagro: 0.01%</span>
+                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra, revivir pokémon. Huevo: 10%. Milagro: 0.01%</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">🌟</span>
               <div>
                 <span className="font-semibold text-primary">Premium:</span>
-                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Inicial: 30%. Milagro: 1%</span>
+                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Huevo: 30%. Milagro: 1%</span>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-lg">👑</span>
               <div>
                 <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> Comodín, wipeo, revivir 2 (liga). Inicial: 45%. Milagro: 5%</span>
+                <span className="text-muted-foreground"> Comodín, wipeo, revivir 2 (liga). Huevo: 45%. Milagro: 5%</span>
               </div>
             </div>
             <div className="flex items-start gap-2 mt-2 pt-2 border-t border-border/50">
               <span className="text-lg">🥚</span>
               <div>
-                <span className="font-semibold text-accent">Pokémon Inicial</span>
-                <span className="text-muted-foreground"> (aleatorio): Obtén un inicial de la cola regional. Se elimina al obtenerlo.</span>
+                <span className="font-semibold text-accent">Huevo Aleatorio</span>
+                <span className="text-muted-foreground">: Obtén un huevo de la cola regional. Se elimina al obtenerlo.</span>
               </div>
             </div>
             <div className="flex items-start gap-2 pt-1">
               <span className="text-lg">🃏</span>
               <div>
                 <span className="font-semibold">Comodín:</span>
-                <span className="text-muted-foreground"> Efecto aleatorio: revivir, captura extra o inicial</span>
+                <span className="text-muted-foreground"> Efecto aleatorio: revivir, captura extra o huevo</span>
               </div>
             </div>
             <div className="flex items-start gap-2 pt-2 border-t border-border/50">
