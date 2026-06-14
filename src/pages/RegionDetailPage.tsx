@@ -258,7 +258,7 @@ export default function RegionDetailPage() {
             className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 rounded-lg px-3 py-2"
           >
             <Sparkles size={12} className="text-accent/60" />
-            <span>Iniciales disponibles: <span className="font-bold text-foreground">{starterQueue.length}</span></span>
+            <span>Huevos disponibles: <span className="font-bold text-foreground">{starterQueue.length}</span></span>
           </motion.div>
         )}
 
