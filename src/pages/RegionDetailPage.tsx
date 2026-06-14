@@ -456,7 +456,7 @@ export default function RegionDetailPage() {
                         });
                       }
                       if (result.unilockerWildcard) {
-                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o inicial', {
+                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o huevo', {
                           duration: 4000,
                           description: 'Recompensa por combate importante',
                         });
