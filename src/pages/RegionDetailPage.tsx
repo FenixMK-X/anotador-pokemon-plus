@@ -9,14 +9,6 @@ import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
-import { BattleChallengeDialog } from '@/components/BattleChallengeDialog';
-import { ChallengeBattlePicker } from '@/components/ChallengeBattlePicker';
-import { BattleInvitationDialog } from '@/components/BattleInvitationDialog';
-import { BattleWaitingDialog } from '@/components/BattleWaitingDialog';
-import { useDualSession } from '@/hooks/useDualSession';
-import { useIncomingBattleChallenge } from '@/hooks/useIncomingBattleChallenge';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
