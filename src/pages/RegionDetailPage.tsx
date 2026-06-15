@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy, Swords, ChevronUp, Sparkles } from 'lucide-react';
+import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy, Swords, ChevronUp } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
