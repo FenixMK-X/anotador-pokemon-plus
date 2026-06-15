@@ -8,7 +8,7 @@ import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { BattleItem } from '@/components/BattleItem';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
+import { EggHatchAnimation } from '@/components/EggHatchAnimation';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -26,7 +26,7 @@ import {
   INITIAL_GLOBAL_LIVES,
   ActiveBuffs
 } from '@/types/megalocker';
-import { getStarterById, StarterPokemon } from '@/data/starters';
+
 
 export default function RegionDetailPage() {
   const { regionId } = useParams<{ regionId: string }>();
@@ -39,13 +39,12 @@ export default function RegionDetailPage() {
     loseLife, 
     tickets,
     buffs,
-    starterQueue,
     useBuff,
     useWildcard,
     isLoading 
   } = useMegalocker();
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
-  const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
+  const [showEggHatch, setShowEggHatch] = useState(false);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -89,6 +88,7 @@ export default function RegionDetailPage() {
   const isDualMode = false;
 
   const BUFF_DISPLAY: { key: keyof ActiveBuffs; emoji: string; label: string; leagueOnly?: boolean }[] = [
+    { key: 'eggs', emoji: '🥚', label: 'Huevos' },
     { key: 'extraCaptures', emoji: '🎯', label: 'Capturas extra' },
     { key: 'revives', emoji: '✨', label: 'Revivir Pokémon' },
     { key: 'leagueRevives', emoji: '⚔️', label: 'Revivir (Liga/Campeón)', leagueOnly: true },
@@ -101,19 +101,20 @@ export default function RegionDetailPage() {
 
   const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
     if (key === 'wildcards') {
-      // Wildcards use special random logic
       const result = await useWildcard();
       if (!result) return;
       if (result.effect === 'revive') {
         toast.success('✨ ¡Revivir Pokémon obtenido!', { description: 'Comodín usado: revivir', duration: 4000 });
       } else if (result.effect === 'extra_capture') {
         toast.success('🎯 ¡Captura extra obtenida!', { description: 'Comodín usado: captura extra', duration: 4000 });
-      } else if (result.effect === 'starter' && result.starterId) {
-        const starter = getStarterById(result.starterId);
-        if (starter) {
-          setRevealStarter(starter);
-        }
+      } else if (result.effect === 'starter') {
+        toast.success('🥚 ¡Huevo obtenido!', { description: 'Comodín usado: huevo', duration: 4000 });
       }
+      return;
+    }
+    if (key === 'eggs') {
+      const success = await useBuff(key);
+      if (success) setShowEggHatch(true);
       return;
     }
     const success = await useBuff(key);
@@ -217,18 +218,6 @@ export default function RegionDetailPage() {
           </motion.div>
         )}
 
-        {/* Starter Queue Info */}
-        {starterQueue.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08 }}
-            className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 rounded-lg px-3 py-2"
-          >
-            <Sparkles size={12} className="text-accent/60" />
-            <span>Huevos disponibles: <span className="font-bold text-foreground">{starterQueue.length}</span></span>
-          </motion.div>
-        )}
 
         {/* Lives Status */}
         <motion.div
