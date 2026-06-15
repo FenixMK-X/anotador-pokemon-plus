@@ -1,18 +1,17 @@
-// Multi-slot game saves: a logged-in user can have many parallel runs.
-// Exactly one slot is "active" at a time — that's the one synced with the device.
-// Switching slots: push current local state into the currently-active slot,
-// then mark target slot as active and pull its state down to the device.
+// Local-only multi-slot game saves stored entirely in IndexedDB.
+// Each slot stores a full snapshot of the main game DB stores.
+// Exactly one slot is "active" — it mirrors the live main game DB.
 import { useCallback, useEffect, useState } from 'react';
-import { openDB } from 'idb';
-import { supabase } from '@/integrations/supabase/client';
-import { resumeCloudPush } from './useCloudSync';
-import { useAuth } from './useAuth';
+import { openDB, IDBPDatabase } from 'idb';
 import { toast } from 'sonner';
 import { INITIAL_BATTLES, INITIAL_REGIONS } from '@/data/initialData';
 import { INITIAL_BUFFS, INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
 
-const DB_NAME = 'megalocker-db';
-const DB_VERSION = 4;
+const MAIN_DB = 'megalocker-db';
+const MAIN_DB_VERSION = 4;
+
+const SLOTS_DB = 'megalocker-slots-db';
+const SLOTS_DB_VERSION = 1;
 
 export interface GameSlot {
   id: string;
@@ -28,8 +27,18 @@ export interface GameSlot {
   starter_queue: string[];
 }
 
-async function readLocal() {
-  const db = await openDB(DB_NAME, DB_VERSION);
+async function openSlots(): Promise<IDBPDatabase<any>> {
+  return openDB(SLOTS_DB, SLOTS_DB_VERSION, {
+    upgrade(db) {
+      if (!db.objectStoreNames.contains('slots')) {
+        db.createObjectStore('slots', { keyPath: 'id' });
+      }
+    },
+  });
+}
+
+async function readMain() {
+  const db = await openDB(MAIN_DB, MAIN_DB_VERSION);
   const [global_state, regions, battles, tickets, buffs, starter_queue] = await Promise.all([
     db.get('globalState', 'main'),
     db.getAll('regions'),
@@ -48,8 +57,8 @@ async function readLocal() {
   };
 }
 
-async function writeLocal(snap: Pick<GameSlot, 'global_state' | 'regions' | 'battles' | 'tickets' | 'buffs' | 'starter_queue'>) {
-  const db = await openDB(DB_NAME, DB_VERSION);
+async function writeMain(snap: Pick<GameSlot, 'global_state' | 'regions' | 'battles' | 'tickets' | 'buffs' | 'starter_queue'>) {
+  const db = await openDB(MAIN_DB, MAIN_DB_VERSION);
   const tx = db.transaction(['globalState', 'regions', 'battles', 'tickets', 'buffs', 'starterQueue'], 'readwrite');
   await tx.objectStore('globalState').put(snap.global_state, 'main');
   const regionStore = tx.objectStore('regions');
@@ -64,6 +73,10 @@ async function writeLocal(snap: Pick<GameSlot, 'global_state' | 'regions' | 'bat
   await tx.done;
 }
 
+function uid() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function buildEmptySlotState() {
   return {
     global_state: { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' },
@@ -71,216 +84,161 @@ function buildEmptySlotState() {
     battles: INITIAL_BATTLES.map(battle => ({ ...battle })),
     tickets: { normal: 0, premium: 0, god: 0 },
     buffs: { ...INITIAL_BUFFS },
-    starter_queue: [],
+    starter_queue: [] as string[],
   };
 }
 
 export function useGameSlots() {
-  const { user } = useAuth();
   const [slots, setSlots] = useState<GameSlot[]>([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!user) { setSlots([]); return; }
     setLoading(true);
-    const { data, error } = await supabase
-      .from('game_snapshots')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('slot_order', { ascending: true })
-      .order('created_at', { ascending: true });
-    if (!error && data) setSlots(data as unknown as GameSlot[]);
-    setLoading(false);
-  }, [user]);
+    try {
+      const db = await openSlots();
+      const all = (await db.getAll('slots')) as GameSlot[];
+      all.sort((a, b) => a.slot_order - b.slot_order);
+      setSlots(all);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  // Save current local state into a target slot row (or the active slot row).
   const pushLocalIntoSlot = useCallback(async (slotId: string) => {
-    if (!user) return false;
-    const local = await readLocal();
-    const { error } = await supabase
-      .from('game_snapshots')
-      .update({
-        global_state: local.global_state,
-        regions: local.regions,
-        battles: local.battles,
-        tickets: local.tickets,
-        buffs: local.buffs,
-        starter_queue: local.starter_queue,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', slotId)
-      .eq('user_id', user.id);
-    return !error;
-  }, [user]);
+    const db = await openSlots();
+    const slot = (await db.get('slots', slotId)) as GameSlot | undefined;
+    if (!slot) return false;
+    const local = await readMain();
+    const updated: GameSlot = {
+      ...slot,
+      ...local,
+      updated_at: new Date().toISOString(),
+    };
+    await db.put('slots', updated);
+    return true;
+  }, []);
 
-  // Create a new EMPTY slot. Optionally activate it immediately.
   const createSlot = useCallback(async (name: string, activate = false) => {
-    if (!user) return null;
     setBusy(true);
     try {
-      // Compute next slot_order from DB to avoid stale-state collisions.
-      const { data: existing } = await supabase
-        .from('game_snapshots')
-        .select('slot_order')
-        .eq('user_id', user.id)
-        .order('slot_order', { ascending: false })
-        .limit(1);
-      const nextOrder = (existing && existing[0]?.slot_order != null) ? (existing[0].slot_order + 1) : 0;
-      // Empty slot has a fresh "no game mode selected" state so user lands on /select-mode after activating.
-      const empty = buildEmptySlotState();
-      const { data, error } = await supabase
-        .from('game_snapshots')
-        .insert({
-          user_id: user.id,
-          slot_name: name || `Partida ${nextOrder + 1}`,
-          slot_order: nextOrder,
-          is_active: false,
-          ...empty,
-        })
-        .select()
-        .single();
-      if (error || !data) {
-        console.error('[createSlot] insert failed:', error);
-        toast.error(error?.message ? `No se pudo crear: ${error.message}` : 'No se pudo crear la partida');
-        return null;
-      }
+      const db = await openSlots();
+      const all = (await db.getAll('slots')) as GameSlot[];
+      const nextOrder = all.length === 0 ? 0 : Math.max(...all.map(s => s.slot_order)) + 1;
+      const slot: GameSlot = {
+        id: uid(),
+        slot_name: name || `Partida ${nextOrder + 1}`,
+        slot_order: nextOrder,
+        is_active: false,
+        updated_at: new Date().toISOString(),
+        ...buildEmptySlotState(),
+      };
+      await db.put('slots', slot);
       await refresh();
-      if (activate) await activateSlot(data.id);
-      return data.id;
+      if (activate) await activateSlot(slot.id);
+      return slot.id;
     } finally { setBusy(false); }
-  }, [user, refresh]);
+  }, [refresh]);
 
-  // Create a new active EMPTY slot for a brand-new run from "Iniciar".
-  // This prevents the new run from overwriting the previously active slot.
   const createFreshActiveSlot = useCallback(async (name?: string) => {
-    if (!user) return null;
     setBusy(true);
     try {
-      const { data: existing } = await supabase
-        .from('game_snapshots')
-        .select('slot_order')
-        .eq('user_id', user.id)
-        .order('slot_order', { ascending: false })
-        .limit(1);
-      const nextOrder = (existing && existing[0]?.slot_order != null) ? (existing[0].slot_order + 1) : 0;
-
-      // Deactivate first so the partial unique index never blocks the new active slot.
-      const { error: deactivateError } = await supabase
-        .from('game_snapshots')
-        .update({ is_active: false })
-        .eq('user_id', user.id)
-        .eq('is_active', true);
-      if (deactivateError) {
-        toast.error('No se pudo preparar una nueva partida');
-        return null;
+      const db = await openSlots();
+      const all = (await db.getAll('slots')) as GameSlot[];
+      const nextOrder = all.length === 0 ? 0 : Math.max(...all.map(s => s.slot_order)) + 1;
+      // Deactivate any existing active slot (after saving its state into itself)
+      const currentActive = all.find(s => s.is_active);
+      if (currentActive) {
+        await pushLocalIntoSlot(currentActive.id);
+        await db.put('slots', { ...currentActive, is_active: false });
       }
-
-      const { data, error } = await supabase
-        .from('game_snapshots')
-        .insert({
-          user_id: user.id,
-          slot_name: name || `Partida ${nextOrder + 1}`,
-          slot_order: nextOrder,
-          is_active: true,
-          ...buildEmptySlotState(),
-        })
-        .select()
-        .single();
-      if (error || !data) {
-        toast.error(error?.message ? `No se pudo crear: ${error.message}` : 'No se pudo crear la partida');
-        return null;
-      }
-      resumeCloudPush();
+      const slot: GameSlot = {
+        id: uid(),
+        slot_name: name || `Partida ${nextOrder + 1}`,
+        slot_order: nextOrder,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+        ...buildEmptySlotState(),
+      };
+      await db.put('slots', slot);
+      // Reset live main DB to empty state
+      await writeMain({
+        global_state: slot.global_state,
+        regions: slot.regions,
+        battles: slot.battles,
+        tickets: slot.tickets,
+        buffs: slot.buffs,
+        starter_queue: slot.starter_queue,
+      });
       await refresh();
-      return data.id;
+      return slot.id;
     } finally { setBusy(false); }
-  }, [user, refresh]);
+  }, [pushLocalIntoSlot, refresh]);
 
   const renameSlot = useCallback(async (slotId: string, name: string) => {
-    if (!user) return;
-    const { error } = await supabase
-      .from('game_snapshots')
-      .update({ slot_name: name })
-      .eq('id', slotId)
-      .eq('user_id', user.id);
-    if (error) { toast.error('No se pudo renombrar'); return; }
+    const db = await openSlots();
+    const slot = (await db.get('slots', slotId)) as GameSlot | undefined;
+    if (!slot) return;
+    await db.put('slots', { ...slot, slot_name: name });
     await refresh();
-  }, [user, refresh]);
+  }, [refresh]);
 
   const deleteSlot = useCallback(async (slotId: string) => {
-    if (!user) return;
-    const target = slots.find(s => s.id === slotId);
-    if (!target) return;
     setBusy(true);
     try {
-      // Just delete. Do NOT auto-activate another slot — the user explicitly
-      // wants deletion to be a clean removal, not a "switch to next" action.
-      const { error } = await supabase
-        .from('game_snapshots')
-        .delete()
-        .eq('id', slotId)
-        .eq('user_id', user.id);
-      if (error) { toast.error('No se pudo eliminar'); return; }
+      const db = await openSlots();
+      await db.delete('slots', slotId);
       await refresh();
       toast.success('Partida eliminada');
     } finally { setBusy(false); }
-  }, [user, slots, refresh]);
+  }, [refresh]);
 
-  // Switch active slot. The device will be reloaded with the new slot's state.
   const activateSlot = useCallback(async (slotId: string, opts?: { skipPushCurrent?: boolean }) => {
-    if (!user) return;
     setBusy(true);
     try {
-      const current = slots.find(s => s.is_active);
-      // 1) Save what's on the device into the currently active slot, so we don't lose it.
+      const db = await openSlots();
+      const all = (await db.getAll('slots')) as GameSlot[];
+      const current = all.find(s => s.is_active);
+      // Save live device state into the currently active slot
       if (!opts?.skipPushCurrent && current && current.id !== slotId) {
         await pushLocalIntoSlot(current.id);
       }
-      // 2) Mark target slot as active. Deactivate current first to avoid unique-index conflicts.
+      // Deactivate previous, activate new
       if (current && current.id !== slotId) {
-        const { error: deactivateError } = await supabase
-          .from('game_snapshots')
-          .update({ is_active: false })
-          .eq('user_id', user.id)
-          .eq('is_active', true);
-        if (deactivateError) { toast.error('No se pudo activar la partida'); return; }
+        await db.put('slots', { ...current, is_active: false });
       }
-      const { error: updErr } = await supabase
-        .from('game_snapshots')
-        .update({ is_active: true, updated_at: new Date().toISOString() })
-        .eq('id', slotId)
-        .eq('user_id', user.id);
-      if (updErr) { toast.error('No se pudo activar la partida'); return; }
-      // 3) Pull target slot's data and write it onto the device.
-      const { data: target, error: getErr } = await supabase
-        .from('game_snapshots')
-        .select('*')
-        .eq('id', slotId)
-        .single();
-      if (getErr || !target) { toast.error('No se pudieron cargar los datos'); return; }
-      await writeLocal({
+      const target = (await db.get('slots', slotId)) as GameSlot | undefined;
+      if (!target) { toast.error('No se encontró la partida'); return; }
+      await db.put('slots', { ...target, is_active: true, updated_at: new Date().toISOString() });
+      await writeMain({
         global_state: target.global_state,
-        regions: (target.regions as any[]) ?? [],
-        battles: (target.battles as any[]) ?? [],
+        regions: target.regions as any[],
+        battles: target.battles as any[],
         tickets: target.tickets,
         buffs: target.buffs,
         starter_queue: (target.starter_queue as string[]) ?? [],
       });
-      // Resume cloud auto-push (in case we were paused after "exit to home").
-      resumeCloudPush();
-      // Hot-swapping IndexedDB while the app is running would leave the React
-      // tree out of sync. Easiest correct fix: reload — the app boots into the
-      // new slot's state. This only happens on explicit user action.
       await refresh();
       toast.success('Cambiando partida...');
       setTimeout(() => window.location.assign('/'), 250);
     } finally { setBusy(false); }
-  }, [user, slots, pushLocalIntoSlot, refresh]);
+  }, [pushLocalIntoSlot, refresh]);
+
+  // Save the live state into the active slot (manual save button).
+  const saveActive = useCallback(async () => {
+    const active = slots.find(s => s.is_active);
+    if (!active) {
+      toast.error('No hay partida activa');
+      return;
+    }
+    await pushLocalIntoSlot(active.id);
+    await refresh();
+    toast.success('Partida guardada');
+  }, [slots, pushLocalIntoSlot, refresh]);
 
   const activeSlot = slots.find(s => s.is_active) ?? null;
 
-  return { slots, activeSlot, loading, busy, refresh, createSlot, createFreshActiveSlot, renameSlot, deleteSlot, activateSlot };
+  return { slots, activeSlot, loading, busy, refresh, createSlot, createFreshActiveSlot, renameSlot, deleteSlot, activateSlot, saveActive };
 }

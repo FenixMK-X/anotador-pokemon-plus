@@ -12,6 +12,7 @@ import InstallPage from "@/pages/InstallPage";
 import TicketsPage from "@/pages/TicketsPage";
 import NotFound from "@/pages/NotFound";
 import PokedexPage from "@/pages/PokedexPage";
+import SlotsPage from "@/pages/SlotsPage";
 
 export function GameModeRouter() {
   const { globalState, isLoading } = useMegalocker();
@@ -41,6 +42,7 @@ export function GameModeRouter() {
           <Route path="/home" element={<Page><HomePage /></Page>} />
           <Route path="/select-mode" element={<Page><ModeSelectionPage /></Page>} />
           <Route path="/install" element={<Page><InstallPage /></Page>} />
+          <Route path="/slots" element={<Page><SlotsPage /></Page>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
@@ -64,6 +66,7 @@ export function GameModeRouter() {
         <Route path="/select-mode" element={<Navigate to="/" replace />} />
         {!isUnilocker && <Route path="/tickets" element={<Page><TicketsPage /></Page>} />}
         <Route path="/install" element={<Page><InstallPage /></Page>} />
+        <Route path="/slots" element={<Page><SlotsPage /></Page>} />
         <Route path="*" element={<Page><NotFound /></Page>} />
       </Routes>
     </AnimatePresence>

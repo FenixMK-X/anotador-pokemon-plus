@@ -6,9 +6,8 @@ import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { RouletteWheel } from '@/components/RouletteWheel';
-import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
+import { EggHatchAnimation } from '@/components/EggHatchAnimation';
 import { TicketType, PrizeResult } from '@/types/megalocker';
-import { getStarterById, StarterPokemon } from '@/data/starters';
 import { toast } from 'sonner';
 
 const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typeof Ticket; colorClass: string; bgClass: string }[] = [
@@ -18,7 +17,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, buffs, starterQueue, useTicket, recoverLives, addBuff, pickRandomStarter, regions, battles, isLoading } = useMegalocker();
+  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   const currentRegion = regions.find(r => {
@@ -26,7 +25,7 @@ export default function TicketsPage() {
     return regionBattles.some(b => !b.completed);
   });
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
-  const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
+  const [showEggHatch, setShowEggHatch] = useState(false);
 
   if (isLoading) return <LoadingScreen />;
 
@@ -43,18 +42,11 @@ export default function TicketsPage() {
 
   const handlePrizeResult = async (prize: PrizeResult) => {
     if (prize.effectType === 'starter_pokemon') {
-      const starterId = await pickRandomStarter();
-      if (starterId) {
-        const starter = getStarterById(starterId);
-        if (starter) {
-          setRevealStarter(starter);
-          return;
-        }
-      }
-      toast.info('No quedan huevos disponibles. ¡Premio convertido en captura extra!');
-      await addBuff('extraCaptures', 1);
+      await addBuff('eggs', 1);
+      toast.success('🥚 ¡Huevo conseguido!', { description: 'Úsalo desde la región para descubrir su generación' });
       return;
     }
+
 
     if (prize.effectType === 'recover_lives') {
       const wc = await recoverLives(prize.value, currentRegion?.id);
@@ -170,8 +162,8 @@ export default function TicketsPage() {
           })}
         </div>
 
-        {/* Starter queue info */}
-        {starterQueue.length > 0 && (
+        {/* Eggs in inventory */}
+        {buffs.eggs > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -180,13 +172,14 @@ export default function TicketsPage() {
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg">🥚</span>
-              <h3 className="font-display font-bold text-sm">Huevos disponibles</h3>
+              <h3 className="font-display font-bold text-sm">Huevos en inventario</h3>
             </div>
             <p className="text-muted-foreground text-xs">
-              {starterQueue.length} huevo(s) en la cola de premios
+              {buffs.eggs} huevo(s) — úsalos desde la región para descubrir su generación
             </p>
           </motion.div>
         )}
+
 
         {/* Ticket drop rates info */}
         <motion.div
@@ -259,7 +252,8 @@ export default function TicketsPage() {
               <span className="text-lg">🥚</span>
               <div>
                 <span className="font-semibold text-accent">Huevo Aleatorio</span>
-                <span className="text-muted-foreground">: Obtén un huevo de la cola regional. Se elimina al obtenerlo.</span>
+                <span className="text-muted-foreground">: Añade un huevo a tu inventario. Al usarlo descubres su generación (1-8).</span>
+
               </div>
             </div>
             <div className="flex items-start gap-2 pt-1">
@@ -286,22 +280,20 @@ export default function TicketsPage() {
           <RouletteWheel
             ticketType={activeRoulette}
             currentLeagueRevives={buffs.leagueRevives}
-            startersAvailable={starterQueue.length > 0}
+            startersAvailable={true}
             onResult={handlePrizeResult}
             onClose={() => setActiveRoulette(null)}
           />
         )}
       </AnimatePresence>
 
-      {/* Starter Reveal Animation */}
+      {/* Egg Hatch Animation */}
       <AnimatePresence>
-        {revealStarter && (
-          <StarterRevealAnimation
-            starter={revealStarter}
-            onClose={() => setRevealStarter(null)}
-          />
+        {showEggHatch && (
+          <EggHatchAnimation onClose={() => setShowEggHatch(false)} />
         )}
       </AnimatePresence>
+
     </Layout>
   );
 }

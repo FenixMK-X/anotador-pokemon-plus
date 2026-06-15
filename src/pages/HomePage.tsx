@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Play, Zap, ChevronRight } from 'lucide-react';
+import { Play, Zap, ChevronRight, Layers } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 
@@ -89,8 +89,31 @@ export default function HomePage() {
               </div>
             </div>
           </motion.button>
+
+          {/* Mis partidas */}
+          <motion.button
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate('/slots')}
+            className="w-full text-left relative overflow-hidden rounded-2xl border border-border/40 p-5 transition-all bg-card/40"
+          >
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-xl bg-muted/40 flex items-center justify-center flex-shrink-0">
+                <Layers size={26} className="text-foreground/80" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-display text-lg font-bold">Mis partidas</h3>
+                <p className="text-muted-foreground text-sm mt-0.5">Guarda y cambia entre runs locales</p>
+              </div>
+              <ChevronRight className="text-muted-foreground" size={20} />
+            </div>
+          </motion.button>
         </div>
       </div>
     </div>
   );
 }
+
