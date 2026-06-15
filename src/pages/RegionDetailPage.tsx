@@ -405,6 +405,12 @@ export default function RegionDetailPage() {
                           duration: 5000,
                         });
                       }
+                      if (result.eggAwarded) {
+                        toast.success('🥚 ¡Has conseguido un huevo!', {
+                          description: 'Úsalo desde Bonificaciones para descubrir su generación',
+                          duration: 3500,
+                        });
+                      }
                     }} 
                   />
                 </motion.div>
@@ -434,15 +440,13 @@ export default function RegionDetailPage() {
         )}
       </AnimatePresence>
 
-      {/* Starter Reveal Animation */}
+      {/* Egg Hatch Animation */}
       <AnimatePresence>
-        {revealStarter && (
-          <StarterRevealAnimation
-            starter={revealStarter}
-            onClose={() => setRevealStarter(null)}
-          />
+        {showEggHatch && (
+          <EggHatchAnimation onClose={() => setShowEggHatch(false)} />
         )}
       </AnimatePresence>
+
 
       {/* Lose Life Confirmation Dialog */}
       <AlertDialog open={showLoseLifeDialog} onOpenChange={setShowLoseLifeDialog}>
