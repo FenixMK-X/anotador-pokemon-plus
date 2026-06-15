@@ -114,6 +114,7 @@ export interface ActiveBuffs {
   extraCaptureRoutes: number;
   wildcards: number;
   wipeouts: number;
+  eggs: number;
 }
 
 export const INITIAL_BUFFS: ActiveBuffs = {
@@ -123,6 +124,7 @@ export const INITIAL_BUFFS: ActiveBuffs = {
   extraCaptureRoutes: 0,
   wildcards: 0,
   wipeouts: 0,
+  eggs: 0,
 };
 
 export const TICKET_LABELS: Record<TicketType, string> = {
