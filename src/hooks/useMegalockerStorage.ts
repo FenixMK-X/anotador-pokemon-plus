@@ -85,6 +85,7 @@ const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
   leagueRevives: 0,
   extraCaptureRoutes: 0,
   wipeouts: 0,
+  // eggs and wildcards persist across regions
 };
 
 // Unilocker life recovery per battle category
@@ -275,37 +276,27 @@ export function useMegalockerStorage() {
     return starterId;
   }, [db, starterQueue, removeStarterFromQueue]);
 
-  // Use a wildcard: random effect (revive, extra capture, or starter)
+  // Use a wildcard: random effect (revive, extra capture, or egg)
   const useWildcard = useCallback(async (): Promise<WildcardResult | null> => {
     if (!db || buffs.wildcards <= 0) return null;
 
-    // Decrement wildcard
     const newBuffs = { ...buffs, wildcards: buffs.wildcards - 1 };
-
-    // Determine available effects
-    const effects: Array<'revive' | 'extra_capture' | 'starter'> = ['revive', 'extra_capture'];
-    if (starterQueue.length > 0) effects.push('starter');
-
+    const effects: Array<'revive' | 'extra_capture' | 'starter'> = ['revive', 'extra_capture', 'starter'];
     const chosenEffect = effects[Math.floor(Math.random() * effects.length)];
 
     if (chosenEffect === 'revive') {
       newBuffs.revives = newBuffs.revives + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'revive' };
     } else if (chosenEffect === 'extra_capture') {
       newBuffs.extraCaptures = newBuffs.extraCaptures + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'extra_capture' };
     } else {
-      // starter
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      const starterId = await pickRandomStarter();
-      return { effect: 'starter', starterId: starterId || undefined };
+      // egg — adds an egg buff (no limit)
+      newBuffs.eggs = newBuffs.eggs + 1;
     }
-  }, [db, buffs, starterQueue, pickRandomStarter]);
+    await db.put('buffs', newBuffs, 'main');
+    setBuffs(newBuffs);
+    return { effect: chosenEffect };
+  }, [db, buffs]);
+
 
   // Toggle battle completion
   const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }> => {
