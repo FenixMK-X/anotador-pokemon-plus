@@ -1,12 +1,17 @@
 import { motion } from 'framer-motion';
-import { Play, Zap, ChevronRight } from 'lucide-react';
+import { Play, User, Users, Zap, Layers, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useFriends } from '@/hooks/useFriends';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { user, profile } = useAuth();
+  const { incomingPending } = useFriends();
   const { globalState } = useMegalocker();
 
+  const displayName = profile?.display_name ?? user?.email?.split('@')[0] ?? 'Entrenador';
   const hasActiveGame = !!globalState.gameMode;
   const activeModeLabel = globalState.gameMode === 'megalocker' ? 'Megalocker' : globalState.gameMode === 'unilocker' ? 'Unilocker' : '';
 
@@ -30,7 +35,11 @@ export default function HomePage() {
             <Zap className="text-primary-foreground" size={36} />
           </motion.div>
           <h1 className="font-display text-4xl font-extrabold tracking-tight">Megalocker v15.5</h1>
-          <p className="text-sm text-muted-foreground">Tracker offline para tus retos Pokémon</p>
+          {user && (
+            <p className="text-sm text-muted-foreground">
+              Bienvenido, <span className="text-primary font-semibold">{displayName}</span>
+            </p>
+          )}
         </motion.div>
 
         {/* Actions */}
@@ -86,6 +95,93 @@ export default function HomePage() {
               <div className="flex-1">
                 <h3 className="font-display text-lg font-bold text-primary">Iniciar</h3>
                 <p className="text-muted-foreground text-sm mt-0.5">Comenzar un nuevo reto</p>
+              </div>
+            </div>
+          </motion.button>
+
+          {/* Mis partidas — only for logged-in users (multi-slot is account-bound) */}
+          {user && (
+            <motion.button
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.13 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate('/slots')}
+              className="w-full text-left relative overflow-hidden rounded-2xl border border-warning/30 p-5 transition-all"
+              style={{
+                background: 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 10%) 100%)',
+                boxShadow: '0 4px 20px hsl(38 92% 50% / 0.15)',
+              }}
+            >
+              <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-warning/10 blur-2xl" />
+              <div className="relative flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-warning/20 flex items-center justify-center flex-shrink-0 border border-warning/30">
+                  <Layers size={26} className="text-warning" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-display text-lg font-bold text-warning">Mis partidas</h3>
+                  <p className="text-muted-foreground text-sm mt-0.5">Cambia entre retos paralelos</p>
+                </div>
+              </div>
+            </motion.button>
+          )}
+
+          {/* Perfil */}
+          <motion.button
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.15 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate('/profile')}
+            className="w-full text-left relative overflow-hidden rounded-2xl border border-accent/30 p-5 transition-all"
+            style={{
+              background: 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 10%) 100%)',
+              boxShadow: '0 4px 20px hsl(262 83% 58% / 0.15)',
+            }}
+          >
+            <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-accent/10 blur-2xl" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-xl bg-accent/20 flex items-center justify-center flex-shrink-0 border border-accent/30">
+                <User size={26} className="text-accent" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-display text-lg font-bold text-accent">Perfil</h3>
+                <p className="text-muted-foreground text-sm mt-0.5">Tu identidad y trofeos</p>
+              </div>
+            </div>
+          </motion.button>
+
+          {/* Amigos */}
+          <motion.button
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate('/friends')}
+            className="w-full text-left relative overflow-hidden rounded-2xl border border-success/30 p-5 transition-all"
+            style={{
+              background: 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 10%) 100%)',
+              boxShadow: '0 4px 20px hsl(142 71% 45% / 0.15)',
+            }}
+          >
+            <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-success/10 blur-2xl" />
+            <div className="relative flex items-center gap-4">
+              <div className="w-14 h-14 rounded-xl bg-success/20 flex items-center justify-center flex-shrink-0 border border-success/30 relative">
+                <Users size={26} className="text-success" />
+                {incomingPending.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
+                    {incomingPending.length}
+                  </span>
+                )}
+              </div>
+              <div className="flex-1">
+                <h3 className="font-display text-lg font-bold text-success">Amigos</h3>
+                <p className="text-muted-foreground text-sm mt-0.5">
+                  {user ? 'Conecta y juega en modo dual' : 'Inicia sesión para conectar'}
+                </p>
               </div>
             </div>
           </motion.button>

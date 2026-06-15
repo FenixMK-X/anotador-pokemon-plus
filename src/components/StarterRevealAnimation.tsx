@@ -192,7 +192,7 @@ export function StarterRevealAnimation({ starter, onClose }: StarterRevealAnimat
                   className="text-center space-y-4"
                 >
                   <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground font-semibold">
-                    ¡Tu huevo eclosionó en...!
+                    ¡Tu inicial es...!
                   </p>
 
                   <motion.div

@@ -3,9 +3,12 @@ import { motion } from 'framer-motion';
 import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/hooks/useAuth';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { supabase } from '@/integrations/supabase/client';
+import { clearCloudSnapshot } from '@/hooks/useCloudSync';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -22,6 +25,7 @@ import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
 
 export default function SettingsPage() {
   const { globalState, regions, battles, resetAll, isLoading } = useMegalocker();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
 
@@ -32,6 +36,17 @@ export default function SettingsPage() {
   const handleReset = async () => {
     setIsResetting(true);
     try {
+      // 1. Cancel any active or pending dual sessions involving me → propagates to partner
+      if (user) {
+        await supabase
+          .from('dual_sessions')
+          .update({ status: 'cancelled' })
+          .or(`host_id.eq.${user.id},partner_id.eq.${user.id}`)
+          .in('status', ['pending', 'active']);
+        // 2. Delete cloud snapshot so manual refresh won't restore the old run
+        await clearCloudSnapshot(user.id);
+      }
+      // 3. Wipe local state
       await resetAll();
       toast.success('Reto reiniciado', { description: 'Has vuelto a la pantalla de inicio.' });
     } catch (e) {
@@ -114,7 +129,7 @@ export default function SettingsPage() {
             <RotateCcw size={18} className="text-warning" /> Reiniciar Reto
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Se reinician todas las vidas, regiones y combates.
+            Se reinician todas las vidas, regiones y combates. Si estás en modo Dual, el reto también se cancela para tu compañero.
           </p>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -127,7 +142,7 @@ export default function SettingsPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle className="font-display">¿Reiniciar el reto?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Esta acción no se puede deshacer. Se borra todo el progreso local.
+                  Esta acción no se puede deshacer. Se borra el progreso local y en la nube. Si estás jugando en Dual, también se cancela para tu compañero.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

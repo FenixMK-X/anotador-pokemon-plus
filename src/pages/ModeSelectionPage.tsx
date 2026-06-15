@@ -1,19 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
+import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock, User, Users } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/hooks/useAuth';
+import { useFriends } from '@/hooks/useFriends';
+import { useGameSlots } from '@/hooks/useGameSlots';
+import { pushCloudSync } from '@/hooks/useCloudSync';
+import { supabase } from '@/integrations/supabase/client';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+
+type PlayMode = 'solo' | 'dual';
 
 export default function ModeSelectionPage() {
-  const { setGameMode, resetAll } = useMegalocker();
+  const { globalState, setGameMode, resetAll } = useMegalocker();
+  const { user } = useAuth();
+  const { createFreshActiveSlot } = useGameSlots();
   const navigate = useNavigate();
   const [selectedMode, setSelectedMode] = useState<GameMode>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
   const [selectedVariant, setSelectedVariant] = useState<LockVariant>('randomlocke');
+  const [selectedPlayMode, setSelectedPlayMode] = useState<PlayMode>('solo');
+  const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'region'>('mode');
+  const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'playmode' | 'region' | 'waiting'>('mode');
+  const [pendingSessionId, setPendingSessionId] = useState<string | null>(null);
 
   const handleModeSelect = (mode: GameMode) => {
     setSelectedMode(mode);
@@ -22,8 +35,12 @@ export default function ModeSelectionPage() {
 
   const handleDifficultyConfirm = async () => {
     if (selectedMode === 'megalocker') {
+      if (user && globalState.gameMode) await pushCloudSync(user.id);
+      if (user && !(await createFreshActiveSlot())) return;
       await resetAll();
       await setGameMode('megalocker', null, selectedDifficulty);
+      if (user) await pushCloudSync(user.id);
+      // Navigate to dashboard so the new router doesn't 404 on /select-mode
       navigate('/', { replace: true });
     } else {
       setStep('variant');
@@ -31,14 +48,84 @@ export default function ModeSelectionPage() {
   };
 
   const handleVariantConfirm = () => {
+    setStep('playmode');
+  };
+
+  const handlePlayModeConfirm = () => {
     setStep('region');
   };
 
   const handleConfirmRegion = async () => {
     if (!selectedRegion) return;
+    // Dual: create PENDING session, wait for partner. Don't enter game yet.
+    if (selectedPlayMode === 'dual' && selectedFriendId && user) {
+      const { data, error } = await supabase.from('dual_sessions').insert({
+        host_id: user.id,
+        partner_id: selectedFriendId,
+        region_id: selectedRegion,
+        difficulty: selectedDifficulty,
+        variant: selectedVariant,
+        status: 'pending',
+      }).select().single();
+      if (error || !data) {
+        toast.error('No se pudo enviar la invitación', { description: error?.message });
+        return;
+      }
+      setPendingSessionId(data.id);
+      setStep('waiting');
+      toast.success('Invitación enviada — esperando a tu compañero');
+      return;
+    }
+    // Solo: enter immediately
+    if (user && globalState.gameMode) await pushCloudSync(user.id);
+    if (user && !(await createFreshActiveSlot())) return;
     await resetAll();
-    await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant, 'solo');
+    await setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+    if (user) await pushCloudSync(user.id);
     navigate('/', { replace: true });
+  };
+
+  // Watch the pending session: if accepted → start; if rejected/deleted → back home
+  useEffect(() => {
+    if (!pendingSessionId || !user) return;
+    const channel = supabase
+      .channel(`pending-dual:${pendingSessionId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dual_sessions', filter: `id=eq.${pendingSessionId}` }, async (payload) => {
+        const row: any = payload.new;
+        if (payload.eventType === 'DELETE') {
+          toast.error('La invitación fue cancelada');
+          setPendingSessionId(null);
+          navigate('/home', { replace: true });
+          return;
+        }
+        if (row?.status === 'active') {
+          try { const s = new Set(JSON.parse(localStorage.getItem('dual_started_sessions_v1') ?? '[]')); s.add(row.id); localStorage.setItem('dual_started_sessions_v1', JSON.stringify(Array.from(s))); } catch {}
+          if (user && globalState.gameMode) await pushCloudSync(user.id);
+          if (user && !(await createFreshActiveSlot())) return;
+          await resetAll();
+          await setGameMode('unilocker', selectedRegion!, selectedDifficulty, selectedVariant, 'dual');
+          if (user) await pushCloudSync(user.id);
+          toast.success('¡Tu compañero aceptó! Comenzando reto...');
+          setPendingSessionId(null);
+          navigate('/', { replace: true });
+        }
+        if (row?.status === 'rejected') {
+          toast.error('Tu compañero rechazó el reto');
+          await supabase.from('dual_sessions').delete().eq('id', pendingSessionId);
+          setPendingSessionId(null);
+          navigate('/home', { replace: true });
+        }
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [pendingSessionId, user?.id, globalState.gameMode, selectedRegion, selectedDifficulty, selectedVariant, setGameMode, resetAll, navigate, createFreshActiveSlot]);
+
+  const handleCancelWaiting = async () => {
+    if (pendingSessionId) {
+      await supabase.from('dual_sessions').delete().eq('id', pendingSessionId);
+    }
+    setPendingSessionId(null);
+    navigate('/home', { replace: true });
   };
 
   // Build dynamic stepper based on selected mode
@@ -47,6 +134,7 @@ export default function ModeSelectionPage() {
         { key: 'mode', label: 'Modo' },
         { key: 'difficulty', label: 'Dificultad' },
         { key: 'variant', label: 'Reto' },
+        { key: 'playmode', label: 'Jugadores' },
         { key: 'region', label: 'Región' },
       ]
     : selectedMode === 'megalocker'
@@ -64,7 +152,7 @@ export default function ModeSelectionPage() {
         <div className="absolute bottom-1/4 -right-20 w-60 h-60 rounded-full bg-accent/5 blur-[80px]" />
       </div>
 
-      {stepsList.length > 1 && (
+      {step !== 'waiting' && stepsList.length > 1 && (
         <div className="w-full max-w-md mb-6 relative z-10">
           <div className="flex items-center gap-1.5">
             {stepsList.map((s, i) => (
@@ -85,13 +173,28 @@ export default function ModeSelectionPage() {
         {step === 'variant' && (
           <VariantStep key="variant" selected={selectedVariant} onSelect={setSelectedVariant} onConfirm={handleVariantConfirm} onBack={() => setStep('difficulty')} />
         )}
+        {step === 'playmode' && (
+          <PlayModeStep
+            key="playmode"
+            selected={selectedPlayMode}
+            onSelect={setSelectedPlayMode}
+            selectedFriendId={selectedFriendId}
+            onSelectFriend={setSelectedFriendId}
+            onConfirm={handlePlayModeConfirm}
+            onBack={() => setStep('variant')}
+          />
+        )}
         {step === 'region' && (
-          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('variant')} />
+          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('playmode')} />
+        )}
+        {step === 'waiting' && (
+          <WaitingStep key="waiting" onCancel={handleCancelWaiting} />
         )}
       </AnimatePresence>
     </div>
   );
 }
+
 
 /* ── Mode Step ── */
 function ModeStep({ onSelect, onBack }: { onSelect: (mode: GameMode) => void; onBack: () => void }) {
@@ -150,6 +253,96 @@ function ModeStep({ onSelect, onBack }: { onSelect: (mode: GameMode) => void; on
   );
 }
 
+/* ── PlayMode Step (Solo / Dual) ── */
+function PlayModeStep({ selected, onSelect, selectedFriendId, onSelectFriend, onConfirm, onBack }: {
+  selected: PlayMode;
+  onSelect: (m: PlayMode) => void;
+  selectedFriendId: string | null;
+  onSelectFriend: (id: string | null) => void;
+  onConfirm: () => void;
+  onBack: () => void;
+}) {
+  const { user } = useAuth();
+  const { accepted, loading } = useFriends();
+  const navigate = useNavigate();
+
+  const canConfirm = selected === 'solo' || (selected === 'dual' && !!selectedFriendId);
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-5 relative z-10">
+      <div className="text-center space-y-1">
+        <h2 className="font-display text-2xl font-bold">Modo de Juego</h2>
+        <p className="text-muted-foreground text-sm">¿Quieres jugar solo o en pareja con un amigo?</p>
+      </div>
+
+      <div className="space-y-3">
+        {/* Solo */}
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => { onSelect('solo'); onSelectFriend(null); }} className={`w-full text-left rounded-2xl border p-4 transition-all ${selected === 'solo' ? 'border-primary bg-primary/10' : 'border-border/30'}`} style={selected !== 'solo' ? { background: 'linear-gradient(135deg, hsl(222 47% 14% / 0.6) 0%, hsl(222 47% 11% / 0.6) 100%)' } : undefined}>
+          <div className="flex items-center gap-3">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${selected === 'solo' ? 'bg-primary/20 border-primary/40' : 'bg-muted/20 border-border/30'}`}>
+              <User size={20} className={selected === 'solo' ? 'text-primary' : 'text-muted-foreground'} />
+            </div>
+            <div className="flex-1">
+              <h3 className={`font-display font-bold ${selected === 'solo' ? 'text-primary' : 'text-foreground'}`}>Solo</h3>
+              <p className="text-muted-foreground text-xs">Tu reto, tus reglas, tu progreso.</p>
+            </div>
+            {selected === 'solo' && <Shield size={14} className="text-primary" />}
+          </div>
+        </motion.button>
+
+        {/* Dual */}
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('dual')} disabled={!user} className={`w-full text-left rounded-2xl border p-4 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${selected === 'dual' ? 'border-success bg-success/10' : 'border-border/30'}`} style={selected !== 'dual' ? { background: 'linear-gradient(135deg, hsl(222 47% 14% / 0.6) 0%, hsl(222 47% 11% / 0.6) 100%)' } : undefined}>
+          <div className="flex items-center gap-3">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${selected === 'dual' ? 'bg-success/20 border-success/40' : 'bg-muted/20 border-border/30'}`}>
+              <Users size={20} className={selected === 'dual' ? 'text-success' : 'text-muted-foreground'} />
+            </div>
+            <div className="flex-1">
+              <h3 className={`font-display font-bold ${selected === 'dual' ? 'text-success' : 'text-foreground'}`}>Dual</h3>
+              <p className="text-muted-foreground text-xs">Misma región con un amigo. Vidas independientes, progreso compartido.</p>
+              {!user && <p className="text-[10px] text-warning mt-1">Inicia sesión para usar este modo</p>}
+            </div>
+            {selected === 'dual' && <Shield size={14} className="text-success" />}
+          </div>
+        </motion.button>
+      </div>
+
+      {/* Friend picker */}
+      {selected === 'dual' && user && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2 overflow-hidden">
+          <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Elige tu compañero</p>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Cargando amigos...</p>
+          ) : accepted.length === 0 ? (
+            <div className="rounded-xl border border-border/40 p-4 text-center space-y-2">
+              <p className="text-sm text-muted-foreground">No tienes amigos aún</p>
+              <button onClick={() => navigate('/friends')} className="text-primary text-sm font-semibold underline">Ir a Amigos</button>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+              {accepted.map(f => (
+                <button key={f.id} onClick={() => onSelectFriend(f.profile.id)} className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${selectedFriendId === f.profile.id ? 'border-success bg-success/10' : 'border-border/30 hover:border-border/60'}`}>
+                  <div className="w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center font-bold text-sm">
+                    {(f.profile.display_name ?? '?').charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 text-left">
+                    <div className="font-semibold text-sm">{f.profile.display_name ?? 'Sin nombre'}</div>
+                    <div className="text-[10px] text-muted-foreground font-mono">{f.profile.friend_code}</div>
+                  </div>
+                  {selectedFriendId === f.profile.id && <Shield size={14} className="text-success" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      <div className="flex gap-3">
+        <motion.button whileTap={{ scale: 0.95 }} onClick={onBack} className="flex-1 py-3 rounded-xl border border-border/40 text-muted-foreground font-medium text-sm">Atrás</motion.button>
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }} onClick={onConfirm} disabled={!canConfirm} className="flex-1 py-3 rounded-xl font-bold text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed bg-primary text-primary-foreground" style={canConfirm ? { boxShadow: '0 4px 20px hsl(45 93% 58% / 0.3)' } : {}}>Continuar</motion.button>
+      </div>
+    </motion.div>
+  );
+}
 function DifficultyStep({ selected, onSelect, onConfirm, onBack }: { selected: Difficulty; onSelect: (d: Difficulty) => void; onConfirm: () => void; onBack: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10">
@@ -207,6 +400,7 @@ function VariantStep({ selected, onSelect, onConfirm, onBack }: { selected: Lock
       </div>
 
       <div className="space-y-4">
+        {/* Nuzlocke */}
         <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('nuzlocke')} className={`w-full text-left relative overflow-hidden rounded-2xl border p-5 transition-all ${selected === 'nuzlocke' ? 'border-primary bg-primary/10' : 'border-border/30 hover:border-border/60'}`} style={selected !== 'nuzlocke' ? { background: 'linear-gradient(135deg, hsl(222 47% 14% / 0.6) 0%, hsl(222 47% 11% / 0.6) 100%)' } : undefined}>
           <div className="relative flex items-start gap-4">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 border ${selected === 'nuzlocke' ? 'bg-primary/20 border-primary/40' : 'bg-muted/20 border-border/30'}`}>
@@ -221,6 +415,7 @@ function VariantStep({ selected, onSelect, onConfirm, onBack }: { selected: Lock
           </div>
         </motion.button>
 
+        {/* Randomlocke */}
         <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('randomlocke')} className={`w-full text-left relative overflow-hidden rounded-2xl border p-5 transition-all ${selected === 'randomlocke' ? 'border-accent bg-accent/10' : 'border-border/30 hover:border-border/60'}`} style={selected !== 'randomlocke' ? { background: 'linear-gradient(135deg, hsl(222 47% 14% / 0.6) 0%, hsl(222 47% 11% / 0.6) 100%)' } : undefined}>
           <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-accent/5 blur-2xl" />
           <div className="relative flex items-start gap-4">
@@ -276,3 +471,32 @@ function RegionStep({ selectedRegion, onSelect, onConfirm, onBack }: { selectedR
     </motion.div>
   );
 }
+
+/* ── Waiting for partner to accept ── */
+function WaitingStep({ onCancel }: { onCancel: () => void }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 relative z-10 text-center">
+      <motion.div
+        className="w-20 h-20 rounded-3xl gradient-gold flex items-center justify-center mx-auto"
+        animate={{ scale: [1, 1.1, 1], rotate: [0, 10, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ boxShadow: '0 8px 40px hsl(45 93% 58% / 0.4)' }}
+      >
+        <Users className="text-primary-foreground" size={36} />
+      </motion.div>
+      <div className="space-y-2">
+        <h2 className="font-display text-2xl font-bold">Esperando a tu compañero...</h2>
+        <p className="text-muted-foreground text-sm">Le ha llegado la invitación. El reto comenzará automáticamente cuando acepte.</p>
+      </div>
+      <div className="flex justify-center gap-1">
+        {[0, 1, 2].map(i => (
+          <motion.div key={i} className="w-2 h-2 rounded-full bg-primary" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }} />
+        ))}
+      </div>
+      <motion.button whileTap={{ scale: 0.95 }} onClick={onCancel} className="w-full py-3 rounded-xl border border-destructive/40 text-destructive font-medium text-sm hover:bg-destructive/10 transition-colors">
+        Cancelar invitación
+      </motion.button>
+    </motion.div>
+  );
+}
+
