@@ -85,7 +85,6 @@ const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
   leagueRevives: 0,
   extraCaptureRoutes: 0,
   wipeouts: 0,
-  // eggs and wildcards persist across regions
 };
 
 // Unilocker life recovery per battle category
@@ -276,34 +275,44 @@ export function useMegalockerStorage() {
     return starterId;
   }, [db, starterQueue, removeStarterFromQueue]);
 
-  // Use a wildcard: random effect (revive, extra capture, or egg)
+  // Use a wildcard: random effect (revive, extra capture, or starter)
   const useWildcard = useCallback(async (): Promise<WildcardResult | null> => {
     if (!db || buffs.wildcards <= 0) return null;
 
+    // Decrement wildcard
     const newBuffs = { ...buffs, wildcards: buffs.wildcards - 1 };
-    const effects: Array<'revive' | 'extra_capture' | 'starter'> = ['revive', 'extra_capture', 'starter'];
+
+    // Determine available effects
+    const effects: Array<'revive' | 'extra_capture' | 'starter'> = ['revive', 'extra_capture'];
+    if (starterQueue.length > 0) effects.push('starter');
+
     const chosenEffect = effects[Math.floor(Math.random() * effects.length)];
 
     if (chosenEffect === 'revive') {
       newBuffs.revives = newBuffs.revives + 1;
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
+      return { effect: 'revive' };
     } else if (chosenEffect === 'extra_capture') {
       newBuffs.extraCaptures = newBuffs.extraCaptures + 1;
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
+      return { effect: 'extra_capture' };
     } else {
-      // egg — adds an egg buff (no limit)
-      newBuffs.eggs = newBuffs.eggs + 1;
+      // starter
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
+      const starterId = await pickRandomStarter();
+      return { effect: 'starter', starterId: starterId || undefined };
     }
-    await db.put('buffs', newBuffs, 'main');
-    setBuffs(newBuffs);
-    return { effect: chosenEffect };
-  }, [db, buffs]);
-
+  }, [db, buffs, starterQueue, pickRandomStarter]);
 
   // Toggle battle completion
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number; eggAwarded: boolean }> => {
-    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0, eggAwarded: false };
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }> => {
+    if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
     const battle = battles.find(b => b.id === battleId);
-    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0, eggAwarded: false };
+    if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
@@ -312,7 +321,7 @@ export function useMegalockerStorage() {
     setBattles(newBattles);
 
     if (!updatedBattle.completed) {
-      return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0, eggAwarded: false };
+      return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
     }
 
     // Use a local copy of buffs to accumulate changes without stale closure issues
@@ -338,6 +347,7 @@ export function useMegalockerStorage() {
       } else if (battle.category === 'champion') {
         championReward = true;
         const wcFromLives = await applyGlobalLives(currentTotalLives + 5);
+        // Read updated totalLives from DB
         const updatedGS = await db.get('globalState', 'main');
         if (updatedGS) currentTotalLives = updatedGS.totalLives;
         currentBuffs.wildcards += 1 + wcFromLives;
@@ -373,11 +383,6 @@ export function useMegalockerStorage() {
       }
     }
 
-    // Award 1 egg per won battle (any category, any mode)
-    const eggAwarded = true;
-    currentBuffs.eggs += 1;
-    buffsChanged = true;
-
     if (ticketType) {
       const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
       await db.put('tickets', newTickets, 'main');
@@ -397,9 +402,18 @@ export function useMegalockerStorage() {
         await db.put('regions', updatedRegion);
         setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
       }
-      // Reset consumable buffs but preserve wildcards and eggs
+      // Reset consumable buffs but preserve wildcards
       currentBuffs = { ...currentBuffs, ...RESET_BUFFS_ON_REGION_COMPLETE };
       buffsChanged = true;
+
+      // In Megalocker, refresh starter queue for next region
+      if (isMegalocker) {
+        const currentIdx = regions.findIndex(r => r.id === battle.regionId);
+        if (currentIdx >= 0 && currentIdx < regions.length - 1) {
+          const nextRegion = regions[currentIdx + 1];
+          await refreshStarterQueue(nextRegion.id);
+        }
+      }
     }
 
     // Write buffs once at the end
@@ -408,9 +422,8 @@ export function useMegalockerStorage() {
       setBuffs(currentBuffs);
     }
 
-    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered, eggAwarded };
-  }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives]);
-
+    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered };
+  }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete, refreshStarterQueue]);
 
   // Use a ticket
   const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {

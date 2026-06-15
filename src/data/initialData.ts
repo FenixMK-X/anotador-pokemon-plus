@@ -48,21 +48,21 @@ export const INITIAL_BATTLES: Battle[] = [
   { id: 'johto-champion', name: 'Lance', category: 'champion', maxLevel: 75, completed: false, regionId: 'johto' }, // Dragonite 50 → 75
 
   // ══════════════════════════════════════════════
-  // Hoenn — Zafiro ALFA (niveles verificados, +50%)
+  // Hoenn — Esmeralda (niveles verificados, +50%)
   // ══════════════════════════════════════════════
-  { id: 'hoenn-gym-1', name: 'Petra', category: 'gym', maxLevel: 21, completed: false, regionId: 'hoenn' },       // Nosepass 15 → 23
-  { id: 'hoenn-gym-2', name: 'Marcial', category: 'gym', maxLevel: 24, completed: false, regionId: 'hoenn' },        // Makuhita 19 → 29
-  { id: 'hoenn-gym-3', name: 'Erico', category: 'gym', maxLevel: 32, completed: false, regionId: 'hoenn' },       // Manectric 24 → 36
-  { id: 'hoenn-gym-4', name: 'Candela', category: 'gym', maxLevel: 42, completed: false, regionId: 'hoenn' },      // Torkoal 29 → 44
-  { id: 'hoenn-gym-5', name: 'Norman', category: 'gym', maxLevel: 45, completed: false, regionId: 'hoenn' },        // Slaking 31 → 47
-  { id: 'hoenn-gym-6', name: 'Alana', category: 'gym', maxLevel: 53, completed: false, regionId: 'hoenn' },        // Altaria 33 → 50
-  { id: 'hoenn-gym-7', name: 'Vito & Leti', category: 'gym', maxLevel: 68, completed: false, regionId: 'hoenn' },   // Solrock/Lunatone 42 → 63
+  { id: 'hoenn-gym-1', name: 'Petra', category: 'gym', maxLevel: 23, completed: false, regionId: 'hoenn' },       // Nosepass 15 → 23
+  { id: 'hoenn-gym-2', name: 'Marcial', category: 'gym', maxLevel: 29, completed: false, regionId: 'hoenn' },        // Makuhita 19 → 29
+  { id: 'hoenn-gym-3', name: 'Erico', category: 'gym', maxLevel: 36, completed: false, regionId: 'hoenn' },       // Manectric 24 → 36
+  { id: 'hoenn-gym-4', name: 'Candela', category: 'gym', maxLevel: 44, completed: false, regionId: 'hoenn' },      // Torkoal 29 → 44
+  { id: 'hoenn-gym-5', name: 'Norman', category: 'gym', maxLevel: 47, completed: false, regionId: 'hoenn' },        // Slaking 31 → 47
+  { id: 'hoenn-gym-6', name: 'Alana', category: 'gym', maxLevel: 50, completed: false, regionId: 'hoenn' },        // Altaria 33 → 50
+  { id: 'hoenn-gym-7', name: 'Vito & Leti', category: 'gym', maxLevel: 63, completed: false, regionId: 'hoenn' },   // Solrock/Lunatone 42 → 63
   { id: 'hoenn-gym-8', name: 'Galano', category: 'gym', maxLevel: 69, completed: false, regionId: 'hoenn' },  // Kingdra 46 → 69
-  { id: 'hoenn-elite-1', name: 'Sixto', category: 'elite', maxLevel: 78, completed: false, regionId: 'hoenn' },    // Absol 49 → 74
-  { id: 'hoenn-elite-2', name: 'Fátima', category: 'elite', maxLevel: 80, completed: false, regionId: 'hoenn' },    // Dusclops 51 → 77
-  { id: 'hoenn-elite-3', name: 'Níeva', category: 'elite', maxLevel: 81, completed: false, regionId: 'hoenn' },    // Walrein 53 → 80
+  { id: 'hoenn-elite-1', name: 'Sixto', category: 'elite', maxLevel: 74, completed: false, regionId: 'hoenn' },    // Absol 49 → 74
+  { id: 'hoenn-elite-2', name: 'Fátima', category: 'elite', maxLevel: 77, completed: false, regionId: 'hoenn' },    // Dusclops 51 → 77
+  { id: 'hoenn-elite-3', name: 'Níeva', category: 'elite', maxLevel: 80, completed: false, regionId: 'hoenn' },    // Walrein 53 → 80
   { id: 'hoenn-elite-4', name: 'Dracón', category: 'elite', maxLevel: 83, completed: false, regionId: 'hoenn' },     // Salamence 55 → 83
-  { id: 'hoenn-champion', name: 'Plubio', category: 'champion', maxLevel: 89, completed: false, regionId: 'hoenn' }, // Milotic 58 → 87
+  { id: 'hoenn-champion', name: 'Plubio', category: 'champion', maxLevel: 87, completed: false, regionId: 'hoenn' }, // Milotic 58 → 87
 
   // ══════════════════════════════════════════════
   // Sinnoh — Diamante/Perla (niveles verificados, +50%)

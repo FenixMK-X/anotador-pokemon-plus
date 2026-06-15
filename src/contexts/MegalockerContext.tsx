@@ -11,7 +11,7 @@ interface MegalockerContextType {
   starterQueue: string[];
   isLoading: boolean;
   loseLife: (regionId: string) => Promise<void>;
-  toggleBattleComplete: (battleId: string) => Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number; eggAwarded: boolean }>;
+  toggleBattleComplete: (battleId: string) => Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }>;
   getBattlesForRegion: (regionId: string) => Battle[];
   getRegion: (regionId: string) => Region | undefined;
   resetAll: () => Promise<void>;
