@@ -6,9 +6,8 @@ import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { RouletteWheel } from '@/components/RouletteWheel';
-import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
+import { EggHatchAnimation } from '@/components/EggHatchAnimation';
 import { TicketType, PrizeResult } from '@/types/megalocker';
-import { getStarterById, StarterPokemon } from '@/data/starters';
 import { toast } from 'sonner';
 
 const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typeof Ticket; colorClass: string; bgClass: string }[] = [
@@ -18,7 +17,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, buffs, starterQueue, useTicket, recoverLives, addBuff, pickRandomStarter, regions, battles, isLoading } = useMegalocker();
+  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   const currentRegion = regions.find(r => {
@@ -26,7 +25,7 @@ export default function TicketsPage() {
     return regionBattles.some(b => !b.completed);
   });
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
-  const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
+  const [showEggHatch, setShowEggHatch] = useState(false);
 
   if (isLoading) return <LoadingScreen />;
 
@@ -43,18 +42,11 @@ export default function TicketsPage() {
 
   const handlePrizeResult = async (prize: PrizeResult) => {
     if (prize.effectType === 'starter_pokemon') {
-      const starterId = await pickRandomStarter();
-      if (starterId) {
-        const starter = getStarterById(starterId);
-        if (starter) {
-          setRevealStarter(starter);
-          return;
-        }
-      }
-      toast.info('No quedan huevos disponibles. ¡Premio convertido en captura extra!');
-      await addBuff('extraCaptures', 1);
+      await addBuff('eggs', 1);
+      toast.success('🥚 ¡Huevo conseguido!', { description: 'Úsalo desde la región para descubrir su generación' });
       return;
     }
+
 
     if (prize.effectType === 'recover_lives') {
       const wc = await recoverLives(prize.value, currentRegion?.id);
