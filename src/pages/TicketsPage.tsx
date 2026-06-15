@@ -252,7 +252,8 @@ export default function TicketsPage() {
               <span className="text-lg">🥚</span>
               <div>
                 <span className="font-semibold text-accent">Huevo Aleatorio</span>
-                <span className="text-muted-foreground">: Obtén un huevo de la cola regional. Se elimina al obtenerlo.</span>
+                <span className="text-muted-foreground">: Añade un huevo a tu inventario. Al usarlo descubres su generación (1-8).</span>
+
               </div>
             </div>
             <div className="flex items-start gap-2 pt-1">
