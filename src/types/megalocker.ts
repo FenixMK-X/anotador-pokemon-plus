@@ -11,7 +11,6 @@ export interface GlobalState {
   selectedRegionId: string | null;
   difficulty: Difficulty;
   lockVariant: LockVariant;
-  playMode?: 'solo' | 'dual';
 }
 
 export interface Region {

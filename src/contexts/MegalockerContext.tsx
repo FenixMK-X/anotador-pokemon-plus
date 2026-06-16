@@ -1,4 +1,4 @@
-import React, { createContext, useContext, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
 import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult } from '@/types/megalocker';
 
@@ -22,24 +22,13 @@ interface MegalockerContextType {
   useWildcard: () => Promise<WildcardResult | null>;
   pickRandomStarter: () => Promise<string | null>;
   removeStarterFromQueue: (starterId: string) => Promise<void>;
-  setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant, playMode?: 'solo' | 'dual') => Promise<void>;
+  setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant) => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);
 
 export function MegalockerProvider({ children }: { children: ReactNode }) {
   const storage = useMegalockerStorage();
-
-  // When the dual partner cancels (or we cancel from settings), reset the local game.
-  useEffect(() => {
-    const handler = async () => {
-      if (storage.globalState.gameMode === 'unilocker') {
-        await storage.resetAll();
-      }
-    };
-    window.addEventListener('megalocker:dual-ended', handler);
-    return () => window.removeEventListener('megalocker:dual-ended', handler);
-  }, [storage]);
 
   return (
     <MegalockerContext.Provider value={storage}>

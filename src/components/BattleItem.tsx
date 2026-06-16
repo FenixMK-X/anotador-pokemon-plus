@@ -85,7 +85,6 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
         )}>
           Nv.{displayLevel}
         </div>
-
       </div>
     </motion.div>
   );

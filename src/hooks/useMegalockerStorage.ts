@@ -524,7 +524,7 @@ export function useMegalockerStorage() {
   }, [db]);
 
   // Set game mode
-  const setGameMode = useCallback(async (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco', lockVariant: 'nuzlocke' | 'randomlocke' = 'randomlocke', playMode: 'solo' | 'dual' = 'solo') => {
+  const setGameMode = useCallback(async (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco', lockVariant: 'nuzlocke' | 'randomlocke' = 'randomlocke') => {
     if (!db) return;
     const newGlobalState: GlobalState = {
       ...globalState,
@@ -532,7 +532,6 @@ export function useMegalockerStorage() {
       selectedRegionId: regionId,
       difficulty,
       lockVariant,
-      playMode,
     };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);

@@ -1,41 +1,16 @@
-import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Users, Crown, Home as HomeIcon } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { VictoryOverlay } from '@/components/VictoryOverlay';
-import { DualChallengeDialog } from '@/components/DualChallengeDialog';
-import { useDualSession } from '@/hooks/useDualSession';
-import { useAuth } from '@/hooks/useAuth';
-import { pushCloudSync, pauseCloudPush } from '@/hooks/useCloudSync';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, isLoading, resetAll } = useMegalocker();
-  const { user } = useAuth();
+  const { globalState, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
-  const { session: dualSessionRaw, partnerName, partnerLives, partnerCompleted, finish: finishDual } = useDualSession();
-  const [showVictory, setShowVictory] = useState(false);
-  const [showChallenge, setShowChallenge] = useState(false);
-  const [challengeDone, setChallengeDone] = useState(false);
-
-  // STRICT: only treat as a Dual run if the active dual_session matches the
-  // CURRENT unilocker region. Solo runs (no live session for this region) must
-  // never see the dual-challenge button — even if a leftover session exists.
-  const isUnilockerMode = globalState.gameMode === 'unilocker';
-  const dualSession = (
-    isUnilockerMode &&
-    dualSessionRaw &&
-    dualSessionRaw.status === 'active' &&
-    dualSessionRaw.region_id === globalState.selectedRegionId &&
-    (dualSessionRaw.host_id && dualSessionRaw.partner_id)
-  ) ? dualSessionRaw : null;
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -99,36 +74,6 @@ export default function Dashboard() {
               className="absolute bottom-2 left-1/4 w-1 h-1 rounded-full bg-primary/20"
             />
           </div>
-
-          {/* Top-right: back to Home (to switch slots) */}
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={async () => {
-              // Pause the active slot: save progress to cloud, then clear local
-              // state so the user must explicitly "Continuar" from Mis Partidas
-              // to come back. "Iniciar" will then take them to /select-mode.
-              try {
-                if (user) {
-                  toast.loading('Guardando partida...', { id: 'pause-game' });
-                  await pushCloudSync(user.id);
-                }
-                pauseCloudPush();
-                await resetAll();
-                toast.success('Partida guardada', { id: 'pause-game' });
-              } catch {
-                toast.error('No se pudo guardar', { id: 'pause-game' });
-              }
-              navigate('/home');
-            }}
-            className="absolute top-2 right-2 z-20 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-            title="Volver al inicio (cambiar de partida)"
-          >
-            <HomeIcon size={14} />
-            <span className="hidden sm:inline">Inicio</span>
-          </motion.button>
 
           <div className="relative flex items-center justify-center gap-3 mb-2">
             <motion.div 
@@ -295,60 +240,28 @@ export default function Dashboard() {
             {/* Completed indicator */}
             {!currentRegion && totalCompletedBattles === totalBattles && totalBattles > 0 && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card p-6 text-center relative overflow-hidden"
+                className="relative overflow-hidden rounded-2xl border border-primary/30 p-8 text-center"
+                style={{
+                  background: 'linear-gradient(135deg, hsl(45 93% 58% / 0.08) 0%, hsl(222 47% 12%) 50%, hsl(45 93% 58% / 0.05) 100%)',
+                  boxShadow: '0 0 40px hsl(45 93% 58% / 0.15)',
+                }}
               >
-                <Trophy size={48} className="mx-auto mb-3 text-primary" />
-                <h2 className="font-display text-2xl font-bold mb-2">
-                  ¡{isUnilocker ? variantLabel : 'Megalocker'} Completado!
+                <motion.div
+                  animate={{ rotate: [0, 5, -5, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Trophy size={52} className="mx-auto mb-4 text-primary drop-shadow-lg" />
+                </motion.div>
+                <h2 className="font-display text-2xl font-bold text-primary mb-2">
+                  {isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
                 </h2>
-                {dualSession && !challengeDone ? (
-                  <>
-                    <p className="text-muted-foreground text-sm mb-4">
-                      Es hora del Desafío Final contra {partnerName}. 3 batallas decidirán al ganador.
-                    </p>
-                    <Button onClick={() => setShowChallenge(true)} className="gradient-gold text-primary-foreground font-bold">
-                      <Crown size={18} className="mr-2" />
-                      Iniciar Desafío
-                    </Button>
-                  </>
-                ) : (
-                  <Button onClick={() => setShowVictory(true)} className="gradient-gold text-primary-foreground font-bold">
-                    Ver Victoria
-                  </Button>
-                )}
+                <p className="text-muted-foreground">
+                  Has completado el reto con <span className="text-primary font-semibold">{globalState.totalLives}</span> vidas restantes.
+                </p>
               </motion.div>
             )}
-
-            {/* Dual challenge dialog */}
-            {dualSession && (
-              <DualChallengeDialog
-                open={showChallenge}
-                onClose={() => setShowChallenge(false)}
-                dualSessionId={dualSession.id}
-                hostId={dualSession.host_id}
-                partnerId={dualSession.partner_id}
-                partnerName={partnerName || 'Rival'}
-                onComplete={() => {
-                  setChallengeDone(true);
-                  setShowChallenge(false);
-                  setShowVictory(true);
-                }}
-              />
-            )}
-
-            {/* Victory overlay */}
-            <VictoryOverlay
-              open={showVictory}
-              title={isUnilocker ? `¡${variantLabel} Completado!` : '¡Megalocker Completado!'}
-              subtitle={dualSession ? `Tú: ${totalCompletedBattles} · ${partnerName}: ${partnerCompleted.length}` : `${totalCompletedBattles}/${totalBattles} combates`}
-              onComplete={async () => {
-                if (dualSession) await finishDual();
-                await resetAll();
-                navigate('/home');
-              }}
-            />
 
             {/* All Regions - only in megalocker mode */}
             {!isUnilocker && (
