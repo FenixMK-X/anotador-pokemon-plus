@@ -1,30 +1,30 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Sparkles, Zap } from 'lucide-react';
+import { BookOpen, Sparkles, Zap, Library } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import PokedexPage from './PokedexPage';
-import NaturesPage from './NaturesPage';
-import AbilitiesPage from './AbilitiesPage';
-
-type TabKey = 'pokedex' | 'natures' | 'abilities';
+import { PokedexContent } from './PokedexPage';
+import { NaturesContent } from './NaturesPage';
+import { AbilitiesContent } from './AbilitiesPage';
 
 export default function CompendiumPage() {
-  const [tab, setTab] = useState<TabKey>('pokedex');
-
   return (
     <Layout>
       <div className="px-4 pt-4">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-3"
+          className="mb-4 flex items-center gap-3"
         >
-          <h1 className="font-display text-2xl font-bold">Compendio</h1>
-          <p className="text-xs text-muted-foreground">Pokédex, naturalezas y habilidades en un solo lugar</p>
+          <div className="p-2.5 rounded-xl bg-primary/20 border border-primary/30">
+            <Library className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h1 className="font-display text-2xl font-bold leading-tight">Compendio</h1>
+            <p className="text-xs text-muted-foreground">Pokédex, naturalezas y habilidades</p>
+          </div>
         </motion.div>
 
-        <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)} className="w-full">
+        <Tabs defaultValue="pokedex" className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-card/60 border border-border/50 h-11 rounded-xl">
             <TabsTrigger value="pokedex" className="gap-1.5 text-xs data-[state=active]:bg-primary/20 data-[state=active]:text-primary rounded-lg">
               <BookOpen size={14} /> Pokédex
@@ -36,13 +36,17 @@ export default function CompendiumPage() {
               <Zap size={14} /> Habilidades
             </TabsTrigger>
           </TabsList>
-        </Tabs>
-      </div>
 
-      <div className="-mt-2">
-        {tab === 'pokedex' && <PokedexPage />}
-        {tab === 'natures' && <NaturesPage />}
-        {tab === 'abilities' && <AbilitiesPage />}
+          <TabsContent value="pokedex" className="mt-2">
+            <PokedexContent showHero={false} />
+          </TabsContent>
+          <TabsContent value="natures" className="mt-2">
+            <NaturesContent showHeader={false} />
+          </TabsContent>
+          <TabsContent value="abilities" className="mt-2">
+            <AbilitiesContent showHeader={false} />
+          </TabsContent>
+        </Tabs>
       </div>
     </Layout>
   );
