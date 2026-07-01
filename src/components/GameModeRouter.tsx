@@ -12,6 +12,7 @@ import InstallPage from "@/pages/InstallPage";
 import TicketsPage from "@/pages/TicketsPage";
 import NotFound from "@/pages/NotFound";
 import PokedexPage from "@/pages/PokedexPage";
+import CompendiumPage from "@/pages/CompendiumPage";
 
 export function GameModeRouter() {
   const { globalState, isLoading } = useMegalocker();
