@@ -33,6 +33,7 @@ export function GameModeRouter() {
       <Route path="/" element={<Dashboard />} />
       {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
       <Route path="/region/:regionId" element={<RegionDetailPage />} />
+      <Route path="/compendium" element={<CompendiumPage />} />
       <Route path="/natures" element={<NaturesPage />} />
       <Route path="/abilities" element={<AbilitiesPage />} />
       <Route path="/settings" element={<SettingsPage />} />
