@@ -6,7 +6,7 @@ import { PokedexContent } from './PokedexPage';
 import { NaturesContent } from './NaturesPage';
 import { AbilitiesContent } from './AbilitiesPage';
 
-export default function CompendiumPage() {
+export default function ReferenciaPage() {
   return (
     <Layout>
       <div className="px-4 pt-4">
@@ -19,7 +19,7 @@ export default function CompendiumPage() {
             <Library className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold leading-tight">Compendio</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight">Referencia</h1>
             <p className="text-xs text-muted-foreground">Pokédex, naturalezas y habilidades</p>
           </div>
         </motion.div>

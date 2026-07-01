@@ -12,7 +12,7 @@ import InstallPage from "@/pages/InstallPage";
 import TicketsPage from "@/pages/TicketsPage";
 import NotFound from "@/pages/NotFound";
 import PokedexPage from "@/pages/PokedexPage";
-import CompendiumPage from "@/pages/CompendiumPage";
+import ReferenciaPage from "@/pages/ReferenciaPage";
 
 export function GameModeRouter() {
   const { globalState, isLoading } = useMegalocker();
@@ -33,7 +33,7 @@ export function GameModeRouter() {
       <Route path="/" element={<Dashboard />} />
       {!isUnilocker && <Route path="/regions" element={<RegionsPage />} />}
       <Route path="/region/:regionId" element={<RegionDetailPage />} />
-      <Route path="/compendium" element={<CompendiumPage />} />
+      <Route path="/referencia" element={<ReferenciaPage />} />
       <Route path="/natures" element={<NaturesPage />} />
       <Route path="/abilities" element={<AbilitiesPage />} />
       <Route path="/settings" element={<SettingsPage />} />

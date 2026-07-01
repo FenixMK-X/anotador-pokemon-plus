@@ -7,7 +7,7 @@ import { useMegalocker } from '@/contexts/MegalockerContext';
 const allNavItems = [
   { path: '/', icon: Home, label: 'Inicio', modes: ['megalocker', 'unilocker'] },
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
-  { path: '/compendium', icon: Library, label: 'Compendio', modes: ['megalocker', 'unilocker'] },
+  { path: '/referencia', icon: Library, label: 'Referencia', modes: ['megalocker', 'unilocker'] },
 ];
 
 export function BottomNav() {
