@@ -267,36 +267,33 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
             <Filter className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Generación</span>
           </div>
-          <ScrollArea className="w-full">
-            <div className="flex gap-2 pb-2">
+          <div className="flex flex-wrap gap-2 pb-2">
+            <button
+              onClick={() => { setSelectedGen(null); setVisibleCount(50); }}
+              className={cn(
+                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
+                selectedGen === null
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
+              )}
+            >
+              Todas
+            </button>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((gen) => (
               <button
-                onClick={() => { setSelectedGen(null); setVisibleCount(50); }}
+                key={gen}
+                onClick={() => { setSelectedGen(gen); setVisibleCount(50); }}
                 className={cn(
-                  "px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
-                  selectedGen === null
+                  "px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
+                  selectedGen === gen
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                     : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
                 )}
               >
-                Todas
+                Gen {gen}
               </button>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((gen) => (
-                <button
-                  key={gen}
-                  onClick={() => { setSelectedGen(gen); setVisibleCount(50); }}
-                  className={cn(
-                    "px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
-                    selectedGen === gen
-                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                      : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
-                  )}
-                >
-                  Gen {gen}
-                </button>
-              ))}
-            </div>
-            <ScrollBar orientation="horizontal" className="h-1" />
-          </ScrollArea>
+            ))}
+          </div>
         </div>
 
         {/* Tipos */}
@@ -305,36 +302,33 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
             <Filter className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Tipo</span>
           </div>
-          <ScrollArea className="w-full">
-            <div className="flex gap-2 pb-2">
+          <div className="flex flex-wrap gap-2 pb-2">
+            <button
+              onClick={() => { setSelectedType(null); setVisibleCount(50); }}
+              className={cn(
+                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
+                selectedType === null
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
+              )}
+            >
+              Todos
+            </button>
+            {Object.keys(typeLabels).map((type) => (
               <button
-                onClick={() => { setSelectedType(null); setVisibleCount(50); }}
+                key={type}
+                onClick={() => { setSelectedType(type); setVisibleCount(50); }}
                 className={cn(
-                  "px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap",
-                  selectedType === null
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                    : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
+                  "px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-transparent",
+                  selectedType === type
+                    ? typeColors[type] + " shadow-lg ring-2 ring-white/20"
+                    : "bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10"
                 )}
               >
-                Todos
+                {typeLabels[type]}
               </button>
-              {Object.keys(typeLabels).map((type) => (
-                <button
-                  key={type}
-                  onClick={() => { setSelectedType(type); setVisibleCount(50); }}
-                  className={cn(
-                    "px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap border border-transparent",
-                    selectedType === type
-                      ? typeColors[type] + " shadow-lg ring-2 ring-white/20"
-                      : "bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10"
-                  )}
-                >
-                  {typeLabels[type]}
-                </button>
-              ))}
-            </div>
-            <ScrollBar orientation="horizontal" className="h-1" />
-          </ScrollArea>
+            ))}
+          </div>
         </div>
       </div>
 
