@@ -3,18 +3,18 @@ import { PrizeResult, TicketType } from '@/types/megalocker';
 // Prize pools per ticket tier — each tier has its own exclusive prizes
 
 const NORMAL_PRIZES: PrizeResult[] = [
-  { id: 'recover_1', name: 'Recuperar 1 vida', description: '+1 vida', tier: 'normal', effectType: 'recover_lives', value: 1 },
-  { id: 'recover_2', name: 'Recuperar 2 vidas', description: '+2 vidas', tier: 'normal', effectType: 'recover_lives', value: 2 },
-  { id: 'recover_3', name: 'Recuperar 3 vidas', description: '+3 vidas', tier: 'normal', effectType: 'recover_lives', value: 3 },
-  { id: 'extra_capture_1', name: 'Captura extra', description: '+1 captura extra', tier: 'normal', effectType: 'extra_capture', value: 1 },
+  { id: 'recover_1', name: 'Recuperar 1 vida', description: '1 vida', tier: 'normal', effectType: 'recover_lives', value: 1 },
+  { id: 'recover_2', name: 'Recuperar 2 vidas', description: '2 vidas', tier: 'normal', effectType: 'recover_lives', value: 2 },
+  { id: 'recover_3', name: 'Recuperar 3 vidas', description: '3 vidas', tier: 'normal', effectType: 'recover_lives', value: 3 },
+  { id: 'extra_capture_1', name: 'Captura extra', description: '1 captura extra', tier: 'normal', effectType: 'extra_capture', value: 1 },
   { id: 'revive_1', name: 'Revivir Pokémon', description: 'Revive 1 Pokémon', tier: 'normal', effectType: 'revive_pokemon', value: 1 },
   { id: 'random_egg_1', name: '🥚 1 Huevo Random', description: 'Obtén 1 Huevo Random', tier: 'normal', effectType: 'random_eggs', value: 1 },
 ];
 
 const PREMIUM_PRIZES: PrizeResult[] = [
-  { id: 'recover_4', name: 'Recuperar 4 vidas', description: '+4 vidas', tier: 'premium', effectType: 'recover_lives', value: 4 },
-  { id: 'recover_5', name: 'Recuperar 5 vidas', description: '+5 vidas', tier: 'premium', effectType: 'recover_lives', value: 5 },
-  { id: 'recover_6', name: 'Recuperar 6 vidas', description: '+6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
+  { id: 'recover_4', name: 'Recuperar 4 vidas', description: '4 vidas', tier: 'premium', effectType: 'recover_lives', value: 4 },
+  { id: 'recover_5', name: 'Recuperar 5 vidas', description: '5 vidas', tier: 'premium', effectType: 'recover_lives', value: 5 },
+  { id: 'recover_6', name: 'Recuperar 6 vidas', description: '6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
   { id: 'extra_capture_2', name: '2 Capturas a decisión', description: 'Elige 2 capturas en cualquier ruta', tier: 'premium', effectType: 'extra_capture', value: 2 },
   { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'premium', effectType: 'revive_pokemon_league', value: 1 },
   { id: 'random_egg_2', name: '🥚 2 Huevos Random', description: 'Obtén 2 Huevos Random', tier: 'premium', effectType: 'random_eggs', value: 2 },
