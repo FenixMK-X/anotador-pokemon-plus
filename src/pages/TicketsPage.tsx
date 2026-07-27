@@ -226,7 +226,7 @@ export default function TicketsPage() {
                       {entry.prize.tier === 'god' ? '👑' : entry.prize.tier === 'premium' ? '🌟' : '🎟️'}
                     </span>
                     <div>
-                      <div className="font-bold text-sm">{entry.prize.name}</div>
+                      <div className="font-bold text-sm">{entry.prize.name.replace(/\+/g, '')}</div>
                       <div className="text-xs text-muted-foreground">{entry.prize.description.replace(/\+/g, '')}</div>
                     </div>
                   </div>

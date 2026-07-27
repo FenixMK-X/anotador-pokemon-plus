@@ -56,24 +56,7 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           className="relative text-center pt-8 pb-4 overflow-hidden"
         >
-          {/* Decorative background particles */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <motion.div
-              animate={{ y: [-20, 20, -20], opacity: [0.1, 0.3, 0.1] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-2 left-8 w-2 h-2 rounded-full bg-primary/30"
-            />
-            <motion.div
-              animate={{ y: [15, -15, 15], opacity: [0.15, 0.35, 0.15] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-              className="absolute top-6 right-12 w-1.5 h-1.5 rounded-full bg-accent/30"
-            />
-            <motion.div
-              animate={{ y: [-10, 10, -10], opacity: [0.1, 0.25, 0.1] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-              className="absolute bottom-2 left-1/4 w-1 h-1 rounded-full bg-primary/20"
-            />
-          </div>
+
 
           <div className="relative flex items-center justify-center gap-3 mb-2">
             <motion.div 

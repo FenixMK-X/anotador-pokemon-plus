@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Home, Ticket, Search, Plus } from 'lucide-react';
+import { Home, Ticket, Search, Menu } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 
 export function FloatingBubble() {
@@ -81,7 +81,7 @@ export function FloatingBubble() {
           animate={{ rotate: isOpen ? 135 : 0 }}
           transition={{ type: "spring", stiffness: 200, damping: 15 }}
         >
-          <Plus size={28} />
+          <Menu size={28} />
         </motion.div>
       </motion.button>
     </div>
