@@ -283,8 +283,7 @@ export function useMegalockerStorage() {
     const newBuffs = { ...buffs, wildcards: buffs.wildcards - 1 };
 
     // Determine available effects
-    const effects: Array<'revive' | 'extra_capture' | 'starter'> = ['revive', 'extra_capture'];
-    if (starterQueue.length > 0) effects.push('starter');
+    const effects: Array<'revive' | 'extra_capture' | 'random_egg'> = ['revive', 'extra_capture', 'random_egg'];
 
     const chosenEffect = effects[Math.floor(Math.random() * effects.length)];
 
@@ -299,13 +298,13 @@ export function useMegalockerStorage() {
       setBuffs(newBuffs);
       return { effect: 'extra_capture' };
     } else {
-      // starter
+      // random_egg
+      newBuffs.randomEggs = newBuffs.randomEggs + 1;
       await db.put('buffs', newBuffs, 'main');
       setBuffs(newBuffs);
-      const starterId = await pickRandomStarter();
-      return { effect: 'starter', starterId: starterId || undefined };
+      return { effect: 'random_egg' };
     }
-  }, [db, buffs, starterQueue, pickRandomStarter]);
+  }, [db, buffs]);
 
   // Toggle battle completion
   const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }> => {

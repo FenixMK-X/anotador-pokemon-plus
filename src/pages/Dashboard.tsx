@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star, Egg } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -9,7 +9,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, isLoading } = useMegalocker();
+  const { globalState, regions, battles, buffs, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   if (isLoading) {
@@ -183,14 +183,16 @@ export default function Dashboard() {
               </div>
               
               {/* Stats row */}
-              <div className={`relative mt-5 grid ${isUnilocker ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5`}>
+              <div className={`relative mt-5 grid ${isUnilocker ? 'grid-cols-3' : 'grid-cols-4'} gap-2.5`}>
                 {(isUnilocker ? [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
+                  { icon: Egg, value: buffs.randomEggs || 0, label: 'Huevos', color: 'text-warning' },
                 ] : [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
                   { icon: Map, value: completedRegions, suffix: `/${activeRegions.length}`, label: 'Regiones', color: 'text-success' },
+                  { icon: Egg, value: buffs.randomEggs || 0, label: 'Huevos', color: 'text-warning' },
                 ]).map((stat, i) => (
                   <motion.div
                     key={stat.label}

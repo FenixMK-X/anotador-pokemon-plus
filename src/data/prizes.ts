@@ -8,6 +8,7 @@ const NORMAL_PRIZES: PrizeResult[] = [
   { id: 'recover_3', name: 'Recuperar 3 vidas', description: '+3 vidas', tier: 'normal', effectType: 'recover_lives', value: 3 },
   { id: 'extra_capture_1', name: 'Captura extra', description: '+1 captura extra', tier: 'normal', effectType: 'extra_capture', value: 1 },
   { id: 'revive_1', name: 'Revivir Pokémon', description: 'Revive 1 Pokémon', tier: 'normal', effectType: 'revive_pokemon', value: 1 },
+  { id: 'random_egg_1', name: '🥚 1 Huevo Random', description: 'Obtén 1 Huevo Random', tier: 'normal', effectType: 'random_eggs', value: 1 },
 ];
 
 const PREMIUM_PRIZES: PrizeResult[] = [
@@ -16,17 +17,15 @@ const PREMIUM_PRIZES: PrizeResult[] = [
   { id: 'recover_6', name: 'Recuperar 6 vidas', description: '+6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
   { id: 'extra_capture_2', name: '2 Capturas a decisión', description: 'Elige 2 capturas en cualquier ruta', tier: 'premium', effectType: 'extra_capture', value: 2 },
   { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'premium', effectType: 'revive_pokemon_league', value: 1 },
+  { id: 'random_egg_2', name: '🥚 2 Huevos Random', description: 'Obtén 2 Huevos Random', tier: 'premium', effectType: 'random_eggs', value: 2 },
 ];
 
 const GOD_PRIZES: PrizeResult[] = [
   { id: 'wildcard', name: 'Comodín de cambio', description: 'Cambia un Pokémon de tu equipo', tier: 'god', effectType: 'wildcard_change', value: 1 },
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
   { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
+  { id: 'random_egg_3', name: '🥚 3 Huevos Random', description: 'Obtén 3 Huevos Random', tier: 'god', effectType: 'random_eggs', value: 3 },
 ];
-
-const STARTER_PRIZE: PrizeResult = {
-  id: 'starter_pokemon', name: '🥚 Pokémon Inicial', description: 'Obtén un Pokémon inicial aleatorio', tier: 'normal', effectType: 'starter_pokemon', value: 1,
-};
 
 // The miracle prize — added to every tier with different probabilities
 const MIRACLE_PRIZE: PrizeResult = {
@@ -38,13 +37,6 @@ const MIRACLE_CHANCE: Record<TicketType, number> = {
   normal: 0.01,
   premium: 1,
   god: 5,
-};
-
-// Starter chance per tier (percentage)
-export const STARTER_CHANCE: Record<TicketType, number> = {
-  normal: 10,
-  premium: 30,
-  god: 45,
 };
 
 export const LEAGUE_REVIVES_CAP = 6;
@@ -71,20 +63,12 @@ export function getPrizesForTicket(ticketType: TicketType, currentLeagueRevives 
   return prizes;
 }
 
-/** Weighted spin: checks miracle → starter → normal pool */
-export function spinRoulette(ticketType: TicketType, currentLeagueRevives = 0, startersAvailable = false): PrizeResult {
+/** Weighted spin: checks miracle → normal pool */
+export function spinRoulette(ticketType: TicketType, currentLeagueRevives = 0): PrizeResult {
   // Check miracle first
   const miracleRoll = Math.random() * 100;
   if (miracleRoll < MIRACLE_CHANCE[ticketType]) {
     return { ...MIRACLE_PRIZE, tier: ticketType };
-  }
-
-  // Check starter chance
-  if (startersAvailable) {
-    const starterRoll = Math.random() * 100;
-    if (starterRoll < STARTER_CHANCE[ticketType]) {
-      return { ...STARTER_PRIZE, tier: ticketType };
-    }
   }
 
   const prizes = getPrizesForTicket(ticketType, currentLeagueRevives);

@@ -96,9 +96,9 @@ export type PrizeEffectType =
   | 'wildcard_change'
   | 'wipeout'
   | 'nuzlocke_miracle'
-  | 'starter_pokemon';
+  | 'random_eggs';
 
-export type WildcardEffect = 'revive' | 'extra_capture' | 'starter';
+export type WildcardEffect = 'revive' | 'extra_capture' | 'random_egg';
 
 export interface WildcardResult {
   effect: WildcardEffect;
@@ -113,6 +113,7 @@ export interface ActiveBuffs {
   extraCaptureRoutes: number;
   wildcards: number;
   wipeouts: number;
+  randomEggs: number;
 }
 
 export const INITIAL_BUFFS: ActiveBuffs = {
@@ -122,6 +123,7 @@ export const INITIAL_BUFFS: ActiveBuffs = {
   extraCaptureRoutes: 0,
   wildcards: 0,
   wipeouts: 0,
+  randomEggs: 0,
 };
 
 export const TICKET_LABELS: Record<TicketType, string> = {

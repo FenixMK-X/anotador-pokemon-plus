@@ -6,9 +6,7 @@ import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { RouletteWheel } from '@/components/RouletteWheel';
-import { StarterRevealAnimation } from '@/components/StarterRevealAnimation';
 import { TicketType, PrizeResult } from '@/types/megalocker';
-import { getStarterById, StarterPokemon } from '@/data/starters';
 import { toast } from 'sonner';
 
 const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typeof Ticket; colorClass: string; bgClass: string }[] = [
@@ -18,7 +16,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, buffs, starterQueue, useTicket, recoverLives, addBuff, pickRandomStarter, regions, battles, isLoading } = useMegalocker();
+  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
   const currentRegion = regions.find(r => {
@@ -26,7 +24,6 @@ export default function TicketsPage() {
     return regionBattles.some(b => !b.completed);
   });
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
-  const [revealStarter, setRevealStarter] = useState<StarterPokemon | null>(null);
 
   if (isLoading) return <LoadingScreen />;
 
@@ -42,17 +39,9 @@ export default function TicketsPage() {
   };
 
   const handlePrizeResult = async (prize: PrizeResult) => {
-    if (prize.effectType === 'starter_pokemon') {
-      const starterId = await pickRandomStarter();
-      if (starterId) {
-        const starter = getStarterById(starterId);
-        if (starter) {
-          setRevealStarter(starter);
-          return;
-        }
-      }
-      toast.info('No quedan iniciales disponibles. ¡Premio convertido en captura extra!');
-      await addBuff('extraCaptures', 1);
+    if (prize.effectType === 'random_eggs') {
+      await addBuff('randomEggs', prize.value);
+      toast.success(`¡+${prize.value} Huevo(s) Random conseguidos!`, { icon: '🥚' });
       return;
     }
 
@@ -146,7 +135,13 @@ export default function TicketsPage() {
                 <div className="flex items-center justify-between relative z-10">
                   <div className="flex items-center gap-4">
                     <div className={`w-14 h-14 rounded-2xl ${config.bgClass} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
-                      <span className="text-3xl drop-shadow-md">{config.emoji}</span>
+                      <motion.span 
+                        animate={{ y: [0, -4, 0] }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                        className="text-3xl drop-shadow-md block"
+                      >
+                        {config.emoji}
+                      </motion.span>
                     </div>
                     <div>
                       <h3 className={`font-display text-lg font-bold ${config.colorClass}`}>
@@ -176,23 +171,7 @@ export default function TicketsPage() {
           })}
         </div>
 
-        {/* Starter queue info */}
-        {starterQueue.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.42 }}
-            className="glass-card-elevated p-5"
-          >
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-2xl drop-shadow-md">🥚</span>
-              <h3 className="font-display font-bold text-base">Iniciales disponibles</h3>
-            </div>
-            <p className="text-muted-foreground text-sm font-medium">
-              {starterQueue.length} Pokémon inicial(es) en la cola de premios
-            </p>
-          </motion.div>
-        )}
+        {/* Removed Starter Queue Info as it's no longer used */}
 
         {/* Ticket drop rates info */}
         <motion.div
@@ -248,35 +227,35 @@ export default function TicketsPage() {
               <span className="text-xl">🎟️</span>
               <div>
                 <span className="font-bold text-foreground">Normal:</span>
-                <span className="text-muted-foreground block mt-0.5">+1/2/3 vidas, captura extra, revivir pokémon. Inicial: 10%. Milagro: 0.01%</span>
+                <span className="text-muted-foreground block mt-0.5">+1/2/3 vidas, captura extra, revivir pokémon. Huevos: 10%. Milagro: 0.01%</span>
               </div>
             </div>
             <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
               <span className="text-xl drop-shadow-md">🌟</span>
               <div>
                 <span className="font-bold text-primary">Premium:</span>
-                <span className="text-muted-foreground block mt-0.5">+4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Inicial: 30%. Milagro: 1%</span>
+                <span className="text-muted-foreground block mt-0.5">+4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Huevos: 30%. Milagro: 1%</span>
               </div>
             </div>
             <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
               <span className="text-xl drop-shadow-md">👑</span>
               <div>
                 <span className="font-bold text-accent">God:</span>
-                <span className="text-muted-foreground block mt-0.5">Comodín, wipeo, revivir 2 (liga). Inicial: 45%. Milagro: 5%</span>
+                <span className="text-muted-foreground block mt-0.5">Comodín, wipeo, revivir 2 (liga). Huevos: 45%. Milagro: 5%</span>
               </div>
             </div>
             <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors mt-2 pt-4 border-t border-white/10">
               <span className="text-xl">🥚</span>
               <div>
-                <span className="font-bold text-accent">Pokémon Inicial</span>
-                <span className="text-muted-foreground block mt-0.5">(aleatorio): Obtén un inicial de la cola regional. Se elimina al obtenerlo.</span>
+                <span className="font-bold text-accent">Huevo Random</span>
+                <span className="text-muted-foreground block mt-0.5">Te otorga de 1 a 3 huevos según el ticket, para usar en la guardería o ruta.</span>
               </div>
             </div>
             <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
               <span className="text-xl">🃏</span>
               <div>
                 <span className="font-bold text-foreground">Comodín:</span>
-                <span className="text-muted-foreground block mt-0.5">Efecto aleatorio: revivir, captura extra o inicial</span>
+                <span className="text-muted-foreground block mt-0.5">Efecto aleatorio: revivir, captura extra o huevo random</span>
               </div>
             </div>
             <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-warning/10 transition-colors mt-2 pt-4 border-t border-white/10 relative overflow-hidden">
@@ -297,19 +276,8 @@ export default function TicketsPage() {
           <RouletteWheel
             ticketType={activeRoulette}
             currentLeagueRevives={buffs.leagueRevives}
-            startersAvailable={starterQueue.length > 0}
             onResult={handlePrizeResult}
             onClose={() => setActiveRoulette(null)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Starter Reveal Animation */}
-      <AnimatePresence>
-        {revealStarter && (
-          <StarterRevealAnimation
-            starter={revealStarter}
-            onClose={() => setRevealStarter(null)}
           />
         )}
       </AnimatePresence>

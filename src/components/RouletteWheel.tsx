@@ -11,18 +11,17 @@ const EFFECT_ICONS: Record<string, React.ReactNode> = {
   revive_pokemon_league: <Swords size={28} className="text-accent" />,
   extra_capture_routes: <Crosshair size={28} className="text-primary" />,
   wildcard_change: <Shuffle size={28} className="text-warning" />,
-  starter_pokemon: <Egg size={28} className="text-accent" />,
+  random_eggs: <Egg size={28} className="text-accent" />,
 };
 
 interface RouletteWheelProps {
   ticketType: TicketType;
   currentLeagueRevives?: number;
-  startersAvailable?: boolean;
   onResult: (prize: PrizeResult) => void;
   onClose: () => void;
 }
 
-export function RouletteWheel({ ticketType, currentLeagueRevives = 0, startersAvailable = false, onResult, onClose }: RouletteWheelProps) {
+export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, onClose }: RouletteWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
@@ -38,7 +37,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, startersAv
     for (let i = 0; i < 20; i++) {
       sequence.push(prizes[Math.floor(Math.random() * prizes.length)]);
     }
-    const finalPrize = spinRoulette(ticketType, currentLeagueRevives, startersAvailable);
+    const finalPrize = spinRoulette(ticketType, currentLeagueRevives);
     sequence.push(finalPrize);
     setDisplayedPrizes(sequence);
 
@@ -46,8 +45,8 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, startersAv
       setIsSpinning(false);
       setResult(finalPrize);
       onResult(finalPrize);
-    }, 3000);
-  }, [isSpinning, prizes, onResult, startersAvailable]);
+    }, 4500); // 4.5 seconds for epic spin
+  }, [isSpinning, prizes, onResult, ticketType, currentLeagueRevives]);
 
   const tierColors = {
     normal: 'from-muted to-secondary',
@@ -81,15 +80,18 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, startersAv
         </div>
 
         {/* Roulette Display */}
-        <div className={`relative overflow-hidden rounded-xl bg-gradient-to-b ${tierColors[ticketType]} h-24 mb-6 border border-border/50`}>
-          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-20 border-y-2 border-primary/50 z-10 pointer-events-none" />
+        <div className={`relative overflow-hidden rounded-xl bg-gradient-to-b ${tierColors[ticketType]} h-24 mb-6 border border-border/50 shadow-inner`}>
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-20 border-y-2 border-primary/50 z-10 pointer-events-none bg-primary/5" />
           
           {isSpinning && displayedPrizes.length > 0 ? (
             <motion.div
               className="flex flex-col items-center"
-              initial={{ y: 0 }}
-              animate={{ y: -(displayedPrizes.length - 1) * 96 }}
-              transition={{ duration: 2.8, ease: [0.15, 0.85, 0.35, 1] }}
+              initial={{ y: 0, filter: 'blur(0px)' }}
+              animate={{ 
+                y: -(displayedPrizes.length - 1) * 96,
+                filter: ['blur(0px)', 'blur(4px)', 'blur(4px)', 'blur(0px)']
+              }}
+              transition={{ duration: 4.3, ease: [0.1, 0.9, 0.2, 1] }} // custom friction curve
             >
               {displayedPrizes.map((prize, i) => (
                 <div key={i} className="h-24 flex items-center justify-center gap-3 px-4 min-w-0">
@@ -100,14 +102,21 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, startersAv
             </motion.div>
           ) : result ? (
             <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="h-24 flex items-center justify-center gap-3 px-4"
+              initial={{ scale: 0.2, opacity: 0, rotate: -10 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 200, damping: 15 }}
+              className="h-24 flex items-center justify-center gap-3 px-4 relative z-20"
             >
-              {EFFECT_ICONS[result.effectType] || <Sparkles size={28} />}
-              <div className="text-center">
-                <span className="font-display font-bold text-lg block">{result.name}</span>
-                <span className="text-muted-foreground text-xs">{result.description}</span>
+              <div className="absolute inset-0 bg-white/20 blur-xl rounded-full" />
+              <motion.div 
+                animate={{ scale: [1, 1.2, 1] }} 
+                transition={{ duration: 1, repeat: Infinity }}
+              >
+                {EFFECT_ICONS[result.effectType] || <Sparkles size={28} />}
+              </motion.div>
+              <div className="text-center relative z-10">
+                <span className="font-display font-bold text-lg block drop-shadow-md">{result.name}</span>
+                <span className="text-foreground text-xs font-medium">{result.description}</span>
               </div>
             </motion.div>
           ) : (
