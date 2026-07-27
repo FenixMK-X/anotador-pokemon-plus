@@ -230,7 +230,7 @@ export default function TicketsPage() {
                     </span>
                     <div>
                       <div className="font-bold text-sm">{entry.prize.name}</div>
-                      <div className="text-xs text-muted-foreground">{entry.prize.description}</div>
+                      <div className="text-xs text-muted-foreground">{entry.prize.description.replace(/\+/g, '')}</div>
                     </div>
                   </div>
                   <div className="text-[10px] text-muted-foreground/60 whitespace-nowrap">

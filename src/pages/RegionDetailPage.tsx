@@ -368,9 +368,8 @@ export default function RegionDetailPage() {
                     onToggle={async () => {
                       const result = await toggleBattleComplete(battle.id);
                       if (result.livesRecovered > 0) {
-                        toast.success(`❤️ +${result.livesRecovered} vidas recuperadas`, {
-                          description: 'Recompensa por victoria en Unilocker',
-                          duration: 3000,
+                        toast.success(`❤️ ${result.livesRecovered} vidas recuperadas`, {
+                          duration: 4000,
                         });
                       }
                       if (result.unilockerWildcard) {
@@ -380,17 +379,17 @@ export default function RegionDetailPage() {
                         });
                       }
                       if (result.championReward) {
-                        toast.success('👑 ¡Campeón derrotado! +5 vidas globales y +1 comodín', {
+                        toast.success('👑 ¡Campeón derrotado! 5 vidas globales y 1 comodín', {
                           duration: 6000,
-                          description: 'Recompensa especial por vencer al Campeón',
+                          className: 'bg-primary text-primary-foreground border-primary',
                         });
                       }
                       if (result.ticket) {
                         const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
                         toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
                       }
-                      if (result.wildcardsAwarded > 0) {
-                        toast('🃏 ¡Vidas al máximo! Reset a 50 + comodín', {
+                      if (result.wildcardsAwarded > 0 && !result.championReward) {
+                        toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
                           description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
                           duration: 5000,
                         });
