@@ -21,7 +21,6 @@ const PREMIUM_PRIZES: PrizeResult[] = [
 ];
 
 const GOD_PRIZES: PrizeResult[] = [
-  { id: 'wildcard', name: 'Comodín de cambio', description: 'Cambia un Pokémon de tu equipo', tier: 'god', effectType: 'wildcard_change', value: 1 },
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
   { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
   { id: 'random_egg_3', name: '🥚 3 Huevos Random', description: 'Obtén 3 Huevos Random', tier: 'god', effectType: 'random_eggs', value: 3 },

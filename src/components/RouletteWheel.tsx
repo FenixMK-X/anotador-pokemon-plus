@@ -10,7 +10,6 @@ const EFFECT_ICONS: Record<string, React.ReactNode> = {
   revive_pokemon: <RotateCcw size={28} className="text-accent" />,
   revive_pokemon_league: <Swords size={28} className="text-accent" />,
   extra_capture_routes: <Crosshair size={28} className="text-primary" />,
-  wildcard_change: <Shuffle size={28} className="text-warning" />,
   random_eggs: <Egg size={28} className="text-accent" />,
 };
 

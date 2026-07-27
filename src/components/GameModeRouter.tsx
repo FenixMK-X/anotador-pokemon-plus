@@ -15,6 +15,7 @@ const InstallPage = lazy(() => import("@/pages/InstallPage"));
 const TicketsPage = lazy(() => import("@/pages/TicketsPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const PokedexPage = lazy(() => import("@/pages/PokedexPage"));
+const GraveyardPage = lazy(() => import("@/pages/GraveyardPage"));
 const ReferenciaPage = lazy(() => import("@/pages/ReferenciaPage"));
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
@@ -52,6 +53,7 @@ export function GameModeRouter() {
             <Route path="/abilities" element={<PageTransition><AbilitiesPage /></PageTransition>} />
             <Route path="/settings" element={<PageTransition><SettingsPage /></PageTransition>} />
             <Route path="/pokedex" element={<PageTransition><PokedexPage /></PageTransition>} />
+            <Route path="/graveyard" element={<PageTransition><GraveyardPage /></PageTransition>} />
             {globalState.gameMode !== 'unilocker' && <Route path="/tickets" element={<PageTransition><TicketsPage /></PageTransition>} />}
             <Route path="/install" element={<PageTransition><InstallPage /></PageTransition>} />
             <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />

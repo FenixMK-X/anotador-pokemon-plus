@@ -14,7 +14,8 @@ import {
   RouletteStats,
   INITIAL_ROULETTE_STATS,
   PrizeHistoryEntry,
-  PrizeResult
+  PrizeResult,
+  FallenPokemon
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 import { getStarterIdsForRegion, getStarterById } from '@/data/starters';
@@ -54,10 +55,14 @@ interface MegalockerDB extends DBSchema {
     key: string;
     value: RouletteStats;
   };
+  graveyard: {
+    key: string;
+    value: FallenPokemon[];
+  };
 }
 
 const DB_NAME = 'megalocker-db';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
@@ -89,6 +94,9 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
       }
       if (!db.objectStoreNames.contains('rouletteStats')) {
         db.createObjectStore('rouletteStats');
+      }
+      if (!db.objectStoreNames.contains('graveyard')) {
+        db.createObjectStore('graveyard');
       }
     },
   });
@@ -129,6 +137,7 @@ export function useMegalockerStorage() {
   const [starterQueue, setStarterQueue] = useState<string[]>([]);
   const [prizeHistory, setPrizeHistory] = useState<PrizeHistoryEntry[]>([]);
   const [rouletteStats, setRouletteStats] = useState<RouletteStats>(INITIAL_ROULETTE_STATS);
+  const [graveyard, setGraveyard] = useState<FallenPokemon[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize database
@@ -180,6 +189,11 @@ export function useMegalockerStorage() {
       if (!existingRouletteStats) {
         await database.put('rouletteStats', INITIAL_ROULETTE_STATS, 'main');
       }
+
+      const existingGraveyard = await database.get('graveyard', 'main');
+      if (!existingGraveyard) {
+        await database.put('graveyard', [] as FallenPokemon[], 'main');
+      }
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
@@ -203,6 +217,7 @@ export function useMegalockerStorage() {
       const loadedStarterQueue = await database.get('starterQueue', 'main');
       const loadedPrizeHistory = await database.get('prizeHistory', 'main');
       const loadedRouletteStats = await database.get('rouletteStats', 'main');
+      const loadedGraveyard = await database.get('graveyard', 'main');
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
@@ -212,6 +227,7 @@ export function useMegalockerStorage() {
       if (loadedStarterQueue) setStarterQueue(loadedStarterQueue);
       if (loadedPrizeHistory) setPrizeHistory(loadedPrizeHistory);
       if (loadedRouletteStats) setRouletteStats(loadedRouletteStats);
+      if (loadedGraveyard) setGraveyard(loadedGraveyard);
       setIsLoading(false);
     });
   }, []);
@@ -560,6 +576,9 @@ export function useMegalockerStorage() {
 
     await db.put('rouletteStats', INITIAL_ROULETTE_STATS, 'main');
     setRouletteStats(INITIAL_ROULETTE_STATS);
+
+    await db.put('graveyard', [] as FallenPokemon[], 'main');
+    setGraveyard([]);
   }, [db]);
 
   // Set game mode
@@ -617,6 +636,90 @@ export function useMegalockerStorage() {
     setPrizeHistory(newHistory);
   }, [db, prizeHistory, rouletteStats]);
 
+  // Add fallen pokemon to graveyard
+  const addFallenPokemon = useCallback(async (pokemon: Omit<FallenPokemon, 'id' | 'timestamp'>) => {
+    if (!db) return;
+    const newEntry: FallenPokemon = {
+      ...pokemon,
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      timestamp: Date.now()
+    };
+    const newGraveyard = [newEntry, ...graveyard];
+    await db.put('graveyard', newGraveyard, 'main');
+    setGraveyard(newGraveyard);
+  }, [db, graveyard]);
+
+  // Remove a fallen pokemon
+  const removeFallenPokemon = useCallback(async (id: string) => {
+    if (!db) return;
+    const newGraveyard = graveyard.filter(p => p.id !== id);
+    await db.put('graveyard', newGraveyard, 'main');
+    setGraveyard(newGraveyard);
+  }, [db, graveyard]);
+
+  // Export Data
+  const exportData = useCallback(async () => {
+    if (!db) return null;
+    const exportObject = {
+      globalState,
+      regions,
+      battles,
+      tickets,
+      buffs,
+      starterQueue,
+      prizeHistory,
+      rouletteStats,
+      graveyard
+    };
+    return JSON.stringify(exportObject, null, 2);
+  }, [db, globalState, regions, battles, tickets, buffs, starterQueue, prizeHistory, rouletteStats, graveyard]);
+
+  // Import Data
+  const importData = useCallback(async (jsonString: string): Promise<boolean> => {
+    if (!db) return false;
+    try {
+      const data = JSON.parse(jsonString);
+      
+      // Basic validation
+      if (!data.globalState || !data.regions || !data.battles) {
+        return false;
+      }
+
+      await db.put('globalState', data.globalState, 'main');
+      
+      // Update regions and battles one by one (they use keyPath 'id')
+      for (const region of data.regions) {
+        await db.put('regions', region);
+      }
+      for (const battle of data.battles) {
+        await db.put('battles', battle);
+      }
+
+      await db.put('tickets', data.tickets || INITIAL_TICKETS, 'main');
+      await db.put('buffs', data.buffs || INITIAL_BUFFS, 'main');
+      await db.put('starterQueue', data.starterQueue || [], 'main');
+      await db.put('prizeHistory', data.prizeHistory || [], 'main');
+      await db.put('rouletteStats', data.rouletteStats || INITIAL_ROULETTE_STATS, 'main');
+      await db.put('graveyard', data.graveyard || [], 'main');
+
+      // Update local state immediately
+      setGlobalState(data.globalState);
+      setRegions(data.regions);
+      setBattles(data.battles);
+      setTickets(data.tickets || INITIAL_TICKETS);
+      setBuffs(data.buffs || INITIAL_BUFFS);
+      setStarterQueue(data.starterQueue || []);
+      setPrizeHistory(data.prizeHistory || []);
+      setRouletteStats(data.rouletteStats || INITIAL_ROULETTE_STATS);
+      setGraveyard(data.graveyard || []);
+
+      return true;
+    } catch (e) {
+      console.error("Failed to import data", e);
+      return false;
+    }
+  }, [db]);
+
   return {
     globalState,
     regions,
@@ -641,5 +744,10 @@ export function useMegalockerStorage() {
     removeStarterFromQueue,
     setGameMode,
     recordPrize,
+    graveyard,
+    addFallenPokemon,
+    removeFallenPokemon,
+    exportData,
+    importData,
   };
 }

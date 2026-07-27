@@ -72,9 +72,6 @@ export default function TicketsPage() {
     } else if (prize.effectType === 'extra_capture_routes') {
       await addBuff('extraCaptureRoutes', prize.value);
       toast.success(`¡Captura extra por ${prize.value} rutas!`, { icon: '🗺️' });
-    } else if (prize.effectType === 'wildcard_change') {
-      await addBuff('wildcards', prize.value);
-      toast.success(`¡Comodín de cambio!`, { icon: '🃏' });
     } else if (prize.effectType === 'wipeout') {
       await addBuff('wipeouts', prize.value);
       toast.success(`¡Wipeo! Puedes reintentar un combate`, { icon: '🔄' });
@@ -341,7 +338,7 @@ export default function TicketsPage() {
                       <div className="text-2xl shrink-0 drop-shadow-md">👑</div>
                       <div className="text-sm">
                         <div className="font-bold text-accent mb-1">Ticket God</div>
-                        <p className="text-muted-foreground leading-relaxed">Comodín (revivir, captura o huevos), wipeo, revivir 2 (liga). Huevos: 45%. Milagro: 5%</p>
+                        <p className="text-muted-foreground leading-relaxed">Wipeo, revivir 2 (liga). Huevos: 45%. Milagro: 5%</p>
                       </div>
                     </div>
                     <div className="flex gap-4 p-3 rounded-xl bg-warning/10 border border-warning/20 mt-4 relative overflow-hidden">

@@ -155,3 +155,12 @@ export interface PrizeHistoryEntry {
   timestamp: number;
   prize: PrizeResult;
 }
+
+export interface FallenPokemon {
+  id: string; // Unique ID (uuid/timestamp)
+  species: string; // e.g. "Charizard", "Pikachu"
+  nickname?: string;
+  level?: number;
+  causeOfDeath?: string;
+  timestamp: number;
+}
