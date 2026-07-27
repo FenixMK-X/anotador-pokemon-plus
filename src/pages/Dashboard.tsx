@@ -118,17 +118,13 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="relative overflow-hidden rounded-2xl border border-border/40 p-6"
-              style={{
-                background: 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 9%) 50%, hsl(222 47% 12%) 100%)',
-                boxShadow: '0 8px 32px -8px hsl(222 47% 4% / 0.6), inset 0 1px 0 hsl(210 40% 96% / 0.04)',
-              }}
+              className="relative overflow-hidden p-6 animated-border glass-card-elevated"
             >
               {/* Subtle glow accent */}
-              <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-16 -left-16 w-32 h-32 rounded-full bg-accent/5 blur-3xl pointer-events-none" />
+              <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/10 blur-[60px] pointer-events-none" />
+              <div className="absolute -bottom-16 -left-16 w-32 h-32 rounded-full bg-accent/10 blur-[60px] pointer-events-none" />
               
-              <div className="relative flex items-center gap-6">
+              <div className="relative flex items-center gap-6 z-10">
                 {/* Progress Ring */}
                 <div className="relative flex-shrink-0">
                   <svg width={ringSize} height={ringSize} className="progress-ring drop-shadow-lg">
@@ -201,10 +197,9 @@ export default function Dashboard() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 + i * 0.1 }}
-                    className="relative text-center rounded-xl border border-border/20 p-3 overflow-hidden group"
-                    style={{ background: 'linear-gradient(180deg, hsl(222 47% 16% / 0.6) 0%, hsl(222 47% 12% / 0.4) 100%)' }}
+                    className="relative text-center stat-card group"
                   >
-                    <stat.icon size={14} className={`${stat.color} mx-auto mb-1.5 transition-transform group-hover:scale-110`} />
+                    <stat.icon size={16} className={`${stat.color} mx-auto mb-2 transition-all duration-300 group-hover:scale-125 group-hover:-translate-y-0.5`} />
                     <div className="text-lg font-display font-bold leading-none">
                       <span className={stat.color}>{stat.value}</span>
                       {stat.suffix && <span className="text-muted-foreground font-normal text-sm">{stat.suffix}</span>}
@@ -242,12 +237,9 @@ export default function Dashboard() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="relative overflow-hidden rounded-2xl border border-primary/30 p-8 text-center"
-                style={{
-                  background: 'linear-gradient(135deg, hsl(45 93% 58% / 0.08) 0%, hsl(222 47% 12%) 50%, hsl(45 93% 58% / 0.05) 100%)',
-                  boxShadow: '0 0 40px hsl(45 93% 58% / 0.15)',
-                }}
+                className="relative overflow-hidden p-8 text-center glass-card-elevated glow-gold"
               >
+                <div className="absolute inset-0 shimmer pointer-events-none" />
                 <motion.div
                   animate={{ rotate: [0, 5, -5, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
