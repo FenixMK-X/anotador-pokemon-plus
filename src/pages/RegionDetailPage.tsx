@@ -95,6 +95,10 @@ export default function RegionDetailPage() {
   const activeBuffs = BUFF_DISPLAY.filter(b => buffs[b.key] > 0 && (!b.leagueOnly || hasLeagueBattles));
 
   const handleUseBuff = async (key: keyof ActiveBuffs, label: string) => {
+    if (key === 'revives' || key === 'leagueRevives') {
+      navigate('/graveyard', { state: { reviveMode: key } });
+      return;
+    }
     if (key === 'wildcards') {
       // Wildcards use special random logic
       const result = await useWildcard();

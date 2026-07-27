@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Skull, Plus, X, Ghost, MapPin } from 'lucide-react';
+import { Skull, Plus, X, Ghost, MapPin, Sparkles } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -10,8 +11,13 @@ import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/LoadingScreen';
 
 export default function GraveyardPage() {
-  const { graveyard, addFallenPokemon, removeFallenPokemon, isLoading } = useMegalocker();
+  const { graveyard, addFallenPokemon, removeFallenPokemon, isLoading, useBuff, buffs } = useMegalocker();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
+  
   const [showAddModal, setShowAddModal] = useState(false);
+  const [revivingId, setRevivingId] = useState<string | null>(null);
   const [newFallen, setNewFallen] = useState({
     species: '',
     nickname: '',
@@ -47,6 +53,31 @@ export default function GraveyardPage() {
     }
   };
 
+  const handleTombstoneClick = async (pokemon: any) => {
+    if (!reviveMode) return;
+    
+    if (window.confirm(`¿Usar tu revivir en ${pokemon.nickname || pokemon.species}?`)) {
+      const success = await useBuff(reviveMode);
+      if (success) {
+        setRevivingId(pokemon.id);
+        
+        // Wait for animation
+        setTimeout(async () => {
+          await removeFallenPokemon(pokemon.id);
+          toast.success(`¡${pokemon.nickname || pokemon.species} ha vuelto a la vida!`, { icon: '✨' });
+          setRevivingId(null);
+          
+          // Check if we still have buffs of this type (using the original value before state update)
+          if (buffs[reviveMode] <= 1) {
+            navigate(-1);
+          }
+        }, 2000);
+      } else {
+        toast.error("No tienes revivires disponibles.");
+      }
+    }
+  };
+
   return (
     <Layout>
       <div className="p-4 space-y-6">
@@ -58,19 +89,23 @@ export default function GraveyardPage() {
         >
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-black/20 blur-[60px]" />
           <h1 className="font-display text-3xl font-bold flex items-center gap-3 text-white drop-shadow-md">
-            <Ghost className="text-gray-400" size={32} />
-            Cementerio
+            {reviveMode ? <Sparkles className="text-yellow-400" size={32} /> : <Ghost className="text-gray-400" size={32} />}
+            {reviveMode ? 'Revivir Pokémon' : 'Cementerio'}
           </h1>
           <p className="text-muted-foreground text-sm mt-2 max-w-sm">
-            En memoria de los valientes camaradas que dieron su vida por la gloria de este Nuzlocke.
+            {reviveMode 
+              ? 'Selecciona al Pokémon que deseas traer de vuelta a la vida.' 
+              : 'En memoria de los valientes camaradas que dieron su vida por la gloria de este Nuzlocke.'}
           </p>
           
-          <Button 
-            onClick={() => setShowAddModal(true)}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus size={16} className="mr-2" /> Registrar Caído
-          </Button>
+          {!reviveMode && (
+            <Button 
+              onClick={() => setShowAddModal(true)}
+              className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus size={16} className="mr-2" /> Registrar Caído
+            </Button>
+          )}
         </motion.div>
 
         {/* Tombstones Grid */}
@@ -94,17 +129,47 @@ export default function GraveyardPage() {
                   key={pokemon.id}
                   layout
                   initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  animate={revivingId === pokemon.id ? { 
+                    y: -20, 
+                    scale: 1.05, 
+                    opacity: [1, 1, 0],
+                    filter: ['brightness(1)', 'brightness(1.5)', 'brightness(2)'],
+                  } : { opacity: 1, scale: 1, y: 0, filter: 'brightness(1)' }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="relative overflow-hidden rounded-xl bg-gradient-to-b from-gray-800/80 to-gray-900/90 border border-gray-700 p-4 shadow-xl group"
+                  transition={revivingId === pokemon.id ? { duration: 2, ease: "easeInOut" } : { delay: index * 0.05 }}
+                  onClick={reviveMode && !revivingId ? () => handleTombstoneClick(pokemon) : undefined}
+                  className={`relative overflow-hidden rounded-xl bg-gradient-to-b from-gray-800/80 to-gray-900/90 border p-4 shadow-xl group ${
+                    reviveMode 
+                      ? 'cursor-pointer border-yellow-400/30 hover:border-yellow-400/60 hover:shadow-[0_0_15px_rgba(250,204,21,0.2)]' 
+                      : 'border-gray-700'
+                  }`}
                 >
-                  <button 
-                    onClick={() => handleRemove(pokemon.id, pokemon.nickname || pokemon.species)}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-danger hover:bg-black/60"
-                  >
-                    <X size={14} />
-                  </button>
+                  {/* Glowing overlay during revive */}
+                  <AnimatePresence>
+                    {revivingId === pokemon.id && (
+                      <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="absolute inset-0 bg-yellow-400/20 z-20 flex items-center justify-center backdrop-blur-[2px]"
+                      >
+                        <motion.div
+                          animate={{ rotate: 360, scale: [1, 1.2, 1] }}
+                          transition={{ rotate: { duration: 3, repeat: Infinity, ease: "linear" }, scale: { duration: 1, repeat: Infinity } }}
+                        >
+                          <Sparkles className="text-yellow-300 w-16 h-16 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {!reviveMode && (
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleRemove(pokemon.id, pokemon.nickname || pokemon.species); }}
+                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-danger hover:bg-black/60 z-10"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
                   
                   <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700" />
                   
