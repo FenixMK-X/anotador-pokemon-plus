@@ -166,7 +166,7 @@ export default function Dashboard() {
               </div>
               
               {/* Stats row */}
-              <div className={`relative mt-5 grid ${isUnilocker ? 'grid-cols-3' : 'grid-cols-4'} gap-2.5`}>
+              <div className={`relative mt-5 grid grid-cols-2 ${isUnilocker ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} gap-2.5`}>
                 {(isUnilocker ? [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },

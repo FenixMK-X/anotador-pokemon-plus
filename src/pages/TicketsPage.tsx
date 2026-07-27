@@ -132,7 +132,7 @@ export default function TicketsPage() {
                 className="glass-card-elevated p-5 relative overflow-hidden group"
               >
                 <div className={`absolute -right-10 -top-10 w-32 h-32 rounded-full blur-[40px] opacity-20 transition-colors ${config.type === 'god' ? 'bg-accent' : config.type === 'premium' ? 'bg-primary' : 'bg-white'}`} />
-                <div className="flex items-center justify-between relative z-10">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between relative z-10 gap-4 sm:gap-0">
                   <div className="flex items-center gap-4">
                     <div className={`w-14 h-14 rounded-2xl ${config.bgClass} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
                       <motion.span 
@@ -150,11 +150,11 @@ export default function TicketsPage() {
                       <p className="text-muted-foreground text-xs font-medium">Disponible: <span className="font-bold">{count}</span></p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
                     <button
                       onClick={() => handleUseTicket(config.type)}
                       disabled={count <= 0}
-                      className={`px-6 py-3 rounded-2xl font-display font-bold text-sm transition-all shadow-lg ${
+                      className={`w-full sm:w-auto px-6 py-3 rounded-2xl font-display font-bold text-sm transition-all shadow-lg ${
                         config.type === 'god' 
                           ? 'gradient-accent text-accent-foreground glow-accent'
                           : config.type === 'premium'
