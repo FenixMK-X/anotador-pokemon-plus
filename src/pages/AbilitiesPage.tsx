@@ -13,6 +13,7 @@ type FilterType = 'all' | 'normal' | 'hidden';
 export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<FilterType>('all');
+  const [visibleCount, setVisibleCount] = useState(30);
 
   const filteredAbilities = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
@@ -63,7 +64,10 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
           type="text"
           placeholder="Buscar habilidad..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setVisibleCount(30);
+          }}
           className="pl-10"
         />
       </motion.div>
@@ -72,7 +76,7 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="flex items-center gap-2"
+        className="flex flex-wrap items-center gap-2"
       >
         <Filter size={16} className="text-muted-foreground" />
         {filterButtons.map((btn) => (
@@ -80,7 +84,10 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
             key={btn.value}
             variant={filter === btn.value ? "default" : "outline"}
             size="sm"
-            onClick={() => setFilter(btn.value)}
+            onClick={() => {
+              setFilter(btn.value);
+              setVisibleCount(30);
+            }}
             className={cn(
               "text-xs",
               filter === btn.value && "bg-primary text-primary-foreground"
@@ -92,16 +99,24 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
       </motion.div>
 
       <div className="space-y-3">
-        {filteredAbilities.map((ability, index) => (
+        {filteredAbilities.slice(0, visibleCount).map((ability, index) => (
           <motion.div
             key={ability.id}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + index * 0.02 }}
+            transition={{ delay: 0.05 }}
           >
             <AbilityCard ability={ability} />
           </motion.div>
         ))}
+        {visibleCount < filteredAbilities.length && (
+          <button 
+            onClick={() => setVisibleCount(prev => prev + 30)}
+            className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
+          >
+            Cargar más habilidades... ({filteredAbilities.length - visibleCount} restantes)
+          </button>
+        )}
         {filteredAbilities.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-8 text-muted-foreground">
             <Zap size={48} className="mx-auto mb-4 opacity-50" />
