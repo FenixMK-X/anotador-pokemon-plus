@@ -54,38 +54,39 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl mx-4 mt-4 mb-4"
+          className="relative overflow-hidden rounded-[2rem] mx-4 mt-4 mb-4 glass-panel border border-primary/20 shadow-2xl"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-accent/20 to-primary/10" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.3),transparent_50%)]" />
-          <div className="relative px-5 py-6">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2.5 rounded-xl bg-primary/20 backdrop-blur-sm border border-primary/30">
-                <Sparkles className="h-5 w-5 text-primary" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-accent/20 to-primary/5" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.2),transparent_60%)]" />
+          <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/20 blur-[60px]" />
+          <div className="relative px-6 py-8">
+            <div className="flex items-center gap-4 mb-3">
+              <div className="w-12 h-12 rounded-2xl gradient-gold flex items-center justify-center shadow-lg">
+                <Sparkles className="h-6 w-6 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Guía de Evoluciones</h1>
-                <p className="text-xs text-muted-foreground">Generaciones 1-8 • Sin legendarios</p>
+                <h1 className="font-display text-2xl font-black text-foreground tracking-tight">Guía de Evoluciones</h1>
+                <p className="text-sm font-medium text-muted-foreground mt-1">Generaciones 1-8 • Sin legendarios</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 mt-3">
-              <Badge className="bg-primary/20 text-primary border-primary/30 text-xs">
+            <div className="flex items-center gap-3 mt-4">
+              <Badge className="bg-primary/20 text-primary border border-primary/30 text-xs px-3 py-1 font-semibold backdrop-blur-md">
                 {filteredPokemon.length} evoluciones
               </Badge>
-              <Badge variant="outline" className="text-xs text-muted-foreground">v3.5</Badge>
+              <Badge variant="outline" className="text-xs text-muted-foreground border-white/10 bg-white/5">v3.5</Badge>
             </div>
           </div>
         </motion.div>
       )}
 
-      <div className="px-4 mb-3 mt-2">
-        <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="px-4 mb-4 mt-2">
+        <div className="relative group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <Input
             placeholder="Buscar por nombre o método..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 bg-card/50 border-border/50 rounded-xl focus:border-primary/50 focus:ring-primary/20"
+            className="pl-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
           />
         </div>
       </div>
@@ -153,10 +154,11 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   transition={{ delay: Math.min(index * 0.015, 0.3), duration: 0.2 }}
                 >
                   <div className={cn(
-                    "relative overflow-hidden rounded-xl border bg-gradient-to-br p-3.5 transition-all hover:scale-[1.02] hover:shadow-lg",
+                    "relative overflow-hidden glass-card-elevated p-4 group",
                     genColors[pokemon.generation]
                   )}>
-                    <div className="flex items-center gap-3">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+                    <div className="flex items-center gap-4 relative z-10">
                       <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-background/50 backdrop-blur-sm border border-border/50 flex items-center justify-center">
                         <span className="text-xs font-bold font-mono text-foreground">
                           #{pokemon.id.toString().padStart(3, '0')}

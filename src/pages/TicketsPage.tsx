@@ -123,10 +123,11 @@ export default function TicketsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="glass-card p-4 text-center"
+          className="glass-card-elevated p-6 text-center relative overflow-hidden group"
         >
-          <span className="text-muted-foreground text-sm">Total de tickets</span>
-          <div className="font-display text-3xl font-bold text-primary mt-1">{totalTickets}</div>
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+          <span className="text-muted-foreground text-sm font-semibold uppercase tracking-widest relative z-10">Total de tickets</span>
+          <div className="font-display text-5xl font-black text-gradient bg-gradient-to-br from-primary to-primary/60 mt-2 relative z-10">{totalTickets}</div>
         </motion.div>
 
         {/* Ticket cards */}
@@ -139,27 +140,32 @@ export default function TicketsPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 + i * 0.1 }}
-                className="glass-card p-4"
+                className="glass-card-elevated p-5 relative overflow-hidden group"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-12 h-12 rounded-xl ${config.bgClass} flex items-center justify-center`}>
-                      <span className="text-2xl">{config.emoji}</span>
+                <div className={`absolute -right-10 -top-10 w-32 h-32 rounded-full blur-[40px] opacity-20 transition-colors ${config.type === 'god' ? 'bg-accent' : config.type === 'premium' ? 'bg-primary' : 'bg-white'}`} />
+                <div className="flex items-center justify-between relative z-10">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-14 h-14 rounded-2xl ${config.bgClass} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
+                      <span className="text-3xl drop-shadow-md">{config.emoji}</span>
                     </div>
                     <div>
-                      <h3 className={`font-display font-bold ${config.colorClass}`}>
+                      <h3 className={`font-display text-lg font-bold ${config.colorClass}`}>
                         Ticket {config.label}
                       </h3>
+                      <p className="text-muted-foreground text-xs font-medium">Disponible: <span className="font-bold">{count}</span></p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`font-display text-2xl font-bold ${config.colorClass}`}>
-                      {count}
-                    </span>
                     <button
                       onClick={() => handleUseTicket(config.type)}
                       disabled={count <= 0}
-                      className="px-4 py-2 rounded-xl font-display font-bold text-sm gradient-gold text-primary-foreground disabled:opacity-30 active:scale-95 transition-all"
+                      className={`px-6 py-3 rounded-2xl font-display font-bold text-sm transition-all shadow-lg ${
+                        config.type === 'god' 
+                          ? 'gradient-accent text-accent-foreground glow-accent'
+                          : config.type === 'premium'
+                            ? 'gradient-gold text-primary-foreground glow-gold'
+                            : 'bg-white/10 text-foreground border border-white/20 hover:bg-white/20'
+                      } disabled:opacity-30 disabled:shadow-none active:scale-95`}
                     >
                       🎰 Girar
                     </button>
@@ -176,13 +182,13 @@ export default function TicketsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.42 }}
-            className="glass-card p-4"
+            className="glass-card-elevated p-5"
           >
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-lg">🥚</span>
-              <h3 className="font-display font-bold text-sm">Iniciales disponibles</h3>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-2xl drop-shadow-md">🥚</span>
+              <h3 className="font-display font-bold text-base">Iniciales disponibles</h3>
             </div>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-muted-foreground text-sm font-medium">
               {starterQueue.length} Pokémon inicial(es) en la cola de premios
             </p>
           </motion.div>
@@ -193,31 +199,33 @@ export default function TicketsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
-          className="glass-card p-4 space-y-3"
+          className="glass-card-elevated p-6 space-y-4"
         >
-          <h3 className="font-display font-bold text-sm uppercase tracking-wider text-muted-foreground">
+          <h3 className="font-display font-bold text-sm uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
+            <span className="w-4 h-[1px] bg-muted-foreground/50"></span>
             Probabilidad de tickets
+            <span className="flex-1 h-[1px] bg-muted-foreground/50"></span>
           </h3>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-start gap-2">
-              <span className="text-lg">🏅</span>
+          <div className="space-y-3 text-sm font-medium">
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl">🏅</span>
               <div>
-                <span className="font-semibold">Gimnasio / Dominante / Kahuna:</span>
-                <span className="text-muted-foreground"> 60% Normal, 30% Premium, 10% God</span>
+                <span className="font-bold text-foreground">Gimnasio / Dominante / Kahuna:</span>
+                <span className="text-muted-foreground block mt-0.5">60% Normal, 30% Premium, 10% God</span>
               </div>
             </div>
-            <div className="flex items-start gap-2">
-              <span className="text-lg">🛡️</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl">🛡️</span>
               <div>
-                <span className="font-semibold">Alto Mando:</span>
-                <span className="text-muted-foreground"> 60% Premium, 40% God</span>
+                <span className="font-bold text-foreground">Alto Mando:</span>
+                <span className="text-muted-foreground block mt-0.5">60% Premium, 40% God</span>
               </div>
             </div>
-            <div className="flex items-start gap-2">
-              <span className="text-lg">👑</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl">👑</span>
               <div>
-                <span className="font-semibold">Campeón:</span>
-                <span className="text-muted-foreground"> No otorga tickets. Recompensa especial: +5 vidas globales + 1 comodín</span>
+                <span className="font-bold text-foreground">Campeón:</span>
+                <span className="text-muted-foreground block mt-0.5">No otorga tickets. Recompensa especial: +5 vidas globales + 1 comodín</span>
               </div>
             </div>
           </div>
@@ -228,52 +236,55 @@ export default function TicketsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="glass-card p-4 space-y-3"
+          className="glass-card-elevated p-6 space-y-4 mb-4"
         >
-          <h3 className="font-display font-bold text-sm uppercase tracking-wider text-muted-foreground">
+          <h3 className="font-display font-bold text-sm uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
+            <span className="w-4 h-[1px] bg-muted-foreground/50"></span>
             Premios posibles
+            <span className="flex-1 h-[1px] bg-muted-foreground/50"></span>
           </h3>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-start gap-2">
-              <span className="text-lg">🎟️</span>
+          <div className="space-y-3 text-sm font-medium">
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl">🎟️</span>
               <div>
-                <span className="font-semibold">Normal:</span>
-                <span className="text-muted-foreground"> +1/2/3 vidas, captura extra, revivir pokémon. Inicial: 10%. Milagro: 0.01%</span>
+                <span className="font-bold text-foreground">Normal:</span>
+                <span className="text-muted-foreground block mt-0.5">+1/2/3 vidas, captura extra, revivir pokémon. Inicial: 10%. Milagro: 0.01%</span>
               </div>
             </div>
-            <div className="flex items-start gap-2">
-              <span className="text-lg">🌟</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl drop-shadow-md">🌟</span>
               <div>
-                <span className="font-semibold text-primary">Premium:</span>
-                <span className="text-muted-foreground"> +4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Inicial: 30%. Milagro: 1%</span>
+                <span className="font-bold text-primary">Premium:</span>
+                <span className="text-muted-foreground block mt-0.5">+4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Inicial: 30%. Milagro: 1%</span>
               </div>
             </div>
-            <div className="flex items-start gap-2">
-              <span className="text-lg">👑</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl drop-shadow-md">👑</span>
               <div>
-                <span className="font-semibold text-accent">God:</span>
-                <span className="text-muted-foreground"> Comodín, wipeo, revivir 2 (liga). Inicial: 45%. Milagro: 5%</span>
+                <span className="font-bold text-accent">God:</span>
+                <span className="text-muted-foreground block mt-0.5">Comodín, wipeo, revivir 2 (liga). Inicial: 45%. Milagro: 5%</span>
               </div>
             </div>
-            <div className="flex items-start gap-2 mt-2 pt-2 border-t border-border/50">
-              <span className="text-lg">🥚</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors mt-2 pt-4 border-t border-white/10">
+              <span className="text-xl">🥚</span>
               <div>
-                <span className="font-semibold text-accent">Pokémon Inicial</span>
-                <span className="text-muted-foreground"> (aleatorio): Obtén un inicial de la cola regional. Se elimina al obtenerlo.</span>
+                <span className="font-bold text-accent">Pokémon Inicial</span>
+                <span className="text-muted-foreground block mt-0.5">(aleatorio): Obtén un inicial de la cola regional. Se elimina al obtenerlo.</span>
               </div>
             </div>
-            <div className="flex items-start gap-2 pt-1">
-              <span className="text-lg">🃏</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
+              <span className="text-xl">🃏</span>
               <div>
-                <span className="font-semibold">Comodín:</span>
-                <span className="text-muted-foreground"> Efecto aleatorio: revivir, captura extra o inicial</span>
+                <span className="font-bold text-foreground">Comodín:</span>
+                <span className="text-muted-foreground block mt-0.5">Efecto aleatorio: revivir, captura extra o inicial</span>
               </div>
             </div>
-            <div className="flex items-start gap-2 pt-2 border-t border-border/50">
-              <span className="text-lg">🌈</span>
-              <div>
-                <span className="font-semibold text-warning">Milagro del Nuzlocke</span>
-                <span className="text-muted-foreground"> (ultra raro): Todos los Pokémon muertos vuelven a la vida</span>
+            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-warning/10 transition-colors mt-2 pt-4 border-t border-white/10 relative overflow-hidden">
+              <div className="absolute inset-0 bg-warning/5 blur-xl"></div>
+              <span className="text-xl relative z-10">🌈</span>
+              <div className="relative z-10">
+                <span className="font-bold text-warning">Milagro del Nuzlocke</span>
+                <span className="text-muted-foreground block mt-0.5">(ultra raro): Todos los Pokémon muertos vuelven a la vida</span>
               </div>
             </div>
           </div>

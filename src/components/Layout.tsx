@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Settings } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { OnlineStatusIndicator } from './OnlineStatusIndicator';
+import { FloatingBubble } from './FloatingBubble';
 import { motion } from 'framer-motion';
 
 interface LayoutProps {
@@ -46,6 +47,7 @@ export function Layout({ children }: LayoutProps) {
       </main>
       <div className="relative z-50">
         <BottomNav />
+        <FloatingBubble />
       </div>
     </div>
   );
