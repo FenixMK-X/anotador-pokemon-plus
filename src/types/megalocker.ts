@@ -137,3 +137,21 @@ export const TICKET_COLORS: Record<TicketType, string> = {
   premium: 'bg-primary/20 text-primary border-primary/30',
   god: 'bg-accent/20 text-accent border-accent/30',
 };
+
+// ── Statistics & History ──
+
+export interface RouletteStats {
+  totalSpins: number;
+  epicPrizesWon: number; // For tracking god tier & nuzlocke miracles
+}
+
+export const INITIAL_ROULETTE_STATS: RouletteStats = {
+  totalSpins: 0,
+  epicPrizesWon: 0,
+};
+
+export interface PrizeHistoryEntry {
+  id: string; // Unique ID for the history entry (e.g. timestamp/uuid)
+  timestamp: number;
+  prize: PrizeResult;
+}

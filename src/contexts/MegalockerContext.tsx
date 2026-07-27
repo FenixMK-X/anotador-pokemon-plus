@@ -1,6 +1,6 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
-import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult } from '@/types/megalocker';
+import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult } from '@/types/megalocker';
 
 interface MegalockerContextType {
   globalState: GlobalState;
@@ -9,6 +9,8 @@ interface MegalockerContextType {
   tickets: Tickets;
   buffs: ActiveBuffs;
   starterQueue: string[];
+  prizeHistory: PrizeHistoryEntry[];
+  rouletteStats: RouletteStats;
   isLoading: boolean;
   loseLife: (regionId: string) => Promise<void>;
   toggleBattleComplete: (battleId: string) => Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }>;
@@ -23,6 +25,7 @@ interface MegalockerContextType {
   pickRandomStarter: () => Promise<string | null>;
   removeStarterFromQueue: (starterId: string) => Promise<void>;
   setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant) => Promise<void>;
+  recordPrize: (prize: PrizeResult) => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);

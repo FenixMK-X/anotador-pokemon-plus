@@ -14,6 +14,9 @@ const EFFECT_ICONS: Record<string, React.ReactNode> = {
   random_eggs: <Egg size={28} className="text-accent" />,
 };
 
+// Check if a prize is considered "epic"
+const isEpicPrize = (prize: PrizeResult) => prize.tier === 'god' || prize.effectType === 'nuzlocke_miracle';
+
 interface RouletteWheelProps {
   ticketType: TicketType;
   currentLeagueRevives?: number;
@@ -43,8 +46,10 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
 
     setTimeout(() => {
       setIsSpinning(false);
-      setResult(finalPrize);
-      onResult(finalPrize);
+      setTimeout(() => {
+        setResult(finalPrize);
+        onResult(finalPrize);
+      }, 500); // Short delay to allow animations to settle before dispatching result
     }, 4500); // 4.5 seconds for epic spin
   }, [isSpinning, prizes, onResult, ticketType, currentLeagueRevives]);
 
@@ -60,13 +65,45 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
     god: 'glow-danger',
   };
 
+  const isCurrentPrizeEpic = result && isEpicPrize(result);
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md p-4">
+      {/* Epic background effects */}
+      <AnimatePresence>
+        {isCurrentPrizeEpic && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 pointer-events-none z-[-1]"
+          >
+            <div className="absolute inset-0 bg-warning/20 mix-blend-overlay" />
+            <motion.div
+              animate={{ opacity: [0, 0.5, 0, 0.8, 0], scale: [1, 1.1, 1] }}
+              transition={{ duration: 0.8, repeat: Infinity, repeatType: 'reverse' }}
+              className="absolute inset-0 bg-gradient-to-t from-warning/40 to-transparent"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+        animate={{ 
+          scale: 1, 
+          opacity: 1,
+          x: isCurrentPrizeEpic ? [0, -10, 10, -10, 10, 0] : 0,
+          y: isCurrentPrizeEpic ? [0, 10, -10, 10, -10, 0] : 0
+        }}
+        transition={{
+          scale: { duration: 0.3 },
+          opacity: { duration: 0.3 },
+          x: { duration: 0.4, repeat: Infinity, repeatType: "mirror", ease: "linear" },
+          y: { duration: 0.4, repeat: Infinity, repeatType: "mirror", ease: "linear", delay: 0.1 }
+        }}
         exit={{ scale: 0.8, opacity: 0 }}
-        className={`glass-card p-6 w-full max-w-sm ${tierGlow[ticketType]}`}
+        className={`glass-card p-6 w-full max-w-sm relative ${tierGlow[ticketType]} ${isCurrentPrizeEpic ? 'shadow-[0_0_100px_rgba(234,179,8,0.5)] border-warning' : ''}`}
       >
         <div className="text-center mb-6">
           <h2 className="font-display text-xl font-bold">

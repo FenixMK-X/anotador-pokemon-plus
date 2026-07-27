@@ -11,6 +11,10 @@ import {
   INITIAL_GLOBAL_LIVES,
   INITIAL_BUFFS,
   UNILOCKER_REGION_LIVES,
+  RouletteStats,
+  INITIAL_ROULETTE_STATS,
+  PrizeHistoryEntry,
+  PrizeResult
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 import { getStarterIdsForRegion, getStarterById } from '@/data/starters';
@@ -42,10 +46,18 @@ interface MegalockerDB extends DBSchema {
     key: string;
     value: string[];
   };
+  prizeHistory: {
+    key: string;
+    value: PrizeHistoryEntry[];
+  };
+  rouletteStats: {
+    key: string;
+    value: RouletteStats;
+  };
 }
 
 const DB_NAME = 'megalocker-db';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
@@ -71,6 +83,12 @@ async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
       }
       if (!db.objectStoreNames.contains('starterQueue')) {
         db.createObjectStore('starterQueue');
+      }
+      if (!db.objectStoreNames.contains('prizeHistory')) {
+        db.createObjectStore('prizeHistory');
+      }
+      if (!db.objectStoreNames.contains('rouletteStats')) {
+        db.createObjectStore('rouletteStats');
       }
     },
   });
@@ -109,6 +127,8 @@ export function useMegalockerStorage() {
   const [tickets, setTickets] = useState<Tickets>(INITIAL_TICKETS);
   const [buffs, setBuffs] = useState<ActiveBuffs>(INITIAL_BUFFS);
   const [starterQueue, setStarterQueue] = useState<string[]>([]);
+  const [prizeHistory, setPrizeHistory] = useState<PrizeHistoryEntry[]>([]);
+  const [rouletteStats, setRouletteStats] = useState<RouletteStats>(INITIAL_ROULETTE_STATS);
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize database
@@ -151,6 +171,16 @@ export function useMegalockerStorage() {
         await database.put('starterQueue', [] as string[], 'main');
       }
       
+      const existingPrizeHistory = await database.get('prizeHistory', 'main');
+      if (!existingPrizeHistory) {
+        await database.put('prizeHistory', [] as PrizeHistoryEntry[], 'main');
+      }
+
+      const existingRouletteStats = await database.get('rouletteStats', 'main');
+      if (!existingRouletteStats) {
+        await database.put('rouletteStats', INITIAL_ROULETTE_STATS, 'main');
+      }
+      
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
       if (loadedGlobalState && loadedGlobalState.gameMode === undefined) {
@@ -171,6 +201,8 @@ export function useMegalockerStorage() {
       const loadedTickets = await database.get('tickets', 'main');
       const loadedBuffs = await database.get('buffs', 'main');
       const loadedStarterQueue = await database.get('starterQueue', 'main');
+      const loadedPrizeHistory = await database.get('prizeHistory', 'main');
+      const loadedRouletteStats = await database.get('rouletteStats', 'main');
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
@@ -178,6 +210,8 @@ export function useMegalockerStorage() {
       if (loadedTickets) setTickets(loadedTickets);
       if (loadedBuffs) setBuffs(loadedBuffs);
       if (loadedStarterQueue) setStarterQueue(loadedStarterQueue);
+      if (loadedPrizeHistory) setPrizeHistory(loadedPrizeHistory);
+      if (loadedRouletteStats) setRouletteStats(loadedRouletteStats);
       setIsLoading(false);
     });
   }, []);
@@ -520,6 +554,12 @@ export function useMegalockerStorage() {
 
     await db.put('starterQueue', [] as string[], 'main');
     setStarterQueue([]);
+
+    await db.put('prizeHistory', [] as PrizeHistoryEntry[], 'main');
+    setPrizeHistory([]);
+
+    await db.put('rouletteStats', INITIAL_ROULETTE_STATS, 'main');
+    setRouletteStats(INITIAL_ROULETTE_STATS);
   }, [db]);
 
   // Set game mode
@@ -553,6 +593,30 @@ export function useMegalockerStorage() {
     }
   }, [db, globalState, regions, refreshStarterQueue]);
 
+  // Record a prize won from roulette
+  const recordPrize = useCallback(async (prize: PrizeResult) => {
+    if (!db) return;
+    
+    // Update stats
+    const isEpic = prize.tier === 'god' || prize.effectType === 'nuzlocke_miracle';
+    const newStats: RouletteStats = {
+      totalSpins: rouletteStats.totalSpins + 1,
+      epicPrizesWon: rouletteStats.epicPrizesWon + (isEpic ? 1 : 0),
+    };
+    await db.put('rouletteStats', newStats, 'main');
+    setRouletteStats(newStats);
+
+    // Update history
+    const newEntry: PrizeHistoryEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      timestamp: Date.now(),
+      prize
+    };
+    const newHistory = [newEntry, ...prizeHistory].slice(0, 15); // Keep max 15
+    await db.put('prizeHistory', newHistory, 'main');
+    setPrizeHistory(newHistory);
+  }, [db, prizeHistory, rouletteStats]);
+
   return {
     globalState,
     regions,
@@ -560,6 +624,8 @@ export function useMegalockerStorage() {
     tickets,
     buffs,
     starterQueue,
+    prizeHistory,
+    rouletteStats,
     isLoading,
     loseLife,
     toggleBattleComplete,
@@ -574,5 +640,6 @@ export function useMegalockerStorage() {
     pickRandomStarter,
     removeStarterFromQueue,
     setGameMode,
+    recordPrize,
   };
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ticket, Crown, Star, Sparkles, Heart, ArrowLeft } from 'lucide-react';
+import { Ticket, Crown, Star, Sparkles, Heart, ArrowLeft, Info, X, Clock, Trophy, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -16,7 +16,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading } = useMegalocker();
+  const { tickets, buffs, useTicket, recoverLives, addBuff, regions, battles, isLoading, prizeHistory, rouletteStats, recordPrize } = useMegalocker();
   const navigate = useNavigate();
 
   const currentRegion = regions.find(r => {
@@ -24,6 +24,7 @@ export default function TicketsPage() {
     return regionBattles.some(b => !b.completed);
   });
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
+  const [showRules, setShowRules] = useState(false);
 
   if (isLoading) return <LoadingScreen />;
 
@@ -39,15 +40,17 @@ export default function TicketsPage() {
   };
 
   const handlePrizeResult = async (prize: PrizeResult) => {
+    await recordPrize(prize);
+
     if (prize.effectType === 'random_eggs') {
       await addBuff('randomEggs', prize.value);
-      toast.success(`¡+${prize.value} Huevo(s) Random conseguidos!`, { icon: '🥚' });
+      toast.success(`¡${prize.value} Huevo(s) Random conseguidos!`, { icon: '🥚' });
       return;
     }
 
     if (prize.effectType === 'recover_lives') {
       const wc = await recoverLives(prize.value, currentRegion?.id);
-      toast.success(`¡+${prize.value} vidas recuperadas!`, { icon: '❤️' });
+      toast.success(`¡${prize.value} vidas recuperadas!`, { icon: '❤️' });
       if (wc > 0) {
         toast('🃏 ¡Vidas al máximo! Reset a 50 + comodín', {
           description: `Has recibido ${wc} comodín(es) por superar las 100 vidas`,
@@ -56,7 +59,7 @@ export default function TicketsPage() {
       }
     } else if (prize.effectType === 'extra_capture') {
       await addBuff('extraCaptures', prize.value);
-      toast.success(`¡+${prize.value} captura(s) extra!`, { icon: '🎯' });
+      toast.success(`¡${prize.value} captura(s) extra!`, { icon: '🎯' });
     } else if (prize.effectType === 'revive_pokemon') {
       await addBuff('revives', prize.value);
       toast.success(`¡Puedes revivir ${prize.value} Pokémon!`, { icon: '✨' });
@@ -171,104 +174,191 @@ export default function TicketsPage() {
           })}
         </div>
 
-        {/* Removed Starter Queue Info as it's no longer used */}
-
-        {/* Ticket drop rates info */}
+        {/* Stats Panel */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45 }}
-          className="glass-card-elevated p-6 space-y-4"
+          transition={{ delay: 0.35 }}
+          className="grid grid-cols-2 gap-3 mt-4"
         >
-          <h3 className="font-display font-bold text-sm uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
-            <span className="w-4 h-[1px] bg-muted-foreground/50"></span>
-            Probabilidad de tickets
-            <span className="flex-1 h-[1px] bg-muted-foreground/50"></span>
-          </h3>
-          <div className="space-y-3 text-sm font-medium">
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl">🏅</span>
-              <div>
-                <span className="font-bold text-foreground">Gimnasio / Dominante / Kahuna:</span>
-                <span className="text-muted-foreground block mt-0.5">60% Normal, 30% Premium, 10% God</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl">🛡️</span>
-              <div>
-                <span className="font-bold text-foreground">Alto Mando:</span>
-                <span className="text-muted-foreground block mt-0.5">60% Premium, 40% God</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl">👑</span>
-              <div>
-                <span className="font-bold text-foreground">Campeón:</span>
-                <span className="text-muted-foreground block mt-0.5">No otorga tickets. Recompensa especial: +5 vidas globales + 1 comodín</span>
-              </div>
-            </div>
+          <div className="glass-card p-4 text-center">
+            <Target size={20} className="mx-auto mb-1 text-primary opacity-80" />
+            <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">Tiradas</div>
+            <div className="font-display font-bold text-2xl">{rouletteStats.totalSpins}</div>
+          </div>
+          <div className="glass-card p-4 text-center">
+            <Trophy size={20} className="mx-auto mb-1 text-warning opacity-80" />
+            <div className="text-sm text-muted-foreground uppercase tracking-widest mb-1">Épicos</div>
+            <div className="font-display font-bold text-2xl text-warning">{rouletteStats.epicPrizesWon}</div>
           </div>
         </motion.div>
 
-        {/* Prize info */}
+        {/* Rules Button */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="glass-card-elevated p-6 space-y-4 mb-4"
+          transition={{ delay: 0.4 }}
+          className="flex justify-center mt-6"
         >
-          <h3 className="font-display font-bold text-sm uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2">
-            <span className="w-4 h-[1px] bg-muted-foreground/50"></span>
-            Premios posibles
-            <span className="flex-1 h-[1px] bg-muted-foreground/50"></span>
-          </h3>
-          <div className="space-y-3 text-sm font-medium">
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl">🎟️</span>
-              <div>
-                <span className="font-bold text-foreground">Normal:</span>
-                <span className="text-muted-foreground block mt-0.5">+1/2/3 vidas, captura extra, revivir pokémon. Huevos: 10%. Milagro: 0.01%</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl drop-shadow-md">🌟</span>
-              <div>
-                <span className="font-bold text-primary">Premium:</span>
-                <span className="text-muted-foreground block mt-0.5">+4/5/6 vidas, 2 capturas a decisión, revivir 1 (liga). Huevos: 30%. Milagro: 1%</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl drop-shadow-md">👑</span>
-              <div>
-                <span className="font-bold text-accent">God:</span>
-                <span className="text-muted-foreground block mt-0.5">Comodín, wipeo, revivir 2 (liga). Huevos: 45%. Milagro: 5%</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors mt-2 pt-4 border-t border-white/10">
-              <span className="text-xl">🥚</span>
-              <div>
-                <span className="font-bold text-accent">Huevo Random</span>
-                <span className="text-muted-foreground block mt-0.5">Te otorga de 1 a 3 huevos según el ticket, para usar en la guardería o ruta.</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors">
-              <span className="text-xl">🃏</span>
-              <div>
-                <span className="font-bold text-foreground">Comodín:</span>
-                <span className="text-muted-foreground block mt-0.5">Efecto aleatorio: revivir, captura extra o huevo random</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-2 rounded-xl hover:bg-warning/10 transition-colors mt-2 pt-4 border-t border-white/10 relative overflow-hidden">
-              <div className="absolute inset-0 bg-warning/5 blur-xl"></div>
-              <span className="text-xl relative z-10">🌈</span>
-              <div className="relative z-10">
-                <span className="font-bold text-warning">Milagro del Nuzlocke</span>
-                <span className="text-muted-foreground block mt-0.5">(ultra raro): Todos los Pokémon muertos vuelven a la vida</span>
-              </div>
-            </div>
-          </div>
+          <button
+            onClick={() => setShowRules(true)}
+            className="flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors text-sm font-medium"
+          >
+            <Info size={16} className="text-primary" />
+            Ver Reglas y Probabilidades
+          </button>
         </motion.div>
+
+        {/* Prize History */}
+        {prizeHistory.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45 }}
+            className="glass-card-elevated p-6 mt-6"
+          >
+            <h3 className="font-display font-bold text-sm uppercase tracking-widest text-muted-foreground/80 flex items-center gap-2 mb-4">
+              <Clock size={16} />
+              Últimos Premios
+            </h3>
+            <div className="space-y-2">
+              {prizeHistory.slice(0, 5).map((entry, i) => (
+                <div key={entry.id} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">
+                      {entry.prize.tier === 'god' ? '👑' : entry.prize.tier === 'premium' ? '🌟' : '🎟️'}
+                    </span>
+                    <div>
+                      <div className="font-bold text-sm">{entry.prize.name}</div>
+                      <div className="text-xs text-muted-foreground">{entry.prize.description}</div>
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-muted-foreground/60 whitespace-nowrap">
+                    {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
       </div>
+
+      {/* Rules Modal */}
+      <AnimatePresence>
+        {showRules && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="glass-card-elevated w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col relative"
+            >
+              <button 
+                onClick={() => setShowRules(false)}
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-muted-foreground transition-colors z-10"
+              >
+                <X size={20} />
+              </button>
+              
+              <div className="p-6 border-b border-white/10 shrink-0">
+                <h2 className="font-display text-xl font-bold flex items-center gap-2">
+                  <Info className="text-primary" size={24} />
+                  Reglas de la Ruleta
+                </h2>
+              </div>
+
+              <div className="p-6 overflow-y-auto space-y-8 relative" style={{ scrollbarWidth: 'thin' }}>
+                <div className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-card to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-card to-transparent pointer-events-none" />
+                
+                {/* Drop rates section */}
+                <section>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">Probabilidad de obtención</h3>
+                  <div className="space-y-4">
+                    <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+                      <div className="font-bold mb-3 flex items-center gap-2">🏅 Gimnasio / Dominante</div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="w-16">Normal</span>
+                          <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-foreground w-[60%]" /></div>
+                          <span className="w-8 text-right font-medium text-foreground">60%</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="w-16 text-primary">Premium</span>
+                          <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-primary w-[30%]" /></div>
+                          <span className="w-8 text-right font-medium text-primary">30%</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="w-16 text-accent">God</span>
+                          <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-accent w-[10%]" /></div>
+                          <span className="w-8 text-right font-medium text-accent">10%</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+                      <div className="font-bold mb-3 flex items-center gap-2">🛡️ Alto Mando</div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="w-16 text-primary">Premium</span>
+                          <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-primary w-[60%]" /></div>
+                          <span className="w-8 text-right font-medium text-primary">60%</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="w-16 text-accent">God</span>
+                          <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-accent w-[40%]" /></div>
+                          <span className="w-8 text-right font-medium text-accent">40%</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white/5 p-4 rounded-xl border border-white/5 text-sm">
+                      <div className="font-bold mb-2 flex items-center gap-2">👑 Campeón</div>
+                      <p className="text-muted-foreground leading-relaxed">No otorga tickets. Recompensa especial por vencer: <span className="text-success font-bold">5 vidas globales</span> y <span className="text-warning font-bold">1 comodín</span>.</p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Prizes section */}
+                <section>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">Detalle de Premios</h3>
+                  <div className="space-y-3">
+                    <div className="flex gap-4 p-3 rounded-xl bg-white/5 border border-white/5">
+                      <div className="text-2xl shrink-0">🎟️</div>
+                      <div className="text-sm">
+                        <div className="font-bold mb-1">Ticket Normal</div>
+                        <p className="text-muted-foreground leading-relaxed">1, 2 o 3 vidas, captura extra, revivir pokémon. Probabilidad de huevos: 10%. Milagro: 0.01%</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-4 p-3 rounded-xl bg-white/5 border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
+                      <div className="text-2xl shrink-0 drop-shadow-md">🌟</div>
+                      <div className="text-sm">
+                        <div className="font-bold text-primary mb-1">Ticket Premium</div>
+                        <p className="text-muted-foreground leading-relaxed">4, 5 o 6 vidas, 2 capturas a decisión, revivir 1 (liga). Huevos: 30%. Milagro: 1%</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-4 p-3 rounded-xl bg-white/5 border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                      <div className="text-2xl shrink-0 drop-shadow-md">👑</div>
+                      <div className="text-sm">
+                        <div className="font-bold text-accent mb-1">Ticket God</div>
+                        <p className="text-muted-foreground leading-relaxed">Comodín (revivir, captura o huevos), wipeo, revivir 2 (liga). Huevos: 45%. Milagro: 5%</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-4 p-3 rounded-xl bg-warning/10 border border-warning/20 mt-4 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-warning/5 blur-xl pointer-events-none"></div>
+                      <div className="text-2xl shrink-0 relative z-10 drop-shadow-lg">🌈</div>
+                      <div className="text-sm relative z-10">
+                        <div className="font-bold text-warning mb-1">Milagro del Nuzlocke (Ultra Raro)</div>
+                        <p className="text-muted-foreground leading-relaxed text-warning/90">Otorga el efecto supremo: Todos los Pokémon muertos en tu PC vuelven a la vida instantáneamente.</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Roulette Modal */}
       <AnimatePresence>
