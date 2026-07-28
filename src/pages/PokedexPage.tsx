@@ -340,36 +340,30 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
       </div>
 
       <div className="px-4">
-        <AnimatePresence mode="popLayout">
-          {filteredPokemon.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex flex-col items-center justify-center py-16 text-center"
-            >
-              <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
-                <Search className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <p className="text-muted-foreground font-medium">No se encontraron Pokémon</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">Intenta con otros filtros</p>
-            </motion.div>
-          ) : (
-            <div className="space-y-3 pb-4">
-              {displayedPokemon.map((pokemon) => (
-                <PokemonCard key={pokemon.id} pokemon={pokemon} />
-              ))}
-              
-              {visibleCount < filteredPokemon.length && (
-                <button 
-                  onClick={() => setVisibleCount(prev => prev + 50)}
-                  className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
-                >
-                  Cargar más Pokémon... ({filteredPokemon.length - visibleCount} restantes)
-                </button>
-              )}
+        {filteredPokemon.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
+              <Search className="h-6 w-6 text-muted-foreground" />
             </div>
-          )}
-        </AnimatePresence>
+            <p className="text-muted-foreground font-medium">No se encontraron Pokémon</p>
+            <p className="text-xs text-muted-foreground/60 mt-1">Intenta con otros filtros</p>
+          </div>
+        ) : (
+          <div className="space-y-3 pb-4">
+            {displayedPokemon.map((pokemon) => (
+              <PokemonCard key={pokemon.id} pokemon={pokemon} />
+            ))}
+
+            {visibleCount < filteredPokemon.length && (
+              <button
+                onClick={() => setVisibleCount(prev => prev + 50)}
+                className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
+              >
+                Cargar más Pokémon... ({filteredPokemon.length - visibleCount} restantes)
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
