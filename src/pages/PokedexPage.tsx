@@ -1,12 +1,16 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useDeferredValue, memo, useCallback } from 'react';
 import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Swords, Shield, Heart, Zap, FastForward } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { pokedex, PokemonFullData } from '@/data/pokedex';
+
+// Precompute lowercased search index once (avoids per-keystroke toLowerCase over 898 entries)
+const searchIndex: string[] = pokedex.map(p =>
+  `${p.name.toLowerCase()}|${p.id}|${p.abilities.map(a => a.name.toLowerCase()).join('|')}`
+);
 
 const genColors: Record<number, string> = {
   1: 'from-red-500/20 to-red-600/10 border-red-500/30',
