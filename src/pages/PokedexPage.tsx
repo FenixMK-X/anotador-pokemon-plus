@@ -173,9 +173,9 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
-}
+});
 
 function StatBar({ label, value, color, icon }: { label: string, value: number, color: string, icon: React.ReactNode }) {
   const percentage = Math.min(100, Math.max(0, (value / 255) * 100));
