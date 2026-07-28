@@ -1,12 +1,16 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useDeferredValue, memo, useCallback } from 'react';
 import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Swords, Shield, Heart, Zap, FastForward } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { pokedex, PokemonFullData } from '@/data/pokedex';
+
+// Precompute lowercased search index once (avoids per-keystroke toLowerCase over 898 entries)
+const searchIndex: string[] = pokedex.map(p =>
+  `${p.name.toLowerCase()}|${p.id}|${p.abilities.map(a => a.name.toLowerCase()).join('|')}`
+);
 
 const genColors: Record<number, string> = {
   1: 'from-red-500/20 to-red-600/10 border-red-500/30',
@@ -72,14 +76,13 @@ const typeLabels: Record<string, string> = {
   fairy: 'Hada'
 };
 
-function PokemonCard({ pokemon }: { pokemon: PokemonFullData }) {
+const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFullData }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <motion.div
-      layout
+    <div
       className={cn(
-        "relative overflow-hidden glass-card-elevated p-4 group transition-all duration-300",
+        "relative overflow-hidden glass-card-elevated p-4 group transition-colors duration-300 bg-gradient-to-br border",
         genColors[pokemon.generation]
       )}
     >
@@ -170,9 +173,9 @@ function PokemonCard({ pokemon }: { pokemon: PokemonFullData }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
-}
+});
 
 function StatBar({ label, value, color, icon }: { label: string, value: number, color: string, icon: React.ReactNode }) {
   const percentage = Math.min(100, Math.max(0, (value / 255) * 100));
@@ -196,23 +199,30 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(50);
 
+  const deferredSearch = useDeferredValue(searchTerm);
+
   const filteredPokemon = useMemo(() => {
-    let result = pokedex;
-    if (selectedGen !== null) result = result.filter(p => p.generation === selectedGen);
-    if (selectedType !== null) result = result.filter(p => p.types.includes(selectedType));
-    
-    if (searchTerm) {
-      const search = searchTerm.toLowerCase();
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(search) ||
-        p.id.toString().includes(search) ||
-        p.abilities.some(a => a.name.toLowerCase().includes(search))
-      );
+    const search = deferredSearch.trim().toLowerCase();
+    const result: PokemonFullData[] = [];
+    for (let i = 0; i < pokedex.length; i++) {
+      const p = pokedex[i];
+      if (selectedGen !== null && p.generation !== selectedGen) continue;
+      if (selectedType !== null && !p.types.includes(selectedType)) continue;
+      if (search && !searchIndex[i].includes(search)) continue;
+      result.push(p);
     }
     return result;
-  }, [searchTerm, selectedGen, selectedType]);
+  }, [deferredSearch, selectedGen, selectedType]);
 
-  const displayedPokemon = filteredPokemon.slice(0, visibleCount);
+  const displayedPokemon = useMemo(
+    () => filteredPokemon.slice(0, visibleCount),
+    [filteredPokemon, visibleCount]
+  );
+
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setVisibleCount(50);
+  }, []);
 
   return (
     <div className="flex flex-col">
@@ -251,10 +261,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
           <Input
             placeholder="Buscar por nombre, ID o habilidad..."
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setVisibleCount(50); // reset pagination on search
-            }}
+            onChange={handleSearchChange}
             className="pl-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
           />
         </div>
@@ -333,36 +340,30 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
       </div>
 
       <div className="px-4">
-        <AnimatePresence mode="popLayout">
-          {filteredPokemon.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex flex-col items-center justify-center py-16 text-center"
-            >
-              <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
-                <Search className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <p className="text-muted-foreground font-medium">No se encontraron Pokémon</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">Intenta con otros filtros</p>
-            </motion.div>
-          ) : (
-            <div className="space-y-3 pb-4">
-              {displayedPokemon.map((pokemon) => (
-                <PokemonCard key={pokemon.id} pokemon={pokemon} />
-              ))}
-              
-              {visibleCount < filteredPokemon.length && (
-                <button 
-                  onClick={() => setVisibleCount(prev => prev + 50)}
-                  className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
-                >
-                  Cargar más Pokémon... ({filteredPokemon.length - visibleCount} restantes)
-                </button>
-              )}
+        {filteredPokemon.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
+              <Search className="h-6 w-6 text-muted-foreground" />
             </div>
-          )}
-        </AnimatePresence>
+            <p className="text-muted-foreground font-medium">No se encontraron Pokémon</p>
+            <p className="text-xs text-muted-foreground/60 mt-1">Intenta con otros filtros</p>
+          </div>
+        ) : (
+          <div className="space-y-3 pb-4">
+            {displayedPokemon.map((pokemon) => (
+              <PokemonCard key={pokemon.id} pokemon={pokemon} />
+            ))}
+
+            {visibleCount < filteredPokemon.length && (
+              <button
+                onClick={() => setVisibleCount(prev => prev + 50)}
+                className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
+              >
+                Cargar más Pokémon... ({filteredPokemon.length - visibleCount} restantes)
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
