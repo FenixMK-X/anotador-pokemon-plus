@@ -199,23 +199,30 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(50);
 
+  const deferredSearch = useDeferredValue(searchTerm);
+
   const filteredPokemon = useMemo(() => {
-    let result = pokedex;
-    if (selectedGen !== null) result = result.filter(p => p.generation === selectedGen);
-    if (selectedType !== null) result = result.filter(p => p.types.includes(selectedType));
-    
-    if (searchTerm) {
-      const search = searchTerm.toLowerCase();
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(search) ||
-        p.id.toString().includes(search) ||
-        p.abilities.some(a => a.name.toLowerCase().includes(search))
-      );
+    const search = deferredSearch.trim().toLowerCase();
+    const result: PokemonFullData[] = [];
+    for (let i = 0; i < pokedex.length; i++) {
+      const p = pokedex[i];
+      if (selectedGen !== null && p.generation !== selectedGen) continue;
+      if (selectedType !== null && !p.types.includes(selectedType)) continue;
+      if (search && !searchIndex[i].includes(search)) continue;
+      result.push(p);
     }
     return result;
-  }, [searchTerm, selectedGen, selectedType]);
+  }, [deferredSearch, selectedGen, selectedType]);
 
-  const displayedPokemon = filteredPokemon.slice(0, visibleCount);
+  const displayedPokemon = useMemo(
+    () => filteredPokemon.slice(0, visibleCount),
+    [filteredPokemon, visibleCount]
+  );
+
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setVisibleCount(50);
+  }, []);
 
   return (
     <div className="flex flex-col">
