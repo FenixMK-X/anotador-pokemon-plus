@@ -261,10 +261,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
           <Input
             placeholder="Buscar por nombre, ID o habilidad..."
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setVisibleCount(50); // reset pagination on search
-            }}
+            onChange={handleSearchChange}
             className="pl-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
           />
         </div>
