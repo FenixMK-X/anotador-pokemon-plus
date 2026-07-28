@@ -76,14 +76,13 @@ const typeLabels: Record<string, string> = {
   fairy: 'Hada'
 };
 
-function PokemonCard({ pokemon }: { pokemon: PokemonFullData }) {
+const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFullData }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <motion.div
-      layout
+    <div
       className={cn(
-        "relative overflow-hidden glass-card-elevated p-4 group transition-all duration-300",
+        "relative overflow-hidden glass-card-elevated p-4 group transition-colors duration-300 bg-gradient-to-br border",
         genColors[pokemon.generation]
       )}
     >
