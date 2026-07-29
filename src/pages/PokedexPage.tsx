@@ -235,74 +235,73 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </div>
       </div>
 
-      <div className="px-4 mb-4 space-y-3">
-        {/* Generaciones */}
-        <div>
-          <div className="flex items-center gap-2 mb-2">
+      <div className="px-4 mb-4">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md">
+          <div className="flex items-center gap-2 mb-3">
             <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Generación</span>
+            <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Filtros</span>
           </div>
-          <div className="flex flex-wrap gap-2 pb-2">
-            <button
-              onClick={() => { setSelectedGen(null); setVisibleCount(50); }}
-              className={cn(
-                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
-                selectedGen === null
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                  : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
-              )}
-            >
-              Todas
-            </button>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((gen) => (
+
+          <div className="space-y-3">
+            {/* Generaciones */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider w-full">Generación</span>
               <button
-                key={gen}
-                onClick={() => { setSelectedGen(gen); setVisibleCount(50); }}
+                onClick={() => { setSelectedGen(null); setVisibleCount(50); }}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
-                  selectedGen === gen
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                  "px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all",
+                  selectedGen === null
+                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
                     : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
                 )}
               >
-                Gen {gen}
+                Todas
               </button>
-            ))}
-          </div>
-        </div>
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((gen) => (
+                <button
+                  key={gen}
+                  onClick={() => { setSelectedGen(gen); setVisibleCount(50); }}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all",
+                    selectedGen === gen
+                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                      : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
+                  )}
+                >
+                  Gen {gen}
+                </button>
+              ))}
+            </div>
 
-        {/* Tipos */}
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Tipo</span>
-          </div>
-          <div className="flex flex-wrap gap-2 pb-2">
-            <button
-              onClick={() => { setSelectedType(null); setVisibleCount(50); }}
-              className={cn(
-                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
-                selectedType === null
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                  : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
-              )}
-            >
-              Todos
-            </button>
-            {Object.keys(typeLabels).map((type) => (
+            {/* Tipos */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider w-full">Tipo</span>
               <button
-                key={type}
-                onClick={() => { setSelectedType(type); setVisibleCount(50); }}
+                onClick={() => { setSelectedType(null); setVisibleCount(50); }}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-transparent",
-                  selectedType === type
-                    ? typeColors[type] + " shadow-lg ring-2 ring-white/20"
-                    : "bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10"
+                  "px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all",
+                  selectedType === null
+                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                    : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
                 )}
               >
-                {typeLabels[type]}
+                Todos
               </button>
-            ))}
+              {Object.keys(typeLabels).map((type) => (
+                <button
+                  key={type}
+                  onClick={() => { setSelectedType(type); setVisibleCount(50); }}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all border border-transparent",
+                    selectedType === type
+                      ? typeColors[type] + " shadow-md ring-1 ring-white/20"
+                      : "bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10"
+                  )}
+                >
+                  {typeLabels[type]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
