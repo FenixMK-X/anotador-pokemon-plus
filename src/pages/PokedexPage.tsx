@@ -161,22 +161,6 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
   );
 });
 
-function StatBar({ label, value, color, icon }: { label: string, value: number, color: string, icon: React.ReactNode }) {
-  const percentage = Math.min(100, Math.max(0, (value / 255) * 100));
-  
-  return (
-    <div className="flex items-center gap-2">
-      <div className="w-16 flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase">
-        <span className="flex items-center gap-1">{icon}{label}</span>
-        <span className="text-foreground">{value}</span>
-      </div>
-      <div className="flex-1 h-1.5 bg-black/40 rounded-full overflow-hidden">
-        <div className={cn("h-full rounded-full", color)} style={{ width: `${percentage}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGen, setSelectedGen] = useState<number | null>(null);
