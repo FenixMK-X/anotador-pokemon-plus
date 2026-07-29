@@ -129,23 +129,7 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
             exit={{ opacity: 0, height: 0 }}
             className="relative z-10"
           >
-            <div className="pt-4 mt-4 border-t border-white/10 space-y-4">
-              
-              {/* Stats */}
-              <div>
-                <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
-                  <FastForward size={14} /> Estadísticas Base
-                </h4>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                  <StatBar label="PS" value={pokemon.stats.hp} color="bg-green-500" icon={<Heart size={10} />} />
-                  <StatBar label="Vel" value={pokemon.stats.spe} color="bg-pink-500" icon={<FastForward size={10} />} />
-                  <StatBar label="Atq" value={pokemon.stats.atk} color="bg-red-500" icon={<Swords size={10} />} />
-                  <StatBar label="Def" value={pokemon.stats.def} color="bg-blue-500" icon={<Shield size={10} />} />
-                  <StatBar label="Atq.Esp" value={pokemon.stats.spa} color="bg-purple-500" icon={<Zap size={10} />} />
-                  <StatBar label="Def.Esp" value={pokemon.stats.spd} color="bg-cyan-500" icon={<Shield size={10} />} />
-                </div>
-              </div>
-
+            <div className="pt-4 mt-4 border-t border-white/10">
               {/* Abilities */}
               <div>
                 <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
