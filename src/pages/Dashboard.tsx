@@ -195,7 +195,7 @@ export default function Dashboard() {
                 ] : [
                   { icon: TrendingUp, value: `${overallProgress}%`, label: 'Progreso', color: 'text-primary' },
                   { icon: Swords, value: totalCompletedBattles, suffix: `/${totalBattles}`, label: 'Combates', color: 'text-accent' },
-                  { icon: Map, value: completedRegions, suffix: `/${activeRegions.length}`, label: 'Regiones', color: 'text-success' },
+                  { icon: MapIcon, value: completedRegions, suffix: `/${activeRegions.length}`, label: 'Regiones', color: 'text-success' },
                   { icon: Egg, value: buffs.randomEggs || 0, label: 'Huevos', color: 'text-warning' },
                 ]).map((stat, i) => (
                   <motion.div
@@ -270,7 +270,7 @@ export default function Dashboard() {
               >
                 <div className="category-divider">
                   <div className="flex items-center gap-2">
-                    <Map size={14} className="text-muted-foreground" />
+                    <MapIcon size={14} className="text-muted-foreground" />
                     <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                       Todas las Regiones
                     </h2>
