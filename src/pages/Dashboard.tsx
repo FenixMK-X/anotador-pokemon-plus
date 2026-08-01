@@ -233,7 +233,7 @@ export default function Dashboard() {
                 </div>
                 <RegionCard 
                   region={currentRegion} 
-                  battles={battles.filter(b => b.regionId === currentRegion.id)} 
+                  battles={byRegion.get(currentRegion.id)?.list ?? []} 
                 />
               </motion.div>
             )}
@@ -277,16 +277,16 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  {regions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
+                  {activeRegions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
                     <motion.div
                       key={region.id}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.4 + index * 0.06 }}
+                      transition={{ delay: 0.4 + Math.min(index, 8) * 0.05 }}
                     >
                       <RegionCard 
                         region={region} 
-                        battles={battles.filter(b => b.regionId === region.id)} 
+                        battles={byRegion.get(region.id)?.list ?? []} 
                       />
                     </motion.div>
                   ))}
