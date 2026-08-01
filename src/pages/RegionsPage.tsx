@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Map } from 'lucide-react';
+import { Map as MapIcon } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { RegionCard } from '@/components/RegionCard';
@@ -35,7 +35,7 @@ export default function RegionsPage() {
           className="pt-4"
         >
           <div className="flex items-center gap-3 mb-2">
-            <Map className="text-primary" size={28} />
+            <MapIcon className="text-primary" size={28} />
             <h1 className="font-display text-2xl font-bold">Regiones</h1>
           </div>
           <p className="text-muted-foreground text-sm">
