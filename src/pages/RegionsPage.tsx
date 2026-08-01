@@ -1,12 +1,25 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Map } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { RegionCard } from '@/components/RegionCard';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { Battle } from '@/types/megalocker';
 
 export default function RegionsPage() {
   const { regions, battles, isLoading } = useMegalocker();
+
+  // Group battles by region once (memoized) instead of filtering per card
+  const battlesByRegion = useMemo(() => {
+    const map = new Map<string, Battle[]>();
+    for (const b of battles) {
+      const list = map.get(b.regionId);
+      if (list) list.push(b);
+      else map.set(b.regionId, [b]);
+    }
+    return map;
+  }, [battles]);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -37,11 +50,11 @@ export default function RegionsPage() {
               key={region.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              transition={{ delay: Math.min(index, 8) * 0.05 }}
             >
               <RegionCard 
                 region={region} 
-                battles={battles.filter(b => b.regionId === region.id)} 
+                battles={battlesByRegion.get(region.id) ?? []} 
               />
             </motion.div>
           ))}
