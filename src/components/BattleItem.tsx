@@ -1,7 +1,7 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
-import { Battle, BattleCategory, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
-import { useMegalocker } from '@/contexts/MegalockerContext';
+import { Battle, BattleCategory, Difficulty, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
 import { cn } from '@/lib/utils';
 
 const BATTLE_CATEGORY_ICONS: Record<BattleCategory, React.ReactNode> = {
@@ -22,20 +22,22 @@ const CATEGORY_BORDER_COLORS: Record<BattleCategory, string> = {
 
 interface BattleItemProps {
   battle: Battle;
-  onToggle: () => void;
+  difficulty: Difficulty;
+  onToggle: (battleId: string) => void;
 }
 
-export function BattleItem({ battle, onToggle }: BattleItemProps) {
-  const { globalState } = useMegalocker();
+// Memoized: only re-renders when this specific battle (or difficulty) changes,
+// not when any other battle in the list toggles.
+export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggle }: BattleItemProps) {
   const CategoryIcon = BATTLE_CATEGORY_ICONS[battle.category];
-  const displayLevel = globalState.difficulty === 'normal'
+  const displayLevel = difficulty === 'normal'
     ? Math.round(battle.maxLevel / 1.5)
     : battle.maxLevel;
 
   return (
     <motion.div
       whileTap={{ scale: 0.97 }}
-      onClick={onToggle}
+      onClick={() => onToggle(battle.id)}
       className={cn(
         "glass-card p-4 cursor-pointer transition-all duration-300 border-l-[3px]",
         CATEGORY_BORDER_COLORS[battle.category],
@@ -88,4 +90,4 @@ export function BattleItem({ battle, onToggle }: BattleItemProps) {
       </div>
     </motion.div>
   );
-}
+});

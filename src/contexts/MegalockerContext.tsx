@@ -1,4 +1,4 @@
-import React, { createContext, useContext, ReactNode } from 'react';
+import React, { createContext, useContext, useMemo, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
 import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult, FallenPokemon } from '@/types/megalocker';
 
@@ -38,8 +38,23 @@ const MegalockerContext = createContext<MegalockerContextType | null>(null);
 export function MegalockerProvider({ children }: { children: ReactNode }) {
   const storage = useMegalockerStorage();
 
+  // Memoize the context value so consumers (BottomNav, Layout, pages) only
+  // re-render when actual data changes, not on every provider render.
+  const value = useMemo(() => storage, [
+    storage.globalState,
+    storage.regions,
+    storage.battles,
+    storage.tickets,
+    storage.buffs,
+    storage.starterQueue,
+    storage.prizeHistory,
+    storage.rouletteStats,
+    storage.graveyard,
+    storage.isLoading,
+  ]);
+
   return (
-    <MegalockerContext.Provider value={storage}>
+    <MegalockerContext.Provider value={value}>
       {children}
     </MegalockerContext.Provider>
   );
