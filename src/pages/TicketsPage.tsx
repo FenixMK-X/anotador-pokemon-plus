@@ -8,6 +8,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { RouletteWheel } from '@/components/RouletteWheel';
 import { TicketType, PrizeResult } from '@/types/megalocker';
 import { toast } from 'sonner';
+import { NORMAL_PRIZES, PREMIUM_PRIZES, GOD_PRIZES, MIRACLE_PRIZE, WILDCARD_PRIZES } from '@/data/prizes';
 
 const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typeof Ticket; colorClass: string; bgClass: string }[] = [
   { type: 'normal', label: 'Normal', emoji: '🎟️', icon: Ticket, colorClass: 'text-foreground', bgClass: 'bg-secondary' },
@@ -327,29 +328,46 @@ export default function TicketsPage() {
                       <div className="text-2xl shrink-0">🎟️</div>
                       <div className="text-sm">
                         <div className="font-bold mb-1">Ticket Normal</div>
-                        <p className="text-muted-foreground leading-relaxed">1, 2 o 3 vidas, captura extra, revivir pokémon. Probabilidad de huevos: 10%. Milagro: 0.01%</p>
+                        <p className="text-muted-foreground leading-relaxed">
+                          {NORMAL_PRIZES.map(p => p.name).join(', ')}. Probabilidad de huevos: 10%. Milagro: 0.01%
+                        </p>
                       </div>
                     </div>
                     <div className="flex gap-4 p-3 rounded-xl bg-white/5 border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
                       <div className="text-2xl shrink-0 drop-shadow-md">🌟</div>
                       <div className="text-sm">
                         <div className="font-bold text-primary mb-1">Ticket Premium</div>
-                        <p className="text-muted-foreground leading-relaxed">4, 5 o 6 vidas, 2 capturas a decisión, revivir 1 (liga). Huevos: 30%. Milagro: 1%</p>
+                        <p className="text-muted-foreground leading-relaxed">
+                          {PREMIUM_PRIZES.map(p => p.name).join(', ')}. Huevos: 30%. Milagro: 1%
+                        </p>
                       </div>
                     </div>
                     <div className="flex gap-4 p-3 rounded-xl bg-white/5 border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
                       <div className="text-2xl shrink-0 drop-shadow-md">👑</div>
                       <div className="text-sm">
                         <div className="font-bold text-accent mb-1">Ticket God</div>
-                        <p className="text-muted-foreground leading-relaxed">Wipeo, revivir 2 (liga). Huevos: 45%. Milagro: 5%</p>
+                        <p className="text-muted-foreground leading-relaxed">
+                          {GOD_PRIZES.map(p => p.name).join(', ')}. Huevos: 45%. Milagro: 5%
+                        </p>
                       </div>
                     </div>
+                    
+                    <div className="flex gap-4 p-3 rounded-xl bg-accent/10 border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent mt-4">
+                      <div className="text-2xl shrink-0 drop-shadow-md">🃏</div>
+                      <div className="text-sm">
+                        <div className="font-bold text-accent mb-1">Comodines</div>
+                        <p className="text-muted-foreground leading-relaxed">
+                          Premios posibles: {WILDCARD_PRIZES.map(p => p.name).join(', ')}. Se obtienen por hitos.
+                        </p>
+                      </div>
+                    </div>
+
                     <div className="flex gap-4 p-3 rounded-xl bg-warning/10 border border-warning/20 mt-4 relative overflow-hidden">
                       <div className="absolute inset-0 bg-warning/5 blur-xl pointer-events-none"></div>
                       <div className="text-2xl shrink-0 relative z-10 drop-shadow-lg">🌈</div>
                       <div className="text-sm relative z-10">
-                        <div className="font-bold text-warning mb-1">Milagro del Nuzlocke (Ultra Raro)</div>
-                        <p className="text-muted-foreground leading-relaxed text-warning/90">Otorga el efecto supremo: Todos los Pokémon muertos en tu PC vuelven a la vida instantáneamente.</p>
+                        <div className="font-bold text-warning mb-1">{MIRACLE_PRIZE.name} (Ultra Raro)</div>
+                        <p className="text-muted-foreground leading-relaxed text-warning/90">{MIRACLE_PRIZE.description}.</p>
                       </div>
                     </div>
                   </div>

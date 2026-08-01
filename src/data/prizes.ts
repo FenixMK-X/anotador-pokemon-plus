@@ -2,7 +2,7 @@ import { PrizeResult, TicketType } from '@/types/megalocker';
 
 // Prize pools per ticket tier — each tier has its own exclusive prizes
 
-const NORMAL_PRIZES: PrizeResult[] = [
+export const NORMAL_PRIZES: PrizeResult[] = [
   { id: 'recover_1', name: 'Recuperar 1 vida', description: '1 vida', tier: 'normal', effectType: 'recover_lives', value: 1 },
   { id: 'recover_2', name: 'Recuperar 2 vidas', description: '2 vidas', tier: 'normal', effectType: 'recover_lives', value: 2 },
   { id: 'recover_3', name: 'Recuperar 3 vidas', description: '3 vidas', tier: 'normal', effectType: 'recover_lives', value: 3 },
@@ -12,7 +12,7 @@ const NORMAL_PRIZES: PrizeResult[] = [
   { id: 'shiny_1', name: '✨ Pokémon Shiny', description: 'Convierte un Pokémon de tu equipo en Shiny', tier: 'normal', effectType: 'shiny_charm', value: 1 },
 ];
 
-const PREMIUM_PRIZES: PrizeResult[] = [
+export const PREMIUM_PRIZES: PrizeResult[] = [
   { id: 'recover_4', name: 'Recuperar 4 vidas', description: '4 vidas', tier: 'premium', effectType: 'recover_lives', value: 4 },
   { id: 'recover_5', name: 'Recuperar 5 vidas', description: '5 vidas', tier: 'premium', effectType: 'recover_lives', value: 5 },
   { id: 'recover_6', name: 'Recuperar 6 vidas', description: '6 vidas', tier: 'premium', effectType: 'recover_lives', value: 6 },
@@ -22,14 +22,21 @@ const PREMIUM_PRIZES: PrizeResult[] = [
   { id: 'shiny_2', name: '✨ Pokémon Shiny', description: 'Convierte un Pokémon de tu equipo en Shiny', tier: 'premium', effectType: 'shiny_charm', value: 1 },
 ];
 
-const GOD_PRIZES: PrizeResult[] = [
+export const GOD_PRIZES: PrizeResult[] = [
   { id: 'wipeout', name: 'Wipeo', description: 'Reintentar un combate perdido', tier: 'god', effectType: 'wipeout', value: 1 },
   { id: 'revive_league_2', name: 'Revivir 2 Pokémon (Liga)', description: 'Revive 2 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'god', effectType: 'revive_pokemon_league', value: 2 },
   { id: 'random_egg_3', name: '🥚 3 Huevos Random', description: 'Obtén 3 Huevos Random', tier: 'god', effectType: 'random_eggs', value: 3 },
 ];
 
+export const WILDCARD_PRIZES = [
+  { name: 'Revivir Pokémon', effect: 'revive' },
+  { name: 'Captura Extra', effect: 'extra_capture' },
+  { name: '🥚 Huevo Random', effect: 'random_egg' },
+  { name: '✨ Pokémon Shiny', effect: 'shiny_charm' },
+];
+
 // The miracle prize — added to every tier with different probabilities
-const MIRACLE_PRIZE: PrizeResult = {
+export const MIRACLE_PRIZE: PrizeResult = {
   id: 'nuzlocke_miracle', name: '🌈 Milagro del Nuzlocke', description: 'Todos los Pokémon muertos durante toda la run vuelven a la vida', tier: 'god', effectType: 'nuzlocke_miracle', value: 1,
 };
 
