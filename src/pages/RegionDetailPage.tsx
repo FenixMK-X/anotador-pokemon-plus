@@ -351,7 +351,7 @@ export default function RegionDetailPage() {
             key={category}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + catIndex * 0.1 }}
+            transition={{ delay: 0.2 + catIndex * 0.08 }}
           >
             <div className="category-divider">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
@@ -364,41 +364,13 @@ export default function RegionDetailPage() {
                   key={battle.id}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.3 + catIndex * 0.1 + battleIndex * 0.05 }}
+                  transition={{ delay: 0.25 + catIndex * 0.08 + Math.min(battleIndex, 6) * 0.04 }}
                   id={battle.id === firstUncompletedId ? 'next-battle' : undefined}
                 >
                   <BattleItem 
-                    battle={battle} 
-                    onToggle={async () => {
-                      const result = await toggleBattleComplete(battle.id);
-                      if (result.livesRecovered > 0) {
-                        toast.success(`❤️ ${result.livesRecovered} vidas recuperadas`, {
-                          duration: 4000,
-                        });
-                      }
-                      if (result.unilockerWildcard) {
-                        toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o huevo random', {
-                          duration: 4000,
-                          description: 'Recompensa por combate importante',
-                        });
-                      }
-                      if (result.championReward) {
-                        toast.success('👑 ¡Campeón derrotado! 5 vidas globales y 1 comodín', {
-                          duration: 6000,
-                          className: 'bg-primary text-primary-foreground border-primary',
-                        });
-                      }
-                      if (result.ticket) {
-                        const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
-                        toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
-                      }
-                      if (result.wildcardsAwarded > 0 && !result.championReward) {
-                        toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
-                          description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
-                          duration: 5000,
-                        });
-                      }
-                    }} 
+                    battle={battle}
+                    difficulty={globalState.difficulty}
+                    onToggle={handleToggleBattle}
                   />
                 </motion.div>
               ))}
