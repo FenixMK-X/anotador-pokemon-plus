@@ -145,6 +145,38 @@ export default function RegionDetailPage() {
     }
   };
 
+  // Stable handler so memoized BattleItem doesn't re-render needlessly
+  const handleToggleBattle = useCallback(async (battleId: string) => {
+    const result = await toggleBattleComplete(battleId);
+    if (result.livesRecovered > 0) {
+      toast.success(`❤️ ${result.livesRecovered} vidas recuperadas`, {
+        duration: 4000,
+      });
+    }
+    if (result.unilockerWildcard) {
+      toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o huevo random', {
+        duration: 4000,
+        description: 'Recompensa por combate importante',
+      });
+    }
+    if (result.championReward) {
+      toast.success('👑 ¡Campeón derrotado! 5 vidas globales y 1 comodín', {
+        duration: 6000,
+        className: 'bg-primary text-primary-foreground border-primary',
+      });
+    }
+    if (result.ticket) {
+      const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+      toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
+    }
+    if (result.wildcardsAwarded > 0 && !result.championReward) {
+      toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
+        description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
+        duration: 5000,
+      });
+    }
+  }, [toggleBattleComplete]);
+
   return (
     <Layout>
       <div className="p-4 space-y-5">
