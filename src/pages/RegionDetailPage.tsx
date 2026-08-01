@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Heart, Minus, Shield, Ticket, Trophy, Swords, ChevronUp, Sparkles } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -66,17 +66,19 @@ export default function RegionDetailPage() {
     );
   }
 
-  // Group battles by category
-  const battlesByCategory = battles.reduce((acc, battle) => {
+  // Group battles by category (memoized — avoids re-grouping on every render)
+  const battlesByCategory = useMemo(() => battles.reduce((acc, battle) => {
     if (!acc[battle.category]) {
       acc[battle.category] = [];
     }
     acc[battle.category].push(battle);
     return acc;
-  }, {} as Record<BattleCategory, typeof battles>);
+  }, {} as Record<BattleCategory, typeof battles>), [battles]);
 
-  const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
-  const sortedCategories = categoryOrder.filter(cat => battlesByCategory[cat]?.length > 0);
+  const sortedCategories = useMemo(() => {
+    const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
+    return categoryOrder.filter(cat => battlesByCategory[cat]?.length > 0);
+  }, [battlesByCategory]);
 
   const isRegionComplete = battles.length > 0 && battles.every(b => b.completed);
   const completedCount = battles.filter(b => b.completed).length;

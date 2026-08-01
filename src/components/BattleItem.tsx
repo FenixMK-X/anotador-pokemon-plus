@@ -23,7 +23,7 @@ const CATEGORY_BORDER_COLORS: Record<BattleCategory, string> = {
 interface BattleItemProps {
   battle: Battle;
   difficulty: Difficulty;
-  onToggle: () => void;
+  onToggle: (battleId: string) => void;
 }
 
 // Memoized: only re-renders when this specific battle (or difficulty) changes,
@@ -37,7 +37,7 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
   return (
     <motion.div
       whileTap={{ scale: 0.97 }}
-      onClick={onToggle}
+      onClick={() => onToggle(battle.id)}
       className={cn(
         "glass-card p-4 cursor-pointer transition-all duration-300 border-l-[3px]",
         CATEGORY_BORDER_COLORS[battle.category],
