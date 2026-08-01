@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star, Egg } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -12,34 +13,54 @@ export default function Dashboard() {
   const { globalState, regions, battles, buffs, isLoading } = useMegalocker();
   const navigate = useNavigate();
 
+  const isUnilocker = globalState.gameMode === 'unilocker';
+
+  // Single pass: group battles by region and compute all stats at once (memoized)
+  const stats = useMemo(() => {
+    const byRegion = new Map<string, { list: typeof battles; completed: number }>();
+    for (const b of battles) {
+      let entry = byRegion.get(b.regionId);
+      if (!entry) {
+        entry = { list: [], completed: 0 };
+        byRegion.set(b.regionId, entry);
+      }
+      entry.list.push(b);
+      if (b.completed) entry.completed++;
+    }
+
+    const activeRegions = isUnilocker && globalState.selectedRegionId
+      ? regions.filter(r => r.id === globalState.selectedRegionId)
+      : regions;
+
+    let totalBattles = 0;
+    let totalCompletedBattles = 0;
+    let completedRegions = 0;
+    let currentRegion: typeof regions[number] | undefined;
+
+    for (const r of activeRegions) {
+      const entry = byRegion.get(r.id);
+      const count = entry?.list.length ?? 0;
+      const done = entry?.completed ?? 0;
+      totalBattles += count;
+      totalCompletedBattles += done;
+      if (count > 0 && done === count) {
+        completedRegions++;
+      } else if (!currentRegion && count > 0 && done < count) {
+        currentRegion = r;
+      }
+    }
+
+    const overallProgress = totalBattles > 0 ? Math.round((totalCompletedBattles / totalBattles) * 100) : 0;
+
+    return { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, currentRegion, overallProgress };
+  }, [battles, regions, isUnilocker, globalState.selectedRegionId]);
+
   if (isLoading) {
     return <LoadingScreen />;
   }
 
-  const isUnilocker = globalState.gameMode === 'unilocker';
   const variantLabel = globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke';
-
-  // In randomlocke mode, filter to only the selected region
-  const activeRegions = isUnilocker && globalState.selectedRegionId
-    ? regions.filter(r => r.id === globalState.selectedRegionId)
-    : regions;
-  const activeBattles = isUnilocker && globalState.selectedRegionId
-    ? battles.filter(b => b.regionId === globalState.selectedRegionId)
-    : battles;
-
-  const totalCompletedBattles = activeBattles.filter(b => b.completed).length;
-  const totalBattles = activeBattles.length;
-  const overallProgress = totalBattles > 0 ? Math.round((totalCompletedBattles / totalBattles) * 100) : 0;
-  
-  const completedRegions = activeRegions.filter(r => {
-    const regionBattles = activeBattles.filter(b => b.regionId === r.id);
-    return regionBattles.length > 0 && regionBattles.every(b => b.completed);
-  }).length;
-
-  const currentRegion = activeRegions.find(r => {
-    const regionBattles = activeBattles.filter(b => b.regionId === r.id);
-    return regionBattles.some(b => !b.completed);
-  });
+  const { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, currentRegion, overallProgress } = stats;
 
   const ringSize = 90;
   const strokeWidth = 7;
