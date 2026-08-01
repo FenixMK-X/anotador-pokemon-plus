@@ -9,6 +9,7 @@ const NORMAL_PRIZES: PrizeResult[] = [
   { id: 'extra_capture_1', name: 'Captura extra', description: '1 captura extra', tier: 'normal', effectType: 'extra_capture', value: 1 },
   { id: 'revive_1', name: 'Revivir Pokémon', description: 'Revive 1 Pokémon', tier: 'normal', effectType: 'revive_pokemon', value: 1 },
   { id: 'random_egg_1', name: '🥚 1 Huevo Random', description: 'Obtén 1 Huevo Random', tier: 'normal', effectType: 'random_eggs', value: 1 },
+  { id: 'shiny_1', name: '✨ Pokémon Shiny', description: 'Convierte un Pokémon de tu equipo en Shiny', tier: 'normal', effectType: 'shiny_charm', value: 1 },
 ];
 
 const PREMIUM_PRIZES: PrizeResult[] = [
@@ -18,6 +19,7 @@ const PREMIUM_PRIZES: PrizeResult[] = [
   { id: 'extra_capture_2', name: '2 Capturas a decisión', description: 'Elige 2 capturas en cualquier ruta', tier: 'premium', effectType: 'extra_capture', value: 2 },
   { id: 'revive_league_1', name: 'Revivir Pokémon (Liga)', description: 'Revive 1 Pokémon en Alto Mando/Campeón (máx. 6)', tier: 'premium', effectType: 'revive_pokemon_league', value: 1 },
   { id: 'random_egg_2', name: '🥚 2 Huevos Random', description: 'Obtén 2 Huevos Random', tier: 'premium', effectType: 'random_eggs', value: 2 },
+  { id: 'shiny_2', name: '✨ Pokémon Shiny', description: 'Convierte un Pokémon de tu equipo en Shiny', tier: 'premium', effectType: 'shiny_charm', value: 1 },
 ];
 
 const GOD_PRIZES: PrizeResult[] = [

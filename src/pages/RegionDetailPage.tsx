@@ -43,7 +43,7 @@ export default function RegionDetailPage() {
   } = useMegalocker();
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
   const [showWildcardModal, setShowWildcardModal] = useState(false);
-  const [wildcardResult, setWildcardResult] = useState<{ effect: 'revive' | 'extra_capture' | 'random_egg' } | null>(null);
+  const [wildcardResult, setWildcardResult] = useState<{ effect: 'revive' | 'extra_capture' | 'random_egg' | 'shiny_charm' } | null>(null);
   const [isFlipping, setIsFlipping] = useState(false);
 
   if (isLoading) {
@@ -91,6 +91,7 @@ export default function RegionDetailPage() {
     { key: 'leagueRevives', emoji: '⚔️', label: 'Revivir (Liga/Campeón)', leagueOnly: true },
     { key: 'extraCaptureRoutes', emoji: '🗺️', label: 'Captura extra (rutas)' },
     { key: 'randomEggs', emoji: '🥚', label: 'Huevos Random' },
+    { key: 'shinyCharms', emoji: '✨', label: 'Pokémon Shiny' },
     { key: 'wildcards', emoji: '🃏', label: 'Comodines' },
     { key: 'wipeouts', emoji: '🔄', label: 'Wipeos' },
   ];
@@ -475,6 +476,8 @@ export default function RegionDetailPage() {
                         toast.success('🎯 ¡Has ganado una Captura Extra!', { duration: 3000 });
                       } else if (result.effect === 'random_egg') {
                         toast.success('🥚 ¡Has ganado un Huevo Random!', { duration: 3000 });
+                      } else if (result.effect === 'shiny_charm') {
+                        toast.success('✨ ¡Has ganado un Pokémon Shiny!', { duration: 3000 });
                       }
                     }, 600);
                   } else {
@@ -528,6 +531,14 @@ export default function RegionDetailPage() {
                             <span className="text-6xl">🥚</span>
                           </div>
                           <h3 className="font-display font-black text-2xl text-purple-400 text-center px-4 leading-tight">Huevo Random</h3>
+                        </>
+                      )}
+                      {wildcardResult?.effect === 'shiny_charm' && (
+                        <>
+                          <div className="w-28 h-28 rounded-full bg-sky-500/20 border border-sky-500/50 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(14,165,233,0.4)]">
+                            <span className="text-6xl">✨</span>
+                          </div>
+                          <h3 className="font-display font-black text-2xl text-sky-400 text-center px-4 leading-tight">Pokémon Shiny</h3>
                         </>
                       )}
                     </motion.div>

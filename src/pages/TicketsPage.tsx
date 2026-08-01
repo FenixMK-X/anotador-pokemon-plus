@@ -75,6 +75,9 @@ export default function TicketsPage() {
     } else if (prize.effectType === 'wipeout') {
       await addBuff('wipeouts', prize.value);
       toast.success(`¡Wipeo! Puedes reintentar un combate`, { icon: '🔄' });
+    } else if (prize.effectType === 'shiny_charm') {
+      await addBuff('shinyCharms', prize.value);
+      toast.success(`¡Convierte un Pokémon en Shiny!`, { icon: '✨' });
     } else if (prize.effectType === 'nuzlocke_miracle') {
       toast.success(`🌈 ¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon vuelven a la vida`, { duration: 8000 });
     }

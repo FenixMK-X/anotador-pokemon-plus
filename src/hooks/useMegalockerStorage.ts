@@ -173,6 +173,10 @@ export function useMegalockerStorage() {
       const existingBuffs = await database.get('buffs', 'main');
       if (!existingBuffs) {
         await database.put('buffs', INITIAL_BUFFS, 'main');
+      } else if (existingBuffs.shinyCharms === undefined) {
+        // Upgrade existing saves to have shinyCharms
+        const upgradedBuffs = { ...existingBuffs, shinyCharms: 0 };
+        await database.put('buffs', upgradedBuffs, 'main');
       }
 
       const existingStarterQueue = await database.get('starterQueue', 'main');
@@ -223,7 +227,7 @@ export function useMegalockerStorage() {
       setRegions(loadedRegions);
       setBattles(loadedBattles);
       if (loadedTickets) setTickets(loadedTickets);
-      if (loadedBuffs) setBuffs(loadedBuffs);
+      if (loadedBuffs) setBuffs({ ...INITIAL_BUFFS, ...loadedBuffs });
       if (loadedStarterQueue) setStarterQueue(loadedStarterQueue);
       if (loadedPrizeHistory) setPrizeHistory(loadedPrizeHistory);
       if (loadedRouletteStats) setRouletteStats(loadedRouletteStats);
@@ -333,7 +337,7 @@ export function useMegalockerStorage() {
     const newBuffs = { ...buffs, wildcards: buffs.wildcards - 1 };
 
     // Determine available effects
-    const effects: Array<'revive' | 'extra_capture' | 'random_egg'> = ['revive', 'extra_capture', 'random_egg'];
+    const effects: Array<'revive' | 'extra_capture' | 'random_egg' | 'shiny_charm'> = ['revive', 'extra_capture', 'random_egg', 'shiny_charm'];
 
     const chosenEffect = effects[Math.floor(Math.random() * effects.length)];
 
@@ -347,12 +351,18 @@ export function useMegalockerStorage() {
       await db.put('buffs', newBuffs, 'main');
       setBuffs(newBuffs);
       return { effect: 'extra_capture' };
-    } else {
+    } else if (chosenEffect === 'random_egg') {
       // random_egg
       newBuffs.randomEggs = newBuffs.randomEggs + 1;
       await db.put('buffs', newBuffs, 'main');
       setBuffs(newBuffs);
       return { effect: 'random_egg' };
+    } else {
+      // shiny_charm
+      newBuffs.shinyCharms = newBuffs.shinyCharms + 1;
+      await db.put('buffs', newBuffs, 'main');
+      setBuffs(newBuffs);
+      return { effect: 'shiny_charm' };
     }
   }, [db, buffs]);
 

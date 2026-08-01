@@ -96,9 +96,10 @@ export type PrizeEffectType =
   | 'wildcard_change'
   | 'wipeout'
   | 'nuzlocke_miracle'
-  | 'random_eggs';
+  | 'random_eggs'
+  | 'shiny_charm';
 
-export type WildcardEffect = 'revive' | 'extra_capture' | 'random_egg';
+export type WildcardEffect = 'revive' | 'extra_capture' | 'random_egg' | 'shiny_charm';
 
 export interface WildcardResult {
   effect: WildcardEffect;
@@ -114,6 +115,7 @@ export interface ActiveBuffs {
   wildcards: number;
   wipeouts: number;
   randomEggs: number;
+  shinyCharms: number;
 }
 
 export const INITIAL_BUFFS: ActiveBuffs = {
@@ -124,6 +126,7 @@ export const INITIAL_BUFFS: ActiveBuffs = {
   wildcards: 0,
   wipeouts: 0,
   randomEggs: 0,
+  shinyCharms: 0,
 };
 
 export const TICKET_LABELS: Record<TicketType, string> = {
