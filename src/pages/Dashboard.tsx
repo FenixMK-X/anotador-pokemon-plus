@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map, TrendingUp, Sparkles, Star, Egg } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Star, Egg } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
