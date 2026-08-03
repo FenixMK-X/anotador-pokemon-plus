@@ -232,3 +232,37 @@
     transform: rotateY(180deg);
   }
 }
+
+/*
+ * Respeta prefers-reduced-motion del sistema (accesibilidad + rendimiento).
+ * - Neutraliza TODAS las animaciones/transiciones CSS (shimmer, animated-border,
+ *   hover-lift, pulse, utilidades animate-* de Tailwind, keyframes del design system).
+ * - Desactiva los backdrop-blur decorativos, que son el efecto GPU más caro
+ *   de la app en dispositivos gama baja.
+ * Las animaciones de Framer Motion se gestionan aparte vía
+ * <MotionConfig reducedMotion="user"> en App.tsx.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .glass-card,
+  .glass-card-elevated,
+  .glass-panel,
+  .stat-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Blobs decorativos de fondo: blur gigante permanente = costo GPU constante */
+  .blur-\[100px\],
+  .blur-\[80px\] {
+    filter: none;
+  }
+}
