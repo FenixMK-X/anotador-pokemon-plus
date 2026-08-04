@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown } from 'lucide-react';
+import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -77,6 +77,19 @@ export default function SettingsPage() {
     await resetAll();
     setIsResetting(false);
     navigate('/');
+  };
+
+  const handleForceUpdate = () => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for(let registration of registrations) {
+          registration.unregister();
+        }
+        window.location.reload();
+      });
+    } else {
+      window.location.reload();
+    }
   };
 
   return (
@@ -157,6 +170,32 @@ export default function SettingsPage() {
               Ver instrucciones de instalación
             </Button>
           </Link>
+        </motion.div>
+
+        {/* Force Update PWA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.32 }}
+          className="glass-card p-4 space-y-4"
+        >
+          <h2 className="font-display font-semibold text-lg flex items-center gap-2">
+            <RefreshCw size={18} className="text-blue-500" />
+            Forzar Actualización
+          </h2>
+          
+          <p className="text-sm text-muted-foreground mb-2">
+            Si la app no muestra los últimos cambios publicados, usa este botón para forzar la descarga de la nueva versión.
+          </p>
+
+          <Button 
+            onClick={handleForceUpdate}
+            className="w-full bg-blue-500/20 text-blue-500 hover:bg-blue-500/30 border border-blue-500/30"
+            variant="outline"
+          >
+            <RefreshCw size={16} className="mr-2" />
+            Buscar y Forzar Actualización
+          </Button>
         </motion.div>
 
         {/* Data Management */}
