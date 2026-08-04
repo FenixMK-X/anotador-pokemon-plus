@@ -1,0 +1,111 @@
+import { useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { Nature } from '@/types/megalocker';
+import { NATURES } from '@/data/initialData';
+import { cn } from '@/lib/utils';
+
+// Orden de las stats en filas (baja ↓) y columnas (sube ↑)
+const STATS = ['Ataque', 'Defensa', 'At. Esp.', 'Def. Esp.', 'Velocidad'] as const;
+
+interface NatureTableProps {
+  searchQuery: string;
+}
+
+export function NatureTable({ searchQuery }: NatureTableProps) {
+  // Mapa "statUp|statDown" -> naturaleza, y neutrales para la diagonal
+  const { grid, neutrals } = useMemo(() => {
+    const grid = new Map<string, Nature>();
+    const neutrals: Nature[] = [];
+    for (const nature of NATURES) {
+      if (nature.statUp && nature.statDown) {
+        grid.set(`${nature.statUp}|${nature.statDown}`, nature);
+      } else {
+        neutrals.push(nature);
+      }
+    }
+    return { grid, neutrals };
+  }, []);
+
+  const query = searchQuery.trim().toLowerCase();
+
+  const matches = (nature: Nature) =>
+    !query ||
+    nature.name.toLowerCase().includes(query) ||
+    nature.nameEs.toLowerCase().includes(query) ||
+    nature.statUp?.toLowerCase().includes(query) ||
+    nature.statDown?.toLowerCase().includes(query);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 }}
+      className="glass-card p-3 overflow-x-auto"
+    >
+      <div className="min-w-[520px]">
+        {/* Cabecera: columnas = stat que SUBE */}
+        <div className="grid grid-cols-[88px_repeat(5,1fr)] gap-1.5 mb-1.5">
+          <div className="flex flex-col items-center justify-center text-[9px] leading-tight text-muted-foreground text-center rounded-lg bg-muted/40 py-1">
+            <span className="flex items-center gap-0.5 text-success"><ArrowUp size={10} /> Sube</span>
+            <span className="flex items-center gap-0.5 text-danger"><ArrowDown size={10} /> Baja</span>
+          </div>
+          {STATS.map((stat) => (
+            <div
+              key={stat}
+              className="flex items-center justify-center gap-1 text-[11px] font-semibold text-success bg-success/10 border border-success/20 rounded-lg py-1.5"
+            >
+              {stat} <ArrowUp size={11} />
+            </div>
+          ))}
+        </div>
+
+        {/* Filas: stat que BAJA */}
+        {STATS.map((statDown, rowIndex) => (
+          <div key={statDown} className="grid grid-cols-[88px_repeat(5,1fr)] gap-1.5 mb-1.5 last:mb-0">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-semibold text-danger bg-danger/10 border border-danger/20 rounded-lg py-1.5">
+              {statDown} <ArrowDown size={11} />
+            </div>
+            {STATS.map((statUp, colIndex) => {
+              const isDiagonal = rowIndex === colIndex;
+              const nature = isDiagonal
+                ? neutrals[rowIndex]
+                : grid.get(`${statUp}|${statDown}`);
+
+              if (!nature) {
+                return <div key={statUp} className="rounded-lg bg-muted/20 min-h-[42px]" />;
+              }
+
+              const isMatch = matches(nature);
+              const isDimmed = query && !isMatch;
+
+              return (
+                <motion.div
+                  key={statUp}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: isDimmed ? 0.25 : 1, scale: 1 }}
+                  transition={{ delay: 0.2 + (rowIndex * 5 + colIndex) * 0.008 }}
+                  className={cn(
+                    'rounded-lg border px-1 py-1.5 text-center min-h-[42px] flex flex-col items-center justify-center transition-shadow',
+                    isDiagonal
+                      ? 'bg-muted/40 border-border text-muted-foreground'
+                      : 'bg-card border-border/60 hover:border-primary/40',
+                    query && isMatch && 'ring-2 ring-primary border-primary shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
+                  )}
+                >
+                  <span className={cn('text-[11px] font-semibold leading-tight', !isDiagonal && 'text-foreground')}>
+                    {nature.nameEs}
+                  </span>
+                  <span className="text-[9px] text-muted-foreground leading-tight flex items-center gap-0.5">
+                    {isDiagonal && <Minus size={8} />}
+                    {nature.name}
+                  </span>
+                </motion.div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
