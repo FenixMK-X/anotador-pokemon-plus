@@ -75,57 +75,85 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <button
-      onClick={() => setExpanded(!expanded)}
+    <div
       className={cn(
-        "relative overflow-hidden glass-card-elevated rounded-2xl p-2.5 flex flex-col items-center justify-center transition-all duration-300 border bg-gradient-to-br h-[110px] w-full group",
+        "relative overflow-hidden glass-card-elevated p-4 group transition-colors duration-300 bg-gradient-to-br border",
         genColors[pokemon.generation]
       )}
     >
-      {/* Background glow effect on hover */}
-      <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-
-      {/* ID */}
-      <div className="absolute top-1.5 left-2 text-[9px] font-black text-muted-foreground/60 tracking-tighter">
-        #{pokemon.id.toString().padStart(3, '0')}
-      </div>
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
       
-      {/* Content */}
-      <div className="mt-2 text-center w-full flex-1 flex flex-col justify-center">
-        <h3 className="font-bold text-[12px] leading-tight truncate px-1 text-foreground">{pokemon.name}</h3>
-        
-        <div className="flex justify-center gap-1 mt-2 flex-wrap">
-          {pokemon.types.map(t => (
-            <span key={t} className={cn("px-1.5 py-0.5 rounded text-[8px] font-bold uppercase", typeColors[t])}>
-              {typeLabels[t]?.substring(0, 3) || t.substring(0,3)}
-            </span>
-          ))}
+      <button 
+        className="w-full text-left flex items-center gap-4 relative z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+        onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+      >
+        <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-background/50 backdrop-blur-sm border border-border/50 flex flex-col items-center justify-center">
+          <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Nº</span>
+          <span className="text-sm font-black font-mono text-foreground leading-none">
+            {pokemon.id.toString().padStart(3, '0')}
+          </span>
         </div>
-      </div>
+        
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-lg text-foreground truncate">{pokemon.name}</span>
+            <Badge variant="outline" className={cn("text-[10px] font-bold flex-shrink-0", genBadgeColors[pokemon.generation])}>
+              G{pokemon.generation}
+            </Badge>
+          </div>
+          
+          <div className="flex flex-wrap gap-1.5 mt-1.5">
+            {pokemon.types.map(t => (
+              <span key={t} className={cn("px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider", typeColors[t])}>
+                {typeLabels[t] || t}
+              </span>
+            ))}
+          </div>
+        </div>
+        
+        <div className="flex-shrink-0">
+          {expanded ? <ChevronUp className="text-muted-foreground" size={20} /> : <ChevronDown className="text-muted-foreground" size={20} />}
+        </div>
+      </button>
 
-      {/* Abilities Overlay */}
       <AnimatePresence>
         {expanded && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-0 z-20 p-2 flex flex-col justify-center items-center backdrop-blur-xl bg-black/70 rounded-2xl border border-white/10"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="relative z-10"
           >
-            <h4 className="text-[9px] font-bold text-white/90 uppercase tracking-wider mb-1.5">Habilidades</h4>
-            <div className="flex flex-col gap-1 w-full max-h-full overflow-y-auto hide-scrollbar">
-              {pokemon.abilities.map((a, i) => (
-                <div key={i} className={cn("text-[9px] text-center py-1 px-1 rounded-md leading-none flex items-center justify-center min-h-[22px]", a.isHidden ? "bg-purple-500/40 text-purple-100 border border-purple-500/30" : "bg-white/10 text-gray-200")}>
-                  <span className="truncate">{a.name.split('-').join(' ')}</span>
-                  {a.isHidden && <span className="ml-1 opacity-70 text-[8px] flex-shrink-0">(O)</span>}
+            <div className="pt-4 mt-4 border-t border-white/10">
+              {/* Abilities */}
+              <div>
+                <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  Habilidades
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {pokemon.abilities.map((a, i) => (
+                    <span 
+                      key={i} 
+                      className={cn(
+                        "px-2.5 py-1 rounded-lg text-xs font-medium border",
+                        a.isHidden 
+                          ? "bg-purple-500/10 border-purple-500/30 text-purple-300" 
+                          : "bg-white/5 border-white/10 text-gray-200"
+                      )}
+                    >
+                      {a.name.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                      {a.isHidden && <span className="ml-1 opacity-70 text-[10px]">(Oculta)</span>}
+                    </span>
+                  ))}
                 </div>
-              ))}
+              </div>
+
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </button>
+    </div>
   );
 });
 
@@ -175,8 +203,15 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     return groups;
   }, [filteredPokemon]);
 
-  const [activeTabGen, setActiveTabGen] = useState<number>(1);
-  const isSearching = searchTerm.trim().length > 0 || selectedType !== null || selectedGen !== null;
+  const [openGens, setOpenGens] = useState<Record<number, boolean>>({ 1: true });
+
+  useEffect(() => {
+    if (searchTerm || selectedType !== null || selectedGen !== null) {
+      const newOpen: Record<number, boolean> = {};
+      Object.keys(groupedPokemon).forEach(g => newOpen[Number(g)] = true);
+      setOpenGens(newOpen);
+    }
+  }, [searchTerm, selectedType, selectedGen, groupedPokemon]);
 
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -316,73 +351,59 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
             <p className="text-xs text-muted-foreground/60 mt-1">Intenta con otros filtros</p>
           </div>
         ) : (
-          <div className="pb-8">
-            {isSearching ? (
-              <div className="space-y-4">
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                  {filteredPokemon.slice(0, visibleCount).map((pokemon) => (
-                    <PokemonCard key={pokemon.id} pokemon={pokemon} />
-                  ))}
-                </div>
-                {visibleCount < filteredPokemon.length && (
-                  <button
-                    onClick={() => setVisibleCount(prev => prev + 50)}
-                    className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
-                  >
-                    Cargar más Pokémon... ({filteredPokemon.length - visibleCount} restantes)
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {/* Selector de Generaciones */}
-                <div className="grid grid-cols-3 gap-2">
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map(gen => (
-                    <button
-                      key={gen}
-                      onClick={() => { setActiveTabGen(gen); setVisibleCount(50); }}
-                      className={cn(
-                        "py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-wider transition-all flex flex-col items-center justify-center gap-0.5",
-                        activeTabGen === gen 
-                          ? cn("text-primary-foreground shadow-md shadow-primary/20", genBadgeColors[gen].replace('text-', 'bg-').split(' ')[0])
-                          : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
-                      )}
+          <div className="space-y-4 pb-8">
+            {Object.keys(groupedPokemon)
+              .map(Number)
+              .sort((a, b) => a - b)
+              .map(gen => {
+                const pokemons = groupedPokemon[gen];
+                const isOpen = openGens[gen];
+                return (
+                  <div key={gen} className="space-y-2">
+                    <button 
+                      onClick={() => setOpenGens(prev => ({ ...prev, [gen]: !prev[gen] }))}
+                      className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm"
                     >
-                      <span>Gen {gen}</span>
-                      {activeTabGen === gen && (
-                        <span className="text-[9px] opacity-80 font-medium normal-case">
-                          {groupedPokemon[gen]?.length || 0} PKMN
-                        </span>
-                      )}
+                      <div className="flex items-center gap-3">
+                         <span className={cn("px-2.5 py-1 rounded-md text-xs font-bold shadow-sm", genBadgeColors[gen])}>
+                           G{gen}
+                         </span>
+                         <span className="font-bold text-sm tracking-wide">Generación {gen}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                         <span className="text-xs text-muted-foreground font-medium bg-black/20 px-2 py-1 rounded-full">{pokemons.length} Pokémon</span>
+                         {isOpen ? <ChevronUp size={18} className="text-primary" /> : <ChevronDown size={18} className="text-muted-foreground" />}
+                      </div>
                     </button>
-                  ))}
-                </div>
-
-                {/* Lista de Pokémon Activa */}
-                <motion.div
-                  key={activeTabGen}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="space-y-4"
-                >
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                    {groupedPokemon[activeTabGen]?.slice(0, visibleCount).map(pokemon => (
-                      <PokemonCard key={pokemon.id} pokemon={pokemon} />
-                    ))}
+                    
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="space-y-3 pt-2 pb-2">
+                            {pokemons.slice(0, visibleCount).map(pokemon => (
+                              <PokemonCard key={pokemon.id} pokemon={pokemon} />
+                            ))}
+                            
+                            {pokemons.length > visibleCount && (
+                              <button
+                                onClick={() => setVisibleCount(prev => prev + 50)}
+                                className="w-full py-4 rounded-xl border border-dashed border-white/20 bg-white/[0.02] text-sm font-bold text-primary hover:bg-white/5 transition-all"
+                              >
+                                Cargar más de Gen {gen}... ({pokemons.length - visibleCount} restantes)
+                              </button>
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                  
-                  {(groupedPokemon[activeTabGen]?.length || 0) > visibleCount && (
-                    <button
-                      onClick={() => setVisibleCount(prev => prev + 50)}
-                      className="w-full py-4 rounded-xl border border-dashed border-white/20 bg-white/[0.02] text-sm font-bold text-primary hover:bg-white/5 transition-all"
-                    >
-                      Cargar más de Gen {activeTabGen}... ({(groupedPokemon[activeTabGen]?.length || 0) - visibleCount} restantes)
-                    </button>
-                  )}
-                </motion.div>
-              </div>
-            )}
+                );
+            })}
           </div>
         )}
       </div>
