@@ -203,7 +203,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     return groups;
   }, [filteredPokemon]);
 
-  const [openGens, setOpenGens] = useState<Record<number, boolean>>({ 1: true });
+  const [openGens, setOpenGens] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     if (searchTerm || selectedType !== null || selectedGen !== null) {
