@@ -55,10 +55,6 @@ export default function Dashboard() {
     return { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, completedRegionsList, currentRegion, overallProgress };
   }, [battles, regions, isUnilocker, globalState.selectedRegionId]);
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-
   // Calculate advanced stats
   const topFallenSpecies = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -70,6 +66,10 @@ export default function Dashboard() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
   }, [graveyard]);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   const variantLabel = globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke';
   const { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, completedRegionsList, currentRegion, overallProgress } = stats;
