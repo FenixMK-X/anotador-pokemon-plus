@@ -12,7 +12,8 @@ import {
   RouletteStats,
   INITIAL_ROULETTE_STATS,
   PrizeHistoryEntry,
-  FallenPokemon
+  FallenPokemon,
+  UNILOCKER_REGION_LIVES
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 import { 
@@ -22,8 +23,7 @@ import {
   GLOBAL_LIVES_CAP, 
   GLOBAL_LIVES_RESET, 
   RESET_BUFFS_ON_REGION_COMPLETE, 
-  UNILOCKER_LIFE_RECOVERY,
-  UNILOCKER_REGION_LIVES
+  UNILOCKER_LIFE_RECOVERY
 } from './megalockerDb';
 import { useInventory } from './useInventory';
 import { useGraveyard } from './useGraveyard';
