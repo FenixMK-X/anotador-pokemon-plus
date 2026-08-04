@@ -1,24 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Search } from 'lucide-react';
 import { Layout } from '@/components/Layout';
-import { NatureCard } from '@/components/NatureCard';
+import { NatureTable } from '@/components/NatureTable';
 import { Input } from '@/components/ui/input';
-import { NATURES } from '@/data/initialData';
 
 export function NaturesContent({ showHeader = true }: { showHeader?: boolean }) {
   const [searchQuery, setSearchQuery] = useState('');
-
-  const filteredNatures = useMemo(() => {
-    if (!searchQuery.trim()) return NATURES;
-    const query = searchQuery.toLowerCase();
-    return NATURES.filter(nature =>
-      nature.name.toLowerCase().includes(query) ||
-      nature.nameEs.toLowerCase().includes(query) ||
-      nature.statUp?.toLowerCase().includes(query) ||
-      nature.statDown?.toLowerCase().includes(query)
-    );
-  }, [searchQuery]);
 
   return (
     <div className="p-4 space-y-6">
@@ -70,23 +58,16 @@ export function NaturesContent({ showHeader = true }: { showHeader?: boolean }) 
         </div>
       </motion.div>
 
-      <div className="grid gap-3">
-        {filteredNatures.map((nature, index) => (
-          <motion.div
-            key={nature.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + index * 0.02 }}
-          >
-            <NatureCard nature={nature} />
-          </motion.div>
-        ))}
-        {filteredNatures.length === 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-8 text-muted-foreground">
-            No se encontraron naturalezas
-          </motion.div>
-        )}
-      </div>
+      <NatureTable searchQuery={searchQuery} />
+
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="text-xs text-muted-foreground text-center"
+      >
+        Cruza la fila (stat que baja) con la columna (stat que sube) para encontrar la naturaleza.
+      </motion.p>
     </div>
   );
 }
