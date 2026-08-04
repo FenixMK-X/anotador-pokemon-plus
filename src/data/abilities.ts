@@ -1,10 +1,5 @@
-export interface Ability {
-  id: string;
-  name: string;
-  nameEs: string;
-  description: string;
-  isHidden?: boolean;
-}
+import type { Ability } from './abilities.types';
+export type { Ability };
 
 export const ABILITIES: Ability[] = [
   // ===== GENERACIÓN 1-2 =====

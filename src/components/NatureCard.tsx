@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
 import { Nature } from '@/types/megalocker';
@@ -6,7 +7,7 @@ interface NatureCardProps {
   nature: Nature;
 }
 
-export function NatureCard({ nature }: NatureCardProps) {
+export const NatureCard = memo(function NatureCard({ nature }: NatureCardProps) {
   const isNeutral = !nature.statUp && !nature.statDown;
 
   return (
@@ -47,4 +48,4 @@ export function NatureCard({ nature }: NatureCardProps) {
       </div>
     </motion.div>
   );
-}
+});

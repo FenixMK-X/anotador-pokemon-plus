@@ -11,14 +11,7 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div 
-          className="absolute -top-32 left-1/4 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[100px] opacity-40" 
-        />
-        <div 
-          className="absolute top-1/2 -right-32 w-[400px] h-[400px] rounded-full bg-accent/10 blur-[80px] opacity-30" 
-        />
-      </div>
+
       
       <OnlineStatusIndicator />
       <Link 

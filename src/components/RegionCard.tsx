@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, Trophy, Swords, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +10,7 @@ interface RegionCardProps {
   battles: Battle[];
 }
 
-export function RegionCard({ region, battles }: RegionCardProps) {
+export const RegionCard = memo(function RegionCard({ region, battles }: RegionCardProps) {
   const navigate = useNavigate();
   
   const completedBattles = battles.filter(b => b.completed).length;
@@ -108,4 +109,4 @@ export function RegionCard({ region, battles }: RegionCardProps) {
       </div>
     </motion.div>
   );
-}
+});

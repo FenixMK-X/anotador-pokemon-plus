@@ -1,9 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Zap, Search, Filter } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { AbilityCard } from '@/components/AbilityCard';
-import { ABILITIES } from '@/data/abilities';
+import type { Ability } from '@/data/abilities.types';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -11,13 +11,24 @@ import { cn } from '@/lib/utils';
 type FilterType = 'all' | 'normal' | 'hidden';
 
 export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }) {
+  const [abilities, setAbilities] = useState<Ability[]>([]);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+
+  useEffect(() => {
+    import('@/data/abilities').then(mod => {
+      setAbilities(mod.ABILITIES);
+      setIsDataLoading(false);
+    });
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<FilterType>('all');
   const [visibleCount, setVisibleCount] = useState(30);
 
   const filteredAbilities = useMemo(() => {
+    if (isDataLoading) return [];
     const query = searchQuery.toLowerCase().trim();
-    return ABILITIES.filter(ability => {
+    return abilities.filter(ability => {
       const matchesSearch = query === '' ||
         ability.name.toLowerCase().includes(query) ||
         ability.nameEs.toLowerCase().includes(query);
@@ -27,13 +38,22 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
         (filter === 'normal' && !ability.isHidden);
       return matchesSearch && matchesFilter;
     });
-  }, [searchQuery, filter]);
+  }, [searchQuery, filter, abilities, isDataLoading]);
 
   const filterButtons: { value: FilterType; label: string }[] = [
     { value: 'all', label: 'Todas' },
     { value: 'normal', label: 'Normales' },
     { value: 'hidden', label: 'Ocultas' },
   ];
+
+  if (isDataLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+        <p className="text-muted-foreground font-medium">Cargando habilidades...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 space-y-6">

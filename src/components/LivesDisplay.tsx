@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 
@@ -9,7 +10,7 @@ interface LivesDisplayProps {
   label?: string;
 }
 
-export function LivesDisplay({ 
+export const LivesDisplay = memo(function LivesDisplay({ 
   current, 
   max, 
   size = 'md', 
@@ -60,4 +61,4 @@ export function LivesDisplay({
       </div>
     </div>
   );
-}
+});

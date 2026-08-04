@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { openDB, DBSchema, IDBPDatabase } from 'idb';
+import { IDBPDatabase } from 'idb';
 import { 
   GlobalState, 
   Region, 
@@ -7,118 +7,26 @@ import {
   Tickets,
   TicketType,
   ActiveBuffs,
-  WildcardResult,
   INITIAL_GLOBAL_LIVES,
   INITIAL_BUFFS,
-  UNILOCKER_REGION_LIVES,
   RouletteStats,
   INITIAL_ROULETTE_STATS,
   PrizeHistoryEntry,
-  PrizeResult,
   FallenPokemon
 } from '@/types/megalocker';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
-import { getStarterIdsForRegion, getStarterById } from '@/data/starters';
-
-interface MegalockerDB extends DBSchema {
-  globalState: {
-    key: string;
-    value: GlobalState;
-  };
-  regions: {
-    key: string;
-    value: Region;
-    indexes: { 'by-order': number };
-  };
-  battles: {
-    key: string;
-    value: Battle;
-    indexes: { 'by-region': string };
-  };
-  tickets: {
-    key: string;
-    value: Tickets;
-  };
-  buffs: {
-    key: string;
-    value: ActiveBuffs;
-  };
-  starterQueue: {
-    key: string;
-    value: string[];
-  };
-  prizeHistory: {
-    key: string;
-    value: PrizeHistoryEntry[];
-  };
-  rouletteStats: {
-    key: string;
-    value: RouletteStats;
-  };
-  graveyard: {
-    key: string;
-    value: FallenPokemon[];
-  };
-}
-
-const DB_NAME = 'megalocker-db';
-const DB_VERSION = 6;
-
-const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
-
-async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
-  return openDB<MegalockerDB>(DB_NAME, DB_VERSION, {
-    upgrade(db, oldVersion) {
-      if (!db.objectStoreNames.contains('globalState')) {
-        db.createObjectStore('globalState');
-      }
-      if (!db.objectStoreNames.contains('regions')) {
-        const regionStore = db.createObjectStore('regions', { keyPath: 'id' });
-        regionStore.createIndex('by-order', 'orderIndex');
-      }
-      if (!db.objectStoreNames.contains('battles')) {
-        const battleStore = db.createObjectStore('battles', { keyPath: 'id' });
-        battleStore.createIndex('by-region', 'regionId');
-      }
-      if (!db.objectStoreNames.contains('tickets')) {
-        db.createObjectStore('tickets');
-      }
-      if (!db.objectStoreNames.contains('buffs')) {
-        db.createObjectStore('buffs');
-      }
-      if (!db.objectStoreNames.contains('starterQueue')) {
-        db.createObjectStore('starterQueue');
-      }
-      if (!db.objectStoreNames.contains('prizeHistory')) {
-        db.createObjectStore('prizeHistory');
-      }
-      if (!db.objectStoreNames.contains('rouletteStats')) {
-        db.createObjectStore('rouletteStats');
-      }
-      if (!db.objectStoreNames.contains('graveyard')) {
-        db.createObjectStore('graveyard');
-      }
-    },
-  });
-}
-
-const GLOBAL_LIVES_CAP = 100;
-const GLOBAL_LIVES_RESET = 50;
-
-const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
-  extraCaptures: 0,
-  revives: 0,
-  leagueRevives: 0,
-  extraCaptureRoutes: 0,
-  wipeouts: 0,
-};
-
-// Unilocker life recovery per battle category
-const UNILOCKER_LIFE_RECOVERY: Partial<Record<string, number>> = {
-  gym: 2,
-  dominant: 1,
-  kahuna: 2,
-};
+import { 
+  MegalockerDB, 
+  initDB, 
+  INITIAL_TICKETS, 
+  GLOBAL_LIVES_CAP, 
+  GLOBAL_LIVES_RESET, 
+  RESET_BUFFS_ON_REGION_COMPLETE, 
+  UNILOCKER_LIFE_RECOVERY,
+  UNILOCKER_REGION_LIVES
+} from './megalockerDb';
+import { useInventory } from './useInventory';
+import { useGraveyard } from './useGraveyard';
 
 export function useMegalockerStorage() {
   const [db, setDb] = useState<IDBPDatabase<MegalockerDB> | null>(null);
@@ -139,6 +47,9 @@ export function useMegalockerStorage() {
   const [rouletteStats, setRouletteStats] = useState<RouletteStats>(INITIAL_ROULETTE_STATS);
   const [graveyard, setGraveyard] = useState<FallenPokemon[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const inventory = useInventory({ db, setTickets, setBuffs, setStarterQueue });
+  const graveyardActions = useGraveyard({ db, setGraveyard, setRouletteStats, setPrizeHistory });
 
   // Initialize database
   useEffect(() => {
@@ -248,8 +159,9 @@ export function useMegalockerStorage() {
       wildcardsToAdd++;
     }
 
+    const currentGlobalState = await db.get('globalState', 'main');
     const newGlobalState: GlobalState = {
-      ...globalState,
+      ...(currentGlobalState ?? { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' }),
       ...extraState,
       totalLives: finalTotal,
     };
@@ -257,32 +169,35 @@ export function useMegalockerStorage() {
     setGlobalState(newGlobalState);
 
     if (wildcardsToAdd > 0) {
-      const newBuffs = { ...buffs, wildcards: buffs.wildcards + wildcardsToAdd };
+      const currentBuffs = await db.get('buffs', 'main') ?? INITIAL_BUFFS;
+      const newBuffs = { ...currentBuffs, wildcards: currentBuffs.wildcards + wildcardsToAdd };
       await db.put('buffs', newBuffs, 'main');
       setBuffs(newBuffs);
     }
     return wildcardsToAdd;
-  }, [db, globalState, buffs]);
+  }, [db]);
 
   const resetBuffsOnRegionComplete = useCallback(async () => {
     if (!db) return;
-    const latestBuffs = await db.get('buffs', 'main');
+    const latestBuffs = await db.get('buffs', 'main') ?? INITIAL_BUFFS;
     const resetBuffs: ActiveBuffs = {
-      ...(latestBuffs ?? buffs),
+      ...latestBuffs,
       ...RESET_BUFFS_ON_REGION_COMPLETE,
     };
     await db.put('buffs', resetBuffs, 'main');
     setBuffs(resetBuffs);
-  }, [db, buffs]);
+  }, [db]);
 
   // Lose a life
   const loseLife = useCallback(async (regionId: string) => {
-    if (!db || globalState.isMegalockerLost) return;
+    if (!db) return;
+    const currentGlobalState = await db.get('globalState', 'main');
+    if (!currentGlobalState || currentGlobalState.isMegalockerLost) return;
 
-    const region = regions.find(r => r.id === regionId);
+    const region = await db.get('regions', regionId);
     if (!region) return;
 
-    const isUnilocker = globalState.gameMode === 'unilocker';
+    const isUnilocker = currentGlobalState.gameMode === 'unilocker';
 
     if (region.remainingLives > 0) {
       const newLives = region.remainingLives - 1;
@@ -291,109 +206,56 @@ export function useMegalockerStorage() {
       setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
 
       if (isUnilocker && newLives <= 0) {
-        const newGlobalState: GlobalState = { ...globalState, isMegalockerLost: true };
+        const newGlobalState: GlobalState = { ...currentGlobalState, isMegalockerLost: true };
         await db.put('globalState', newGlobalState, 'main');
         setGlobalState(newGlobalState);
       }
-    } else if (!isUnilocker && globalState.totalLives > 0) {
-      const newTotalLives = globalState.totalLives - 1;
+    } else if (!isUnilocker && currentGlobalState.totalLives > 0) {
+      const newTotalLives = currentGlobalState.totalLives - 1;
       const isMegalockerLost = newTotalLives <= 0;
-      const newGlobalState: GlobalState = { ...globalState, totalLives: newTotalLives, isMegalockerLost };
+      const newGlobalState: GlobalState = { ...currentGlobalState, totalLives: newTotalLives, isMegalockerLost };
       await db.put('globalState', newGlobalState, 'main');
       setGlobalState(newGlobalState);
     }
-  }, [db, regions, globalState]);
-
-  // Refresh starter queue for a region
-  const refreshStarterQueue = useCallback(async (regionId: string) => {
-    if (!db) return;
-    const ids = getStarterIdsForRegion(regionId);
-    await db.put('starterQueue', ids, 'main');
-    setStarterQueue(ids);
   }, [db]);
-
-  // Remove a starter from the queue
-  const removeStarterFromQueue = useCallback(async (starterId: string): Promise<void> => {
-    if (!db) return;
-    const newQueue = starterQueue.filter(id => id !== starterId);
-    await db.put('starterQueue', newQueue, 'main');
-    setStarterQueue(newQueue);
-  }, [db, starterQueue]);
-
-  // Pick a random starter from the queue, remove it, return it
-  const pickRandomStarter = useCallback(async (): Promise<string | null> => {
-    if (!db || starterQueue.length === 0) return null;
-    const randomIndex = Math.floor(Math.random() * starterQueue.length);
-    const starterId = starterQueue[randomIndex];
-    await removeStarterFromQueue(starterId);
-    return starterId;
-  }, [db, starterQueue, removeStarterFromQueue]);
-
-  // Use a wildcard: random effect (revive, extra capture, or starter)
-  const useWildcard = useCallback(async (): Promise<WildcardResult | null> => {
-    if (!db || buffs.wildcards <= 0) return null;
-
-    // Decrement wildcard
-    const newBuffs = { ...buffs, wildcards: buffs.wildcards - 1 };
-
-    // Determine available effects
-    const effects: Array<'revive' | 'extra_capture' | 'random_egg' | 'shiny_charm'> = ['revive', 'extra_capture', 'random_egg', 'shiny_charm'];
-
-    const chosenEffect = effects[Math.floor(Math.random() * effects.length)];
-
-    if (chosenEffect === 'revive') {
-      newBuffs.revives = newBuffs.revives + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'revive' };
-    } else if (chosenEffect === 'extra_capture') {
-      newBuffs.extraCaptures = newBuffs.extraCaptures + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'extra_capture' };
-    } else if (chosenEffect === 'random_egg') {
-      // random_egg
-      newBuffs.randomEggs = newBuffs.randomEggs + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'random_egg' };
-    } else {
-      // shiny_charm
-      newBuffs.shinyCharms = newBuffs.shinyCharms + 1;
-      await db.put('buffs', newBuffs, 'main');
-      setBuffs(newBuffs);
-      return { effect: 'shiny_charm' };
-    }
-  }, [db, buffs]);
 
   // Toggle battle completion
   const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }> => {
     if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
-    const battle = battles.find(b => b.id === battleId);
+    // Read fresh state from DB to avoid stale closures
+    const currentBattles = await db.getAll('battles');
+    const currentRegions = await db.getAllFromIndex('regions', 'by-order');
+    const currentGlobalState = await db.get('globalState', 'main');
+    const currentTickets = await db.get('tickets', 'main') ?? INITIAL_TICKETS;
+    let currentBuffs = await db.get('buffs', 'main') ?? INITIAL_BUFFS;
+
+    if (!currentGlobalState) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
+
+    const battle = currentBattles.find(b => b.id === battleId);
     if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
     
-    const newBattles = battles.map(b => b.id === battleId ? updatedBattle : b);
+    const newBattles = currentBattles.map(b => b.id === battleId ? updatedBattle : b);
     setBattles(newBattles);
 
     if (!updatedBattle.completed) {
       return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
     }
 
-    // Use a local copy of buffs to accumulate changes without stale closure issues
-    let currentBuffs = { ...buffs };
+    // Use a local copy of buffs to accumulate changes
+    currentBuffs = { ...currentBuffs };
     let buffsChanged = false;
 
     // Award ticket on completion — only in megalocker mode
     let ticketType: TicketType | null = null;
     let championReward = false;
-    const isMegalocker = globalState.gameMode === 'megalocker';
-    const isUnilocker = globalState.gameMode === 'unilocker';
+    const isMegalocker = currentGlobalState.gameMode === 'megalocker';
+    const isUnilocker = currentGlobalState.gameMode === 'unilocker';
     const roll = Math.random() * 100;
-    let currentTotalLives = globalState.totalLives;
+    let currentTotalLives = currentGlobalState.totalLives;
 
     if (isMegalocker) {
       if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
@@ -427,7 +289,7 @@ export function useMegalockerStorage() {
     if (isUnilocker && battle.category !== 'champion') {
       const recovery = UNILOCKER_LIFE_RECOVERY[battle.category] || 0;
       if (recovery > 0) {
-        const region = regions.find(r => r.id === battle.regionId);
+        const region = currentRegions.find(r => r.id === battle.regionId);
         if (region) {
           const maxLives = region.startingLives;
           const canAdd = Math.max(0, maxLives - region.remainingLives);
@@ -443,7 +305,7 @@ export function useMegalockerStorage() {
     }
 
     if (ticketType) {
-      const newTickets = { ...tickets, [ticketType]: tickets[ticketType] + 1 };
+      const newTickets = { ...currentTickets, [ticketType]: currentTickets[ticketType] + 1 };
       await db.put('tickets', newTickets, 'main');
       setTickets(newTickets);
     }
@@ -453,7 +315,7 @@ export function useMegalockerStorage() {
     const allCompleted = regionBattles.every(b => b.completed);
     let wc = 0;
     if (allCompleted) {
-      const region = regions.find(r => r.id === battle.regionId);
+      const region = currentRegions.find(r => r.id === battle.regionId);
       if (region && region.remainingLives > 0) {
         wc = await applyGlobalLives(currentTotalLives + region.remainingLives);
         currentBuffs.wildcards += wc;
@@ -467,10 +329,10 @@ export function useMegalockerStorage() {
 
       // In Megalocker, refresh starter queue for next region
       if (isMegalocker) {
-        const currentIdx = regions.findIndex(r => r.id === battle.regionId);
-        if (currentIdx >= 0 && currentIdx < regions.length - 1) {
-          const nextRegion = regions[currentIdx + 1];
-          await refreshStarterQueue(nextRegion.id);
+        const currentIdx = currentRegions.findIndex(r => r.id === battle.regionId);
+        if (currentIdx >= 0 && currentIdx < currentRegions.length - 1) {
+          const nextRegion = currentRegions[currentIdx + 1];
+          await inventory.refreshStarterQueue(nextRegion.id);
         }
       }
     }
@@ -482,17 +344,7 @@ export function useMegalockerStorage() {
     }
 
     return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered };
-  }, [db, battles, regions, globalState, tickets, buffs, applyGlobalLives, resetBuffsOnRegionComplete, refreshStarterQueue]);
-
-  // Use a ticket
-  const useTicket = useCallback(async (ticketType: TicketType): Promise<boolean> => {
-    if (!db) return false;
-    if (tickets[ticketType] <= 0) return false;
-    const newTickets = { ...tickets, [ticketType]: tickets[ticketType] - 1 };
-    await db.put('tickets', newTickets, 'main');
-    setTickets(newTickets);
-    return true;
-  }, [db, tickets]);
+  }, [db, applyGlobalLives, inventory.refreshStarterQueue]);
 
   // Apply prize: recover lives
   const recoverLives = useCallback(async (amount: number, regionId?: string): Promise<number> => {
@@ -500,7 +352,7 @@ export function useMegalockerStorage() {
     let remaining = amount;
 
     if (regionId) {
-      const region = regions.find(r => r.id === regionId);
+      const region = await db.get('regions', regionId);
       if (region) {
         const maxLives = region.startingLives;
         const canAdd = Math.max(0, maxLives - region.remainingLives);
@@ -515,28 +367,12 @@ export function useMegalockerStorage() {
     }
 
     if (remaining > 0) {
-      return await applyGlobalLives(globalState.totalLives + remaining, { isMegalockerLost: false });
+      const currentGS = await db.get('globalState', 'main');
+      const currentLives = currentGS?.totalLives ?? INITIAL_GLOBAL_LIVES;
+      return await applyGlobalLives(currentLives + remaining, { isMegalockerLost: false });
     }
     return 0;
-  }, [db, globalState, regions, applyGlobalLives]);
-
-  // Add a buff from a prize
-  const addBuff = useCallback(async (buffKey: keyof ActiveBuffs, amount: number) => {
-    if (!db) return;
-    const newBuffs = { ...buffs, [buffKey]: buffs[buffKey] + amount };
-    await db.put('buffs', newBuffs, 'main');
-    setBuffs(newBuffs);
-  }, [db, buffs]);
-
-  // Use (decrement) a buff manually
-  const useBuff = useCallback(async (buffKey: keyof ActiveBuffs): Promise<boolean> => {
-    if (!db) return false;
-    if (buffs[buffKey] <= 0) return false;
-    const newBuffs = { ...buffs, [buffKey]: buffs[buffKey] - 1 };
-    await db.put('buffs', newBuffs, 'main');
-    setBuffs(newBuffs);
-    return true;
-  }, [db, buffs]);
+  }, [db, applyGlobalLives]);
 
   // Get battles for a region
   const getBattlesForRegion = useCallback((regionId: string) => {
@@ -594,8 +430,9 @@ export function useMegalockerStorage() {
   // Set game mode
   const setGameMode = useCallback(async (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco', lockVariant: 'nuzlocke' | 'randomlocke' = 'randomlocke') => {
     if (!db) return;
+    const currentGlobalState = await db.get('globalState', 'main');
     const newGlobalState: GlobalState = {
-      ...globalState,
+      ...(currentGlobalState ?? { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' }),
       gameMode: mode,
       selectedRegionId: regionId,
       difficulty,
@@ -606,66 +443,21 @@ export function useMegalockerStorage() {
 
     // For Unilocker, set the selected region to 25 lives
     if (mode === 'unilocker' && regionId) {
-      const region = regions.find(r => r.id === regionId);
+      const region = await db.get('regions', regionId);
       if (region) {
         const updatedRegion = { ...region, startingLives: UNILOCKER_REGION_LIVES, remainingLives: UNILOCKER_REGION_LIVES };
         await db.put('regions', updatedRegion);
         setRegions(prev => prev.map(r => r.id === regionId ? updatedRegion : r));
       }
       // Init starter queue based on selected region
-      await refreshStarterQueue(regionId);
+      await inventory.refreshStarterQueue(regionId);
     }
 
     // For Megalocker, init starter queue for first region (kanto)
     if (mode === 'megalocker') {
-      await refreshStarterQueue('kanto');
+      await inventory.refreshStarterQueue('kanto');
     }
-  }, [db, globalState, regions, refreshStarterQueue]);
-
-  // Record a prize won from roulette
-  const recordPrize = useCallback(async (prize: PrizeResult) => {
-    if (!db) return;
-    
-    // Update stats
-    const isEpic = prize.tier === 'god' || prize.effectType === 'nuzlocke_miracle';
-    const newStats: RouletteStats = {
-      totalSpins: rouletteStats.totalSpins + 1,
-      epicPrizesWon: rouletteStats.epicPrizesWon + (isEpic ? 1 : 0),
-    };
-    await db.put('rouletteStats', newStats, 'main');
-    setRouletteStats(newStats);
-
-    // Update history
-    const newEntry: PrizeHistoryEntry = {
-      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      timestamp: Date.now(),
-      prize
-    };
-    const newHistory = [newEntry, ...prizeHistory].slice(0, 15); // Keep max 15
-    await db.put('prizeHistory', newHistory, 'main');
-    setPrizeHistory(newHistory);
-  }, [db, prizeHistory, rouletteStats]);
-
-  // Add fallen pokemon to graveyard
-  const addFallenPokemon = useCallback(async (pokemon: Omit<FallenPokemon, 'id' | 'timestamp'>) => {
-    if (!db) return;
-    const newEntry: FallenPokemon = {
-      ...pokemon,
-      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      timestamp: Date.now()
-    };
-    const newGraveyard = [newEntry, ...graveyard];
-    await db.put('graveyard', newGraveyard, 'main');
-    setGraveyard(newGraveyard);
-  }, [db, graveyard]);
-
-  // Remove a fallen pokemon
-  const removeFallenPokemon = useCallback(async (id: string) => {
-    if (!db) return;
-    const newGraveyard = graveyard.filter(p => p.id !== id);
-    await db.put('graveyard', newGraveyard, 'main');
-    setGraveyard(newGraveyard);
-  }, [db, graveyard]);
+  }, [db, inventory.refreshStarterQueue]);
 
   // Export Data
   const exportData = useCallback(async () => {
@@ -745,18 +537,11 @@ export function useMegalockerStorage() {
     getBattlesForRegion,
     getRegion,
     resetAll,
-    useTicket,
+    ...inventory,
     recoverLives,
-    addBuff,
-    useBuff,
-    useWildcard,
-    pickRandomStarter,
-    removeStarterFromQueue,
     setGameMode,
-    recordPrize,
     graveyard,
-    addFallenPokemon,
-    removeFallenPokemon,
+    ...graveyardActions,
     exportData,
     importData,
   };

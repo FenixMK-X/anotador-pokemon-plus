@@ -1,26 +1,30 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Eye, Users, ChevronDown, ChevronUp } from 'lucide-react';
-import { Ability } from '@/data/abilities';
-import { pokedex } from '@/data/pokedex';
+import type { Ability } from '@/data/abilities.types';
 import { cn } from '@/lib/utils';
 
 interface AbilityCardProps {
   ability: Ability;
 }
 
-export function AbilityCard({ ability }: AbilityCardProps) {
+export const AbilityCard = memo(function AbilityCard({ ability }: AbilityCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [pokedexData, setPokedexData] = useState<import('@/data/pokedex.types').PokemonFullData[]>([]);
+
+  useEffect(() => {
+    import('@/data/pokedex').then(mod => setPokedexData(mod.pokedex));
+  }, []);
 
   // Normalizar el nombre para compararlo con el pokedex
   const normalizedAbilityName = ability.name.toLowerCase().replace(/\s+/g, '-');
 
   const pokemonWithAbility = useMemo(() => {
     if (!expanded) return [];
-    return pokedex.filter(p => 
+    return pokedexData.filter(p => 
       p.abilities.some(a => a.name.toLowerCase() === normalizedAbilityName)
     );
-  }, [expanded, normalizedAbilityName]);
+  }, [expanded, normalizedAbilityName, pokedexData]);
 
   return (
     <motion.div
@@ -100,4 +104,4 @@ export function AbilityCard({ ability }: AbilityCardProps) {
       </AnimatePresence>
     </motion.div>
   );
-}
+});

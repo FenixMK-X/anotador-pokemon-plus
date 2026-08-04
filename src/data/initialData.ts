@@ -97,7 +97,7 @@ export const INITIAL_BATTLES: Battle[] = [
   { id: 'unova-elite-3', name: 'Catleya', category: 'elite', maxLevel: 75, completed: false, regionId: 'unova' },   // Gothitelle 50 → 75
   { id: 'unova-elite-4', name: 'Lotto', category: 'elite', maxLevel: 75, completed: false, regionId: 'unova' },   // Mienshao 50 → 75
   { id: 'unova-champion', name: 'N', category: 'champion', maxLevel: 78, completed: false, regionId: 'unova' }, // Reshiram 52 → 78
-  { id: 'unova-champion', name: 'Ghetsis', category: 'champion', maxLevel: 79, completed: false, regionId: 'unova' }, // Hydreigon 52 → 78
+  { id: 'unova-champion-2', name: 'Ghetsis', category: 'champion', maxLevel: 79, completed: false, regionId: 'unova' }, // Hydreigon 52 → 78
 
 
   // ══════════════════════════════════════════════

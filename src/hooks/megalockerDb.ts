@@ -1,0 +1,111 @@
+import { openDB, DBSchema, IDBPDatabase } from 'idb';
+import { 
+  GlobalState, 
+  Region, 
+  Battle, 
+  Tickets,
+  ActiveBuffs,
+  RouletteStats,
+  PrizeHistoryEntry,
+  FallenPokemon
+} from '@/types/megalocker';
+
+export interface MegalockerDB extends DBSchema {
+  globalState: {
+    key: string;
+    value: GlobalState;
+  };
+  regions: {
+    key: string;
+    value: Region;
+    indexes: { 'by-order': number };
+  };
+  battles: {
+    key: string;
+    value: Battle;
+    indexes: { 'by-region': string };
+  };
+  tickets: {
+    key: string;
+    value: Tickets;
+  };
+  buffs: {
+    key: string;
+    value: ActiveBuffs;
+  };
+  starterQueue: {
+    key: string;
+    value: string[];
+  };
+  prizeHistory: {
+    key: string;
+    value: PrizeHistoryEntry[];
+  };
+  rouletteStats: {
+    key: string;
+    value: RouletteStats;
+  };
+  graveyard: {
+    key: string;
+    value: FallenPokemon[];
+  };
+}
+
+export const DB_NAME = 'megalocker-db';
+export const DB_VERSION = 6;
+
+export const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
+
+export async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
+  return openDB<MegalockerDB>(DB_NAME, DB_VERSION, {
+    upgrade(db, oldVersion) {
+      if (!db.objectStoreNames.contains('globalState')) {
+        db.createObjectStore('globalState');
+      }
+      if (!db.objectStoreNames.contains('regions')) {
+        const regionStore = db.createObjectStore('regions', { keyPath: 'id' });
+        regionStore.createIndex('by-order', 'orderIndex');
+      }
+      if (!db.objectStoreNames.contains('battles')) {
+        const battleStore = db.createObjectStore('battles', { keyPath: 'id' });
+        battleStore.createIndex('by-region', 'regionId');
+      }
+      if (!db.objectStoreNames.contains('tickets')) {
+        db.createObjectStore('tickets');
+      }
+      if (!db.objectStoreNames.contains('buffs')) {
+        db.createObjectStore('buffs');
+      }
+      if (!db.objectStoreNames.contains('starterQueue')) {
+        db.createObjectStore('starterQueue');
+      }
+      if (!db.objectStoreNames.contains('prizeHistory')) {
+        db.createObjectStore('prizeHistory');
+      }
+      if (!db.objectStoreNames.contains('rouletteStats')) {
+        db.createObjectStore('rouletteStats');
+      }
+      if (!db.objectStoreNames.contains('graveyard')) {
+        db.createObjectStore('graveyard');
+      }
+    },
+  });
+}
+
+export const GLOBAL_LIVES_CAP = 100;
+export const GLOBAL_LIVES_RESET = 50;
+
+export const RESET_BUFFS_ON_REGION_COMPLETE: Partial<ActiveBuffs> = {
+  extraCaptures: 0,
+  revives: 0,
+  leagueRevives: 0,
+  extraCaptureRoutes: 0,
+  wipeouts: 0,
+};
+
+// Unilocker life recovery per battle category
+export const UNILOCKER_LIFE_RECOVERY: Partial<Record<string, number>> = {
+  gym: 2,
+  dominant: 1,
+  kahuna: 2,
+};

@@ -1,16 +1,11 @@
-import { useState, useMemo, useDeferredValue, memo, useCallback } from 'react';
+import { useState, useMemo, useDeferredValue, memo, useCallback, useEffect } from 'react';
 import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Search, Sparkles, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { pokedex, PokemonFullData } from '@/data/pokedex';
-
-// Precompute lowercased search index once (avoids per-keystroke toLowerCase over 898 entries)
-const searchIndex: string[] = pokedex.map(p =>
-  `${p.name.toLowerCase()}|${p.id}|${p.abilities.map(a => a.name.toLowerCase()).join('|')}`
-);
+import type { PokemonFullData } from '@/data/pokedex.types';
 
 const genColors: Record<number, string> = {
   1: 'from-red-500/20 to-red-600/10 border-red-500/30',
@@ -162,6 +157,21 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
 });
 
 export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
+  const [pokedex, setPokedex] = useState<PokemonFullData[]>([]);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+
+  useEffect(() => {
+    import('@/data/pokedex').then(mod => {
+      setPokedex(mod.pokedex);
+      setIsDataLoading(false);
+    });
+  }, []);
+
+  const searchIndex = useMemo(() => 
+    pokedex.map(p => `${p.name.toLowerCase()}|${p.id}|${p.abilities.map(a => a.name.toLowerCase()).join('|')}`),
+    [pokedex]
+  );
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGen, setSelectedGen] = useState<number | null>(null);
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -170,6 +180,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const deferredSearch = useDeferredValue(searchTerm);
 
   const filteredPokemon = useMemo(() => {
+    if (isDataLoading) return [];
     const search = deferredSearch.trim().toLowerCase();
     const result: PokemonFullData[] = [];
     for (let i = 0; i < pokedex.length; i++) {
@@ -180,7 +191,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
       result.push(p);
     }
     return result;
-  }, [deferredSearch, selectedGen, selectedType]);
+  }, [deferredSearch, selectedGen, selectedType, pokedex, searchIndex, isDataLoading]);
 
   const displayedPokemon = useMemo(
     () => filteredPokemon.slice(0, visibleCount),
@@ -191,6 +202,15 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     setSearchTerm(e.target.value);
     setVisibleCount(50);
   }, []);
+
+  if (isDataLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+        <p className="text-muted-foreground font-medium">Cargando Pokédex...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col">
