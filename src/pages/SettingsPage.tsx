@@ -79,13 +79,6 @@ export default function SettingsPage() {
     navigate('/');
   };
 
-  const completedBattles = battles.filter(b => b.completed).length;
-  const totalLivesLost = INITIAL_GLOBAL_LIVES - globalState.totalLives;
-  const regionLivesLost = regions.reduce(
-    (acc, r) => acc + (r.startingLives - r.remainingLives), 
-    0
-  );
-
   return (
     <Layout>
       <div className="p-4 space-y-6">
@@ -104,48 +97,7 @@ export default function SettingsPage() {
           </p>
         </motion.div>
 
-        {/* Stats Summary */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="glass-card p-4 space-y-4"
-        >
-          <h2 className="font-display font-semibold text-lg flex items-center gap-2">
-            <Zap size={18} className="text-primary" />
-            Estadísticas del Reto
-          </h2>
-          
-          <div className="grid grid-cols-2 gap-4">
-            <div className="glass-card p-3 text-center">
-              <div className="text-2xl font-display font-bold text-foreground">
-                {completedBattles}
-              </div>
-              <div className="text-xs text-muted-foreground">Combates ganados</div>
-            </div>
-            
-            <div className="glass-card p-3 text-center">
-              <div className="text-2xl font-display font-bold text-foreground">
-                {battles.length - completedBattles}
-              </div>
-              <div className="text-xs text-muted-foreground">Combates restantes</div>
-            </div>
-            
-            <div className="glass-card p-3 text-center">
-              <div className="text-2xl font-display font-bold text-danger">
-                {regionLivesLost}
-              </div>
-              <div className="text-xs text-muted-foreground">Vidas región perdidas</div>
-            </div>
-            
-            <div className="glass-card p-3 text-center">
-              <div className="text-2xl font-display font-bold text-danger">
-                {totalLivesLost}
-              </div>
-              <div className="text-xs text-muted-foreground">Vidas globales perdidas</div>
-            </div>
-          </div>
-        </motion.div>
+
 
         {/* Rules Summary */}
         <motion.div

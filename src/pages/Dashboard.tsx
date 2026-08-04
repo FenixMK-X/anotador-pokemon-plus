@@ -304,7 +304,9 @@ export default function Dashboard() {
                       className="flex-shrink-0 w-[140px] snap-center"
                     >
                       <div className="glass-card-elevated p-4 text-center rounded-2xl glow-gold h-full flex flex-col justify-center border-primary/30">
-                        <img src={`/images/regions/${region.icon}`} alt={region.name} className="w-12 h-12 mx-auto mb-2 drop-shadow-md object-contain" />
+                        <div className="text-4xl mx-auto mb-2 drop-shadow-md">
+                          {region.icon}
+                        </div>
                         <h3 className="font-display font-bold text-sm truncate">{region.name}</h3>
                       </div>
                     </motion.div>
