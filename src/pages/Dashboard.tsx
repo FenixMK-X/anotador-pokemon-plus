@@ -9,7 +9,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export default function Dashboard() {
-  const { globalState, regions, battles, buffs, isLoading } = useMegalocker();
+  const { globalState, regions, battles, buffs, graveyard, isLoading } = useMegalocker();
 
   const isUnilocker = globalState.gameMode === 'unilocker';
 
@@ -34,6 +34,7 @@ export default function Dashboard() {
     let totalCompletedBattles = 0;
     let completedRegions = 0;
     let currentRegion: typeof regions[number] | undefined;
+    const completedRegionsList: typeof regions = [];
 
     for (const r of activeRegions) {
       const entry = byRegion.get(r.id);
@@ -43,6 +44,7 @@ export default function Dashboard() {
       totalCompletedBattles += done;
       if (count > 0 && done === count) {
         completedRegions++;
+        completedRegionsList.push(r);
       } else if (!currentRegion && count > 0 && done < count) {
         currentRegion = r;
       }
@@ -50,15 +52,27 @@ export default function Dashboard() {
 
     const overallProgress = totalBattles > 0 ? Math.round((totalCompletedBattles / totalBattles) * 100) : 0;
 
-    return { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, currentRegion, overallProgress };
+    return { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, completedRegionsList, currentRegion, overallProgress };
   }, [battles, regions, isUnilocker, globalState.selectedRegionId]);
 
   if (isLoading) {
     return <LoadingScreen />;
   }
 
+  // Calculate advanced stats
+  const topFallenSpecies = useMemo(() => {
+    const counts: Record<string, number> = {};
+    graveyard.forEach(p => {
+      const name = p.species.toUpperCase();
+      counts[name] = (counts[name] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3);
+  }, [graveyard]);
+
   const variantLabel = globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke';
-  const { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, currentRegion, overallProgress } = stats;
+  const { byRegion, activeRegions, totalBattles, totalCompletedBattles, completedRegions, completedRegionsList, currentRegion, overallProgress } = stats;
 
   const ringSize = 90;
   const strokeWidth = 7;
@@ -265,8 +279,8 @@ export default function Dashboard() {
               </motion.div>
             )}
 
-            {/* All Regions - only in megalocker mode */}
-            {!isUnilocker && (
+            {/* Completed Regions Carousel */}
+            {completedRegionsList.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -274,29 +288,67 @@ export default function Dashboard() {
               >
                 <div className="category-divider">
                   <div className="flex items-center gap-2">
-                    <MapIcon size={14} className="text-muted-foreground" />
+                    <Trophy size={14} className="text-primary" />
                     <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                      Todas las Regiones
+                      Regiones Completadas
                     </h2>
                   </div>
                 </div>
-                <div className="space-y-3">
-                  {activeRegions.filter(r => r.id !== currentRegion?.id).map((region, index) => (
+                <div className="flex gap-4 overflow-x-auto pb-4 snap-x hide-scrollbar">
+                  {completedRegionsList.map((region, index) => (
                     <motion.div
                       key={region.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.4 + Math.min(index, 8) * 0.05 }}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.4 + index * 0.1 }}
+                      className="flex-shrink-0 w-[140px] snap-center"
                     >
-                      <RegionCard 
-                        region={region} 
-                        battles={byRegion.get(region.id)?.list ?? []} 
-                      />
+                      <div className="glass-card-elevated p-4 text-center rounded-2xl glow-gold h-full flex flex-col justify-center border-primary/30">
+                        <img src={`/images/regions/${region.icon}`} alt={region.name} className="w-12 h-12 mx-auto mb-2 drop-shadow-md object-contain" />
+                        <h3 className="font-display font-bold text-sm truncate">{region.name}</h3>
+                      </div>
                     </motion.div>
                   ))}
                 </div>
               </motion.div>
             )}
+
+            {/* Advanced Stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="mt-6"
+            >
+              <div className="category-divider">
+                <div className="flex items-center gap-2">
+                  <Skull size={14} className="text-danger" />
+                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                    Estadísticas Letales
+                  </h2>
+                </div>
+              </div>
+              <div className="glass-card p-5 rounded-2xl">
+                <h3 className="font-display font-bold mb-4 text-sm">Pokémon con más bajas</h3>
+                {topFallenSpecies.length > 0 ? (
+                  <div className="space-y-3">
+                    {topFallenSpecies.map(([species, count], idx) => (
+                      <div key={species} className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${idx === 0 ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
+                            #{idx + 1}
+                          </div>
+                          <span className="font-medium text-sm">{species}</span>
+                        </div>
+                        <span className="text-danger font-bold text-sm">{count} bajas</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm italic">Tu cementerio está vacío. ¡Excelente trabajo!</p>
+                )}
+              </div>
+            </motion.div>
           </>
         )}
       </div>

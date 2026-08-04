@@ -137,6 +137,15 @@ export default function GraveyardPage() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={revivingId === pokemon.id ? { duration: 2, ease: "easeInOut" } : { delay: index * 0.05 }}
                   onClick={reviveMode && !revivingId ? () => handleTombstoneClick(pokemon) : undefined}
+                  drag={!reviveMode ? "x" : false}
+                  dragConstraints={{ left: -100, right: 0 }}
+                  dragElastic={0.2}
+                  onDragEnd={(e, info) => {
+                    if (!reviveMode && info.offset.x < -60) {
+                      handleRemove(pokemon.id, pokemon.nickname || pokemon.species);
+                    }
+                  }}
+                  whileDrag={{ scale: 0.95, opacity: 0.8 }}
                   className={`relative overflow-hidden rounded-xl bg-gradient-to-b from-gray-800/80 to-gray-900/90 border p-4 shadow-xl group text-left ${
                     reviveMode 
                       ? 'cursor-pointer border-yellow-400/30 hover:border-yellow-400/60 hover:shadow-[0_0_15px_rgba(250,204,21,0.2)]' 
