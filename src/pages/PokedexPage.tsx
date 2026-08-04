@@ -194,10 +194,24 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     return result;
   }, [deferredSearch, selectedGen, selectedType, pokedex, searchIndex, isDataLoading]);
 
-  const displayedPokemon = useMemo(
-    () => filteredPokemon.slice(0, visibleCount),
-    [filteredPokemon, visibleCount]
-  );
+  const groupedPokemon = useMemo(() => {
+    const groups: Record<number, PokemonFullData[]> = {};
+    filteredPokemon.forEach(p => {
+      if (!groups[p.generation]) groups[p.generation] = [];
+      groups[p.generation].push(p);
+    });
+    return groups;
+  }, [filteredPokemon]);
+
+  const [openGens, setOpenGens] = useState<Record<number, boolean>>({ 1: true });
+
+  useEffect(() => {
+    if (searchTerm || selectedType !== null || selectedGen !== null) {
+      const newOpen: Record<number, boolean> = {};
+      Object.keys(groupedPokemon).forEach(g => newOpen[Number(g)] = true);
+      setOpenGens(newOpen);
+    }
+  }, [searchTerm, selectedType, selectedGen, groupedPokemon]);
 
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -244,7 +258,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </motion.div>
       )}
 
-      <div className="px-4 mb-4 mt-2">
+      <div className="sticky top-[3.5rem] z-40 px-4 py-3 bg-background/90 backdrop-blur-xl border-b border-white/10 mb-2 shadow-sm">
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <Input
@@ -265,8 +279,8 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
 
           <div className="space-y-3">
             {/* Generaciones */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider w-full">Generación</span>
+            <div className="flex flex-nowrap overflow-x-auto items-center gap-2 pb-2 hide-scrollbar snap-x">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex-shrink-0 mr-2">Gen</span>
               <button
                 onClick={() => { setSelectedGen(null); setVisibleCount(50); }}
                 className={cn(
@@ -295,8 +309,8 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
             </div>
 
             {/* Tipos */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider w-full">Tipo</span>
+            <div className="flex flex-nowrap overflow-x-auto items-center gap-2 pb-2 hide-scrollbar snap-x">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex-shrink-0 mr-2">Tipo</span>
               <button
                 onClick={() => { setSelectedType(null); setVisibleCount(50); }}
                 className={cn(
@@ -337,19 +351,59 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
             <p className="text-xs text-muted-foreground/60 mt-1">Intenta con otros filtros</p>
           </div>
         ) : (
-          <div className="space-y-3 pb-4">
-            {displayedPokemon.map((pokemon) => (
-              <PokemonCard key={pokemon.id} pokemon={pokemon} />
-            ))}
-
-            {visibleCount < filteredPokemon.length && (
-              <button
-                onClick={() => setVisibleCount(prev => prev + 50)}
-                className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
-              >
-                Cargar más Pokémon... ({filteredPokemon.length - visibleCount} restantes)
-              </button>
-            )}
+          <div className="space-y-4 pb-8">
+            {Object.keys(groupedPokemon)
+              .map(Number)
+              .sort((a, b) => a - b)
+              .map(gen => {
+                const pokemons = groupedPokemon[gen];
+                const isOpen = openGens[gen];
+                return (
+                  <div key={gen} className="space-y-2">
+                    <button 
+                      onClick={() => setOpenGens(prev => ({ ...prev, [gen]: !prev[gen] }))}
+                      className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors backdrop-blur-sm"
+                    >
+                      <div className="flex items-center gap-3">
+                         <span className={cn("px-2.5 py-1 rounded-md text-xs font-bold shadow-sm", genBadgeColors[gen])}>
+                           G{gen}
+                         </span>
+                         <span className="font-bold text-sm tracking-wide">Generación {gen}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                         <span className="text-xs text-muted-foreground font-medium bg-black/20 px-2 py-1 rounded-full">{pokemons.length} Pokémon</span>
+                         {isOpen ? <ChevronUp size={18} className="text-primary" /> : <ChevronDown size={18} className="text-muted-foreground" />}
+                      </div>
+                    </button>
+                    
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="space-y-3 pt-2 pb-2">
+                            {pokemons.slice(0, visibleCount).map(pokemon => (
+                              <PokemonCard key={pokemon.id} pokemon={pokemon} />
+                            ))}
+                            
+                            {pokemons.length > visibleCount && (
+                              <button
+                                onClick={() => setVisibleCount(prev => prev + 50)}
+                                className="w-full py-4 rounded-xl border border-dashed border-white/20 bg-white/[0.02] text-sm font-bold text-primary hover:bg-white/5 transition-all"
+                              >
+                                Cargar más de Gen {gen}... ({pokemons.length - visibleCount} restantes)
+                              </button>
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+            })}
           </div>
         )}
       </div>
