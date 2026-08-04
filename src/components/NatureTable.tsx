@@ -64,7 +64,7 @@ export function NatureTable({ searchQuery }: NatureTableProps) {
         {STATS.map((statDown, rowIndex) => (
           <div key={statDown} className="grid grid-cols-[68px_repeat(5,1fr)] gap-1 mb-1 last:mb-0">
             <div className="flex items-center justify-center gap-0.5 text-[10px] font-semibold text-danger bg-danger/10 border border-danger/20 rounded-md py-1.5 whitespace-nowrap">
-              {statDown} <ArrowDown size={11} />
+              {statDown} <ArrowDown size={10} />
             </div>
             {STATS.map((statUp, colIndex) => {
               const isDiagonal = rowIndex === colIndex;
@@ -73,7 +73,7 @@ export function NatureTable({ searchQuery }: NatureTableProps) {
                 : grid.get(`${statUp}|${statDown}`);
 
               if (!nature) {
-                return <div key={statUp} className="rounded-lg bg-muted/20 min-h-[42px]" />;
+                return <div key={statUp} className="rounded-md bg-muted/20 min-h-[40px]" />;
               }
 
               const isMatch = matches(nature);
@@ -86,18 +86,18 @@ export function NatureTable({ searchQuery }: NatureTableProps) {
                   animate={{ opacity: isDimmed ? 0.25 : 1, scale: 1 }}
                   transition={{ delay: 0.2 + (rowIndex * 5 + colIndex) * 0.008 }}
                   className={cn(
-                    'rounded-lg border px-1 py-1.5 text-center min-h-[42px] flex flex-col items-center justify-center transition-shadow',
+                    'rounded-md border px-0.5 py-1 text-center min-h-[40px] flex flex-col items-center justify-center transition-shadow',
                     isDiagonal
                       ? 'bg-muted/40 border-border text-muted-foreground'
                       : 'bg-card border-border/60 hover:border-primary/40',
                     query && isMatch && 'ring-2 ring-primary border-primary shadow-[0_0_12px_hsl(var(--primary)/0.35)]'
                   )}
                 >
-                  <span className={cn('text-[11px] font-semibold leading-tight', !isDiagonal && 'text-foreground')}>
+                  <span className={cn('text-[10px] font-semibold leading-tight whitespace-nowrap', !isDiagonal && 'text-foreground')}>
                     {nature.nameEs}
                   </span>
-                  <span className="text-[9px] text-muted-foreground leading-tight flex items-center gap-0.5">
-                    {isDiagonal && <Minus size={8} />}
+                  <span className="text-[8px] text-muted-foreground leading-tight flex items-center gap-0.5 whitespace-nowrap">
+                    {isDiagonal && <Minus size={7} />}
                     {nature.name}
                   </span>
                 </motion.div>
