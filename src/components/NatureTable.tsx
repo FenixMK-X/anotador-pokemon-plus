@@ -41,29 +41,29 @@ export function NatureTable({ searchQuery }: NatureTableProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.15 }}
-      className="glass-card p-3 overflow-x-auto"
+      className="glass-card p-2 overflow-x-auto"
     >
-      <div className="min-w-[520px]">
+      <div className="min-w-[400px]">
         {/* Cabecera: columnas = stat que SUBE */}
-        <div className="grid grid-cols-[88px_repeat(5,1fr)] gap-1.5 mb-1.5">
-          <div className="flex flex-col items-center justify-center text-[9px] leading-tight text-muted-foreground text-center rounded-lg bg-muted/40 py-1">
-            <span className="flex items-center gap-0.5 text-success"><ArrowUp size={10} /> Sube</span>
-            <span className="flex items-center gap-0.5 text-danger"><ArrowDown size={10} /> Baja</span>
+        <div className="grid grid-cols-[68px_repeat(5,1fr)] gap-1 mb-1">
+          <div className="flex flex-col items-center justify-center text-[8px] leading-tight text-muted-foreground text-center rounded-md bg-muted/40 py-1">
+            <span className="flex items-center gap-0.5 text-success"><ArrowUp size={9} /> Sube</span>
+            <span className="flex items-center gap-0.5 text-danger"><ArrowDown size={9} /> Baja</span>
           </div>
           {STATS.map((stat) => (
             <div
               key={stat}
-              className="flex items-center justify-center gap-1 text-[11px] font-semibold text-success bg-success/10 border border-success/20 rounded-lg py-1.5"
+              className="flex items-center justify-center gap-0.5 text-[10px] font-semibold text-success bg-success/10 border border-success/20 rounded-md py-1.5 whitespace-nowrap"
             >
-              {stat} <ArrowUp size={11} />
+              {stat} <ArrowUp size={10} />
             </div>
           ))}
         </div>
 
         {/* Filas: stat que BAJA */}
         {STATS.map((statDown, rowIndex) => (
-          <div key={statDown} className="grid grid-cols-[88px_repeat(5,1fr)] gap-1.5 mb-1.5 last:mb-0">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-semibold text-danger bg-danger/10 border border-danger/20 rounded-lg py-1.5">
+          <div key={statDown} className="grid grid-cols-[68px_repeat(5,1fr)] gap-1 mb-1 last:mb-0">
+            <div className="flex items-center justify-center gap-0.5 text-[10px] font-semibold text-danger bg-danger/10 border border-danger/20 rounded-md py-1.5 whitespace-nowrap">
               {statDown} <ArrowDown size={11} />
             </div>
             {STATS.map((statUp, colIndex) => {
