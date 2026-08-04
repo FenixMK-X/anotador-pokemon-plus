@@ -83,9 +83,10 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
     >
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
       
-      <div 
-        className="flex items-center gap-4 relative z-10 cursor-pointer"
+      <button 
+        className="w-full text-left flex items-center gap-4 relative z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
       >
         <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-background/50 backdrop-blur-sm border border-border/50 flex flex-col items-center justify-center">
           <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Nº</span>
@@ -114,7 +115,7 @@ const PokemonCard = memo(function PokemonCard({ pokemon }: { pokemon: PokemonFul
         <div className="flex-shrink-0">
           {expanded ? <ChevronUp className="text-muted-foreground" size={20} /> : <ChevronDown className="text-muted-foreground" size={20} />}
         </div>
-      </div>
+      </button>
 
       <AnimatePresence>
         {expanded && (

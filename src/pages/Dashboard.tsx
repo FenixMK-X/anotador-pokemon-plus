@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Star, Egg } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Egg } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
@@ -11,7 +10,6 @@ import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker
 
 export default function Dashboard() {
   const { globalState, regions, battles, buffs, isLoading } = useMegalocker();
-  const navigate = useNavigate();
 
   const isUnilocker = globalState.gameMode === 'unilocker';
 
@@ -130,8 +128,14 @@ export default function Dashboard() {
               
               <div className="relative flex items-center gap-6 z-10">
                 {/* Progress Ring */}
-                <div className="relative flex-shrink-0">
-                  <svg width={ringSize} height={ringSize} className="progress-ring drop-shadow-lg">
+                <div 
+                  className="relative flex-shrink-0"
+                  role="progressbar"
+                  aria-valuenow={overallProgress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <svg width={ringSize} height={ringSize} className="progress-ring drop-shadow-lg" aria-hidden="true">
                     <defs>
                       <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="hsl(45 93% 58%)" />

@@ -50,12 +50,11 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,woff,ttf,json}"],
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
         clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === "document",
-            handler: "CacheFirst",
+            handler: "NetworkFirst",
             options: {
               cacheName: "html-cache",
             },

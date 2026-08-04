@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Swords, ChevronRight, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
+import { Zap, Swords, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
+import { ModeCard } from '@/components/mode-selection/ModeCard';
+import { SetupOptionsPanel, SetupOption } from '@/components/mode-selection/SetupOptionsPanel';
 
 export default function ModeSelectionPage() {
   const { setGameMode } = useMegalocker();
@@ -74,39 +76,22 @@ function ModeStep({ onSelect }: { onSelect: (mode: GameMode) => void }) {
       </div>
 
       <div className="space-y-4">
-        <motion.button whileHover={{ scale: 1.02, y: -4 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('megalocker')} className="w-full text-left relative overflow-hidden p-6 transition-all glass-card-elevated group" style={{ boxShadow: '0 8px 32px hsl(45 93% 58% / 0.15)' }}>
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/10 blur-[50px] group-hover:bg-primary/20 transition-colors" />
-          <div className="relative flex items-center gap-5 z-10">
-            <div className="w-14 h-14 rounded-2xl gradient-gold flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform">
-              <Crown size={26} className="text-primary-foreground" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-display text-xl font-bold text-primary group-hover:text-primary/90 transition-colors">Megalocker</h3>
-              <p className="text-muted-foreground text-sm mt-1 leading-relaxed">El reto completo. Todas las regiones, vidas globales, tickets y premios.</p>
-              <div className="flex flex-wrap gap-2 mt-3">
-                <span className="text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold tracking-wide uppercase">Todas las regiones</span>
-              </div>
-            </div>
-            <ChevronRight size={24} className="text-primary/50 group-hover:text-primary group-hover:translate-x-1 transition-all flex-shrink-0" />
-          </div>
-        </motion.button>
-
-        <motion.button whileHover={{ scale: 1.02, y: -4 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('unilocker')} className="w-full text-left relative overflow-hidden p-6 transition-all glass-card-elevated group" style={{ boxShadow: '0 8px 32px hsl(350 80% 60% / 0.15)' }}>
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-accent/10 blur-[50px] group-hover:bg-accent/20 transition-colors" />
-          <div className="relative flex items-center gap-5 z-10">
-            <div className="w-14 h-14 rounded-2xl bg-accent/20 flex items-center justify-center flex-shrink-0 border border-accent/40 shadow-lg group-hover:scale-110 transition-transform">
-              <Swords size={26} className="text-accent" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-display text-xl font-bold text-accent group-hover:text-accent/90 transition-colors">Unilocker</h3>
-              <p className="text-muted-foreground text-sm mt-1 leading-relaxed">Una sola región. Sin tickets ni premios. Puro desafío.</p>
-              <div className="flex flex-wrap gap-2 mt-3">
-                <span className="text-[10px] px-2.5 py-1 rounded-full bg-accent/10 text-accent border border-accent/20 font-semibold tracking-wide uppercase">1 Región</span>
-              </div>
-            </div>
-            <ChevronRight size={24} className="text-accent/50 group-hover:text-accent group-hover:translate-x-1 transition-all flex-shrink-0" />
-          </div>
-        </motion.button>
+        <ModeCard
+          title="Megalocker"
+          description="El reto completo. Todas las regiones, vidas globales, tickets y premios."
+          icon={<Crown size={26} className="text-primary-foreground" />}
+          tags={['Todas las regiones']}
+          colorClass="primary"
+          onClick={() => onSelect('megalocker')}
+        />
+        <ModeCard
+          title="Unilocker"
+          description="Una sola región. Sin tickets ni premios. Puro desafío."
+          icon={<Swords size={26} className="text-accent" />}
+          tags={['1 Región']}
+          colorClass="accent"
+          onClick={() => onSelect('unilocker')}
+        />
       </div>
     </motion.div>
   );
@@ -114,93 +99,69 @@ function ModeStep({ onSelect }: { onSelect: (mode: GameMode) => void }) {
 
 /* ── Difficulty Step ── */
 function DifficultyStep({ selected, onSelect, onConfirm, onBack }: { selected: Difficulty; onSelect: (d: Difficulty) => void; onConfirm: () => void; onBack: () => void }) {
+  const options = useMemo<SetupOption<Difficulty>[]>(() => [
+    {
+      id: 'normal',
+      title: 'Normal',
+      description: 'Niveles originales. Ideal para disfrutar la aventura.',
+      icon: <Gauge size={26} />,
+      colorTheme: 'success'
+    },
+    {
+      id: 'marco',
+      title: 'Marco',
+      description: 'Niveles +50%. El verdadero desafío.',
+      icon: <Flame size={26} />,
+      colorTheme: 'warning'
+    }
+  ], []);
+
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: -20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="w-full max-w-md space-y-8 relative z-10">
-      <div className="text-center space-y-2">
-        <h2 className="font-display text-3xl font-black text-gradient bg-gradient-to-br from-white to-white/70">Dificultad</h2>
-        <p className="text-muted-foreground font-medium">Elige el nivel de desafío</p>
-      </div>
-
-      <div className="space-y-4">
-        <motion.button whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('normal')} className={`w-full text-left relative overflow-hidden p-6 transition-all glass-card group ${selected === 'normal' ? 'border-success/50 ring-1 ring-success/30' : 'border-white/5'}`}>
-          <div className="relative flex items-center gap-5 z-10">
-            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${selected === 'normal' ? 'bg-success/20 border border-success/40' : 'bg-white/5 border border-white/10 group-hover:bg-white/10'}`}>
-              <Gauge size={26} className={selected === 'normal' ? 'text-success' : 'text-muted-foreground group-hover:text-white'} />
-            </div>
-            <div className="flex-1">
-              <h3 className={`font-display text-xl font-bold transition-colors ${selected === 'normal' ? 'text-success' : 'text-foreground'}`}>Normal</h3>
-              <p className="text-muted-foreground text-sm mt-1 leading-relaxed">Niveles originales. Ideal para disfrutar la aventura.</p>
-            </div>
-            {selected === 'normal' && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-success flex items-center justify-center flex-shrink-0"><Shield size={14} className="text-success-foreground" /></motion.div>}
-          </div>
-        </motion.button>
-
-        <motion.button whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('marco')} className={`w-full text-left relative overflow-hidden p-6 transition-all glass-card group ${selected === 'marco' ? 'border-warning/50 ring-1 ring-warning/30' : 'border-white/5'}`}>
-          <div className="relative flex items-center gap-5 z-10">
-            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${selected === 'marco' ? 'bg-warning/20 border border-warning/40' : 'bg-white/5 border border-white/10 group-hover:bg-white/10'}`}>
-              <Flame size={26} className={selected === 'marco' ? 'text-warning' : 'text-muted-foreground group-hover:text-white'} />
-            </div>
-            <div className="flex-1">
-              <h3 className={`font-display text-xl font-bold transition-colors ${selected === 'marco' ? 'text-warning' : 'text-foreground'}`}>Marco</h3>
-              <p className="text-muted-foreground text-sm mt-1 leading-relaxed">Niveles +50%. El verdadero desafío.</p>
-            </div>
-            {selected === 'marco' && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-warning flex items-center justify-center flex-shrink-0"><Shield size={14} className="text-warning-foreground" /></motion.div>}
-          </div>
-        </motion.button>
-      </div>
-
-      <div className="flex gap-4">
-        <motion.button whileTap={{ scale: 0.95 }} onClick={onBack} className="flex-1 py-3.5 rounded-2xl border border-white/10 bg-white/5 text-muted-foreground font-semibold hover:bg-white/10 transition-colors backdrop-blur-lg">Atrás</motion.button>
-        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }} onClick={onConfirm} className="flex-[2] py-3.5 rounded-2xl font-bold text-lg transition-all gradient-gold text-primary-foreground glow-gold">Continuar</motion.button>
-      </div>
-    </motion.div>
+    <SetupOptionsPanel
+      title="Dificultad"
+      subtitle="Elige el nivel de desafío"
+      options={options}
+      selectedId={selected}
+      onSelect={onSelect}
+      onConfirm={onConfirm}
+      onBack={onBack}
+      confirmLabel="Continuar"
+      confirmTheme="gold"
+    />
   );
 }
 
 /* ── Variant Step (Nuzlocke / Randomlocke) ── */
 function VariantStep({ selected, onSelect, onConfirm, onBack }: { selected: LockVariant; onSelect: (v: LockVariant) => void; onConfirm: () => void; onBack: () => void }) {
+  const options = useMemo<SetupOption<LockVariant>[]>(() => [
+    {
+      id: 'nuzlocke',
+      title: 'Nuzlocke',
+      description: 'Clásico. Capturas el primer Pokémon de cada ruta.',
+      icon: <Lock size={26} />,
+      colorTheme: 'primary'
+    },
+    {
+      id: 'randomlocke',
+      title: 'Randomlocke',
+      description: 'Nuzlocke con Pokémon aleatorios.',
+      icon: <Dices size={26} />,
+      colorTheme: 'accent'
+    }
+  ], []);
+
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: -20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="w-full max-w-md space-y-8 relative z-10">
-      <div className="text-center space-y-2">
-        <h2 className="font-display text-3xl font-black text-gradient bg-gradient-to-br from-white to-white/70">Tipo de Reto</h2>
-        <p className="text-muted-foreground font-medium">¿Cómo quieres jugar tu Unilocker?</p>
-      </div>
-
-      <div className="space-y-4">
-        {/* Nuzlocke */}
-        <motion.button whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('nuzlocke')} className={`w-full text-left relative overflow-hidden p-6 transition-all glass-card group ${selected === 'nuzlocke' ? 'border-primary/50 ring-1 ring-primary/30' : 'border-white/5'}`}>
-          <div className="relative flex items-center gap-5 z-10">
-            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${selected === 'nuzlocke' ? 'bg-primary/20 border border-primary/40' : 'bg-white/5 border border-white/10 group-hover:bg-white/10'}`}>
-              <Lock size={26} className={selected === 'nuzlocke' ? 'text-primary' : 'text-muted-foreground group-hover:text-white'} />
-            </div>
-            <div className="flex-1">
-              <h3 className={`font-display text-xl font-bold transition-colors ${selected === 'nuzlocke' ? 'text-primary' : 'text-foreground'}`}>Nuzlocke</h3>
-              <p className="text-muted-foreground text-sm mt-1 leading-relaxed">Clásico. Capturas el primer Pokémon de cada ruta.</p>
-            </div>
-            {selected === 'nuzlocke' && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0"><Shield size={14} className="text-primary-foreground" /></motion.div>}
-          </div>
-        </motion.button>
-
-        {/* Randomlocke */}
-        <motion.button whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => onSelect('randomlocke')} className={`w-full text-left relative overflow-hidden p-6 transition-all glass-card group ${selected === 'randomlocke' ? 'border-accent/50 ring-1 ring-accent/30' : 'border-white/5'}`}>
-          <div className="relative flex items-center gap-5 z-10">
-            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${selected === 'randomlocke' ? 'bg-accent/20 border border-accent/40' : 'bg-white/5 border border-white/10 group-hover:bg-white/10'}`}>
-              <Dices size={26} className={selected === 'randomlocke' ? 'text-accent' : 'text-muted-foreground group-hover:text-white'} />
-            </div>
-            <div className="flex-1">
-              <h3 className={`font-display text-xl font-bold transition-colors ${selected === 'randomlocke' ? 'text-accent' : 'text-foreground'}`}>Randomlocke</h3>
-              <p className="text-muted-foreground text-sm mt-1 leading-relaxed">Nuzlocke con Pokémon aleatorios.</p>
-            </div>
-            {selected === 'randomlocke' && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-accent flex items-center justify-center flex-shrink-0"><Shield size={14} className="text-accent-foreground" /></motion.div>}
-          </div>
-        </motion.button>
-      </div>
-
-      <div className="flex gap-4">
-        <motion.button whileTap={{ scale: 0.95 }} onClick={onBack} className="flex-1 py-3.5 rounded-2xl border border-white/10 bg-white/5 text-muted-foreground font-semibold hover:bg-white/10 transition-colors backdrop-blur-lg">Atrás</motion.button>
-        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }} onClick={onConfirm} className="flex-[2] py-3.5 rounded-2xl font-bold text-lg transition-all gradient-accent text-accent-foreground glow-accent">Continuar</motion.button>
-      </div>
-    </motion.div>
+    <SetupOptionsPanel
+      title="Tipo de Reto"
+      subtitle="¿Cómo quieres jugar tu Unilocker?"
+      options={options}
+      selectedId={selected}
+      onSelect={onSelect}
+      onConfirm={onConfirm}
+      onBack={onBack}
+      confirmLabel="Continuar"
+      confirmTheme="accent"
+    />
   );
 }
 
@@ -235,3 +196,4 @@ function RegionStep({ selectedRegion, onSelect, onConfirm, onBack }: { selectedR
     </motion.div>
   );
 }
+

@@ -40,6 +40,7 @@ export function MegalockerProvider({ children }: { children: ReactNode }) {
 
   // Memoize the context value so consumers (BottomNav, Layout, pages) only
   // re-render when actual data changes, not on every provider render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const value = useMemo(() => storage, [
     storage.globalState,
     storage.regions,

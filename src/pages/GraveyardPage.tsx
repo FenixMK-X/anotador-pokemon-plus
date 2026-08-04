@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Skull, Plus, X, Ghost, MapPin, Sparkles } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { FallenPokemon } from '@/types/megalocker';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,7 @@ import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/LoadingScreen';
 
 export default function GraveyardPage() {
-  const { graveyard, addFallenPokemon, removeFallenPokemon, isLoading, useBuff, buffs } = useMegalocker();
+  const { graveyard, addFallenPokemon, removeFallenPokemon, buffs, useBuff: triggerBuff, isLoading } = useMegalocker();
   const location = useLocation();
   const navigate = useNavigate();
   const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
@@ -53,28 +54,26 @@ export default function GraveyardPage() {
     }
   };
 
-  const handleTombstoneClick = async (pokemon: any) => {
+  const handleTombstoneClick = async (pokemon: FallenPokemon) => {
     if (!reviveMode) return;
     
-    if (window.confirm(`¿Usar tu revivir en ${pokemon.nickname || pokemon.species}?`)) {
-      const success = await useBuff(reviveMode);
-      if (success) {
-        setRevivingId(pokemon.id);
+    const success = await triggerBuff(reviveMode);
+    if (success) {
+      setRevivingId(pokemon.id);
+      
+      // Wait for animation
+      setTimeout(async () => {
+        await removeFallenPokemon(pokemon.id);
+        toast.success(`¡${pokemon.nickname || pokemon.species} ha vuelto a la vida!`, { icon: '✨' });
+        setRevivingId(null);
         
-        // Wait for animation
-        setTimeout(async () => {
-          await removeFallenPokemon(pokemon.id);
-          toast.success(`¡${pokemon.nickname || pokemon.species} ha vuelto a la vida!`, { icon: '✨' });
-          setRevivingId(null);
-          
-          // Check if we still have buffs of this type (using the original value before state update)
-          if (buffs[reviveMode] <= 1) {
-            navigate(-1);
-          }
-        }, 2000);
-      } else {
-        toast.error("No tienes revivires disponibles.");
-      }
+        // Check if we still have buffs of this type
+        if (buffs[reviveMode] <= 1) {
+          navigate(-1);
+        }
+      }, 2000);
+    } else {
+      toast.error("No tienes revivires disponibles.");
     }
   };
 
@@ -125,7 +124,7 @@ export default function GraveyardPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <AnimatePresence>
               {graveyard.map((pokemon, index) => (
-                <motion.div
+                <motion.button
                   key={pokemon.id}
                   layout
                   initial={{ opacity: 0, scale: 0.9 }}
@@ -138,7 +137,7 @@ export default function GraveyardPage() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={revivingId === pokemon.id ? { duration: 2, ease: "easeInOut" } : { delay: index * 0.05 }}
                   onClick={reviveMode && !revivingId ? () => handleTombstoneClick(pokemon) : undefined}
-                  className={`relative overflow-hidden rounded-xl bg-gradient-to-b from-gray-800/80 to-gray-900/90 border p-4 shadow-xl group ${
+                  className={`relative overflow-hidden rounded-xl bg-gradient-to-b from-gray-800/80 to-gray-900/90 border p-4 shadow-xl group text-left ${
                     reviveMode 
                       ? 'cursor-pointer border-yellow-400/30 hover:border-yellow-400/60 hover:shadow-[0_0_15px_rgba(250,204,21,0.2)]' 
                       : 'border-gray-700'
@@ -165,7 +164,8 @@ export default function GraveyardPage() {
                   {!reviveMode && (
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleRemove(pokemon.id, pokemon.nickname || pokemon.species); }}
-                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-danger hover:bg-black/60 z-10"
+                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-danger hover:bg-black/60 z-10"
+                      aria-label="Borrar tumba"
                     >
                       <X size={14} />
                     </button>
@@ -203,7 +203,7 @@ export default function GraveyardPage() {
                       )}
                     </div>
                   </div>
-                </motion.div>
+                </motion.button>
               ))}
             </AnimatePresence>
           </div>

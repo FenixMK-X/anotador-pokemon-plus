@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StarterPokemon } from '@/data/starters';
 
@@ -41,16 +41,25 @@ export function StarterRevealAnimation({ starter, onClose }: StarterRevealAnimat
 
   const colors = TYPE_COLORS[starter.type] || DEFAULT_COLORS;
 
+  const innerT1Ref = useRef<NodeJS.Timeout>();
+  const innerT2Ref = useRef<NodeJS.Timeout>();
+
   useEffect(() => {
     const t1 = setTimeout(() => {
       setIsFlipping(true);
-      setTimeout(() => { setStep(1); setIsFlipping(false); }, 400);
+      innerT1Ref.current = setTimeout(() => { setStep(1); setIsFlipping(false); }, 400);
     }, 2000);
     const t2 = setTimeout(() => {
       setIsFlipping(true);
-      setTimeout(() => { setStep(2); setIsFlipping(false); }, 400);
+      innerT2Ref.current = setTimeout(() => { setStep(2); setIsFlipping(false); }, 400);
     }, 4000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    
+    return () => { 
+      clearTimeout(t1); 
+      clearTimeout(t2); 
+      if (innerT1Ref.current) clearTimeout(innerT1Ref.current);
+      if (innerT2Ref.current) clearTimeout(innerT2Ref.current);
+    };
   }, []);
 
   return (

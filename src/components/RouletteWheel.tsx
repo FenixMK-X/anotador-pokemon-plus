@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TicketType, PrizeResult } from '@/types/megalocker';
 import { getPrizesForTicket, spinRoulette } from '@/data/prizes';
@@ -27,6 +27,16 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
   const [isSpinning, setIsSpinning] = useState(false);
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
+  
+  const timeout1Ref = useRef<NodeJS.Timeout>();
+  const timeout2Ref = useRef<NodeJS.Timeout>();
+
+  useEffect(() => {
+    return () => {
+      if (timeout1Ref.current) clearTimeout(timeout1Ref.current);
+      if (timeout2Ref.current) clearTimeout(timeout2Ref.current);
+    };
+  }, []);
 
   const prizes = getPrizesForTicket(ticketType, currentLeagueRevives);
 
@@ -43,9 +53,9 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
     sequence.push(finalPrize);
     setDisplayedPrizes(sequence);
 
-    setTimeout(() => {
+    timeout1Ref.current = setTimeout(() => {
       setIsSpinning(false);
-      setTimeout(() => {
+      timeout2Ref.current = setTimeout(() => {
         setResult(finalPrize);
         onResult(finalPrize);
       }, 500); // Short delay to allow animations to settle before dispatching result

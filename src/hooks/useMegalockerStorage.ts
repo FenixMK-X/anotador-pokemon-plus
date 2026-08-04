@@ -112,18 +112,21 @@ export function useMegalockerStorage() {
       
       // Load all data
       const loadedGlobalState = await database.get('globalState', 'main');
-      if (loadedGlobalState && loadedGlobalState.gameMode === undefined) {
-        loadedGlobalState.gameMode = null;
-        loadedGlobalState.selectedRegionId = null;
-      }
-      if (loadedGlobalState && (loadedGlobalState as any).difficulty === undefined) {
-        loadedGlobalState.difficulty = 'marco';
-      }
-      if (loadedGlobalState && (loadedGlobalState as any).lockVariant === undefined) {
-        loadedGlobalState.lockVariant = 'randomlocke';
-      }
-      if (loadedGlobalState && (loadedGlobalState as any).gameMode === 'randomlocke') {
-        (loadedGlobalState as any).gameMode = 'unilocker';
+      if (loadedGlobalState) {
+        const state = loadedGlobalState as GlobalState & Record<string, unknown>;
+        if (state.gameMode === undefined) {
+          state.gameMode = null;
+          state.selectedRegionId = null;
+        }
+        if (state.difficulty === undefined) {
+          state.difficulty = 'marco';
+        }
+        if (state.lockVariant === undefined) {
+          state.lockVariant = 'randomlocke';
+        }
+        if (state.gameMode === 'randomlocke') {
+          state.gameMode = 'unilocker';
+        }
       }
       const loadedRegions = await database.getAllFromIndex('regions', 'by-order');
       const loadedBattles = await database.getAll('battles');
@@ -344,7 +347,7 @@ export function useMegalockerStorage() {
     }
 
     return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered };
-  }, [db, applyGlobalLives, inventory.refreshStarterQueue]);
+  }, [db, applyGlobalLives, inventory]);
 
   // Apply prize: recover lives
   const recoverLives = useCallback(async (amount: number, regionId?: string): Promise<number> => {
@@ -457,7 +460,7 @@ export function useMegalockerStorage() {
     if (mode === 'megalocker') {
       await inventory.refreshStarterQueue('kanto');
     }
-  }, [db, inventory.refreshStarterQueue]);
+  }, [db, inventory]);
 
   // Export Data
   const exportData = useCallback(async () => {

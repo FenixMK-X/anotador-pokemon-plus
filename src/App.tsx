@@ -6,6 +6,7 @@ import { MotionConfig } from "framer-motion";
 import { MegalockerProvider } from "@/contexts/MegalockerContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
 import { ReloadPrompt } from "@/components/ReloadPrompt";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const App = () => (
   // reducedMotion="user" hace que TODOS los componentes de Framer Motion
@@ -13,16 +14,18 @@ const App = () => (
   // transformación/layout se vuelven instantáneas (mejor rendimiento y
   // accesibilidad) sin tocar cada componente individualmente.
   <MotionConfig reducedMotion="user">
-    <TooltipProvider>
-      <MegalockerProvider>
-        <Toaster />
-        <Sonner />
-        <ReloadPrompt />
-        <BrowserRouter>
-          <GameModeRouter />
-        </BrowserRouter>
-      </MegalockerProvider>
-    </TooltipProvider>
+    <ErrorBoundary>
+      <TooltipProvider>
+        <MegalockerProvider>
+          <Toaster />
+          <Sonner />
+          <ReloadPrompt />
+          <BrowserRouter>
+            <GameModeRouter />
+          </BrowserRouter>
+        </MegalockerProvider>
+      </TooltipProvider>
+    </ErrorBoundary>
   </MotionConfig>
 );
 
