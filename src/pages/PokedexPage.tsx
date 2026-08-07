@@ -386,7 +386,11 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                         >
                           <div className="space-y-3 pt-2 pb-2">
                             {pokemons.slice(0, visibleCount).map(pokemon => (
-                              <PokemonCard key={pokemon.id} pokemon={pokemon} />
+                              // cv-auto: el browser saltea layout/paint de las
+                              // cards fuera de pantalla (listas largas en mobile).
+                              <div key={pokemon.id} className="cv-auto">
+                                <PokemonCard pokemon={pokemon} />
+                              </div>
                             ))}
                             
                             {pokemons.length > visibleCount && (

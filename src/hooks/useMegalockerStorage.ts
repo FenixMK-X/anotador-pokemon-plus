@@ -124,7 +124,7 @@ export function useMegalockerStorage() {
         if (state.lockVariant === undefined) {
           state.lockVariant = 'randomlocke';
         }
-        if (state.gameMode === 'randomlocke') {
+        if ((state.gameMode as string) === 'randomlocke') {
           state.gameMode = 'unilocker';
         }
       }

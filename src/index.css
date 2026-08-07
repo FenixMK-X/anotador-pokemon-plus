@@ -266,3 +266,48 @@
     filter: none;
   }
 }
+
+/*
+ * Optimización mobile (GPU): en pantallas chicas el blur de radio grande es el
+ * efecto más caro por frame de scroll, sobre todo el backdrop-blur del header
+ * sticky y de las glass-cards (se re-procesa en CADA frame al scrollear).
+ * Se reduce el radio manteniendo la estética glass — la diferencia visual es
+ * mínima en pantallas de alta densidad, pero el costo de GPU cae ~10x
+ * (el costo del blur escala con el cuadrado del radio).
+ * Reglas al final del archivo y fuera de @layer para ganar la cascada sobre
+ * las utilidades de Tailwind y los @apply compilados en .glass-*.
+ */
+@media (max-width: 768px) {
+  .glass-card,
+  .glass-card-elevated,
+  .glass-panel,
+  .stat-card,
+  .backdrop-blur-xl,
+  .backdrop-blur-lg,
+  .backdrop-blur-md,
+  .backdrop-blur-sm {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  /* Blobs decorativos: blur(50-100px) permanente → blur(24px) en mobile */
+  .blur-\[100px\],
+  .blur-\[80px\],
+  .blur-\[60px\],
+  .blur-\[50px\] {
+    filter: blur(24px);
+    -webkit-filter: blur(24px);
+  }
+}
+
+@layer utilities {
+  /*
+   * Renderizado diferido para listas largas: el navegador saltea el layout/paint
+   * de los items fuera de pantalla y los materializa al acercarse al viewport.
+   * contain-intrinsic-size reserva alto estimado para que el scroll no salte.
+   */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 160px;
+  }
+}

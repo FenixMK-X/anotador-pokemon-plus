@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
+import { APP_VERSION } from '@/lib/version';
 
 export default function SettingsPage() {
   const { globalState, regions, battles, resetAll, isLoading, exportData, importData } = useMegalocker();
@@ -301,7 +302,7 @@ export default function SettingsPage() {
           transition={{ delay: 0.4 }}
           className="text-center text-xs text-muted-foreground pb-4"
         >
-          <p>Megalocker Tracker v9.5</p>
+          <p>Megalocker Tracker v{APP_VERSION}</p>
           <p className="mt-1">100% Offline • Datos guardados localmente</p>
         </motion.div>
       </div>
