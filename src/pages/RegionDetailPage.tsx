@@ -256,6 +256,7 @@ export default function RegionDetailPage() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.25 + catIndex * 0.08 + Math.min(battleIndex, 6) * 0.04 }}
                   id={battle.id === firstUncompletedId ? 'next-battle' : undefined}
+                  className="cv-auto"
                 >
                   <BattleItem 
                     battle={battle}
