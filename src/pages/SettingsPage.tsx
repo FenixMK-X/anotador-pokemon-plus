@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
+import { APP_VERSION } from '@/lib/version';
 
 export default function SettingsPage() {
   const { globalState, regions, battles, resetAll, isLoading, exportData, importData } = useMegalocker();
