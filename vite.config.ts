@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
         name: "Megalocker Tracker",
         short_name: "Megalocker",
         description: "Tracker offline para el reto Pokémon Megalocker",
-        theme_color: "#DC2626",
+        theme_color: "#0F172A",
         background_color: "#0F172A",
         display: "fullscreen",
         orientation: "portrait",
@@ -68,14 +68,17 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            urlPattern: ({ request }) => request.destination === "image",
+            urlPattern: ({ request, url }) => request.destination === "image" || url.href.includes("raw.githubusercontent.com/PokeAPI"),
             handler: "CacheFirst",
             options: {
               cacheName: "image-cache",
               expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
+                maxEntries: 1500,
+                maxAgeSeconds: 60 * 60 * 24 * 90, // 90 days
               },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
             },
           },
         ],

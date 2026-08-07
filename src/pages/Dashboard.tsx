@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Egg } from 'lucide-react';
+import { useMemo, useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Egg, AlertTriangle, ArrowRight } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
@@ -10,6 +11,17 @@ import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker
 
 export default function Dashboard() {
   const { globalState, regions, battles, buffs, graveyard, isLoading } = useMegalocker();
+  const navigate = useNavigate();
+  const [daysSinceBackup, setDaysSinceBackup] = useState(0);
+
+  useEffect(() => {
+    const lastBackupStr = localStorage.getItem('last_backup_date');
+    if (lastBackupStr) {
+      setDaysSinceBackup((Date.now() - parseInt(lastBackupStr)) / (1000 * 60 * 60 * 24));
+    } else {
+      setDaysSinceBackup(Infinity);
+    }
+  }, []);
 
   const isUnilocker = globalState.gameMode === 'unilocker';
 
@@ -129,6 +141,34 @@ export default function Dashboard() {
           </motion.div>
         ) : (
           <>
+            {/* Backup Reminder Alert */}
+            <AnimatePresence>
+              {totalCompletedBattles > 5 && daysSinceBackup >= 3 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mb-6"
+                >
+                  <Link 
+                    to="/settings"
+                    className="flex items-center justify-between p-4 rounded-xl border border-warning/30 bg-warning/10 text-warning hover:bg-warning/20 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <AlertTriangle className="flex-shrink-0" size={24} />
+                      <div className="text-left">
+                        <h3 className="font-bold text-sm leading-none mb-1">¡Respalda tus datos!</h3>
+                        <p className="text-xs text-warning/80 leading-tight">
+                          Hace tiempo que no exportas tu progreso. Evita perder tus datos.
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight size={20} className="flex-shrink-0 ml-2" />
+                  </Link>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Main Stats Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
