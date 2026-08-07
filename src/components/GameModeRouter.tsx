@@ -1,8 +1,9 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useMegalocker } from "@/contexts/MegalockerContext";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { motion, AnimatePresence } from "framer-motion";
+import { prefetchMainRoutes } from "@/lib/prefetchRoutes";
 
 const ModeSelectionPage = lazy(() => import("@/pages/ModeSelectionPage"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
@@ -33,6 +34,12 @@ const PageTransition = ({ children }: { children: React.ReactNode }) => (
 export function GameModeRouter() {
   const { globalState, isLoading } = useMegalocker();
   const location = useLocation();
+
+  // Precarga los chunks de las páginas principales en idle-time para que la
+  // navegación en mobile no pase por la pantalla de carga (ver prefetchRoutes).
+  useEffect(() => {
+    if (!isLoading) prefetchMainRoutes();
+  }, [isLoading]);
 
   if (isLoading) {
     return <LoadingScreen />;
