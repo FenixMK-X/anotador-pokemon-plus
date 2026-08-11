@@ -115,9 +115,6 @@ export function decodeGen3(raw: Uint8Array) {
     spd: (iv32 >>> 25) & 0x1F,
   };
 
-  // Habilidad en Gen 3: Bit 0 del PID
-  const abilityIndex = pid & 1;
-
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
@@ -129,7 +126,6 @@ export function decodeGen3(raw: Uint8Array) {
     maxHp,
     evs,
     ivs,
-    abilityIndex,
   };
 }
 

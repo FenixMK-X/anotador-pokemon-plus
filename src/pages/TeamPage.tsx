@@ -231,28 +231,6 @@ export default function TeamPage() {
                           </span>
                         </div>
                       )}
-
-                      {selectedMon.abilityIndex !== undefined && data?.abilities && (
-                        <div className="mt-2">
-                          <span className="text-xs font-medium px-3 py-1 rounded-md bg-secondary/30 border border-border inline-flex items-center gap-1">
-                            {(() => {
-                              // Si es Hidden Ability (2) pero no existe en la pokedex, fallback al primero.
-                              // Si tiene 1 habilidad normal y pide la 2da (índice 1), fallback a la primera.
-                              let ability = data.abilities[selectedMon.abilityIndex];
-                              if (!ability) ability = data.abilities[0];
-                              
-                              const isHA = selectedMon.abilityIndex === 2;
-                              return (
-                                <>
-                                  <span className="text-muted-foreground mr-1">Habilidad:</span>
-                                  <span className="font-bold text-foreground">{ability}</span>
-                                  {isHA && <span className="text-yellow-400 font-bold ml-1" title="Habilidad Oculta">(HA)</span>}
-                                </>
-                              );
-                            })()}
-                          </span>
-                        </div>
-                      )}
                       
                       {selectedMon.maxHp != null && selectedMon.currentHp != null && (
                         <div className="mt-3">

@@ -110,7 +110,7 @@ export function decodeGen5(raw: Uint8Array) {
     spd: body[0x15],
   };
 
-  // Extraer IVs en Bloque B: body[0x30] (u32 LE empaquetado en 5 bits por stat)
+  // IVs en Bloque B: body[0x30] (u32 LE empaquetado en 5 bits por stat)
   const iv32 = bdv.getUint32(0x30, true);
   const ivs = {
     hp:  (iv32 >>>  0) & 0x1F,
@@ -120,11 +120,6 @@ export function decodeGen5(raw: Uint8Array) {
     spa: (iv32 >>> 20) & 0x1F,
     spd: (iv32 >>> 25) & 0x1F,
   };
-
-  // Habilidad en Gen 5: Flag de Habilidad Oculta (HA) en body[0x3A] bit 0.
-  // Si no tiene HA, usa el bit 0 del PID como Gen 3/4.
-  const hasHiddenAbility = (body[0x3A] & 1) === 1;
-  const abilityIndex = hasHiddenAbility ? 2 : (pid & 1);
 
   return {
     species,
@@ -138,6 +133,5 @@ export function decodeGen5(raw: Uint8Array) {
     maxHp,
     evs,
     ivs,
-    abilityIndex,
   };
 }
