@@ -71,10 +71,13 @@ export function decodeGen4(raw: Uint8Array) {
   // HG/SS Pokéball:    offset global 0x86 => body[0x7E]
   const pokeballStandard = body[0x7B];
   const pokeballHGSS = body[0x7E];
+  
+  // Origin Game está en el Bloque C, offset 0x17 (global 0x5F). En body, Bloque C empieza en 0x40.
+  const originGame = body[0x57];
 
-  // Priorizar la ball de HGSS si tiene un valor válido
+  // Priorizar la ball de HGSS si el Pokémon proviene de HeartGold (7) o SoulSilver (8)
   let pokeballId: number;
-  if (pokeballHGSS > 0 && pokeballHGSS <= 25) {
+  if ((originGame === 7 || originGame === 8) && pokeballHGSS > 0 && pokeballHGSS <= 25) {
     pokeballId = pokeballHGSS;
   } else if (pokeballStandard > 0 && pokeballStandard <= 25) {
     pokeballId = pokeballStandard;
