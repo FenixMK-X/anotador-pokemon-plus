@@ -108,13 +108,25 @@ export default function TicketsPage() {
             <ArrowLeft size={20} />
             <span>Volver</span>
           </button>
-          <h1 className="font-display text-2xl font-bold flex items-center gap-3">
-            <Sparkles className="text-primary" size={28} />
-            Premios y Tickets
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Gana tickets al completar combates. ¡Gíralos cuando quieras!
-          </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="font-display text-2xl font-bold flex items-center gap-3">
+                <Sparkles className="text-primary" size={28} />
+                Premios y Tickets
+              </h1>
+              <p className="text-muted-foreground text-sm mt-1">
+                Gana tickets al completar combates. ¡Gíralos cuando quieras!
+              </p>
+            </div>
+            <button
+              onClick={() => setShowRules(true)}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground"
+              title="Ver reglas y premios"
+            >
+              <Info size={18} />
+              <span className="hidden sm:inline">Ver Reglas</span>
+            </button>
+          </div>
         </motion.div>
 
         {/* Total tickets summary */}
