@@ -1,4 +1,5 @@
 import { PERMS, sum16, cryptBlocks, unshuffle, readGen4Text } from '../utils';
+import { NATURES } from '../natures';
 
 /**
  * Decodificador Gen 4: Diamond / Pearl / Platinum / HeartGold / SoulSilver.
@@ -21,6 +22,7 @@ import { PERMS, sum16, cryptBlocks, unshuffle, readGen4Text } from '../utils';
  *   0x40: Nickname (custom charset Gen 4, hasta 11 caracteres)
  *
  * Bloque D (body[0x60-0x7F]):
+ *   0x78: Fateful encounter, Gender, Form
  *   0x7C: Poké Ball estándar (u8, offset global 0x84 - 0x08 = 0x7C)
  *   0x7E: Poké Ball HG/SS (u8, offset global 0x86 - 0x08 = 0x7E)
  *
@@ -65,10 +67,7 @@ export function decodeGen4(raw: Uint8Array) {
   // --- Bloque C: Nickname (Charset Gen 4) ---
   const nickname = readGen4Text(body, 0x40, 11);
 
-  // --- Bloque D: Pokéball ---
-  // Bloque D empieza en body[0x60]. 
-  // Pokéball estándar: offset global 0x83 => body[0x7B]
-  // HG/SS Pokéball:    offset global 0x86 => body[0x7E]
+  // --- Bloque D: Pokéball, Form, Gender ---
   const pokeballStandard = body[0x7B];
   const pokeballHGSS = body[0x7E];
   
@@ -85,19 +84,23 @@ export function decodeGen4(raw: Uint8Array) {
     pokeballId = 4; // Fallback a Poké Ball normal
   }
 
+  // Género en Gen 4 (Bloque D offset 0x18 -> body 0x78)
+  const genderBit = (body[0x78] >> 1) & 0x03;
+  let gender: 'M' | 'F' | 'N' = 'N';
+  if (genderBit === 0) gender = 'M';
+  else if (genderBit === 1) gender = 'F';
+
+  const natureIndex = pid % 25;
+  const nature = NATURES[natureIndex]?.name;
+
   // --- Battle stats (0x88-0xEB = 100 bytes) ---
-  // IMPORTANTE: En la party, estos 100 bytes ESTÁN encriptados con PID.
-  // Si estamos leyendo un Pokémon de la PC, estos 100 bytes son en realidad
-  // el siguiente Pokémon. Al desencriptarlos con el PID incorrecto, generan basura.
   const battleStats = raw.slice(136, 236);
   cryptBlocks(battleStats, pid, 0, 100);
 
   // Validación rápida: Status Condition (primeros 4 bytes) solo usa 8 bits.
-  // Si es mayor a 0xFF, significa que son stats basura (casi seguro es un Pokémon de PC).
   const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
   if (statusCondition > 0xFF) return null;
 
-  // Level está en el byte 4 de los battle stats desencriptados.
   const level = battleStats[4];
 
   return {
@@ -106,5 +109,7 @@ export function decodeGen4(raw: Uint8Array) {
     shiny,
     pokeballId,
     level: (level >= 0 && level <= 100) ? level : undefined,
+    nature,
+    gender,
   };
 }

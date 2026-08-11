@@ -5,6 +5,7 @@ import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
+import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 
@@ -179,6 +180,8 @@ export default function TeamPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-2xl font-black tracking-tight truncate drop-shadow-sm">{selectedMon.nickname || name}</h2>
+                          {selectedMon.gender === 'M' && <span className="text-blue-400 font-bold drop-shadow-sm">♂</span>}
+                          {selectedMon.gender === 'F' && <span className="text-pink-400 font-bold drop-shadow-sm">♀</span>}
                           {selectedMon.shiny && <Sparkles size={18} className="text-yellow-400 shrink-0 drop-shadow-md" />}
                         </div>
                         <Button
@@ -209,6 +212,24 @@ export default function TeamPage() {
                           </span>
                         ))}
                       </div>
+                      
+                      {selectedMon.nature && (
+                        <div className="mt-3">
+                          <span className="text-xs font-medium px-3 py-1 rounded-md bg-secondary/50 border border-border inline-flex items-center gap-1">
+                            {selectedMon.nature}
+                            {(() => {
+                              const nat = NATURES.find(n => n.name === selectedMon.nature);
+                              if (!nat || (!nat.increasedStat && !nat.decreasedStat)) return <span className="text-muted-foreground ml-1">(Neutra)</span>;
+                              return (
+                                <span className="flex gap-2 ml-2">
+                                  {nat.increasedStat && <span className="text-red-400 font-bold">+{nat.increasedStat.toUpperCase()}</span>}
+                                  {nat.decreasedStat && <span className="text-blue-400 font-bold">-{nat.decreasedStat.toUpperCase()}</span>}
+                                </span>
+                              );
+                            })()}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </motion.div>

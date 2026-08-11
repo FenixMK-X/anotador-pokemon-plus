@@ -1,5 +1,6 @@
 import { gen3IndexToNational } from '../gen3Index';
 import { PERMS, sum16 } from '../utils';
+import { NATURES } from '../natures';
 
 // Tabla de caracteres occidentales de Gen 3.
 const GEN3_CHARS: Record<number, string> = (() => {
@@ -47,10 +48,15 @@ export function decodeGen3(raw: Uint8Array) {
   const ballByte = new DataView(body.buffer).getUint8(miscPos * 12 + 3);
   const pokeballId = (ballByte >> 3) & 0xF;
 
+  const natureIndex = pid % 25;
+  const nature = NATURES[natureIndex]?.name;
+
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
     shiny,
-    pokeballId: pokeballId || 4 // Fallback a poke-ball normal si es 0
+    pokeballId: pokeballId || 4, // Fallback a poke-ball normal si es 0
+    nature,
   };
 }
+

@@ -13,6 +13,8 @@ export interface ParsedMon {
   shiny: boolean;
   format: SaveFormat;
   pokeballId?: number;
+  nature?: string;
+  gender?: 'M' | 'F' | 'N';
 }
 
 export interface ParsedSave {
@@ -40,7 +42,7 @@ interface FormatSpec {
   /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number } | null;
+  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N' } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -84,6 +86,8 @@ interface Candidate {
   shiny: boolean;
   level: number;
   pokeballId?: number;
+  nature?: string;
+  gender?: 'M' | 'F' | 'N';
 }
 
 export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
@@ -115,7 +119,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       // Permitir nivel 0 para incluir huevos, de lo contrario un huevo rompe la secuencia del equipo.
       if (level < 0 || level > 100) continue;
 
-      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId });
+      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender });
     }
     if (found.length) byFormat.set(spec.format, found);
   }
@@ -153,6 +157,8 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       shiny: c.shiny,
       format: best!.spec.format,
       pokeballId: c.pokeballId,
+      nature: c.nature,
+      gender: c.gender,
     })),
   };
 }

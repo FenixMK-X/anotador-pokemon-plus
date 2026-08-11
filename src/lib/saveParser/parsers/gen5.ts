@@ -1,4 +1,5 @@
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from '../utils';
+import { NATURES } from '../natures';
 
 /**
  * Decodificador Gen 5: Black / White / Black 2 / White 2.
@@ -21,6 +22,7 @@ import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from '../utils';
  *   0x40: Nickname (UTF-16 estándar para Gen 5, hasta 11 caracteres)
  *
  * Bloque D (body[0x60-0x7F]):
+ *   0x78: Fateful encounter, Gender, Form
  *   0x7C: Poké Ball (u8, offset global 0x84 - 0x08 = 0x7C)
  *
  * Battle stats (offset relativo a 0x88):
@@ -61,20 +63,27 @@ export function decodeGen5(raw: Uint8Array) {
   // --- Bloque C: Nickname (Gen 5 usa UTF-16 estándar) ---
   const nickname = readUtf16(body, 0x40, 11);
 
-  // --- Bloque D: Pokéball ---
-  // Pokéball estándar en Gen 5: offset global 0x83 => body[0x7B]
+  // --- Bloque D: Pokéball, Form, Gender ---
   const pokeball = body[0x7B];
   let pokeballId = 4; // Default Poké Ball
   if (pokeball > 0 && pokeball <= 25) { // Incluye Dream Ball (25)
     pokeballId = pokeball;
   }
 
+  // Género en Gen 5 (Bloque D offset 0x18 -> body 0x78)
+  const genderBit = (body[0x78] >> 1) & 0x03;
+  let gender: 'M' | 'F' | 'N' = 'N';
+  if (genderBit === 0) gender = 'M';
+  else if (genderBit === 1) gender = 'F';
+
+  const natureIndex = pid % 25;
+  const nature = NATURES[natureIndex]?.name;
+
   // --- Battle stats (84 bytes encriptados con PID en Gen 5) ---
   const battleStats = raw.slice(136, 220);
   cryptBlocks(battleStats, pid, 0, 84);
 
   // Validación rápida: Status Condition (primeros 4 bytes) solo usa 8 bits.
-  // Si es mayor a 0xFF, son stats basura (casi seguro es un Pokémon de PC).
   const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
   if (statusCondition > 0xFF) return null;
 
@@ -86,5 +95,7 @@ export function decodeGen5(raw: Uint8Array) {
     shiny,
     pokeballId,
     level: (level >= 0 && level <= 100) ? level : undefined,
+    nature,
+    gender,
   };
 }
