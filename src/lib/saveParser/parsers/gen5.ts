@@ -27,7 +27,7 @@ import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from '../utils';
  *   0x04: Level (u8) - SIN encriptar.
  */
 export function decodeGen5(raw: Uint8Array) {
-  if (raw.length < 236) return null;
+  if (raw.length < 220) return null;
 
   const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
 
@@ -62,16 +62,16 @@ export function decodeGen5(raw: Uint8Array) {
   const nickname = readUtf16(body, 0x40, 11);
 
   // --- Bloque D: Pokéball ---
-  // Pokéball estándar en Gen 5: offset global 0x84 => body[0x7C]
-  const pokeball = body[0x7C];
+  // Pokéball estándar en Gen 5: offset global 0x83 => body[0x7B]
+  const pokeball = body[0x7B];
   let pokeballId = 4; // Default Poké Ball
   if (pokeball > 0 && pokeball <= 25) { // Incluye Dream Ball (25)
     pokeballId = pokeball;
   }
 
-  // --- Battle stats (100 bytes encriptados con PID en Gen 5) ---
-  const battleStats = raw.slice(136, 236);
-  cryptBlocks(battleStats, pid, 0, 100);
+  // --- Battle stats (84 bytes encriptados con PID en Gen 5) ---
+  const battleStats = raw.slice(136, 220);
+  cryptBlocks(battleStats, pid, 0, 84);
 
   // Validación rápida: Status Condition (primeros 4 bytes) solo usa 8 bits.
   // Si es mayor a 0xFF, son stats basura (casi seguro es un Pokémon de PC).
