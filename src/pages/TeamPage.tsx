@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, Users, X, Sparkles, FileWarning, Loader2 } from 'lucide-react';
+import { Upload, Users, X, Sparkles, FileWarning, Loader2, Skull } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { parseSaveFile, type ParsedSave } from '@/lib/saveParser';
+import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
 import { pokedex } from '@/data/pokedex';
+import { useMegalocker } from '@/contexts/MegalockerContext';
 
 const TEAM_STORAGE_KEY = 'megalocker-team-save';
 
@@ -40,10 +41,22 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
+  const { addFallenPokemon } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleKill = (mon: ParsedMon, name: string) => {
+    if (window.confirm(`¿Estás seguro que ${mon.nickname || name} ha muerto en combate? Se añadirá al cementerio.`)) {
+      addFallenPokemon({
+        species: name,
+        nickname: mon.nickname || undefined,
+        level: mon.level,
+      });
+      toast.success(`${mon.nickname || name} ha sido enviado al cementerio.`, { icon: '🪦' });
+    }
+  };
 
   const handleFile = useCallback(async (file: File) => {
     setLoading(true);
@@ -162,9 +175,20 @@ export default function TeamPage() {
                     </div>
                     
                     <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h2 className="text-2xl font-black tracking-tight truncate drop-shadow-sm">{selectedMon.nickname || name}</h2>
-                        {selectedMon.shiny && <Sparkles size={18} className="text-yellow-400 shrink-0 drop-shadow-md" />}
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-2xl font-black tracking-tight truncate drop-shadow-sm">{selectedMon.nickname || name}</h2>
+                          {selectedMon.shiny && <Sparkles size={18} className="text-yellow-400 shrink-0 drop-shadow-md" />}
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-red-500 hover:bg-red-500/20 rounded-full transition-colors"
+                          onClick={() => handleKill(selectedMon, name)}
+                          title="Reportar como caído"
+                        >
+                          <Skull size={18} />
+                        </Button>
                       </div>
                       
                       {selectedMon.nickname && selectedMon.nickname.toLowerCase() !== name.toLowerCase() && (
