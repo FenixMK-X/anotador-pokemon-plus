@@ -84,8 +84,8 @@ export function decodeGen4(raw: Uint8Array) {
     pokeballId = 4; // Fallback a Poké Ball normal
   }
 
-  // Género en Gen 4 (Bloque D offset 0x18 -> body 0x78)
-  const genderBit = (body[0x78] >> 1) & 0x03;
+  // Género en Gen 4 (Bloque B offset 0x18 -> body 0x38)
+  const genderBit = (body[0x38] >> 1) & 0x03;
   let gender: 'M' | 'F' | 'N' = 'N';
   if (genderBit === 0) gender = 'M';
   else if (genderBit === 1) gender = 'F';

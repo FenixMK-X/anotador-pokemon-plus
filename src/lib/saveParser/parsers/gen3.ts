@@ -1,6 +1,7 @@
 import { gen3IndexToNational } from '../gen3Index';
 import { PERMS, sum16 } from '../utils';
 import { NATURES } from '../natures';
+import { GENDER_RATES } from '../genderRates';
 
 // Tabla de caracteres occidentales de Gen 3.
 const GEN3_CHARS: Record<number, string> = (() => {
@@ -51,12 +52,38 @@ export function decodeGen3(raw: Uint8Array) {
   const natureIndex = pid % 25;
   const nature = NATURES[natureIndex]?.name;
 
+  // Extraer Género
+  const pokeApiRate = GENDER_RATES[species] ?? -1;
+  let gender: 'M' | 'F' | 'N' = 'N';
+  if (pokeApiRate !== -1) {
+    // Convertir rate de PokeAPI al threshold de Gen 3
+    const thresholds: Record<number, number> = {
+      0: 0,
+      1: 31,
+      2: 63,
+      4: 127,
+      6: 191,
+      7: 223,
+      8: 254
+    };
+    const threshold = thresholds[pokeApiRate] ?? 127;
+    const pidGenderByte = pid & 0xFF;
+    if (pokeApiRate === 8) {
+      gender = 'F'; // 100% Female
+    } else if (pokeApiRate === 0) {
+      gender = 'M'; // 100% Male
+    } else {
+      gender = pidGenderByte >= threshold ? 'M' : 'F';
+    }
+  }
+
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
     shiny,
     pokeballId: pokeballId || 4, // Fallback a poke-ball normal si es 0
     nature,
+    gender,
   };
 }
 

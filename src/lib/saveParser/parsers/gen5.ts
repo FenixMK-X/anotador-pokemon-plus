@@ -70,8 +70,8 @@ export function decodeGen5(raw: Uint8Array) {
     pokeballId = pokeball;
   }
 
-  // Género en Gen 5 (Bloque D offset 0x18 -> body 0x78)
-  const genderBit = (body[0x78] >> 1) & 0x03;
+  // Género en Gen 5 (Bloque B offset 0x18 -> body 0x38)
+  const genderBit = (body[0x38] >> 1) & 0x03;
   let gender: 'M' | 'F' | 'N' = 'N';
   if (genderBit === 0) gender = 'M';
   else if (genderBit === 1) gender = 'F';
