@@ -91,6 +91,19 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
+  // Extraer EVs (Bloque 1 -> Effort/Condition)
+  // Orden: HP, ATK, DEF, SPE, SPA, SPD (6 bytes al inicio del bloque)
+  const evPos = order.indexOf(1);
+  const evBase = evPos * 12;
+  const evs = {
+    hp:  body[evBase + 0],
+    atk: body[evBase + 1],
+    def: body[evBase + 2],
+    spe: body[evBase + 3],
+    spa: body[evBase + 4],
+    spd: body[evBase + 5],
+  };
+
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
@@ -100,6 +113,7 @@ export function decodeGen3(raw: Uint8Array) {
     gender,
     currentHp,
     maxHp,
+    evs,
   };
 }
 

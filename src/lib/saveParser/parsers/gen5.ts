@@ -100,6 +100,16 @@ export function decodeGen5(raw: Uint8Array) {
     maxHp = hpMax;
   }
 
+  // EVs en Bloque A: body[0x18..0x1D] (HP, ATK, DEF, SPE, SPA, SPD)
+  const evs = {
+    hp:  body[0x18],
+    atk: body[0x19],
+    def: body[0x1A],
+    spe: body[0x1B],
+    spa: body[0x1C],
+    spd: body[0x1D],
+  };
+
   return {
     species,
     nickname,
@@ -110,5 +120,6 @@ export function decodeGen5(raw: Uint8Array) {
     gender,
     currentHp,
     maxHp,
+    evs,
   };
 }
