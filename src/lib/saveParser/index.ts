@@ -1,15 +1,8 @@
-import { gen3IndexToNational } from './gen3Index';
+import { decodeGen3 } from './parsers/gen3';
+import { decodeGen45 } from './parsers/gen45';
+import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
 export type SaveFormat = 'gen3' | 'gen45' | 'gen67' | 'gen8';
-
-export interface ParsedMon {
-  slot: number;
-  species: number;
-  nickname: string;
-  level: number;
-  shiny: boolean;
-  format: SaveFormat;
-}
 
 export interface ParsedMon {
   slot: number;
@@ -21,6 +14,11 @@ export interface ParsedMon {
   pokeballId?: number;
 }
 
+export interface ParsedSave {
+  format: SaveFormat;
+  formatLabel: string;
+  team: ParsedMon[];
+}
 
 const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen3: 'Gen 3 (GBA)',
@@ -28,10 +26,6 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen67: 'Gen 6/7 (3DS)',
   gen8: 'Gen 8 (Switch)',
 };
-
-import { decodeGen3 } from './parsers/gen3';
-import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
-
 
 // ---------------------------------------------------------------------------
 // Decodificadores por formato (devuelven null si el bloque no es un Pokémon)
@@ -43,28 +37,7 @@ interface FormatSpec {
   partySize: number;
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean } | null;
-}
-
-
-
-function decodeGen45(raw: Uint8Array) {
-  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-  const pid = dv.getUint32(0, true);
-  const checksum = dv.getUint16(6, true);
-  if (pid === 0 || checksum === 0 || pid === 0xffffffff) return null;
-  const enc = raw.slice(8, 136);
-  cryptBlocks(enc, checksum, 0, 128);
-  if (sum16(enc, 0, 128) !== checksum) return null;
-  const order = PERMS[((pid & 0x3e000) >>> 0xd) % 24];
-  const body = unshuffle(enc, 0, 32, order);
-  const bdv = new DataView(body.buffer);
-  const species = bdv.getUint16(0, true);
-  if (species < 1 || species > 649) return null;
-  const tid = bdv.getUint16(4, true);
-  const sid = bdv.getUint16(6, true);
-  const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 8;
-  return { species, nickname: readUtf16(body, 0x40, 11), shiny };
+  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -106,6 +79,7 @@ interface Candidate {
   nickname: string;
   shiny: boolean;
   level: number;
+  pokeballId?: number;
 }
 
 export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
@@ -159,7 +133,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       level: c.level,
       shiny: c.shiny,
       format: best!.spec.format,
-      pokeballId: (c as any).pokeballId, // Añadimos esto
+      pokeballId: c.pokeballId,
     })),
   };
 }
