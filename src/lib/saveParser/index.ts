@@ -1,8 +1,9 @@
 import { decodeGen3 } from './parsers/gen3';
-import { decodeGen45 } from './parsers/gen45';
+import { decodeGen4 } from './parsers/gen4';
+import { decodeGen5 } from './parsers/gen5';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
-export type SaveFormat = 'gen3' | 'gen45' | 'gen67' | 'gen8';
+export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen67' | 'gen8';
 
 export interface ParsedMon {
   slot: number;
@@ -22,7 +23,8 @@ export interface ParsedSave {
 
 const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen3: 'Gen 3 (GBA)',
-  gen45: 'Gen 4/5 (NDS)',
+  gen4: 'Gen 4 (NDS)',
+  gen5: 'Gen 5 (NDS)',
   gen67: 'Gen 6/7 (3DS)',
   gen8: 'Gen 8 (Switch)',
 };
@@ -35,9 +37,10 @@ interface FormatSpec {
   format: SaveFormat;
   boxSize: number;
   partySize: number;
+  /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number } | null;
+  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -62,10 +65,11 @@ function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, ma
 }
 
 const SPECS: FormatSpec[] = [
-  { format: 'gen3', boxSize: 80, partySize: 100, levelOffset: 84, maxSpecies: 386, decode: decodeGen3 },
-  { format: 'gen45', boxSize: 136, partySize: 236, levelOffset: 0x8c, maxSpecies: 649, decode: decodeGen45 },
+  { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
+  { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
+  { format: 'gen5',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 649, decode: decodeGen5 },
   { format: 'gen67', boxSize: 232, partySize: 260, levelOffset: 0xec, maxSpecies: 807, decode: (v) => decodeModern(v, 56, 0x48, 807) },
-  { format: 'gen8', boxSize: 328, partySize: 344, levelOffset: 0x148, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
+  { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: 0x148, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
 ];
 
 // ---------------------------------------------------------------------------
@@ -90,13 +94,26 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     const found: Candidate[] = [];
     const limit = bytes.length - spec.partySize;
     for (let off = 0; off <= limit; off += 4) {
-      // Descarte rápido: encryption constant / PID y checksum nulos.
+      // Descarte rápido: PID / encryption constant nulo.
       if (bytes[off] === 0 && bytes[off + 1] === 0 && bytes[off + 2] === 0 && bytes[off + 3] === 0) continue;
-      const level = bytes[off + spec.levelOffset];
-      if (level < 1 || level > 100) continue;
-      const decoded = spec.decode(bytes.subarray(off, off + spec.boxSize));
+
+      // Pre-filtro de nivel: solo si el nivel se puede leer sin encriptar (levelOffset >= 0).
+      if (spec.levelOffset >= 0) {
+        const rawLevel = bytes[off + spec.levelOffset];
+        if (rawLevel < 1 || rawLevel > 100) continue;
+      }
+
+      // Pasar datos completos del equipo (partySize) al decodificador.
+      const decoded = spec.decode(bytes.subarray(off, off + spec.partySize));
       if (!decoded) continue;
-      found.push({ offset: off, spec, level, ...decoded });
+
+      // Obtener nivel: del decodificador si está disponible, o del byte bruto.
+      const level = decoded.level !== undefined
+        ? decoded.level
+        : (spec.levelOffset >= 0 ? bytes[off + spec.levelOffset] : 0);
+      if (level < 1 || level > 100) continue;
+
+      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId });
     }
     if (found.length) byFormat.set(spec.format, found);
   }
