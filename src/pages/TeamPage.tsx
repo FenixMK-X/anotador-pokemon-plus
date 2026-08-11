@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Upload, Users, X, Sparkles, FileWarning, Loader2 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
@@ -38,6 +38,7 @@ function loadStoredTeam(): ParsedSave | null {
 export default function TeamPage() {
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = useCallback(async (file: File) => {
@@ -62,6 +63,15 @@ export default function TeamPage() {
       setLoading(false);
     }
   }, []);
+
+  // Seleccionar automáticamente el primer Pokémon al cargar un equipo nuevo
+
+  useEffect(() => {
+    if (save && save.team.length > 0 && selectedSlot === null) {
+      setSelectedSlot(save.team[0].slot);
+    }
+  }, [save, selectedSlot]);
+
 
   const clearTeam = () => {
     localStorage.removeItem(TEAM_STORAGE_KEY);
@@ -116,63 +126,121 @@ export default function TeamPage() {
         )}
 
         {save ? (
-          <div className="grid gap-3">
-            {save.team.map((mon, i) => {
-              const data = speciesIndex.get(mon.species);
-              const name = data?.name ?? `#${mon.species}`;
+          <div className="space-y-12 pt-4">
+            {/* Tarjeta del Pokémon Seleccionado */}
+            {(() => {
+              const selectedMon = save.team.find(m => m.slot === selectedSlot) || save.team[0];
+              if (!selectedMon) return null;
+              
+              const data = speciesIndex.get(selectedMon.species);
+              const name = data?.name ?? `#${selectedMon.species}`;
+              
               return (
                 <motion.div
-                  key={mon.slot}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: Math.min(i * 0.04, 0.2) }}
-                  className="glass-card rounded-2xl p-4 border border-white/10 flex items-center gap-4"
+                  key={`card-${selectedMon.slot}`}
+                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                  className="relative glass-card rounded-3xl p-6 border border-white/20 overflow-hidden shadow-2xl mx-auto max-w-sm"
                 >
-                  <img
-                    src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon.shiny ? 'shiny/' : ''}${mon.species}.png`}
-                    alt={name}
-                    loading="lazy"
-                    width={64}
-                    height={64}
-                    className="w-16 h-16 shrink-0 object-contain"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold truncate">{mon.nickname || name}</span>
-                      {mon.shiny && <Sparkles size={14} className="text-primary shrink-0" />}
-                      {mon.pokeballId !== undefined && (
-                        <div className="relative group flex items-center">
-                          <img
-                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
-                            alt="Pokéball"
-                            className="w-5 h-5 object-contain opacity-80"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
-                            }}
-                          />
-                        </div>
-                      )}
+                  {/* Resplandor de fondo según si es shiny o normal */}
+                  <div className={`absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl opacity-20 pointer-events-none ${selectedMon.shiny ? 'bg-yellow-400' : 'bg-primary'}`} />
+                  
+                  <div className="flex items-center gap-6 relative z-10">
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-white/5 rounded-full blur-xl" />
+                      <img
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${selectedMon.species}.png`}
+                        alt={name}
+                        loading="lazy"
+                        className="w-28 h-28 object-contain drop-shadow-xl relative z-10 scale-125"
+                      />
                     </div>
-                    {mon.nickname && mon.nickname.toLowerCase() !== name.toLowerCase() && (
-                      <p className="text-xs text-muted-foreground truncate">{name}</p>
-                    )}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
-                        Nv. {mon.level}
-                      </span>
-                      {data?.types.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary"
-                        >
-                          {TYPE_LABELS[t] ?? t}
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <h2 className="text-2xl font-black tracking-tight truncate drop-shadow-sm">{selectedMon.nickname || name}</h2>
+                        {selectedMon.shiny && <Sparkles size={18} className="text-yellow-400 shrink-0 drop-shadow-md" />}
+                      </div>
+                      
+                      {selectedMon.nickname && selectedMon.nickname.toLowerCase() !== name.toLowerCase() && (
+                        <p className="text-sm font-medium text-muted-foreground mb-3">{name}</p>
+                      )}
+                      
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-white/10 border border-white/10 backdrop-blur-md">
+                          Nv. {selectedMon.level}
                         </span>
-                      ))}
+                        {data?.types.map((t) => (
+                          <span
+                            key={t}
+                            className="text-xs font-bold px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary backdrop-blur-md"
+                          >
+                            {TYPE_LABELS[t] ?? t}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </motion.div>
               );
-            })}
+            })()}
+
+            {/* Cuadrícula 3x2 de Pokéballs */}
+            <div className="grid grid-cols-3 gap-y-12 gap-x-4 px-4 max-w-sm mx-auto">
+              {Array.from({ length: 6 }).map((_, idx) => {
+                const slot = idx + 1;
+                const mon = save.team.find(m => m.slot === slot);
+                const isSelected = selectedSlot === slot;
+                
+                if (!mon) {
+                  return (
+                    <div key={`empty-${slot}`} className="flex flex-col items-center justify-end aspect-square relative">
+                      <div className="absolute bottom-2 w-3/4 h-3 bg-black/20 rounded-[100%] blur-[2px]" />
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={`ball-${mon.slot}`}
+                    onClick={() => setSelectedSlot(mon.slot)}
+                    className="relative flex flex-col items-center justify-end outline-none group focus-visible:ring-2 focus-visible:ring-primary aspect-square"
+                  >
+                    {/* Haz de luz si está seleccionada */}
+                    {isSelected && (
+                      <motion.div 
+                        layoutId="beam"
+                        className="absolute bottom-4 w-12 h-32 bg-gradient-to-t from-primary/40 to-transparent blur-md -z-10 origin-bottom"
+                      />
+                    )}
+
+                    {/* Pedestal */}
+                    <div className="absolute bottom-1 w-3/4 h-4 bg-black/50 rounded-[100%] blur-[3px] transition-all group-hover:bg-primary/40" />
+                    <div className="absolute bottom-0.5 w-2/3 h-1.5 bg-white/30 rounded-[100%] blur-[1px] shadow-[0_0_15px_rgba(255,255,255,0.3)]" />
+                    
+                    {/* Pokéball */}
+                    <motion.div
+                      animate={{ 
+                        y: isSelected ? -16 : 0,
+                        scale: isSelected ? 1.2 : 1,
+                      }}
+                      whileHover={{ scale: isSelected ? 1.2 : 1.1, y: isSelected ? -16 : -4 }}
+                      className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center"
+                    >
+                      <img
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
+                        alt="Pokéball"
+                        className={`w-full h-full object-contain transition-all duration-300 ${isSelected ? 'brightness-125 drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]' : 'opacity-80 drop-shadow-lg grayscale-[0.2]'}`}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+                        }}
+                      />
+                    </motion.div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : (
           !loading && (
