@@ -104,16 +104,28 @@ export function decodeGen3(raw: Uint8Array) {
     spd: body[evBase + 5],
   };
 
+  // Extraer IVs (Bloque 3 -> Misc, offset +4 como u32 LE empaquetado en 5 bits por stat)
+  const iv32 = new DataView(body.buffer).getUint32(miscPos * 12 + 4, true);
+  const ivs = {
+    hp:  (iv32 >>>  0) & 0x1F,
+    atk: (iv32 >>>  5) & 0x1F,
+    def: (iv32 >>> 10) & 0x1F,
+    spe: (iv32 >>> 15) & 0x1F,
+    spa: (iv32 >>> 20) & 0x1F,
+    spd: (iv32 >>> 25) & 0x1F,
+  };
+
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
     shiny,
-    pokeballId: pokeballId || 4, // Fallback a poke-ball normal si es 0
+    pokeballId: pokeballId || 4,
     nature,
     gender,
     currentHp,
     maxHp,
     evs,
+    ivs,
   };
 }
 

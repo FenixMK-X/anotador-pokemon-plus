@@ -110,6 +110,17 @@ export function decodeGen5(raw: Uint8Array) {
     spd: body[0x1D],
   };
 
+  // IVs en Bloque B: body[0x38] (u32 LE empaquetado en 5 bits por stat)
+  const iv32 = bdv.getUint32(0x38, true);
+  const ivs = {
+    hp:  (iv32 >>>  0) & 0x1F,
+    atk: (iv32 >>>  5) & 0x1F,
+    def: (iv32 >>> 10) & 0x1F,
+    spe: (iv32 >>> 15) & 0x1F,
+    spa: (iv32 >>> 20) & 0x1F,
+    spd: (iv32 >>> 25) & 0x1F,
+  };
+
   return {
     species,
     nickname,
@@ -121,5 +132,6 @@ export function decodeGen5(raw: Uint8Array) {
     currentHp,
     maxHp,
     evs,
+    ivs,
   };
 }

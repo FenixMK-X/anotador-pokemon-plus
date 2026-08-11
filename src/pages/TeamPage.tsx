@@ -46,6 +46,7 @@ export default function TeamPage() {
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [showStats, setShowStats] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleKill = (mon: ParsedMon, name: string) => {
@@ -259,6 +260,66 @@ export default function TeamPage() {
                               }}
                             />
                           </div>
+                        </div>
+                      )}
+
+                      {(selectedMon.ivs || selectedMon.evs) && (
+                        <div className="mt-3">
+                          <button
+                            onClick={() => setShowStats(prev => prev === selectedMon.slot ? null : selectedMon.slot)}
+                            className="w-full text-xs font-bold px-3 py-1.5 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 transition-colors flex items-center justify-center gap-2"
+                          >
+                            📊 {showStats === selectedMon.slot ? 'Ocultar Stats' : 'Ver Stats'}
+                          </button>
+                          
+                          {showStats === selectedMon.slot && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="mt-2 rounded-lg bg-black/20 border border-white/10 overflow-hidden"
+                            >
+                              <table className="w-full text-xs">
+                                <thead>
+                                  <tr className="border-b border-white/10">
+                                    <th className="px-2 py-1.5 text-left text-muted-foreground font-medium">Stat</th>
+                                    <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">IVs</th>
+                                    <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">EVs</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map((stat) => (
+                                    <tr key={stat} className="border-b border-white/5">
+                                      <td className="px-2 py-1 font-bold uppercase">{stat}</td>
+                                      <td className="px-2 py-1 text-center">
+                                        {selectedMon.ivs && (
+                                          <span className={
+                                            selectedMon.ivs[stat] === 31 ? 'text-green-400 font-bold' :
+                                            selectedMon.ivs[stat] === 0 ? 'text-red-400 font-bold' :
+                                            ''
+                                          }>
+                                            {selectedMon.ivs[stat]}
+                                          </span>
+                                        )}
+                                      </td>
+                                      <td className="px-2 py-1 text-center">
+                                        {selectedMon.evs && (
+                                          <span className={selectedMon.evs[stat] === 252 ? 'text-yellow-400 font-bold' : ''}>
+                                            {selectedMon.evs[stat]}
+                                          </span>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                              {selectedMon.evs && (
+                                <div className="px-2 py-1.5 border-t border-white/10 text-xs text-muted-foreground text-right">
+                                  Total EVs: <span className="font-bold text-foreground">{selectedMon.evs.hp + selectedMon.evs.atk + selectedMon.evs.def + selectedMon.evs.spa + selectedMon.evs.spd + selectedMon.evs.spe}</span> / 510
+                                </div>
+                              )}
+                            </motion.div>
+                          )}
                         </div>
                       )}
                     </div>
