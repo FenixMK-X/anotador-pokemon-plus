@@ -476,7 +476,6 @@ export function useMegalockerStorage() {
       rouletteStats,
       graveyard
     };
-    localStorage.setItem('last_backup_date', Date.now().toString());
     return JSON.stringify(exportObject, null, 2);
   }, [db, globalState, regions, battles, tickets, buffs, starterQueue, prizeHistory, rouletteStats, graveyard]);
 
