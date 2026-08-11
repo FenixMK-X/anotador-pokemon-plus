@@ -124,7 +124,7 @@ export function decodeGen4(raw: Uint8Array) {
     spd: body[0x15],
   };
 
-  // IVs en Bloque B: body[0x30] (u32 LE empaquetado en 5 bits por stat)
+  // Extraer IVs en Bloque B: body[0x30] (u32 LE empaquetado en 5 bits por stat)
   const iv32 = bdv.getUint32(0x30, true);
   const ivs = {
     hp:  (iv32 >>>  0) & 0x1F,
@@ -134,6 +134,9 @@ export function decodeGen4(raw: Uint8Array) {
     spa: (iv32 >>> 20) & 0x1F,
     spd: (iv32 >>> 25) & 0x1F,
   };
+
+  // Habilidad en Gen 4: Bit 0 del PID (como en Gen 3)
+  const abilityIndex = pid & 1;
 
   return {
     species,
@@ -147,5 +150,6 @@ export function decodeGen4(raw: Uint8Array) {
     maxHp,
     evs,
     ivs,
+    abilityIndex,
   };
 }
