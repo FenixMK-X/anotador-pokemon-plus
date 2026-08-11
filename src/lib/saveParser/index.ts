@@ -11,11 +11,16 @@ export interface ParsedMon {
   format: SaveFormat;
 }
 
-export interface ParsedSave {
+export interface ParsedMon {
+  slot: number;
+  species: number;
+  nickname: string;
+  level: number;
+  shiny: boolean;
   format: SaveFormat;
-  formatLabel: string;
-  team: ParsedMon[];
+  pokeballId?: number;
 }
+
 
 const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen3: 'Gen 3 (GBA)',
@@ -24,75 +29,9 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen8: 'Gen 8 (Switch)',
 };
 
-// ---------------------------------------------------------------------------
-// Utilidades comunes
-// ---------------------------------------------------------------------------
+import { decodeGen3 } from './parsers/gen3';
+import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
-// Permutaciones lexicográficas de 4 bloques (Gen 3: G/A/E/M).
-const PERMS: number[][] = (() => {
-  const out: number[][] = [];
-  const build = (rest: number[], acc: number[]) => {
-    if (!rest.length) { out.push(acc); return; }
-    rest.forEach((v, i) => build([...rest.slice(0, i), ...rest.slice(i + 1)], [...acc, v]));
-  };
-  build([0, 1, 2, 3], []);
-  return out;
-})();
-
-function sum16(buf: Uint8Array, start: number, length: number): number {
-  let s = 0;
-  for (let i = 0; i < length; i += 2) s = (s + (buf[start + i] | (buf[start + i + 1] << 8))) & 0xffff;
-  return s;
-}
-
-function readUtf16(buf: Uint8Array, start: number, maxChars: number): string {
-  let out = '';
-  for (let i = 0; i < maxChars; i++) {
-    const c = buf[start + i * 2] | (buf[start + i * 2 + 1] << 8);
-    if (c === 0 || c === 0xffff) break;
-    out += String.fromCharCode(c);
-  }
-  return out.trim();
-}
-
-// Tabla de caracteres occidentales de Gen 3.
-const GEN3_CHARS: Record<number, string> = (() => {
-  const map: Record<number, string> = { 0x00: ' ', 0xab: '!', 0xac: '?', 0xad: '.', 0xae: '-', 0xb8: ',', 0xba: '/' };
-  for (let i = 0; i < 10; i++) map[0xa1 + i] = String(i);
-  for (let i = 0; i < 26; i++) map[0xbb + i] = String.fromCharCode(65 + i);
-  for (let i = 0; i < 26; i++) map[0xd5 + i] = String.fromCharCode(97 + i);
-  return map;
-})();
-
-function readGen3Text(buf: Uint8Array, start: number, len: number): string {
-  let out = '';
-  for (let i = 0; i < len; i++) {
-    const c = buf[start + i];
-    if (c === 0xff) break;
-    out += GEN3_CHARS[c] ?? '';
-  }
-  return out.trim();
-}
-
-// Desencriptado por PRNG lineal usado en Gen 4+.
-function cryptBlocks(data: Uint8Array, seedInit: number, start: number, length: number) {
-  let seed = seedInit >>> 0;
-  for (let i = 0; i < length; i += 2) {
-    seed = (Math.imul(seed, 0x41c64e6d) + 0x00006073) >>> 0;
-    const key = (seed >>> 16) & 0xffff;
-    data[start + i] ^= key & 0xff;
-    data[start + i + 1] ^= (key >> 8) & 0xff;
-  }
-}
-
-function unshuffle(data: Uint8Array, start: number, blockSize: number, order: number[]): Uint8Array {
-  const out = new Uint8Array(blockSize * 4);
-  // order[i] = bloque original que quedó en la posición i
-  for (let i = 0; i < 4; i++) {
-    out.set(data.subarray(start + i * blockSize, start + (i + 1) * blockSize), order[i] * blockSize);
-  }
-  return out;
-}
 
 // ---------------------------------------------------------------------------
 // Decodificadores por formato (devuelven null si el bloque no es un Pokémon)
@@ -107,27 +46,7 @@ interface FormatSpec {
   decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean } | null;
 }
 
-function decodeGen3(raw: Uint8Array) {
-  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-  const pid = dv.getUint32(0, true);
-  const otid = dv.getUint32(4, true);
-  if (pid === 0 || otid === 0 || pid === 0xffffffff) return null;
-  const checksum = dv.getUint16(28, true);
-  const body = raw.slice(32, 80);
-  const key = (otid ^ pid) >>> 0;
-  const bdv = new DataView(body.buffer);
-  for (let i = 0; i < 48; i += 4) bdv.setUint32(i, (bdv.getUint32(i, true) ^ key) >>> 0, true);
-  if (sum16(body, 0, 48) !== checksum) return null;
-  const order = PERMS[pid % 24];
-  const growthPos = order.indexOf(0);
-  const internal = new DataView(body.buffer).getUint16(growthPos * 12, true);
-  const species = gen3IndexToNational(internal);
-  if (species < 1 || species > 386) return null;
-  const tid = otid & 0xffff;
-  const sid = otid >>> 16;
-  const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 8;
-  return { species, nickname: readGen3Text(raw, 8, 10), shiny };
-}
+
 
 function decodeGen45(raw: Uint8Array) {
   const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
@@ -240,6 +159,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       level: c.level,
       shiny: c.shiny,
       format: best!.spec.format,
+      pokeballId: (c as any).pokeballId, // Añadimos esto
     })),
   };
 }

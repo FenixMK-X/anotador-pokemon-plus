@@ -18,6 +18,14 @@ const TYPE_LABELS: Record<string, string> = {
   dark: 'Siniestro', steel: 'Acero', fairy: 'Hada',
 };
 
+const POKEBALL_NAMES: Record<number, string> = {
+  1: 'master-ball', 2: 'ultra-ball', 3: 'great-ball', 4: 'poke-ball',
+  5: 'safari-ball', 6: 'net-ball', 7: 'dive-ball', 8: 'nest-ball',
+  9: 'repeat-ball', 10: 'timer-ball', 11: 'luxury-ball', 12: 'premier-ball',
+};
+const getPokeballName = (id?: number) => id ? (POKEBALL_NAMES[id] || 'poke-ball') : 'poke-ball';
+
+
 function loadStoredTeam(): ParsedSave | null {
   try {
     const raw = localStorage.getItem(TEAM_STORAGE_KEY);
@@ -132,6 +140,18 @@ export default function TeamPage() {
                     <div className="flex items-center gap-2">
                       <span className="font-bold truncate">{mon.nickname || name}</span>
                       {mon.shiny && <Sparkles size={14} className="text-primary shrink-0" />}
+                      {mon.pokeballId !== undefined && (
+                        <div className="relative group flex items-center">
+                          <img
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
+                            alt="Pokéball"
+                            className="w-5 h-5 object-contain opacity-80"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                     {mon.nickname && mon.nickname.toLowerCase() !== name.toLowerCase() && (
                       <p className="text-xs text-muted-foreground truncate">{name}</p>

@@ -1,0 +1,56 @@
+import { gen3IndexToNational } from '../gen3Index';
+import { PERMS, sum16 } from '../utils';
+
+// Tabla de caracteres occidentales de Gen 3.
+const GEN3_CHARS: Record<number, string> = (() => {
+  const map: Record<number, string> = { 0x00: ' ', 0xab: '!', 0xac: '?', 0xad: '.', 0xae: '-', 0xb8: ',', 0xba: '/' };
+  for (let i = 0; i < 10; i++) map[0xa1 + i] = String(i);
+  for (let i = 0; i < 26; i++) map[0xbb + i] = String.fromCharCode(65 + i);
+  for (let i = 0; i < 26; i++) map[0xd5 + i] = String.fromCharCode(97 + i);
+  return map;
+})();
+
+function readGen3Text(buf: Uint8Array, start: number, len: number): string {
+  let out = '';
+  for (let i = 0; i < len; i++) {
+    const c = buf[start + i];
+    if (c === 0xff) break;
+    out += GEN3_CHARS[c] ?? '';
+  }
+  return out.trim();
+}
+
+export function decodeGen3(raw: Uint8Array) {
+  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  const pid = dv.getUint32(0, true);
+  const otid = dv.getUint32(4, true);
+  if (pid === 0 || otid === 0 || pid === 0xffffffff) return null;
+  const checksum = dv.getUint16(28, true);
+  const body = raw.slice(32, 80);
+  const key = (otid ^ pid) >>> 0;
+  const bdv = new DataView(body.buffer);
+  for (let i = 0; i < 48; i += 4) bdv.setUint32(i, (bdv.getUint32(i, true) ^ key) >>> 0, true);
+  if (sum16(body, 0, 48) !== checksum) return null;
+  const order = PERMS[pid % 24];
+  
+  const growthPos = order.indexOf(0);
+  const internal = new DataView(body.buffer).getUint16(growthPos * 12, true);
+  const species = gen3IndexToNational(internal);
+  if (species < 1 || species > 386) return null;
+  
+  const tid = otid & 0xffff;
+  const sid = otid >>> 16;
+  const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 8;
+  
+  // Extraer Pokéball (Bloque 3 -> Misc)
+  const miscPos = order.indexOf(3);
+  const ballByte = new DataView(body.buffer).getUint8(miscPos * 12 + 3);
+  const pokeballId = (ballByte >> 3) & 0xF;
+
+  return { 
+    species, 
+    nickname: readGen3Text(raw, 8, 10), 
+    shiny,
+    pokeballId: pokeballId || 4 // Fallback a poke-ball normal si es 0
+  };
+}
