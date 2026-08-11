@@ -41,7 +41,7 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon } = useMegalocker();
+  const { addFallenPokemon, graveyard } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -53,6 +53,7 @@ export default function TeamPage() {
         species: name,
         nickname: mon.nickname || undefined,
         level: mon.level,
+        causeOfDeath: 'Crítico',
       });
       toast.success(`${mon.nickname || name} ha sido enviado al cementerio.`, { icon: '🪦' });
     }
@@ -221,6 +222,16 @@ export default function TeamPage() {
                 const mon = save.team.find(m => m.slot === slot);
                 const isSelected = selectedSlot === slot;
                 
+                let isDead = false;
+                if (mon) {
+                  const monName = speciesIndex.get(mon.species)?.name ?? `#${mon.species}`;
+                  isDead = graveyard.some(g => 
+                    g.species === monName && 
+                    (g.nickname || '') === (mon.nickname || '') && 
+                    g.level === mon.level
+                  );
+                }
+
                 if (!mon) {
                   return (
                     <div key={`empty-${slot}`} className="flex flex-col items-center justify-end aspect-square relative">
@@ -259,11 +270,16 @@ export default function TeamPage() {
                       <img
                         src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
                         alt="Pokéball"
-                        className={`w-full h-full object-contain transition-all duration-300 ${isSelected ? 'brightness-125 drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]' : 'opacity-80 drop-shadow-lg grayscale-[0.2]'}`}
+                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-50 grayscale' : isSelected ? 'brightness-125 drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]' : 'opacity-80 drop-shadow-lg grayscale-[0.2]'}`}
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
                         }}
                       />
+                      {isDead && (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <X size={48} strokeWidth={3} className="text-red-500 drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]" />
+                        </div>
+                      )}
                     </motion.div>
                   </button>
                 );
