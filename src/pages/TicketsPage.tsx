@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ticket, Crown, Star, Sparkles, ArrowLeft, Info } from 'lucide-react';
+import { Ticket, Crown, Star, Sparkles, ArrowLeft, Info, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { RouletteWheel } from '@/components/RouletteWheel';
-import { TicketType, PrizeResult } from '@/types/megalocker';
+import { TicketType, PrizeResult, FallenPokemon } from '@/types/megalocker';
 import { toast } from 'sonner';
 import { TicketHistorySection } from '@/components/tickets/TicketHistorySection';
 import { TicketRulesModal } from '@/components/tickets/TicketRulesModal';
+import { Button } from '@/components/ui/button';
 
 const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typeof Ticket; colorClass: string; bgClass: string }[] = [
   { type: 'normal', label: 'Normal', emoji: '🎟️', icon: Ticket, colorClass: 'text-foreground', bgClass: 'bg-secondary' },
@@ -18,7 +19,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, buffs, useTicket: triggerTicket, recoverLives, addBuff, regions, battles, isLoading, prizeHistory, rouletteStats, recordPrize } = useMegalocker();
+  const { tickets, buffs, useTicket: triggerTicket, recoverLives, addBuff, regions, battles, isLoading, prizeHistory, rouletteStats, recordPrize, graveyard, clearGraveyard } = useMegalocker();
   const navigate = useNavigate();
 
   const currentRegion = regions.find(r => {
@@ -27,6 +28,7 @@ export default function TicketsPage() {
   });
   const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
   const [showRules, setShowRules] = useState(false);
+  const [miracleRevived, setMiracleRevived] = useState<FallenPokemon[] | null>(null);
 
   if (isLoading) return <LoadingScreen />;
 
@@ -81,6 +83,9 @@ export default function TicketsPage() {
       await addBuff('shinyCharms', prize.value);
       toast.success(`¡Convierte un Pokémon en Shiny!`, { icon: '✨' });
     } else if (prize.effectType === 'nuzlocke_miracle') {
+      const revived = [...graveyard];
+      setMiracleRevived(revived);
+      await clearGraveyard();
       toast.success(`🌈 ¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon vuelven a la vida`, { duration: 8000 });
     }
   };
@@ -198,6 +203,59 @@ export default function TicketsPage() {
             onResult={handlePrizeResult}
             onClose={() => setActiveRoulette(null)}
           />
+        )}
+      </AnimatePresence>
+
+      {/* Nuzlocke Miracle Modal */}
+      <AnimatePresence>
+        {miracleRevived && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/90 backdrop-blur-sm">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              className="glass-card-elevated w-full max-w-md overflow-hidden flex flex-col relative"
+            >
+              <div className="p-6 border-b border-white/10 text-center space-y-3">
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+                >
+                  <Sparkles className="mx-auto text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.8)]" size={64} />
+                </motion.div>
+                <h2 className="font-display text-2xl font-bold text-yellow-400">¡Milagro del Nuzlocke!</h2>
+                <p className="text-muted-foreground text-sm">
+                  Una luz celestial desciende. El cementerio se ha vaciado por completo y los siguientes valientes han vuelto a la vida:
+                </p>
+              </div>
+
+              <div className="p-6 max-h-[40vh] overflow-y-auto space-y-2">
+                {miracleRevived.length === 0 ? (
+                  <p className="text-center text-muted-foreground font-medium py-4">
+                    Tu cementerio estaba vacío. ¡No perdiste a nadie, felicidades!
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {miracleRevived.map(p => (
+                      <li key={p.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                        <span className="text-xl">✨</span>
+                        <div>
+                          <p className="font-bold text-foreground line-clamp-1">{p.nickname || p.species}</p>
+                          <p className="text-xs text-muted-foreground">Niv. {p.level || '?'} • {p.causeOfDeath || 'Crítico'}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              
+              <div className="p-6 border-t border-white/10 pt-4">
+                <Button className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white font-bold" onClick={() => setMiracleRevived(null)}>
+                  ¡Gloria a los caídos!
+                </Button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </Layout>
