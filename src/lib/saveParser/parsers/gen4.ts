@@ -67,9 +67,9 @@ export function decodeGen4(raw: Uint8Array) {
 
   // --- Bloque D: Pokéball ---
   // Bloque D empieza en body[0x60]. 
-  // Pokéball estándar: offset global 0x84 => body[0x7C]
+  // Pokéball estándar: offset global 0x83 => body[0x7B]
   // HG/SS Pokéball:    offset global 0x86 => body[0x7E]
-  const pokeballStandard = body[0x7C];
+  const pokeballStandard = body[0x7B];
   const pokeballHGSS = body[0x7E];
 
   // Priorizar la ball de HGSS si tiene un valor válido
@@ -83,14 +83,25 @@ export function decodeGen4(raw: Uint8Array) {
   }
 
   // --- Battle stats (0x88-0xEB = 100 bytes) ---
-  // Level está en el byte 4 de los battle stats SIN encriptar.
-  const level = raw[136 + 4];
+  // IMPORTANTE: En la party, estos 100 bytes ESTÁN encriptados con PID.
+  // Si estamos leyendo un Pokémon de la PC, estos 100 bytes son en realidad
+  // el siguiente Pokémon. Al desencriptarlos con el PID incorrecto, generan basura.
+  const battleStats = raw.slice(136, 236);
+  cryptBlocks(battleStats, pid, 0, 100);
+
+  // Validación rápida: Status Condition (primeros 4 bytes) solo usa 8 bits.
+  // Si es mayor a 0xFF, significa que son stats basura (casi seguro es un Pokémon de PC).
+  const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
+  if (statusCondition > 0xFF) return null;
+
+  // Level está en el byte 4 de los battle stats desencriptados.
+  const level = battleStats[4];
 
   return {
     species,
     nickname,
     shiny,
     pokeballId,
-    level: (level >= 1 && level <= 100) ? level : undefined,
+    level: (level >= 0 && level <= 100) ? level : undefined,
   };
 }

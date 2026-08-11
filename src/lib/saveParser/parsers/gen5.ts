@@ -69,14 +69,22 @@ export function decodeGen5(raw: Uint8Array) {
     pokeballId = pokeball;
   }
 
-  // --- Battle stats (100 bytes SIN encriptar) ---
-  const level = raw[136 + 4];
+  // --- Battle stats (100 bytes encriptados con PID en Gen 5) ---
+  const battleStats = raw.slice(136, 236);
+  cryptBlocks(battleStats, pid, 0, 100);
+
+  // Validación rápida: Status Condition (primeros 4 bytes) solo usa 8 bits.
+  // Si es mayor a 0xFF, son stats basura (casi seguro es un Pokémon de PC).
+  const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
+  if (statusCondition > 0xFF) return null;
+
+  const level = battleStats[4];
 
   return {
     species,
     nickname,
     shiny,
     pokeballId,
-    level: (level >= 1 && level <= 100) ? level : undefined,
+    level: (level >= 0 && level <= 100) ? level : undefined,
   };
 }

@@ -100,7 +100,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       // Pre-filtro de nivel: solo si el nivel se puede leer sin encriptar (levelOffset >= 0).
       if (spec.levelOffset >= 0) {
         const rawLevel = bytes[off + spec.levelOffset];
-        if (rawLevel < 1 || rawLevel > 100) continue;
+        if (rawLevel < 0 || rawLevel > 100) continue;
       }
 
       // Pasar datos completos del equipo (partySize) al decodificador.
@@ -111,7 +111,9 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       const level = decoded.level !== undefined
         ? decoded.level
         : (spec.levelOffset >= 0 ? bytes[off + spec.levelOffset] : 0);
-      if (level < 1 || level > 100) continue;
+      
+      // Permitir nivel 0 para incluir huevos, de lo contrario un huevo rompe la secuencia del equipo.
+      if (level < 0 || level > 100) continue;
 
       found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId });
     }
