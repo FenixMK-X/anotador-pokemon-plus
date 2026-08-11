@@ -230,6 +230,37 @@ export default function TeamPage() {
                           </span>
                         </div>
                       )}
+                      
+                      {selectedMon.maxHp != null && selectedMon.currentHp != null && (
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-bold text-muted-foreground">HP</span>
+                            <span className="text-xs font-mono font-bold">
+                              {selectedMon.currentHp} / {selectedMon.maxHp}
+                            </span>
+                          </div>
+                          <div className="w-full h-2.5 rounded-full bg-black/30 border border-white/10 overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
+                              style={{
+                                width: `${(selectedMon.currentHp / selectedMon.maxHp) * 100}%`,
+                                backgroundColor:
+                                  selectedMon.currentHp / selectedMon.maxHp > 0.5
+                                    ? '#4ade80'
+                                    : selectedMon.currentHp / selectedMon.maxHp > 0.2
+                                    ? '#facc15'
+                                    : '#ef4444',
+                                boxShadow:
+                                  selectedMon.currentHp / selectedMon.maxHp > 0.5
+                                    ? '0 0 8px #4ade80'
+                                    : selectedMon.currentHp / selectedMon.maxHp > 0.2
+                                    ? '0 0 8px #facc15'
+                                    : '0 0 8px #ef4444',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </motion.div>

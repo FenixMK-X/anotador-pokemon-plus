@@ -103,6 +103,17 @@ export function decodeGen4(raw: Uint8Array) {
 
   const level = battleStats[4];
 
+  // HP Current: battleStats[6] (u16 LE), HP Max: battleStats[8] (u16 LE)
+  const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
+  const hpCurrent = bsDv.getUint16(6, true);
+  const hpMax = bsDv.getUint16(8, true);
+  let currentHp: number | undefined;
+  let maxHp: number | undefined;
+  if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
+    currentHp = hpCurrent;
+    maxHp = hpMax;
+  }
+
   return {
     species,
     nickname,
@@ -111,5 +122,7 @@ export function decodeGen4(raw: Uint8Array) {
     level: (level >= 0 && level <= 100) ? level : undefined,
     nature,
     gender,
+    currentHp,
+    maxHp,
   };
 }

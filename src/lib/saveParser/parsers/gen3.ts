@@ -77,6 +77,20 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
+  // Extraer HP de battle stats (solo disponible en party, 100 bytes)
+  // Gen 3 party: [0x00-0x1F] header, [0x20-0x4F] body, [0x50-0x63] battle stats
+  // HP Current: 0x56 (u16 LE), HP Max: 0x58 (u16 LE)
+  let currentHp: number | undefined;
+  let maxHp: number | undefined;
+  if (raw.length >= 100) {
+    const hpCurrent = dv.getUint16(0x56, true);
+    const hpMax = dv.getUint16(0x58, true);
+    if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
+      currentHp = hpCurrent;
+      maxHp = hpMax;
+    }
+  }
+
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
@@ -84,6 +98,8 @@ export function decodeGen3(raw: Uint8Array) {
     pokeballId: pokeballId || 4, // Fallback a poke-ball normal si es 0
     nature,
     gender,
+    currentHp,
+    maxHp,
   };
 }
 
