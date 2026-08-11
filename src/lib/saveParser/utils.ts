@@ -44,3 +44,33 @@ export function unshuffle(data: Uint8Array, start: number, blockSize: number, or
   }
   return out;
 }
+
+// Mapa de caracteres de la Generación 4 (juegos NDS)
+// A-Z empieza en 0x00C5
+// a-z empieza en 0x00DF
+// 0-9 empieza en 0x00A2
+export function readGen4Text(buf: Uint8Array, start: number, maxChars: number): string {
+  let out = '';
+  for (let i = 0; i < maxChars; i++) {
+    const c = buf[start + i * 2] | (buf[start + i * 2 + 1] << 8);
+    if (c === 0 || c === 0xffff) break; // Terminadores
+    
+    // Mapeo básico de caracteres alfanuméricos
+    if (c >= 0x00C5 && c <= 0x00DE) { // A-Z
+      out += String.fromCharCode(65 + (c - 0x00C5));
+    } else if (c >= 0x00DF && c <= 0x00F8) { // a-z
+      out += String.fromCharCode(97 + (c - 0x00DF));
+    } else if (c >= 0x00A2 && c <= 0x00AB) { // 0-9
+      out += String.fromCharCode(48 + (c - 0x00A2));
+    } else if (c === 0x0001) { // Asumimos espacio como 0x0000 o 0x0001, o omitimos si es raro
+      out += ' ';
+    } else if (c === 0x00AB) { // 0-9 termina en AB? Wait, A2+9 = AB.
+      out += '9'; // handled above
+    } else {
+      // Carácter desconocido, podemos ignorarlo o poner un fallback genérico.
+      // Generalmente no pondremos caracteres basura para que no arruine el renderizado.
+      out += ' ';
+    }
+  }
+  return out.trim();
+}

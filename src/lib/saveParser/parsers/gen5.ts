@@ -1,10 +1,82 @@
-import { decodeNDS } from './gen4';
+import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from '../utils';
 
 /**
  * Decodificador Gen 5: Black / White / Black 2 / White 2.
- * Misma estructura PKM que Gen 4, pero species máximo: 649 (Genesect).
- * Incluye Dream Ball (ID 25) como ball adicional.
+ *
+ * Estructura PKM (236 bytes equipo):
+ *   [0x00-0x03] PID (u32 LE, sin encriptar)
+ *   [0x04-0x05] Sanity / reservado
+ *   [0x06-0x07] Checksum (u16 LE, sin encriptar)
+ *   [0x08-0x87] Bloques encriptados (128 bytes, semilla = checksum)
+ *   [0x88-0xEB] Battle stats SIN encriptar (100 bytes)
+ *
+ * Tras desencriptar y des-mezclar los 128 bytes en orden A-B-C-D:
+ *
+ * Bloque A (body[0x00-0x1F]):
+ *   0x00: Species (u16 LE)
+ *   0x04: OT ID / TID (u16 LE)
+ *   0x06: Secret ID / SID (u16 LE)
+ *
+ * Bloque C (body[0x40-0x5F]):
+ *   0x40: Nickname (UTF-16 estándar para Gen 5, hasta 11 caracteres)
+ *
+ * Bloque D (body[0x60-0x7F]):
+ *   0x7C: Poké Ball (u8, offset global 0x84 - 0x08 = 0x7C)
+ *
+ * Battle stats (offset relativo a 0x88):
+ *   0x04: Level (u8) - SIN encriptar.
  */
 export function decodeGen5(raw: Uint8Array) {
-  return decodeNDS(raw, 649);
+  if (raw.length < 236) return null;
+
+  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+
+  // --- Encabezado sin encriptar ---
+  const pid = dv.getUint32(0, true);
+  const checksum = dv.getUint16(6, true);
+
+  if (pid === 0 || checksum === 0 || pid === 0xffffffff) return null;
+
+  // --- Desencriptar los 128 bytes de bloques ---
+  const enc = raw.slice(8, 136);
+  cryptBlocks(enc, checksum, 0, 128);
+
+  if (sum16(enc, 0, 128) !== checksum) return null;
+
+  // --- Des-mezclar bloques ---
+  const shiftValue = ((pid & 0x3e000) >>> 13) % 24;
+  const order = PERMS[shiftValue];
+  const body = unshuffle(enc, 0, 32, order);
+  const bdv = new DataView(body.buffer);
+
+  // --- Bloque A: Species ---
+  const species = bdv.getUint16(0x00, true);
+  if (species < 1 || species > 649) return null; // 649 máximo en Gen 5
+
+  // --- Bloque A: TID y SID ---
+  const tid = bdv.getUint16(0x04, true);
+  const sid = bdv.getUint16(0x06, true);
+  const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 8;
+
+  // --- Bloque C: Nickname (Gen 5 usa UTF-16 estándar) ---
+  const nickname = readUtf16(body, 0x40, 11);
+
+  // --- Bloque D: Pokéball ---
+  // Pokéball estándar en Gen 5: offset global 0x84 => body[0x7C]
+  const pokeball = body[0x7C];
+  let pokeballId = 4; // Default Poké Ball
+  if (pokeball > 0 && pokeball <= 25) { // Incluye Dream Ball (25)
+    pokeballId = pokeball;
+  }
+
+  // --- Battle stats (100 bytes SIN encriptar) ---
+  const level = raw[136 + 4];
+
+  return {
+    species,
+    nickname,
+    shiny,
+    pokeballId,
+    level: (level >= 1 && level <= 100) ? level : undefined,
+  };
 }
