@@ -114,18 +114,18 @@ export function decodeGen4(raw: Uint8Array) {
     maxHp = hpMax;
   }
 
-  // EVs en Bloque A: body[0x18..0x1D] (HP, ATK, DEF, SPE, SPA, SPD)
+  // EVs en Bloque A: body[0x10..0x15] (HP, ATK, DEF, SPE, SPA, SPD)
   const evs = {
-    hp:  body[0x18],
-    atk: body[0x19],
-    def: body[0x1A],
-    spe: body[0x1B],
-    spa: body[0x1C],
-    spd: body[0x1D],
+    hp:  body[0x10],
+    atk: body[0x11],
+    def: body[0x12],
+    spe: body[0x13],
+    spa: body[0x14],
+    spd: body[0x15],
   };
 
-  // IVs en Bloque B: body[0x38] (u32 LE empaquetado en 5 bits por stat)
-  const iv32 = bdv.getUint32(0x38, true);
+  // IVs en Bloque B: body[0x30] (u32 LE empaquetado en 5 bits por stat)
+  const iv32 = bdv.getUint32(0x30, true);
   const ivs = {
     hp:  (iv32 >>>  0) & 0x1F,
     atk: (iv32 >>>  5) & 0x1F,
