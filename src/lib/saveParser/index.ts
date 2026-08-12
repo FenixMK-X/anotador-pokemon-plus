@@ -1,12 +1,10 @@
 import { decodeGen3 } from './parsers/gen3';
-import { decodeGen4 } from './parsers/gen4';
-import { decodeGen5 } from './parsers/gen5';
-import { decodeGen6 } from './parsers/gen6';
-import { decodeGen7 } from './parsers/gen7';
-import { decodeGen8 } from './parsers/gen8';
+import { decodeGen4, decodeGen5 } from './parsers/gen45';
+import { decodeGen6, decodeGen7 } from './parsers/gen67';
+import { decodeGen8, decodeGen8LA } from './parsers/gen8';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
-export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8';
+export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8' | 'gen8la' | 'gen8bs';
 
 export interface ParsedMon {
   slot: number;
@@ -38,6 +36,8 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen6: 'Gen 6 (3DS)',
   gen7: 'Gen 7 (3DS)',
   gen8: 'Gen 8 (Switch)',
+  gen8la: 'Gen 8 (Legends Arceus)',
+  gen8bs: 'Gen 8 (BDSP)',
 };
 
 // ---------------------------------------------------------------------------
@@ -54,15 +54,15 @@ interface FormatSpec {
   decode: (view: Uint8Array, force?: boolean) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
-
-
 const SPECS: FormatSpec[] = [
   { format: 'gen5',  boxSize: 136, partySize: 220, levelOffset: -1,   maxSpecies: 649, decode: decodeGen5 },
   { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
-  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 721, decode: decodeGen6 },
-  { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
-  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: decodeGen7 },
   { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: decodeGen8 },
+  { format: 'gen8la', boxSize: 360, partySize: 376, levelOffset: -1, maxSpecies: 905, decode: decodeGen8LA },
+  { format: 'gen8bs', boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: decodeGen8 },
+  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: 140, maxSpecies: 721, decode: decodeGen6 },
+  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: 140, maxSpecies: 807, decode: decodeGen7 },
+  { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -157,7 +157,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         run.push(list[j]);
         j++;
       }
-      // El equipo tiene como máximo 6; runs más largos son cajas / datos sueltos.
+      // Considerar runs que encajen en el equipo (hasta 6).
       if (run.length <= 6 && (!best || run.length > best.run.length)) {
         best = { spec, run };
       }
@@ -168,7 +168,6 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
   if (!best || best.run.length === 0) return null;
 
   // Lógica de Rescate (Fallback Expansion)
-  // Si encontramos un equipo pero tiene menos de 6 integrantes, forzamos la lectura de los bloques adyacentes.
   if (best.run.length < 6) {
     const spec = best.spec;
     // Intentar expandir hacia atrás
@@ -176,7 +175,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       const firstOffset = best.run[0].offset;
       const prevOffset = firstOffset - spec.partySize;
       if (prevOffset >= 0) {
-        const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+        const sourceBytes = (spec.format === 'gen8' || spec.format === 'gen8la') && gen8Bytes ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(prevOffset, prevOffset + spec.partySize), true);
         if (decoded) {
           best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
@@ -190,7 +189,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       const lastOffset = best.run[best.run.length - 1].offset;
       const nextOffset = lastOffset + spec.partySize;
       if (nextOffset <= bytes.length - spec.partySize) {
-        const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+        const sourceBytes = (spec.format === 'gen8' || spec.format === 'gen8la') && gen8Bytes ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(nextOffset, nextOffset + spec.partySize), true);
         if (decoded) {
           best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
