@@ -92,8 +92,8 @@ export function decodeGen7(raw: Uint8Array): PokemonData | null {
   
   if (raw.length >= 260) {
     const battleStats = raw.slice(232, 260);
-    // En Gen 7 las estadísticas de combate (party stats) NO están encriptadas
-    // A diferencia de Gen 6 donde se usaba cryptBlocks con el EC, en Gen 7 están planas.
+    // En Gen 7 las estadísticas de combate TAMBIÉN están encriptadas con el mismo EC, igual que en Gen 6.
+    cryptBlocks(battleStats, ec, 0, 28);
     const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
     
     // El nivel y los stats están desplazados un poco en Party 7 respecto a Party 6
