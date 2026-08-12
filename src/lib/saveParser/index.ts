@@ -2,6 +2,7 @@ import { decodeGen3 } from './parsers/gen3';
 import { decodeGen4 } from './parsers/gen4';
 import { decodeGen5 } from './parsers/gen5';
 import { decodeGen6 } from './parsers/gen6';
+import { decodeGen7 } from './parsers/gen7';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
 export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8';
@@ -78,7 +79,7 @@ const SPECS: FormatSpec[] = [
   { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
   { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 721, decode: decodeGen6 },
   { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
-  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: (v) => decodeModern(v, 56, 0x48, 807) },
+  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: decodeGen7 },
   { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
 ];
 
