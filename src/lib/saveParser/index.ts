@@ -76,10 +76,10 @@ function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, ma
 const SPECS: FormatSpec[] = [
   { format: 'gen5',  boxSize: 136, partySize: 220, levelOffset: -1,   maxSpecies: 649, decode: decodeGen5 },
   { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
-  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: 0xec, maxSpecies: 721, decode: decodeGen6 },
+  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 721, decode: decodeGen6 },
   { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
-  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: 0xec, maxSpecies: 807, decode: (v) => decodeModern(v, 56, 0x48, 807) },
-  { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: 0x148, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
+  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: (v) => decodeModern(v, 56, 0x48, 807) },
+  { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
 ];
 
 // ---------------------------------------------------------------------------

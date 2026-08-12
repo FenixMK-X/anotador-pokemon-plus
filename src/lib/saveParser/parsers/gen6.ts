@@ -30,35 +30,35 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   if (species < 1 || species > 721) return null;
 
   const heldItem = bdv.getUint16(0x02, true);
-  const tid = bdv.getUint16(0x0C, true);
-  const sid = bdv.getUint16(0x0E, true);
+  const tid = bdv.getUint16(0x04, true);
+  const sid = bdv.getUint16(0x06, true);
   const pid = bdv.getUint32(0x10, true);
 
   // Shiny
   const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 16;
 
   // Ability
-  const abilityId = bdv.getUint8(0x14);
-  const abilityBit = bdv.getUint8(0x15);
+  const abilityId = bdv.getUint8(0x0C);
+  const abilityBit = bdv.getUint8(0x0D);
   const ability = ABILITY_BY_ID[abilityId];
 
-  // EVs en Bloque A: 0x1E a 0x23
+  // EVs en Bloque A: 0x16 a 0x1B
   const evs = {
-    hp:  bdv.getUint8(0x1E),
-    atk: bdv.getUint8(0x1F),
-    def: bdv.getUint8(0x20),
-    spe: bdv.getUint8(0x21),
-    spa: bdv.getUint8(0x22),
-    spd: bdv.getUint8(0x23),
+    hp:  bdv.getUint8(0x16),
+    atk: bdv.getUint8(0x17),
+    def: bdv.getUint8(0x18),
+    spe: bdv.getUint8(0x19),
+    spa: bdv.getUint8(0x1A),
+    spd: bdv.getUint8(0x1B),
   };
 
   // --- Bloque B ---
-  const nickname = readUtf16(body, 0x38, 11);
+  const nickname = readUtf16(body, 0x38, 12);
   if (!nickname || nickname.trim().length === 0) return null;
 
   // --- Bloque C ---
   // IVs y Form
-  const iv32 = bdv.getUint32(0x74, true);
+  const iv32 = bdv.getUint32(0x6C, true);
   const ivs = {
     hp:  (iv32 >>>  0) & 0x1F,
     atk: (iv32 >>>  5) & 0x1F,
@@ -68,16 +68,16 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     spd: (iv32 >>> 25) & 0x1F,
   };
 
-  const natureIndex = bdv.getUint8(0x1C);
+  const natureIndex = bdv.getUint8(0x14);
   const nature = NATURES[natureIndex]?.name;
   const isEgg = ((iv32 >>> 30) & 1) === 1;
 
   // Pokeball (Bloque D)
-  const pokeballId = bdv.getUint8(0xAC);
+  const pokeballId = bdv.getUint8(0xD4);
 
   // Gender
   let gender: 'M' | 'F' | 'N' = 'N';
-  const formByte = bdv.getUint8(0x1D);
+  const formByte = bdv.getUint8(0x15);
   const genderBits = (formByte >> 1) & 3;
   if (genderBits === 0) gender = 'M';
   else if (genderBits === 1) gender = 'F';
