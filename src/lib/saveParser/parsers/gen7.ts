@@ -56,7 +56,7 @@ export function decodeGen7(raw: Uint8Array): PokemonData | null {
   // --- Bloque B ---
   // En Gen 7 el nickname comienza exactamente en el mismo offset que en Gen 6
   const nickname = readUtf16(body, 0x38, 12);
-  if (!nickname || nickname.trim().length === 0) return null;
+  // Eliminada validación estricta de nombre vacío para no rechazar transferencias de X/Y o Formas Alola extrañas.
 
   // --- Bloque C ---
   // IVs y Form

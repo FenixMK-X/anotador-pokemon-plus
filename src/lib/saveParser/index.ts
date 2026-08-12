@@ -130,8 +130,8 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         ? decoded.level
         : (spec.levelOffset >= 0 ? bytes[off + spec.levelOffset] : 0);
       
-      // Permitir nivel 0 para incluir huevos, de lo contrario un huevo rompe la secuencia del equipo.
-      if (level < 0 || level > 100) continue;
+      // Eliminada la validación estricta if (level < 0 || level > 100) continue;
+      // para evitar rechazar Pokémon legales que tengan datos de combate peculiares.
 
       found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
     }
