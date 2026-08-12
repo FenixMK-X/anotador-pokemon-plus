@@ -117,7 +117,6 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   }
 
   // Base Stats
-  const dexEntry = pokedex.find(p => p.id === species);
   let baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
   if (dexEntry) {
     baseStats = dexEntry.stats;
