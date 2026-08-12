@@ -84,14 +84,7 @@ export default function TeamPage() {
     }
   }, []);
 
-  // Seleccionar automáticamente el primer Pokémon al cargar un equipo nuevo
-
-  useEffect(() => {
-    if (save && save.team.length > 0 && selectedSlot === null) {
-      setSelectedSlot(save.team[0].slot);
-    }
-  }, [save, selectedSlot]);
-
+  // Se eliminó la selección automática inicial del primer Pokémon
 
   const clearTeam = () => {
     localStorage.removeItem(TEAM_STORAGE_KEY);
@@ -149,7 +142,7 @@ export default function TeamPage() {
           <div className="space-y-12 pt-4">
             {/* Tarjeta del Pokémon Seleccionado */}
             {(() => {
-              const selectedMon = save.team.find(m => m.slot === selectedSlot) || save.team[0];
+              const selectedMon = selectedSlot !== null ? save.team.find(m => m.slot === selectedSlot) : null;
               if (!selectedMon) return null;
               
               const data = speciesIndex.get(selectedMon.species);
@@ -363,7 +356,7 @@ export default function TeamPage() {
                 return (
                   <button
                     key={`ball-${mon.slot}`}
-                    onClick={() => setSelectedSlot(mon.slot)}
+                    onClick={() => setSelectedSlot(prev => prev === mon.slot ? null : mon.slot)}
                     className="relative flex flex-col items-center justify-end outline-none group focus-visible:ring-2 focus-visible:ring-primary aspect-square"
                   >
                     {/* Haz de luz si está seleccionada */}
