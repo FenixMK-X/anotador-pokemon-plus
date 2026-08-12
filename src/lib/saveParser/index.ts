@@ -50,7 +50,7 @@ interface FormatSpec {
   /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
+  decode: (view: Uint8Array, force?: boolean) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -112,8 +112,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     const found: Candidate[] = [];
     const limit = bytes.length - spec.partySize;
     for (let off = 0; off <= limit; off += 4) {
-      // Descarte rápido: PID / encryption constant nulo.
-      if (bytes[off] === 0 && bytes[off + 1] === 0 && bytes[off + 2] === 0 && bytes[off + 3] === 0) continue;
+      // (Eliminado el descarte rápido por EC=0 para permitir Pokémon hackeados con EC nulo)
 
       // Pre-filtro de nivel: solo si el nivel se puede leer sin encriptar (levelOffset >= 0).
       if (spec.levelOffset >= 0) {
@@ -159,6 +158,38 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
   }
 
   if (!best || best.run.length === 0) return null;
+
+  // Lógica de Rescate (Fallback Expansion)
+  // Si encontramos un equipo pero tiene menos de 6 integrantes, forzamos la lectura de los bloques adyacentes.
+  if (best.run.length < 6) {
+    const spec = best.spec;
+    // Intentar expandir hacia atrás
+    while (best.run.length < 6) {
+      const firstOffset = best.run[0].offset;
+      const prevOffset = firstOffset - spec.partySize;
+      if (prevOffset >= 0) {
+        const decoded = spec.decode(bytes.subarray(prevOffset, prevOffset + spec.partySize), true);
+        if (decoded) {
+          best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
+          continue;
+        }
+      }
+      break;
+    }
+    // Intentar expandir hacia adelante
+    while (best.run.length < 6) {
+      const lastOffset = best.run[best.run.length - 1].offset;
+      const nextOffset = lastOffset + spec.partySize;
+      if (nextOffset <= bytes.length - spec.partySize) {
+        const decoded = spec.decode(bytes.subarray(nextOffset, nextOffset + spec.partySize), true);
+        if (decoded) {
+          best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
+          continue;
+        }
+      }
+      break;
+    }
+  }
 
   return {
     format: best.spec.format,

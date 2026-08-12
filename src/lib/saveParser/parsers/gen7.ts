@@ -5,7 +5,7 @@ import { ABILITY_BY_ID } from '../abilities';
 import { PokemonData } from '../index';
 import { readUtf16 } from '../utils';
 
-export function decodeGen7(raw: Uint8Array): PokemonData | null {
+export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
   const blockSize = 56;
   const len = blockSize * 4;
   if (raw.length < 8 + len) return null;
@@ -15,12 +15,21 @@ export function decodeGen7(raw: Uint8Array): PokemonData | null {
   const sanity = dv.getUint16(4, true);
   const checksum = dv.getUint16(6, true);
 
-  // Descartar si EC es 0 o todo F (vacío)
-  if (ec === 0 || ec === 0xffffffff) return null;
+  // Si 'force' está activo (modo rescate), verificamos que el bloque no sea puramente ceros (espacio vacío real)
+  if (force) {
+    let isZero = true;
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i] !== 0) { isZero = false; break; }
+    }
+    if (isZero) return null;
+  }
+
+  // Descartar si EC es 0 o todo F (vacío), a menos que estemos forzando la lectura de un Pokémon gennedo.
+  if (!force && (ec === 0 || ec === 0xffffffff)) return null;
 
   const enc = raw.slice(8, 8 + len);
   cryptBlocks(enc, ec, 0, len);
-  if (sum16(enc, 0, len) !== checksum) return null;
+  if (!force && sum16(enc, 0, len) !== checksum) return null;
 
   // El algoritmo de permutación es igual al de Gen 6
   const order = PERMS[((ec & 0x3E000) >>> 0xD) % 24];
