@@ -1,4 +1,4 @@
-import { PERMS_67, sum16, unshuffle67, cryptBlocks } from '../utils';
+import { PERMS, sum16, unshuffle, cryptBlocks } from '../utils';
 import { NATURES } from '../natures';
 import { pokedex } from '../../../data/pokedex';
 import { ABILITY_BY_ID } from '../abilities';
@@ -21,8 +21,8 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   cryptBlocks(enc, ec, 0, len);
   if (sum16(enc, 0, len) !== checksum) return null;
 
-  const sv = ((ec & 0x3E000) >>> 0xD) & 31;
-  const body = unshuffle67(enc, 0, blockSize, sv);
+  const order = PERMS[((ec & 0x3E000) >>> 0xD) % 24];
+  const body = unshuffle(enc, 0, blockSize, order);
   const bdv = new DataView(body.buffer);
 
   // --- Bloque A ---
@@ -53,11 +53,8 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   };
 
   // --- Bloque B ---
-  let nickname = readUtf16(body, 0x38, 12);
-  const dexEntry = pokedex.find(p => p.id === species);
-  if (!nickname || nickname.trim().length === 0) {
-    nickname = dexEntry ? dexEntry.name : 'Unknown';
-  }
+  const nickname = readUtf16(body, 0x38, 12);
+  if (!nickname || nickname.trim().length === 0) return null;
 
   // --- Bloque C ---
   // IVs y Form
@@ -117,6 +114,7 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   }
 
   // Base Stats
+  const dexEntry = pokedex.find(p => p.id === species);
   let baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
   if (dexEntry) {
     baseStats = dexEntry.stats;
