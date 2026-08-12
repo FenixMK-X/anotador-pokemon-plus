@@ -1,6 +1,8 @@
 import { decodeGen3 } from './parsers/gen3';
-import { decodeGen4, decodeGen5 } from './parsers/gen45';
-import { decodeGen6, decodeGen7 } from './parsers/gen67';
+import { decodeGen4 } from './parsers/gen4';
+import { decodeGen5 } from './parsers/gen5';
+import { decodeGen6 } from './parsers/gen6';
+import { decodeGen7 } from './parsers/gen7';
 import { decodeGen8, decodeGen8LA } from './parsers/gen8';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
