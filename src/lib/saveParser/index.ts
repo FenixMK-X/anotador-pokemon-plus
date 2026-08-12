@@ -49,7 +49,8 @@ export interface FormatSpec {
   partySize: number;
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array, fullBytes: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
+  validFileSizes?: number[];
+  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -76,9 +77,9 @@ function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, ma
 const SPECS: FormatSpec[] = [
   { format: 'gen5',  boxSize: 136, partySize: 220, levelOffset: -1,   maxSpecies: 649, decode: decodeGen5 },
   { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
-  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 721, decode: decodeGen6 },
+  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, validFileSizes: [441856, 445440], decode: decodeGen7 },
+  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 721, validFileSizes: [415232, 483328], decode: decodeGen6 },
   { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
-  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: decodeGen7 },
   { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
 ];
 
@@ -121,7 +122,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       }
 
       // Pasar datos completos del equipo (partySize) al decodificador.
-      const decoded = spec.decode(bytes.subarray(off, off + spec.partySize), bytes);
+      const decoded = spec.decode(bytes.subarray(off, off + spec.partySize));
       if (!decoded) continue;
 
       // Obtener nivel: del decodificador si está disponible, o del byte bruto.
@@ -145,23 +146,27 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     while (i < list.length) {
       const run: Candidate[] = [list[i]];
       let currentOffset = list[i].offset;
-      let lastMatchIndex = i;
       
+      // Buscar los siguientes miembros del equipo, ignorando coincidencias de basura en medio
       for (let j = i + 1; j < list.length; j++) {
         if (list[j].offset === currentOffset + spec.partySize) {
           run.push(list[j]);
           currentOffset = list[j].offset;
-          lastMatchIndex = j;
         } else if (list[j].offset > currentOffset + spec.partySize) {
+          // Si nos pasamos de la distancia esperada, dejamos de buscar para este equipo
           break;
         }
       }
       
       // El equipo tiene como máximo 6; runs más largos son cajas / datos sueltos.
-      if (run.length <= 6 && (!best || run.length > best.run.length)) {
+      const isSizeMatch = spec.validFileSizes ? spec.validFileSizes.includes(bytes.length) : false;
+      const score = run.length + (isSizeMatch ? 1000 : 0);
+      const bestScore = best ? (best.run.length + (best.spec.validFileSizes?.includes(bytes.length) ? 1000 : 0)) : -1;
+
+      if (run.length <= 6 && score > bestScore) {
         best = { spec, run };
       }
-      i = lastMatchIndex + 1;
+      i++;
     }
   }
 
