@@ -37,12 +37,42 @@ export function cryptBlocks(data: Uint8Array, seedInit: number, start: number, l
 }
 
 export function unshuffle(data: Uint8Array, start: number, blockSize: number, order: number[]): Uint8Array {
-  const out = new Uint8Array(blockSize * 4);
-  // order[i] = bloque original que quedó en la posición i
+  const body = new Uint8Array(blockSize * 4);
   for (let i = 0; i < 4; i++) {
-    out.set(data.subarray(start + i * blockSize, start + (i + 1) * blockSize), order[i] * blockSize);
+    const srcOffset = start + order[i] * blockSize;
+    body.set(data.subarray(srcOffset, srcOffset + blockSize), i * blockSize);
   }
-  return out;
+  return body;
+}
+
+export function unshuffle67(data: Uint8Array, start: number, blockSize: number, sv: number): Uint8Array {
+  const perm = new Uint8Array([0, 1, 2, 3]);
+  const slotOf = new Uint8Array([0, 1, 2, 3]);
+  const shuffle = PERMS_67[sv];
+
+  const body = new Uint8Array(blockSize * 4);
+  body.set(data.subarray(start, start + blockSize * 4));
+
+  for (let i = 0; i < 3; i++) {
+    const desired = shuffle[i];
+    const j = slotOf[desired];
+    if (j === i) continue;
+
+    // Swap blocks i and j
+    for (let k = 0; k < blockSize; k++) {
+      const temp = body[i * blockSize + k];
+      body[i * blockSize + k] = body[j * blockSize + k];
+      body[j * blockSize + k] = temp;
+    }
+
+    // Update reverse map
+    const swappedBlock = perm[i];
+    perm[i] = perm[j];
+    perm[j] = swappedBlock;
+    slotOf[perm[i]] = i;
+    slotOf[perm[j]] = j;
+  }
+  return body;
 }
 
 // Mapa de caracteres de la Generación 4 (juegos NDS)
