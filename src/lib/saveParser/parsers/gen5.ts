@@ -84,12 +84,8 @@ export function decodeGen5(raw: Uint8Array) {
   // --- Battle stats (84 bytes sin encriptar en Gen 5) ---
   const battleStats = raw.slice(136, 220);
 
-  // Validación rápida: Status Condition (primeros 4 bytes) solo usa 8 bits.
   const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
-  if (statusCondition > 0xFF) return null;
-
   const level = battleStats[4];
-  if (level > 100) return null;
 
   // HP Current: battleStats[6] (u16 LE), HP Max: battleStats[8] (u16 LE)
   const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
