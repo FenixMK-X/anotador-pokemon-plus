@@ -29,10 +29,6 @@ export function decodeGen7(raw: Uint8Array): PokemonData | null {
   const species = bdv.getUint16(0x00, true);
   if (species < 1 || species > 807) return null;
 
-  // Validate Game Version (Gen 7: Sun=30, Moon=31, US=32, UM=33)
-  const version = bdv.getUint8(0xD7);
-  if (version !== 30 && version !== 31 && version !== 32 && version !== 33) return null;
-
   const heldItem = bdv.getUint16(0x02, true);
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
