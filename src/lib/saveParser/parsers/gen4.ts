@@ -31,7 +31,7 @@ import { ABILITY_BY_ID } from '../abilities';
  * Battle stats (offset relativo a 0x88):
  *   0x04: Level (u8) - IMPORTANTE: En la party, estos 100 bytes NO están encriptados.
  */
-export function decodeGen4(raw: Uint8Array) {
+export function decodeGen4(raw: Uint8Array, fullBytes: Uint8Array) {
   // Necesitamos al menos los datos del equipo (236 bytes) para leer el nivel.
   if (raw.length < 236) return null;
 

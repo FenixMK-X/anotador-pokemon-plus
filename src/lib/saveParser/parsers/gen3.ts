@@ -24,7 +24,7 @@ function readGen3Text(buf: Uint8Array, start: number, len: number): string {
   return out.trim();
 }
 
-export function decodeGen3(raw: Uint8Array) {
+export function decodeGen3(raw: Uint8Array, fullBytes: Uint8Array): PokemonData | null {
   const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
   const pid = dv.getUint32(0, true);
   const otid = dv.getUint32(4, true);

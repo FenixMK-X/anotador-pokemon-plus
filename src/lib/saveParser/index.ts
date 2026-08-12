@@ -49,7 +49,7 @@ export interface FormatSpec {
   partySize: number;
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
+  decode: (view: Uint8Array, fullBytes: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -121,7 +121,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       }
 
       // Pasar datos completos del equipo (partySize) al decodificador.
-      const decoded = spec.decode(bytes.subarray(off, off + spec.partySize));
+      const decoded = spec.decode(bytes.subarray(off, off + spec.partySize), bytes);
       if (!decoded) continue;
 
       // Obtener nivel: del decodificador si está disponible, o del byte bruto.
@@ -144,17 +144,24 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     let i = 0;
     while (i < list.length) {
       const run: Candidate[] = [list[i]];
-      let j = i + 1;
-      while (j < list.length && list[j].offset - run[run.length - 1].offset === spec.partySize) {
-        run.push(list[j]);
-        j++;
+      let currentOffset = list[i].offset;
+      let lastMatchIndex = i;
+      
+      for (let j = i + 1; j < list.length; j++) {
+        if (list[j].offset === currentOffset + spec.partySize) {
+          run.push(list[j]);
+          currentOffset = list[j].offset;
+          lastMatchIndex = j;
+        } else if (list[j].offset > currentOffset + spec.partySize) {
+          break;
+        }
       }
       
       // El equipo tiene como máximo 6; runs más largos son cajas / datos sueltos.
       if (run.length <= 6 && (!best || run.length > best.run.length)) {
         best = { spec, run };
       }
-      i = j;
+      i = lastMatchIndex + 1;
     }
   }
 

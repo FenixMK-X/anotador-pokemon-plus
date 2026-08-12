@@ -29,7 +29,7 @@ import { ABILITY_BY_ID } from '../abilities';
  * Battle stats (offset relativo a 0x88):
  *   0x04: Level (u8) - SIN encriptar.
  */
-export function decodeGen5(raw: Uint8Array) {
+export function decodeGen5(raw: Uint8Array, fullBytes: Uint8Array) {
   if (raw.length < 220) return null;
 
   const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);

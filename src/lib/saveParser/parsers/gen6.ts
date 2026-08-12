@@ -5,7 +5,11 @@ import { ABILITY_BY_ID } from '../abilities';
 import { PokemonData } from '../index';
 import { readUtf16 } from '../utils';
 
-export function decodeGen6(raw: Uint8Array): PokemonData | null {
+export function decodeGen6(raw: Uint8Array, fullBytes: Uint8Array): PokemonData | null {
+  if (raw.length < 260) return null;
+  // Gen 6 save files shouldn't be the exact size of Gen 7 saves (which are ~441KB - 445KB)
+  if (fullBytes.length >= 440000 && fullBytes.length <= 450000) return null;
+
   const blockSize = 56;
   const len = blockSize * 4;
   if (raw.length < 8 + len) return null;
