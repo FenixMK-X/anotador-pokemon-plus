@@ -25,8 +25,8 @@ const POKEBALL_NAMES: Record<number, string> = {
   5: 'safari-ball', 6: 'net-ball', 7: 'dive-ball', 8: 'nest-ball',
   9: 'repeat-ball', 10: 'timer-ball', 11: 'luxury-ball', 12: 'premier-ball',
   13: 'dusk-ball', 14: 'heal-ball', 15: 'quick-ball', 16: 'cherish-ball',
-  17: 'level-ball', 18: 'lure-ball', 19: 'moon-ball', 20: 'friend-ball',
-  21: 'love-ball', 22: 'heavy-ball', 23: 'fast-ball', 24: 'sport-ball',
+  17: 'fast-ball', 18: 'level-ball', 19: 'lure-ball', 20: 'heavy-ball',
+  21: 'love-ball', 22: 'friend-ball', 23: 'moon-ball', 24: 'sport-ball',
   25: 'dream-ball',
 };
 const getPokeballName = (id?: number) => id ? (POKEBALL_NAMES[id] || 'poke-ball') : 'poke-ball';
