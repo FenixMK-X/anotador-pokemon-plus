@@ -3,6 +3,7 @@ import { PERMS, sum16 } from '../utils';
 import { NATURES } from '../natures';
 import { GENDER_RATES } from '../genderRates';
 import { pokedex } from '../../../data/pokedex';
+import { ABILITY_BY_NAME } from '../abilities';
 
 // Tabla de caracteres occidentales de Gen 3.
 const GEN3_CHARS: Record<number, string> = (() => {
@@ -121,7 +122,10 @@ export function decodeGen3(raw: Uint8Array) {
   let ability: string | undefined;
   if (dexEntry) {
     const normalAbilities = dexEntry.abilities.filter(a => !a.isHidden);
-    ability = normalAbilities[abilityBit]?.name || normalAbilities[0]?.name;
+    const engAbility = normalAbilities[abilityBit]?.name || normalAbilities[0]?.name;
+    if (engAbility) {
+      ability = ABILITY_BY_NAME[engAbility] || engAbility;
+    }
   }
 
   return { 

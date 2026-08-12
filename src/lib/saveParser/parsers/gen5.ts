@@ -1,6 +1,6 @@
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from '../utils';
 import { NATURES } from '../natures';
-import { ABILITIES } from '../abilities';
+import { ABILITY_BY_ID } from '../abilities';
 
 /**
  * Decodificador Gen 5: Black / White / Black 2 / White 2.
@@ -123,7 +123,7 @@ export function decodeGen5(raw: Uint8Array) {
   };
 
   const abilityId = body[0x0D];
-  const ability = ABILITIES[abilityId];
+  const ability = ABILITY_BY_ID[abilityId];
 
   return {
     species,

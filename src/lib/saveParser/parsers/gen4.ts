@@ -1,7 +1,7 @@
 import { PERMS, sum16, cryptBlocks, unshuffle, readGen4Text } from '../utils';
 import { NATURES } from '../natures';
 import { GENDER_RATES } from '../genderRates';
-import { ABILITIES } from '../abilities';
+import { ABILITY_BY_ID } from '../abilities';
 
 /**
  * Decodificador Gen 4: Diamond / Pearl / Platinum / HeartGold / SoulSilver.
@@ -138,7 +138,7 @@ export function decodeGen4(raw: Uint8Array) {
   };
 
   const abilityId = body[0x0D];
-  const ability = ABILITIES[abilityId];
+  const ability = ABILITY_BY_ID[abilityId];
 
   return {
     species,

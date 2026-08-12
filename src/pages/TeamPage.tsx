@@ -226,7 +226,7 @@ export default function TeamPage() {
                           )}
                           {selectedMon.ability && (
                             <span className="text-xs font-medium px-3 py-1 rounded-md bg-purple-500/20 text-purple-200 border border-purple-500/30 inline-flex items-center capitalize">
-                              {selectedMon.ability.replace(/-/g, ' ')}
+                              {selectedMon.ability}
                             </span>
                           )}
                         </div>
