@@ -93,9 +93,9 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
-  // Extraer EVs (Bloque 1 -> Effort/Condition)
+  // Extraer EVs (Bloque 2 -> Effort/Condition)
   // Orden: HP, ATK, DEF, SPE, SPA, SPD (6 bytes al inicio del bloque)
-  const evPos = order.indexOf(1);
+  const evPos = order.indexOf(2);
   const evBase = evPos * 12;
   const evs = {
     hp:  body[evBase + 0],
