@@ -2,6 +2,7 @@ import { gen3IndexToNational } from '../gen3Index';
 import { PERMS, sum16 } from '../utils';
 import { NATURES } from '../natures';
 import { GENDER_RATES } from '../genderRates';
+import { pokedex } from '../../../data/pokedex';
 
 // Tabla de caracteres occidentales de Gen 3.
 const GEN3_CHARS: Record<number, string> = (() => {
@@ -104,7 +105,7 @@ export function decodeGen3(raw: Uint8Array) {
     spd: body[evBase + 5],
   };
 
-  // Extraer IVs (Bloque 3 -> Misc, offset +4 como u32 LE empaquetado en 5 bits por stat)
+  // Extraer IVs y Ability (Bloque 3 -> Misc)
   const iv32 = new DataView(body.buffer).getUint32(miscPos * 12 + 4, true);
   const ivs = {
     hp:  (iv32 >>>  0) & 0x1F,
@@ -114,6 +115,14 @@ export function decodeGen3(raw: Uint8Array) {
     spa: (iv32 >>> 20) & 0x1F,
     spd: (iv32 >>> 25) & 0x1F,
   };
+
+  const abilityBit = (iv32 >>> 31) & 1;
+  const dexEntry = pokedex.find(p => p.id === species);
+  let ability: string | undefined;
+  if (dexEntry) {
+    const normalAbilities = dexEntry.abilities.filter(a => !a.isHidden);
+    ability = normalAbilities[abilityBit]?.name || normalAbilities[0]?.name;
+  }
 
   return { 
     species, 
@@ -126,6 +135,7 @@ export function decodeGen3(raw: Uint8Array) {
     maxHp,
     evs,
     ivs,
+    ability,
   };
 }
 

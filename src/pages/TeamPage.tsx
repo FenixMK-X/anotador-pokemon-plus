@@ -214,21 +214,28 @@ export default function TeamPage() {
                         ))}
                       </div>
                       
-                      {selectedMon.nature && (
-                        <div className="mt-3">
-                          <span className="text-xs font-medium px-3 py-1 rounded-md bg-secondary/50 border border-border inline-flex items-center gap-1">
-                            {selectedMon.nature}
-                            {(() => {
-                              const nat = NATURES.find(n => n.name === selectedMon.nature);
-                              if (!nat || (!nat.increasedStat && !nat.decreasedStat)) return <span className="text-muted-foreground ml-1">(Neutra)</span>;
-                              return (
-                                <span className="flex gap-2 ml-2">
-                                  {nat.increasedStat && <span className="text-red-400 font-bold">+{nat.increasedStat.toUpperCase()}</span>}
-                                  {nat.decreasedStat && <span className="text-blue-400 font-bold">-{nat.decreasedStat.toUpperCase()}</span>}
-                                </span>
-                              );
-                            })()}
-                          </span>
+                      {(selectedMon.nature || selectedMon.ability) && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {selectedMon.nature && (
+                            <span className="text-xs font-medium px-3 py-1 rounded-md bg-secondary/50 border border-border inline-flex items-center gap-1">
+                              {selectedMon.nature}
+                              {(() => {
+                                const nat = NATURES.find(n => n.name === selectedMon.nature);
+                                if (!nat || (!nat.increasedStat && !nat.decreasedStat)) return <span className="text-muted-foreground ml-1">(Neutra)</span>;
+                                return (
+                                  <span className="flex gap-2 ml-2">
+                                    {nat.increasedStat && <span className="text-red-400 font-bold">+{nat.increasedStat.toUpperCase()}</span>}
+                                    {nat.decreasedStat && <span className="text-blue-400 font-bold">-{nat.decreasedStat.toUpperCase()}</span>}
+                                  </span>
+                                );
+                              })()}
+                            </span>
+                          )}
+                          {selectedMon.ability && (
+                            <span className="text-xs font-medium px-3 py-1 rounded-md bg-purple-500/20 text-purple-200 border border-purple-500/30 inline-flex items-center capitalize">
+                              {selectedMon.ability.replace(/-/g, ' ')}
+                            </span>
+                          )}
                         </div>
                       )}
                       

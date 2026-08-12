@@ -19,6 +19,7 @@ export interface ParsedMon {
   maxHp?: number;
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  ability?: string;
 }
 
 export interface ParsedSave {
@@ -46,7 +47,7 @@ interface FormatSpec {
   /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } } | null;
+  decode: (view: Uint8Array) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
 function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
@@ -96,6 +97,7 @@ interface Candidate {
   maxHp?: number;
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  ability?: string;
 }
 
 export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
@@ -127,7 +129,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       // Permitir nivel 0 para incluir huevos, de lo contrario un huevo rompe la secuencia del equipo.
       if (level < 0 || level > 100) continue;
 
-      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs });
+      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
     }
     if (found.length) byFormat.set(spec.format, found);
   }
@@ -171,6 +173,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       maxHp: c.maxHp,
       evs: c.evs,
       ivs: c.ivs,
+      ability: c.ability,
     })),
   };
 }
