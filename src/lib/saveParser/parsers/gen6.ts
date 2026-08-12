@@ -85,6 +85,7 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   // --- Battle stats (Gen 6 Party, si raw es suficientemente largo) ---
   let currentHp: number | undefined;
   let maxHp: number | undefined;
+  let level: number | undefined;
   let stats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
   
   if (raw.length >= 260) {
@@ -92,7 +93,7 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     cryptBlocks(battleStats, ec, 0, 28);
     
     const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
-    const level = bsDv.getUint8(0x04); // 0xEC - 0xE8 = 4
+    level = bsDv.getUint8(0x04); // 0xEC - 0xE8 = 4
     if (level <= 100) {
       const hpCurrent = bsDv.getUint16(0x08, true); // 0xF0 - 0xE8 = 8
       const hpMax = bsDv.getUint16(0x0A, true); // 0xF2 - 0xE8 = 10
@@ -126,6 +127,7 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     pokeballId,
     nature,
     gender,
+    level,
     currentHp,
     maxHp,
     evs,
