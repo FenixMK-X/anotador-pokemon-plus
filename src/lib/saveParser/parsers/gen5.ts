@@ -81,8 +81,9 @@ export function decodeGen5(raw: Uint8Array) {
   const natureIndex = pid % 25;
   const nature = NATURES[natureIndex]?.name;
 
-  // --- Battle stats (84 bytes sin encriptar en Gen 5) ---
+  // --- Battle stats (84 bytes encriptados con PID en Gen 5) ---
   const battleStats = raw.slice(136, 220);
+  cryptBlocks(battleStats, pid, 0, 84);
 
   const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
   const level = battleStats[4];
