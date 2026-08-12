@@ -3,7 +3,7 @@ import { NATURES } from '../natures';
 import { pokedex } from '../../../data/pokedex';
 import { ABILITY_BY_ID } from '../abilities';
 import { PokemonData } from '../index';
-import { readUtf16 } from './gen5';
+import { readUtf16 } from '../utils';
 
 export function decodeGen6(raw: Uint8Array): PokemonData | null {
   const blockSize = 56;
