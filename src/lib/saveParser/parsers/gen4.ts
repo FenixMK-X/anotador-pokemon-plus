@@ -68,6 +68,7 @@ export function decodeGen4(raw: Uint8Array) {
 
   // --- Bloque C: Nickname (Charset Gen 4) ---
   const nickname = readGen4Text(body, 0x40, 11);
+  if (!nickname || nickname.trim().length === 0) return null;
 
   // --- Bloque D: Pokéball, Form, Gender ---
   const pokeballStandard = body[0x7B];
@@ -104,6 +105,7 @@ export function decodeGen4(raw: Uint8Array) {
   if (statusCondition > 0xFF) return null;
 
   const level = battleStats[4];
+  if (level > 100) return null;
 
   // HP Current: battleStats[6] (u16 LE), HP Max: battleStats[8] (u16 LE)
   const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);

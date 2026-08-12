@@ -63,6 +63,7 @@ export function decodeGen5(raw: Uint8Array) {
 
   // --- Bloque C: Nickname (Gen 5 usa UTF-16 estándar) ---
   const nickname = readUtf16(body, 0x40, 11);
+  if (!nickname || nickname.trim().length === 0) return null;
 
   // --- Bloque D: Pokéball, Form, Gender ---
   const pokeball = body[0x7B];
@@ -88,6 +89,7 @@ export function decodeGen5(raw: Uint8Array) {
   if (statusCondition > 0xFF) return null;
 
   const level = battleStats[4];
+  if (level > 100) return null;
 
   // HP Current: battleStats[6] (u16 LE), HP Max: battleStats[8] (u16 LE)
   const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
