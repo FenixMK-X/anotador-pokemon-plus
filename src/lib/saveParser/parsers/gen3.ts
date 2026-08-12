@@ -93,6 +93,18 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
+  let stats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
+  if (raw.length >= 100 && maxHp !== undefined) {
+    stats = {
+      hp: maxHp,
+      atk: dv.getUint16(0x5A, true),
+      def: dv.getUint16(0x5C, true),
+      spe: dv.getUint16(0x5E, true),
+      spa: dv.getUint16(0x60, true),
+      spd: dv.getUint16(0x62, true),
+    };
+  }
+
   // Extraer EVs (Bloque 2 -> Effort/Condition)
   // Orden: HP, ATK, DEF, SPE, SPA, SPD (6 bytes al inicio del bloque)
   const evPos = order.indexOf(2);
@@ -120,7 +132,10 @@ export function decodeGen3(raw: Uint8Array) {
   const abilityBit = (iv32 >>> 31) & 1;
   const dexEntry = pokedex.find(p => p.id === species);
   let ability: string | undefined;
+  let baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
+
   if (dexEntry) {
+    baseStats = dexEntry.stats;
     const normalAbilities = dexEntry.abilities.filter(a => !a.isHidden);
     const engAbility = normalAbilities[abilityBit]?.name || normalAbilities[0]?.name;
     if (engAbility) {
@@ -139,6 +154,8 @@ export function decodeGen3(raw: Uint8Array) {
     maxHp,
     evs,
     ivs,
+    stats,
+    baseStats,
     ability,
   };
 }

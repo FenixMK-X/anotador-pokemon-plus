@@ -285,39 +285,56 @@ export default function TeamPage() {
                                 <thead>
                                   <tr className="border-b border-white/10">
                                     <th className="px-2 py-1.5 text-left text-muted-foreground font-medium">Stat</th>
+                                    <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">Base</th>
                                     <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">IVs</th>
                                     <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">EVs</th>
+                                    <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">Total</th>
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map((stat) => (
-                                    <tr key={stat} className="border-b border-white/5">
-                                      <td className="px-2 py-1 font-bold uppercase">{stat}</td>
-                                      <td className="px-2 py-1 text-center">
-                                        {selectedMon.ivs && (
-                                          <span className={
-                                            selectedMon.ivs[stat] === 31 ? 'text-green-400 font-bold' :
-                                            selectedMon.ivs[stat] === 0 ? 'text-red-400 font-bold' :
-                                            ''
-                                          }>
-                                            {selectedMon.ivs[stat]}
-                                          </span>
-                                        )}
-                                      </td>
-                                      <td className="px-2 py-1 text-center">
-                                        {selectedMon.evs && (
-                                          <span className={selectedMon.evs[stat] === 252 ? 'text-yellow-400 font-bold' : ''}>
-                                            {selectedMon.evs[stat]}
-                                          </span>
-                                        )}
-                                      </td>
-                                    </tr>
-                                  ))}
+                                  {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map((stat) => {
+                                    const natureObj = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : undefined;
+                                    const isIncreased = natureObj?.increasedStat === stat;
+                                    const isDecreased = natureObj?.decreasedStat === stat;
+                                    
+                                    return (
+                                      <tr key={stat} className="border-b border-white/5">
+                                        <td className={`px-2 py-1 font-bold uppercase ${isIncreased ? 'text-red-400' : isDecreased ? 'text-blue-400' : ''}`}>
+                                          {stat}
+                                        </td>
+                                        <td className="px-2 py-1 text-center text-muted-foreground">
+                                          {selectedMon.baseStats?.[stat] ?? '-'}
+                                        </td>
+                                        <td className="px-2 py-1 text-center">
+                                          {selectedMon.ivs ? (
+                                            <span className={
+                                              selectedMon.ivs[stat] === 31 ? 'text-green-400 font-bold' :
+                                              selectedMon.ivs[stat] === 0 ? 'text-red-400 font-bold' :
+                                              ''
+                                            }>
+                                              {selectedMon.ivs[stat]}
+                                            </span>
+                                          ) : '-'}
+                                        </td>
+                                        <td className="px-2 py-1 text-center">
+                                          {selectedMon.evs ? (
+                                            <span className={selectedMon.evs[stat] >= 252 ? 'text-yellow-400 font-bold' : ''}>
+                                              {selectedMon.evs[stat]}
+                                            </span>
+                                          ) : '-'}
+                                        </td>
+                                        <td className={`px-2 py-1 text-center font-bold ${isIncreased ? 'text-red-400' : isDecreased ? 'text-blue-400' : ''}`}>
+                                          {selectedMon.stats?.[stat] ?? '-'}
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
                                 </tbody>
                               </table>
                               {selectedMon.evs && (
-                                <div className="px-2 py-1.5 border-t border-white/10 text-xs text-muted-foreground text-right">
-                                  Total EVs: <span className="font-bold text-foreground">{selectedMon.evs.hp + selectedMon.evs.atk + selectedMon.evs.def + selectedMon.evs.spa + selectedMon.evs.spd + selectedMon.evs.spe}</span> / 510
+                                <div className="px-2 py-1.5 border-t border-white/10 text-xs text-muted-foreground text-right flex justify-between">
+                                  <span><span className="text-red-400">Rojo</span> (+10%) | <span className="text-blue-400">Azul</span> (-10%)</span>
+                                  <span>Total EVs: <span className="font-bold text-foreground">{selectedMon.evs.hp + selectedMon.evs.atk + selectedMon.evs.def + selectedMon.evs.spa + selectedMon.evs.spd + selectedMon.evs.spe}</span> / 510</span>
                                 </div>
                               )}
                             </motion.div>
