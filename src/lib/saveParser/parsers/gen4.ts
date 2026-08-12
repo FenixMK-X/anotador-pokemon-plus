@@ -103,18 +103,16 @@ export function decodeGen4(raw: Uint8Array) {
   const statusCondition = new DataView(battleStats.buffer, battleStats.byteOffset).getUint32(0, true);
   const level = battleStats[4];
 
+  // HP Current: battleStats[6] (u16 LE), HP Max: battleStats[8] (u16 LE)
   const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
-  const currentHp = bsDv.getUint16(6, true);
-  const maxHp = bsDv.getUint16(8, true);
-
-  const stats = {
-    hp: maxHp,
-    atk: bsDv.getUint16(10, true),
-    def: bsDv.getUint16(12, true),
-    spe: bsDv.getUint16(14, true),
-    spa: bsDv.getUint16(16, true),
-    spd: bsDv.getUint16(18, true),
-  };
+  const hpCurrent = bsDv.getUint16(6, true);
+  const hpMax = bsDv.getUint16(8, true);
+  let currentHp: number | undefined;
+  let maxHp: number | undefined;
+  if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
+    currentHp = hpCurrent;
+    maxHp = hpMax;
+  }
 
   // EVs en Bloque A: body[0x10..0x15] (HP, ATK, DEF, SPE, SPA, SPD)
   const evs = {
@@ -137,20 +135,8 @@ export function decodeGen4(raw: Uint8Array) {
     spd: (iv32 >>> 25) & 0x1F,
   };
 
-  const dexEntry = pokedex.find(p => p.id === species);
-  let ability: string | undefined;
-  let baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
-
-  if (dexEntry) {
-    baseStats = dexEntry.stats;
-    const isHidden = (body[0x1D] & 1) === 1; // En Gen 4 no hay Hidden Abilities de forma nativa como en Gen 5, pero usamos la lógica por si acaso.
-    const abilityBit = iv32 & 1; 
-    const normalAbilities = dexEntry.abilities.filter(a => !a.isHidden);
-    const engAbility = normalAbilities[abilityBit]?.name || normalAbilities[0]?.name;
-    if (engAbility) {
-      ability = ABILITY_BY_NAME[engAbility] || engAbility;
-    }
-  }
+  const abilityId = body[0x0D];
+  const ability = ABILITY_BY_ID[abilityId];
 
   return {
     species,
@@ -164,8 +150,6 @@ export function decodeGen4(raw: Uint8Array) {
     maxHp,
     evs,
     ivs,
-    stats,
-    baseStats,
     ability,
   };
 }
