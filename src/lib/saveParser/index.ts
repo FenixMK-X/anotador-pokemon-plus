@@ -3,6 +3,7 @@ import { decodeGen4 } from './parsers/gen4';
 import { decodeGen5 } from './parsers/gen5';
 import { decodeGen6 } from './parsers/gen6';
 import { decodeGen7 } from './parsers/gen7';
+import { decodeGen8 } from './parsers/gen8';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
 export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8';
@@ -53,26 +54,7 @@ interface FormatSpec {
   decode: (view: Uint8Array, force?: boolean) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
-function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, maxSpecies: number) {
-  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-  const ec = dv.getUint32(0, true);
-  const checksum = dv.getUint16(6, true);
-  if (ec === 0 || ec === 0xffffffff) return null;
-  const len = blockSize * 4;
-  const enc = raw.slice(8, 8 + len);
-  cryptBlocks(enc, ec, 0, len);
-  if (sum16(enc, 0, len) !== checksum) return null;
-  const order = PERMS[((ec & 0x3e000) >>> 0xd) % 24];
-  const body = unshuffle(enc, 0, blockSize, order);
-  const bdv = new DataView(body.buffer);
-  const species = bdv.getUint16(0, true);
-  if (species < 1 || species > maxSpecies) return null;
-  const pid = bdv.getUint32(0x10, true);
-  const tid = bdv.getUint16(0x0c, true);
-  const sid = bdv.getUint16(0x0e, true);
-  const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 16;
-  return { species, nickname: readUtf16(body, nickOffset - 8, 12), shiny };
-}
+
 
 const SPECS: FormatSpec[] = [
   { format: 'gen5',  boxSize: 136, partySize: 220, levelOffset: -1,   maxSpecies: 649, decode: decodeGen5 },
@@ -80,7 +62,7 @@ const SPECS: FormatSpec[] = [
   { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 721, decode: decodeGen6 },
   { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
   { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: decodeGen7 },
-  { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
+  { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: decodeGen8 },
 ];
 
 // ---------------------------------------------------------------------------
