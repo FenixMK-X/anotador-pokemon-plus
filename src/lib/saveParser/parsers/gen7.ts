@@ -53,8 +53,11 @@ export function decodeGen7(raw: Uint8Array): PokemonData | null {
   };
 
   // --- Bloque B ---
-  const nickname = readUtf16(body, 0x38, 12);
-  if (!nickname || nickname.trim().length === 0) return null;
+  let nickname = readUtf16(body, 0x38, 12);
+  const dexEntry = pokedex.find(p => p.id === species);
+  if (!nickname || nickname.trim().length === 0) {
+    nickname = dexEntry ? dexEntry.name : 'Unknown';
+  }
 
   // --- Bloque C ---
   // IVs y Form
