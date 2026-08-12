@@ -153,13 +153,13 @@ export default function TeamPage() {
               return (
                 <motion.div
                   key={`card-${selectedMon.slot}`}
-                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  className="relative glass-card rounded-3xl p-6 border border-white/20 overflow-hidden shadow-2xl mx-auto max-w-sm"
+                  transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                  className="relative glass-card rounded-[2rem] p-6 border border-white/20 overflow-hidden shadow-2xl mx-auto max-w-sm backdrop-blur-xl bg-black/40"
                 >
                   {/* Resplandor de fondo según si es shiny o normal */}
-                  <div className={`absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl opacity-20 pointer-events-none ${selectedMon.shiny ? 'bg-yellow-400' : 'bg-primary'}`} />
+                  <div className={`absolute -top-24 -right-24 w-72 h-72 rounded-full blur-[80px] opacity-30 pointer-events-none ${selectedMon.shiny ? 'bg-yellow-400' : 'bg-primary'}`} />
                   
                   <div className="flex items-center gap-6 relative z-10">
                     <div className="relative">
@@ -235,32 +235,34 @@ export default function TeamPage() {
                       )}
                       
                       {selectedMon.maxHp != null && selectedMon.currentHp != null && (
-                        <div className="mt-3">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-bold text-muted-foreground">HP</span>
+                        <div className="mt-4">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">HP</span>
                             <span className="text-xs font-mono font-bold">
                               {selectedMon.currentHp} / {selectedMon.maxHp}
                             </span>
                           </div>
-                          <div className="w-full h-2.5 rounded-full bg-black/30 border border-white/10 overflow-hidden">
+                          <div className="w-full h-2 rounded-full bg-black/40 border border-white/5 overflow-hidden shadow-inner">
                             <div
-                              className="h-full rounded-full transition-all duration-500"
+                              className="h-full rounded-full transition-all duration-700 ease-out relative"
                               style={{
                                 width: `${(selectedMon.currentHp / selectedMon.maxHp) * 100}%`,
-                                backgroundColor:
+                                backgroundImage:
                                   selectedMon.currentHp / selectedMon.maxHp > 0.5
-                                    ? '#4ade80'
+                                    ? 'linear-gradient(90deg, #22c55e, #4ade80)'
                                     : selectedMon.currentHp / selectedMon.maxHp > 0.2
-                                    ? '#facc15'
-                                    : '#ef4444',
+                                    ? 'linear-gradient(90deg, #eab308, #fde047)'
+                                    : 'linear-gradient(90deg, #dc2626, #ef4444)',
                                 boxShadow:
                                   selectedMon.currentHp / selectedMon.maxHp > 0.5
-                                    ? '0 0 8px #4ade80'
+                                    ? '0 0 10px rgba(74, 222, 128, 0.4)'
                                     : selectedMon.currentHp / selectedMon.maxHp > 0.2
-                                    ? '0 0 8px #facc15'
-                                    : '0 0 8px #ef4444',
+                                    ? '0 0 10px rgba(250, 204, 21, 0.4)'
+                                    : '0 0 10px rgba(239, 68, 68, 0.4)',
                               }}
-                            />
+                            >
+                              <div className="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent opacity-50" />
+                            </div>
                           </div>
                         </div>
                       )}
@@ -365,13 +367,13 @@ export default function TeamPage() {
                     {isSelected && (
                       <motion.div 
                         layoutId="beam"
-                        className="absolute bottom-4 w-12 h-32 bg-gradient-to-t from-primary/40 to-transparent blur-md -z-10 origin-bottom"
+                        className="absolute bottom-4 w-12 h-36 bg-gradient-to-t from-primary/50 via-primary/20 to-transparent blur-md -z-10 origin-bottom"
                       />
                     )}
 
                     {/* Pedestal */}
-                    <div className="absolute bottom-1 w-3/4 h-4 bg-black/50 rounded-[100%] blur-[3px] transition-all group-hover:bg-primary/40" />
-                    <div className="absolute bottom-0.5 w-2/3 h-1.5 bg-white/30 rounded-[100%] blur-[1px] shadow-[0_0_15px_rgba(255,255,255,0.3)]" />
+                    <div className="absolute bottom-1 w-3/4 h-4 bg-black/60 rounded-[100%] blur-[3px] transition-colors duration-500 group-hover:bg-primary/50" />
+                    <div className="absolute bottom-0.5 w-2/3 h-1.5 bg-white/20 rounded-[100%] blur-[1px] shadow-[0_0_12px_rgba(255,255,255,0.2)] group-hover:bg-white/40 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-500" />
                     
                     {/* Pokéball */}
                     <motion.div
