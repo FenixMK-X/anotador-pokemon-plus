@@ -104,28 +104,30 @@ export default function TeamPage() {
           </p>
         </header>
 
-        <div className="glass-card rounded-2xl p-5 space-y-4 border border-white/10">
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".sav,.dsv,.dat,.main,application/octet-stream"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) handleFile(file);
-              e.target.value = '';
-            }}
-          />
-          <Button className="w-full" disabled={loading} onClick={() => inputRef.current?.click()}>
-            {loading ? <Loader2 className="animate-spin" size={18} /> : <Upload size={18} />}
-            {loading ? 'Leyendo partida…' : 'Importar archivo de guardado'}
-          </Button>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Soporta <strong>.sav</strong> de GBA (Gen 3), <strong>.sav/.dsv</strong> de NDS (Gen 4-5) y{' '}
-            <strong>.main</strong> desencriptado de 3DS/Switch (Gen 6-8). Todo se procesa en tu dispositivo:
-            el archivo nunca se sube a ningún lado.
-          </p>
-        </div>
+        {!save && (
+          <div className="glass-card rounded-2xl p-5 space-y-4 border border-white/10">
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".sav,.dsv,.dat,.main,application/octet-stream"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleFile(file);
+                e.target.value = '';
+              }}
+            />
+            <Button className="w-full" disabled={loading} onClick={() => inputRef.current?.click()}>
+              {loading ? <Loader2 className="animate-spin" size={18} /> : <Upload size={18} />}
+              {loading ? 'Leyendo partida…' : 'Importar archivo de guardado'}
+            </Button>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Soporta <strong>.sav</strong> de GBA (Gen 3), <strong>.sav/.dsv</strong> de NDS (Gen 4-5) y{' '}
+              <strong>.main</strong> desencriptado de 3DS/Switch (Gen 6-8). Todo se procesa en tu dispositivo:
+              el archivo nunca se sube a ningún lado.
+            </p>
+          </div>
+        )}
 
         {save && (
           <div className="flex items-center justify-between">
