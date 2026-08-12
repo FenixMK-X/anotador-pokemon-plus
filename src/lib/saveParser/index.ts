@@ -1,9 +1,10 @@
 import { decodeGen3 } from './parsers/gen3';
 import { decodeGen4 } from './parsers/gen4';
 import { decodeGen5 } from './parsers/gen5';
+import { decodeGen6 } from './parsers/gen6';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
-export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen67' | 'gen8';
+export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8';
 
 export interface ParsedMon {
   slot: number;
@@ -32,7 +33,8 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen3: 'Gen 3 (GBA)',
   gen4: 'Gen 4 (NDS)',
   gen5: 'Gen 5 (NDS)',
-  gen67: 'Gen 6/7 (3DS)',
+  gen6: 'Gen 6 (3DS)',
+  gen7: 'Gen 7 (3DS)',
   gen8: 'Gen 8 (Switch)',
 };
 
@@ -54,10 +56,10 @@ function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, ma
   const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
   const ec = dv.getUint32(0, true);
   const checksum = dv.getUint16(6, true);
-  if (ec === 0 || checksum === 0 || ec === 0xffffffff) return null;
+  if (ec === 0 || ec === 0xffffffff) return null;
   const len = blockSize * 4;
   const enc = raw.slice(8, 8 + len);
-  cryptBlocks(enc, checksum, 0, len);
+  cryptBlocks(enc, ec, 0, len);
   if (sum16(enc, 0, len) !== checksum) return null;
   const order = PERMS[((ec & 0x3e000) >>> 0xd) % 24];
   const body = unshuffle(enc, 0, blockSize, order);
@@ -74,8 +76,9 @@ function decodeModern(raw: Uint8Array, blockSize: number, nickOffset: number, ma
 const SPECS: FormatSpec[] = [
   { format: 'gen5',  boxSize: 136, partySize: 220, levelOffset: -1,   maxSpecies: 649, decode: decodeGen5 },
   { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
+  { format: 'gen6',  boxSize: 232, partySize: 260, levelOffset: 0xec, maxSpecies: 721, decode: decodeGen6 },
   { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
-  { format: 'gen67', boxSize: 232, partySize: 260, levelOffset: 0xec, maxSpecies: 807, decode: (v) => decodeModern(v, 56, 0x48, 807) },
+  { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: 0xec, maxSpecies: 807, decode: (v) => decodeModern(v, 56, 0x48, 807) },
   { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: 0x148, maxSpecies: 898, decode: (v) => decodeModern(v, 80, 0x60, 898) },
 ];
 
