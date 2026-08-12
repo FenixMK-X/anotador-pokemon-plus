@@ -54,8 +54,8 @@ export function decodeGen7(raw: Uint8Array): PokemonData | null {
   };
 
   // --- Bloque B ---
-  // En Gen 7 el nickname comienza en 0x48 (en vez de 0x38 como en Gen 6)
-  const nickname = readUtf16(body, 0x48, 12);
+  // En Gen 7 el nickname comienza en 0x48 absoluto (0x40 relativo al body decodificado)
+  const nickname = readUtf16(body, 0x40, 12);
   if (!nickname || nickname.trim().length === 0) return null;
 
   // --- Bloque C ---
