@@ -31,22 +31,50 @@ export default function SettingsPage() {
     return <LoadingScreen />;
   }
 
+  const fileHandleRef = useRef<any>(null);
+
   const handleExport = async () => {
     const dataString = await exportData();
     if (!dataString) {
       toast.error('Error al exportar los datos');
       return;
     }
-    const blob = new Blob([dataString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `megalocker-save-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast.success('Partida exportada correctamente', { icon: '💾' });
+
+    try {
+      if ('showSaveFilePicker' in window) {
+        if (!fileHandleRef.current) {
+          fileHandleRef.current = await (window as any).showSaveFilePicker({
+            suggestedName: 'megalocker-save.json',
+            types: [{
+              description: 'JSON File',
+              accept: { 'application/json': ['.json'] },
+            }],
+          });
+        }
+        
+        const writable = await fileHandleRef.current.createWritable();
+        await writable.write(dataString);
+        await writable.close();
+        toast.success('Partida guardada correctamente', { icon: '💾' });
+      } else {
+        // Fallback tradicional
+        const blob = new Blob([dataString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'megalocker-save.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast.success('Partida exportada correctamente', { icon: '💾' });
+      }
+    } catch (err: any) {
+      if (err.name !== 'AbortError') {
+        toast.error('Error al guardar el archivo');
+        console.error(err);
+      }
+    }
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
