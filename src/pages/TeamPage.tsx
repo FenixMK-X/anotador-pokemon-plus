@@ -130,26 +130,26 @@ export default function TeamPage() {
         )}
 
         {save && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-white/90 mr-2">
-                Tu Equipo Actual
+          <div className="flex items-center justify-between gap-2 mb-6 w-full bg-black/20 rounded-xl p-2 border border-white/5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pl-2">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-white/90 mr-1 shrink-0">
+                Tu Equipo
               </h2>
-              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shadow-inner shadow-black/20">
+              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
                 <Gamepad2 size={12} className="opacity-70" />
                 {save.formatLabel.split(' (')[0]}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shadow-inner shadow-black/20">
+              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
                 <MonitorPlay size={12} className="opacity-70" />
                 {save.formatLabel.includes('(') ? save.formatLabel.split('(')[1].replace(')', '') : 'Desconocida'}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shadow-inner shadow-black/20">
+              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
                 <Users size={12} className="opacity-70" />
                 {save.team.length} {save.team.length === 1 ? 'miembro' : 'miembros'}
               </span>
             </div>
-            <Button variant="ghost" size="sm" onClick={clearTeam}>
-              <X size={14} /> Limpiar
+            <Button variant="ghost" size="sm" onClick={clearTeam} className="shrink-0 h-8 px-2 text-white/50 hover:text-white hover:bg-white/10">
+              <X size={14} className="mr-1" /> Limpiar
             </Button>
           </div>
         )}
