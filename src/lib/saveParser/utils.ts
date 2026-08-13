@@ -1,4 +1,6 @@
 // Permutaciones lexicográficas de 4 bloques (Gen 3: G/A/E/M).
+import { TABLE_INT, TABLE_KOR } from './charmaps';
+
 export const PERMS: number[][] = (() => {
   const out: number[][] = [];
   const build = (rest: number[], acc: number[]) => {
@@ -45,29 +47,24 @@ export function unshuffle(data: Uint8Array, start: number, blockSize: number, or
   return out;
 }
 
-// Mapa de caracteres de la Generación 4 (juegos NDS)
-// A-Z empieza en 0x012B
-// a-z empieza en 0x0145
-// 0-9 empieza en 0x0121
 export function readGen4Text(buf: Uint8Array, start: number, maxChars: number): string {
   let out = '';
   for (let i = 0; i < maxChars; i++) {
     const c = buf[start + i * 2] | (buf[start + i * 2 + 1] << 8);
-    if (c === 0 || c === 0xffff) break; // Terminadores
-    
-    // Mapeo básico de caracteres alfanuméricos
-    if (c >= 0x012B && c <= 0x0144) { // A-Z
-      out += String.fromCharCode(65 + (c - 0x012B));
-    } else if (c >= 0x0145 && c <= 0x015E) { // a-z
-      out += String.fromCharCode(97 + (c - 0x0145));
-    } else if (c >= 0x0121 && c <= 0x012A) { // 0-9
-      out += String.fromCharCode(48 + (c - 0x0121));
-    } else if (c === 0x01DE) { // Espacio
-      out += ' ';
+    if (c === 0xffff || c === 0) break; // Terminadores
+
+    if (c < TABLE_INT.length) {
+      const char = TABLE_INT[c];
+      if (char !== '\uFFFF') out += char;
     } else {
-      // Carácter desconocido, podemos ignorarlo o poner un fallback genérico.
-      // Generalmente no pondremos caracteres basura para que no arruine el renderizado.
-      out += ' ';
+      const korIndex = c - 0x400; // TableKORStart = 0x400
+      if (korIndex >= 0 && korIndex < TABLE_KOR.length) {
+        const char = TABLE_KOR[korIndex];
+        if (char !== '\uFFFF') out += char;
+      } else {
+        // Fallback for unknown character
+        out += ' ';
+      }
     }
   }
   return out.trim();
