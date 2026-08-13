@@ -76,6 +76,7 @@ export function decodeGen4(raw: Uint8Array) {
   
   // Origin Game está en el Bloque C, offset 0x17 (global 0x5F). En body, Bloque C empieza en 0x40.
   const originGame = body[0x57];
+  if (originGame > 15 && originGame !== 0) return null; // Filtro de seguridad (juegos de Gen 4 y Gen 3 usan IDs <= 15)
 
   // Priorizar la ball de HGSS si el Pokémon proviene de HeartGold (7) o SoulSilver (8)
   let pokeballId: number;
