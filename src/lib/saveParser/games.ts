@@ -14,6 +14,22 @@ export const GAME_NAMES: Record<number, string> = {
   21: 'Negro',
   22: 'Blanco 2',
   23: 'Negro 2',
+  24: 'X',
+  25: 'Y',
+  26: 'Zafiro Alfa',
+  27: 'Rubí Omega',
+  30: 'Sol',
+  31: 'Luna',
+  32: 'Ultra Sol',
+  33: 'Ultra Luna',
+  34: 'Let\'s Go Pikachu',
+  35: 'Let\'s Go Eevee',
+  36: 'Pokémon GO',
+  39: 'Espada',
+  40: 'Escudo',
+  41: 'Diamante Brillante',
+  42: 'Perla Reluciente',
+  43: 'Leyendas Arceus'
 };
 
 export function getGameName(id: number): string | undefined {
