@@ -130,9 +130,12 @@ export default function TeamPage() {
         )}
 
         {save && (
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {save.formatLabel} · {save.team.length} miembros
+          <div className="flex items-center gap-2 mb-6">
+            <h2 className="text-xl font-bold tracking-tight text-white/90">
+              Tu Equipo Actual
+            </h2>
+            <span className="text-sm px-3 py-1 bg-white/5 border border-white/10 rounded-full text-white/50 font-medium tracking-wide shadow-inner shadow-black/20">
+              {save.gameName ? `${save.formatLabel} - ${save.gameName}` : save.formatLabel} • {save.team.length} miembros
             </span>
             <Button variant="ghost" size="sm" onClick={clearTeam}>
               <X size={14} /> Limpiar

@@ -136,5 +136,6 @@ export function decodeGen5(raw: Uint8Array) {
     evs,
     ivs,
     ability,
+    originGame: body[0x57]
   };
 }
