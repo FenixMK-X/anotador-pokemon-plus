@@ -150,6 +150,5 @@ export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
     stats,
     baseStats,
     ability,
-    originGame: body[0xD7]
   };
 }

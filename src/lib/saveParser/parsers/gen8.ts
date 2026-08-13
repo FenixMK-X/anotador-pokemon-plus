@@ -95,7 +95,6 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     maxHp,
     evs: { hp: evHp, atk: evAtk, def: evDef, spa: evSpa, spd: evSpd, spe: evSpe },
     ivs: { hp: ivHp, atk: ivAtk, def: ivDef, spa: ivSpa, spd: ivSpd, spe: ivSpe },
-    originGame: body[0xD6]
     // ability: abilityId.toString()
   };
 }

@@ -23,13 +23,11 @@ export interface ParsedMon {
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ability?: string;
-  originGame?: number;
 }
 
 export interface ParsedSave {
   format: SaveFormat;
   formatLabel: string;
-  gameName?: string;
   team: ParsedMon[];
 }
 
@@ -53,7 +51,7 @@ interface FormatSpec {
   /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array, force?: boolean) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string; originGame?: number } | null;
+  decode: (view: Uint8Array, force?: boolean) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
 }
 
 
@@ -86,10 +84,7 @@ interface Candidate {
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ability?: string;
-  originGame?: number;
 }
-
-import { getGameName } from './games';
 
 export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
   const bytes = new Uint8Array(buffer);
@@ -145,7 +140,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       // Eliminada la validación estricta if (level < 0 || level > 100) continue;
       // para evitar rechazar Pokémon legales que tengan datos de combate peculiares.
 
-      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability, originGame: decoded.originGame });
+      found.push({ offset: off, spec, level, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
     }
     if (found.length) byFormat.set(spec.format, found);
   }
@@ -184,7 +179,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(prevOffset, prevOffset + spec.partySize), true);
         if (decoded) {
-          best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability, originGame: decoded.originGame });
+          best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
           continue;
         }
       }
@@ -198,7 +193,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(nextOffset, nextOffset + spec.partySize), true);
         if (decoded) {
-          best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability, originGame: decoded.originGame });
+          best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
           continue;
         }
       }
@@ -206,26 +201,16 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     }
   }
 
-  const parsed: ParsedSave = {
+  return {
     format: best.spec.format,
     formatLabel: FORMAT_LABEL[best.spec.format],
-    team: []
-  };
-
-  const gameFrequencies = new Map<number, number>();
-
-  for (let idx = 0; idx < best.run.length; idx++) {
-    const c = best.run[idx];
-    if (c.originGame !== undefined && c.originGame > 0) {
-      gameFrequencies.set(c.originGame, (gameFrequencies.get(c.originGame) || 0) + 1);
-    }
-    parsed.team.push({
+    team: best.run.map((c, idx) => ({
       slot: idx + 1,
-      format: c.spec.format,
       species: c.species,
       nickname: c.nickname,
-      shiny: c.shiny,
       level: c.level,
+      shiny: c.shiny,
+      format: best!.spec.format,
       pokeballId: c.pokeballId,
       nature: c.nature,
       gender: c.gender,
@@ -234,24 +219,6 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       evs: c.evs,
       ivs: c.ivs,
       ability: c.ability,
-      originGame: c.originGame
-    });
-  }
-
-  if (gameFrequencies.size > 0) {
-    let mostCommonGame = 0;
-    let maxFreq = 0;
-    for (const [gameId, freq] of gameFrequencies) {
-      if (freq > maxFreq) {
-        maxFreq = freq;
-        mostCommonGame = gameId;
-      }
-    }
-    const name = getGameName(mostCommonGame);
-    if (name) {
-      parsed.gameName = name;
-    }
-  }
-
-  return parsed;
+    })),
+  };
 }

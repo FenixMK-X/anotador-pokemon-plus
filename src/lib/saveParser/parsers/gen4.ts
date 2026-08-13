@@ -152,6 +152,5 @@ export function decodeGen4(raw: Uint8Array) {
     evs,
     ivs,
     ability,
-    originGame
   };
 }

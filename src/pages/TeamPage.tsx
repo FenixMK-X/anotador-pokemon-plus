@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, Users, X, Sparkles, FileWarning, Loader2, Skull } from 'lucide-react';
+import { Upload, Users, X, Sparkles, FileWarning, Loader2, Skull, Gamepad2, MonitorPlay } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -130,13 +130,24 @@ export default function TeamPage() {
         )}
 
         {save && (
-          <div className="flex items-center gap-2 mb-6">
-            <h2 className="text-xl font-bold tracking-tight text-white/90">
-              Tu Equipo Actual
-            </h2>
-            <span className="text-sm px-3 py-1 bg-white/5 border border-white/10 rounded-full text-white/50 font-medium tracking-wide shadow-inner shadow-black/20">
-              {save.gameName ? `${save.formatLabel} - ${save.gameName}` : save.formatLabel} • {save.team.length} miembros
-            </span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-white/90 mr-2">
+                Tu Equipo Actual
+              </h2>
+              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shadow-inner shadow-black/20">
+                <Gamepad2 size={12} className="opacity-70" />
+                {save.formatLabel.split(' (')[0]}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shadow-inner shadow-black/20">
+                <MonitorPlay size={12} className="opacity-70" />
+                {save.formatLabel.includes('(') ? save.formatLabel.split('(')[1].replace(')', '') : 'Desconocida'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shadow-inner shadow-black/20">
+                <Users size={12} className="opacity-70" />
+                {save.team.length} {save.team.length === 1 ? 'miembro' : 'miembros'}
+              </span>
+            </div>
             <Button variant="ghost" size="sm" onClick={clearTeam}>
               <X size={14} /> Limpiar
             </Button>

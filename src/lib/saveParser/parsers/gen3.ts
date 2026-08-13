@@ -128,9 +128,6 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
-  const origins = new DataView(body.buffer).getUint16(miscPos * 12 + 2, true);
-  const originGame = (origins >> 7) & 0xF;
-
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
@@ -143,7 +140,6 @@ export function decodeGen3(raw: Uint8Array) {
     evs,
     ivs,
     ability,
-    originGame
   };
 }
 
