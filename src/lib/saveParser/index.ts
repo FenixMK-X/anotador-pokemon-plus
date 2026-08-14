@@ -158,6 +158,72 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     }
   }
 
+  class SCXorShift32 {
+    private counter = 0;
+    private state: number;
+
+    constructor(seed: number) {
+      this.state = seed >>> 0;
+      const pop = this.popCount(this.state);
+      for (let i = 0; i < pop; i++) {
+        this.advance();
+      }
+    }
+    
+    private popCount(n: number): number {
+      let count = 0;
+      while (n) { count += n & 1; n >>>= 1; }
+      return count;
+    }
+
+    private advance() {
+      let s = this.state;
+      s = (s ^ (s << 2)) >>> 0;
+      s = (s ^ (s >>> 15)) >>> 0;
+      s = (s ^ (s << 13)) >>> 0;
+      this.state = s;
+    }
+
+    public next(): number {
+      const c = this.counter;
+      const result = (this.state >>> (c << 3)) & 0xFF;
+      if (c === 3) {
+        this.advance();
+        this.counter = 0;
+      } else {
+        this.counter++;
+      }
+      return result;
+    }
+
+    public next32(): number {
+      return (this.next() | (this.next() << 8) | (this.next() << 16) | (this.next() << 24)) >>> 0;
+    }
+  }
+
+  function decryptSCBlock(data: Uint8Array, keySearch: number) {
+    const k0 = keySearch & 0xFF;
+    const k1 = (keySearch >>> 8) & 0xFF;
+    const k2 = (keySearch >>> 16) & 0xFF;
+    const k3 = (keySearch >>> 24) & 0xFF;
+
+    for (let i = 0; i <= data.length - 9; i++) {
+      if (data[i] === k0 && data[i+1] === k1 && data[i+2] === k2 && data[i+3] === k3) {
+        const xk = new SCXorShift32(keySearch);
+        const type = data[i + 4] ^ xk.next();
+        if (type !== 6) continue; // 6 = Object (SCTypeCode.Object)
+        const numBytes = ((data[i+5] | (data[i+6]<<8) | (data[i+7]<<16) | (data[i+8]<<24)) >>> 0) ^ xk.next32();
+        
+        if (numBytes > 0 && numBytes < 100000 && i + 9 + numBytes <= data.length) {
+          let off = i + 9;
+          for (let j = 0; j < numBytes; j++) {
+            data[off + j] ^= xk.next();
+          }
+        }
+      }
+    }
+  }
+
   // Llave estática global para desofuscar partidas de Espada/Escudo (Gen 8)
   const SWSH_XORPAD = new Uint8Array([
     0xA0, 0x92, 0xD1, 0x06, 0x07, 0xDB, 0x32, 0xA1, 0xAE, 0x01, 0xF5, 0xC5, 0x1E, 0x84, 0x4F, 0xE3,
@@ -171,16 +237,14 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
   ]);
 
   let gen8Bytes: Uint8Array | null = null;
-  // Solo aplicamos la decodificación global si el archivo es grande (típico de Switch, 1MB o más)
-  if (bytes.length >= 1000000) {
+  // Solo aplicamos XORPAD a archivos del tamaño de Espada/Escudo (Main).
+  if (bytes.length > 1000000 && bytes.length < 3000000) {
     gen8Bytes = new Uint8Array(bytes.length);
     for (let i = 0; i < bytes.length; i++) {
       gen8Bytes[i] = bytes[i] ^ SWSH_XORPAD[i % 127];
     }
-    
-    // Desencriptar bloques internos de SCBlock con SCXorShift32
     decryptSCBlock(gen8Bytes, 0x2985FE5D); // KParty
-    // decryptSCBlock(gen8Bytes, 0x0D66012C); // KBox (Eliminado: queremos que los Pokémon de caja fallen el checksum)
+    decryptSCBlock(gen8Bytes, 0x0D66012C); // KBox
   }
 
   for (const spec of SPECS) {
