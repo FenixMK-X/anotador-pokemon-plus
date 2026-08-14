@@ -4,9 +4,10 @@ import { decodeGen5 } from './parsers/gen5';
 import { decodeGen6 } from './parsers/gen6';
 import { decodeGen7 } from './parsers/gen7';
 import { decodeGen8 } from './parsers/gen8';
+import { decodeGen8a } from './parsers/gen8a';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
-export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8';
+export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8' | 'gen8a';
 
 export interface ParsedMon {
   slot: number;
@@ -37,7 +38,8 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen5: 'Gen 5 (NDS)',
   gen6: 'Gen 6 (3DS)',
   gen7: 'Gen 7 (3DS)',
-  gen8: 'Gen 8 (Switch)',
+  gen8: 'Gen 8 (SwSh/BDSP)',
+  gen8a: 'Gen 8 (LA)',
 };
 
 // ---------------------------------------------------------------------------
@@ -63,6 +65,7 @@ const SPECS: FormatSpec[] = [
   { format: 'gen3',  boxSize: 80,  partySize: 100, levelOffset: 84,   maxSpecies: 386, decode: decodeGen3 },
   { format: 'gen7',  boxSize: 232, partySize: 260, levelOffset: -1, maxSpecies: 807, decode: decodeGen7 },
   { format: 'gen8',  boxSize: 328, partySize: 344, levelOffset: -1, maxSpecies: 898, decode: decodeGen8 },
+  { format: 'gen8a', boxSize: 360, partySize: 376, levelOffset: -1, maxSpecies: 905, decode: decodeGen8a },
 ];
 
 // ---------------------------------------------------------------------------
@@ -188,10 +191,10 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     
     // IMPORTANTE: Los lectores de Gen 3, 4, 5, 6 y 7 usan "bytes" crudos e inalterados.
     // Solo si el escáner actual es el de Gen 8, usamos la versión desofuscada ("gen8Bytes").
-    const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+    const sourceBytes = (spec.format.startsWith('gen8') && gen8Bytes) ? gen8Bytes : bytes;
     
     // Gen 8 SCBlock payload starts at offset + 9, so it breaks 4-byte alignment
-    const step = spec.format === 'gen8' ? 1 : 4;
+    const step = spec.format.startsWith('gen8') ? 1 : 4;
 
     const limit = sourceBytes.length - spec.partySize;
     for (let off = 0; off <= limit; off += step) {
@@ -244,14 +247,14 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
 
   // Lógica de Rescate (Fallback Expansion)
   // Si encontramos un equipo pero tiene menos de 6 integrantes, forzamos la lectura de los bloques adyacentes.
-  if (best.run.length < 6 && best.spec.format !== 'gen8') {
+  if (best.run.length < 6 && !best.spec.format.startsWith('gen8')) {
     const spec = best.spec;
     // Intentar expandir hacia atrás
     while (best.run.length < 6) {
       const firstOffset = best.run[0].offset;
       const prevOffset = firstOffset - spec.partySize;
       if (prevOffset >= 0) {
-        const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+        const sourceBytes = (spec.format.startsWith('gen8') && gen8Bytes) ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(prevOffset, prevOffset + spec.partySize), true);
         if (decoded) {
           best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
@@ -265,7 +268,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       const lastOffset = best.run[best.run.length - 1].offset;
       const nextOffset = lastOffset + spec.partySize;
       if (nextOffset <= bytes.length - spec.partySize) {
-        const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+        const sourceBytes = (spec.format.startsWith('gen8') && gen8Bytes) ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(nextOffset, nextOffset + spec.partySize), true);
         if (decoded) {
           best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
