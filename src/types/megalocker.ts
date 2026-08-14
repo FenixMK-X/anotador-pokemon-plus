@@ -166,4 +166,8 @@ export interface FallenPokemon {
   level?: number;
   causeOfDeath?: string;
   timestamp: number;
+  dexNumber?: number;
+  region?: string;
+  battleContext?: string;
+  epitaph?: string;
 }

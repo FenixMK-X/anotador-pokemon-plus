@@ -51,23 +51,43 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon, graveyard } = useMegalocker();
+  const { addFallenPokemon, graveyard, state, getRegion } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [showStats, setShowStats] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const [killModalOpen, setKillModalOpen] = useState(false);
+  const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
+  const [battleContext, setBattleContext] = useState('');
+
   const handleKill = (mon: ParsedMon, name: string) => {
-    if (window.confirm(`¿Estás seguro que ${mon.nickname || name} ha muerto en combate? Se añadirá al cementerio.`)) {
-      addFallenPokemon({
-        species: name,
-        nickname: mon.nickname || undefined,
-        level: mon.level,
-        causeOfDeath: 'Crítico',
-      });
-      toast.success(`${mon.nickname || name} ha sido enviado al cementerio.`, { icon: '🪦' });
-    }
+    setKillTarget({ mon, name });
+    setBattleContext('');
+    setKillModalOpen(true);
+  };
+
+  const confirmKill = () => {
+    if (!killTarget) return;
+    
+    const { mon, name } = killTarget;
+    const dexNum = pokedex.find(p => p.name.toLowerCase() === name.toLowerCase())?.id || undefined;
+    const regionName = state.selectedRegionId ? getRegion(state.selectedRegionId)?.name : undefined;
+
+    addFallenPokemon({
+      species: name,
+      nickname: mon.nickname || undefined,
+      level: mon.level,
+      causeOfDeath: 'Crítico',
+      dexNumber: dexNum,
+      region: regionName,
+      battleContext: battleContext.trim() || undefined,
+    });
+    toast.success(`${mon.nickname || name} ha sido enviado al cementerio.`, { icon: '🪦' });
+    
+    setKillModalOpen(false);
+    setKillTarget(null);
   };
 
   const handleFile = useCallback(async (file: File) => {
@@ -440,6 +460,57 @@ export default function TeamPage() {
           )
         )}
       </div>
+
+      {/* Kill Modal Overlay */}
+      {killModalOpen && killTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-[#0f172a] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4"
+          >
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center text-red-500 mb-2">
+                <Skull size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-white">¿Confirmar Muerte?</h3>
+              <p className="text-sm text-muted-foreground">
+                Estás por enviar a <strong className="text-gray-200">{killTarget.mon.nickname || killTarget.name}</strong> al cementerio. Esta acción no se puede deshacer.
+              </p>
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Contexto del combate (Opcional)
+              </label>
+              <input
+                type="text"
+                placeholder="Ej: vs Líder Misty, vs Salvaje..."
+                value={battleContext}
+                onChange={(e) => setBattleContext(e.target.value)}
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-muted-foreground/50 focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 transition-all"
+                maxLength={60}
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <Button
+                variant="outline"
+                className="flex-1 bg-transparent border-white/10 hover:bg-white/5"
+                onClick={() => setKillModalOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white border-0"
+                onClick={confirmKill}
+              >
+                Confirmar
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </Layout>
   );
 }

@@ -1,22 +1,51 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Skull, X, Ghost, MapPin, Sparkles } from 'lucide-react';
+import { Skull, X, Ghost, MapPin, Sparkles, Pencil, Quote, Map } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { FallenPokemon } from '@/types/megalocker';
 import { Layout } from '@/components/Layout';
 import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { Button } from '@/components/ui/button';
 
 export default function GraveyardPage() {
-  const { graveyard, removeFallenPokemon, buffs, useBuff: triggerBuff, isLoading } = useMegalocker();
+  const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading } = useMegalocker();
   const location = useLocation();
   const navigate = useNavigate();
   const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
   
   const [revivingId, setRevivingId] = useState<string | null>(null);
 
+  // Epitaph edit state
+  const [editingEpitaphId, setEditingEpitaphId] = useState<string | null>(null);
+  const [epitaphText, setEpitaphText] = useState('');
+
+  // Stats
+  const mostDeadlyRegion = useMemo(() => {
+    if (graveyard.length === 0) return null;
+    const counts: Record<string, number> = {};
+    let max = 0;
+    let maxRegion = '';
+    graveyard.forEach(p => {
+      const r = p.region || 'Desconocida';
+      counts[r] = (counts[r] || 0) + 1;
+      if (counts[r] > max) {
+        max = counts[r];
+        maxRegion = r;
+      }
+    });
+    return { name: maxRegion, count: max };
+  }, [graveyard]);
+
   if (isLoading) return <LoadingScreen />;
+
+  const handleSaveEpitaph = async () => {
+    if (!editingEpitaphId) return;
+    await updateFallenPokemon(editingEpitaphId, { epitaph: epitaphText.trim() || undefined });
+    toast.success('Epitafio guardado');
+    setEditingEpitaphId(null);
+  };
 
   const handleRemove = async (id: string, name: string) => {
     if (window.confirm(`¿Estás seguro de que quieres eliminar la lápida de ${name}?`)) {
@@ -68,6 +97,28 @@ export default function GraveyardPage() {
               : 'En memoria de los valientes camaradas que dieron su vida por la gloria de este Nuzlocke.'}
           </p>
         </motion.div>
+
+        {!reviveMode && graveyard.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex gap-4 p-4 rounded-xl bg-black/20 border border-white/5"
+          >
+            <div className="flex-1 space-y-1">
+              <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Total de Caídos</div>
+              <div className="text-2xl font-bold text-white">{graveyard.length}</div>
+            </div>
+            {mostDeadlyRegion && (
+              <div className="flex-1 space-y-1 border-l border-white/5 pl-4">
+                <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Peor Región</div>
+                <div className="text-sm font-medium text-white flex items-center gap-1.5">
+                  <Map size={14} className="text-red-400" />
+                  {mostDeadlyRegion.name} ({mostDeadlyRegion.count})
+                </div>
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* Tombstones Grid */}
         {graveyard.length === 0 ? (
@@ -145,7 +196,17 @@ export default function GraveyardPage() {
                   <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700" />
                   
                   <div className="flex flex-col items-center text-center space-y-2 mt-2">
-                    <Skull className="text-gray-500 mb-1 drop-shadow-md" size={28} />
+                    {pokemon.dexNumber ? (
+                      <div className="w-14 h-14 relative flex items-center justify-center mb-1">
+                        <img 
+                          src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.dexNumber}.png`}
+                          alt={pokemon.species}
+                          className="w-full h-full object-contain filter grayscale-[100%] brightness-[0.6] contrast-125 drop-shadow-md"
+                        />
+                      </div>
+                    ) : (
+                      <Skull className="text-gray-500 mb-1 drop-shadow-md" size={28} />
+                    )}
                     
                     <div>
                       <h3 className="font-display font-bold text-gray-200 uppercase tracking-wider text-sm line-clamp-1">
@@ -156,30 +217,111 @@ export default function GraveyardPage() {
                       )}
                     </div>
 
-                    {(pokemon.level || pokemon.causeOfDeath) && (
+                    {(pokemon.level || pokemon.region || pokemon.battleContext || pokemon.causeOfDeath) && (
                       <div className="w-full h-[1px] bg-gray-700 my-2" />
                     )}
 
-                    <div className="space-y-1 w-full text-left">
-                      {pokemon.level && (
-                        <div className="text-xs text-gray-400 font-mono">
-                          Niv. {pokemon.level}
+                    <div className="space-y-1.5 w-full text-left">
+                      <div className="flex items-center justify-between">
+                        {pokemon.level && (
+                          <div className="text-xs text-gray-400 font-mono">
+                            Niv. {pokemon.level}
+                          </div>
+                        )}
+                        {pokemon.region && (
+                          <div className="text-[10px] px-1.5 py-0.5 rounded-sm bg-white/5 border border-white/10 text-gray-400 font-medium">
+                            {pokemon.region}
+                          </div>
+                        )}
+                      </div>
+
+                      {pokemon.battleContext && (
+                        <div className="text-xs text-gray-400 flex items-start gap-1">
+                          <MapPin size={12} className="shrink-0 mt-0.5 text-red-500/70" />
+                          <span className="line-clamp-2 leading-tight italic">{pokemon.battleContext}</span>
                         </div>
                       )}
-                      {pokemon.causeOfDeath && (
+
+                      {pokemon.causeOfDeath && !pokemon.battleContext && (
                         <div className="text-xs text-gray-400 flex items-start gap-1">
-                          <MapPin size={12} className="shrink-0 mt-0.5 text-gray-500" />
+                          <Skull size={12} className="shrink-0 mt-0.5 text-gray-500" />
                           <span className="line-clamp-2 leading-tight">{pokemon.causeOfDeath}</span>
+                        </div>
+                      )}
+
+                      {pokemon.epitaph && (
+                        <div className="mt-2 text-[10px] text-gray-500 italic bg-black/20 p-1.5 rounded border border-white/5 flex gap-1 relative group/epitaph">
+                          <Quote size={10} className="shrink-0 text-gray-600" />
+                          <span className="line-clamp-3 leading-tight">{pokemon.epitaph}</span>
                         </div>
                       )}
                     </div>
                   </div>
+                  
+                  {!reviveMode && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEpitaphText(pokemon.epitaph || '');
+                        setEditingEpitaphId(pokemon.id);
+                      }}
+                      className="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-white hover:bg-black/60 z-10"
+                      title="Editar epitafio"
+                    >
+                      <Pencil size={12} />
+                    </button>
+                  )}
                 </motion.button>
               ))}
             </AnimatePresence>
           </div>
         )}
       </div>
+
+      {/* Epitaph Modal */}
+      {editingEpitaphId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-[#0f172a] border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4"
+          >
+            <div className="flex flex-col space-y-1">
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <Quote size={18} className="text-primary" />
+                Epitafio
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Escribí unas últimas palabras en memoria de este Pokémon (máx. 120 caracteres).
+              </p>
+            </div>
+
+            <textarea
+              value={epitaphText}
+              onChange={(e) => setEpitaphText(e.target.value)}
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all resize-none h-24"
+              placeholder="Siempre serás recordado..."
+              maxLength={120}
+            />
+
+            <div className="flex gap-3 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1 bg-transparent border-white/10 hover:bg-white/5"
+                onClick={() => setEditingEpitaphId(null)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleSaveEpitaph}
+              >
+                Guardar
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </Layout>
   );
 }
