@@ -20,6 +20,14 @@ const TYPE_LABELS: Record<string, string> = {
   dark: 'Siniestro', steel: 'Acero', fairy: 'Hada',
 };
 
+const TYPE_COLORS: Record<string, string> = {
+  normal: 'bg-gray-400', fire: 'bg-orange-500', water: 'bg-blue-500', electric: 'bg-yellow-400',
+  grass: 'bg-green-500', ice: 'bg-cyan-300', fighting: 'bg-red-600', poison: 'bg-purple-500',
+  ground: 'bg-amber-600', flying: 'bg-indigo-300', psychic: 'bg-pink-500', bug: 'bg-lime-500',
+  rock: 'bg-stone-500', ghost: 'bg-violet-600', dragon: 'bg-indigo-600', dark: 'bg-slate-800',
+  steel: 'bg-slate-400', fairy: 'bg-pink-300',
+};
+
 const POKEBALL_NAMES: Record<number, string> = {
   1: 'master-ball', 2: 'ultra-ball', 3: 'great-ball', 4: 'poke-ball',
   5: 'safari-ball', 6: 'net-ball', 7: 'dive-ball', 8: 'nest-ball',
@@ -164,185 +172,153 @@ export default function TeamPage() {
               const data = speciesIndex.get(selectedMon.species);
               const name = data?.name ?? `#${selectedMon.species}`;
               
+              const primaryType = data?.types[0] || 'normal';
+              const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
+              const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
+
               return (
-                <motion.div
-                  key={`card-${selectedMon.slot}`}
-                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                  className="relative glass-card rounded-[2rem] p-6 border border-white/20 overflow-hidden shadow-2xl mx-auto max-w-sm backdrop-blur-xl bg-black/40"
-                >
-                  {/* Resplandor de fondo según si es shiny o normal */}
-                  <div className={`absolute -top-24 -right-24 w-72 h-72 rounded-full blur-[80px] opacity-30 pointer-events-none ${selectedMon.shiny ? 'bg-yellow-400' : 'bg-primary'}`} />
-                  
-                  <div className="flex items-center gap-6 relative z-10">
-                    <div className="relative">
-                      <div className="absolute inset-0 bg-white/5 rounded-full blur-xl" />
-                      <img
-                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${selectedMon.species}.png`}
-                        alt={name}
-                        loading="lazy"
-                        className="w-28 h-28 object-contain drop-shadow-xl relative z-10 scale-125"
-                      />
+                <div className="relative mx-auto max-w-sm mb-6" key={`card-${selectedMon.slot}`}>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                    className="relative glass-card rounded-[2rem] p-6 border border-white/20 shadow-2xl backdrop-blur-xl bg-black/60 z-20"
+                  >
+                    {/* Dynamic Glow */}
+                    <div className={`absolute -top-24 -left-24 w-72 h-72 rounded-full blur-[90px] opacity-20 pointer-events-none ${glowColor}`} />
+                    
+                    <div className="flex gap-4 relative z-10">
+                      {/* Left side: Sprite and Ability */}
+                      <div className="flex flex-col items-center justify-between w-[40%] shrink-0">
+                        <div className="relative w-full aspect-square flex items-center justify-center mb-2">
+                          <img
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${selectedMon.species}.png`}
+                            alt={name}
+                            loading="lazy"
+                            className="w-32 h-32 object-contain drop-shadow-2xl scale-110"
+                          />
+                        </div>
+                        <div className="text-center w-full">
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">Ability</p>
+                          <p className="text-xs font-bold text-white/90 capitalize leading-tight">
+                            {selectedMon.ability || 'Unknown'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right side: Details */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between pt-2">
+                        {/* Header: Name and Level */}
+                        <div className="mb-2">
+                          <div className="flex items-baseline justify-between gap-1 mb-1">
+                            <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95">
+                              {selectedMon.nickname || name}
+                            </h2>
+                            <span className="text-[10px] font-bold text-white/60 shrink-0">
+                              Lv. {selectedMon.level}
+                            </span>
+                          </div>
+                          
+                          {/* Types */}
+                          <div className="text-[10px] uppercase tracking-wider font-medium text-white/50 flex items-center gap-1">
+                            <span>Type:</span>
+                            <span className="text-white/90 font-bold">
+                              {data?.types.map(t => TYPE_LABELS[t] || t).join(' / ').toUpperCase()}
+                            </span>
+                            {selectedMon.shiny && <Sparkles size={12} className="text-yellow-400 ml-1" />}
+                            {selectedMon.gender === 'M' && <span className="text-blue-400 font-bold ml-1 text-xs">♂</span>}
+                            {selectedMon.gender === 'F' && <span className="text-pink-400 font-bold ml-1 text-xs">♀</span>}
+                          </div>
+                        </div>
+
+                        {/* HP */}
+                        <div className="mb-3">
+                          <div className="flex items-center gap-2 mb-1.5 border-b border-white/10 pb-1.5">
+                            <span className="text-[11px] uppercase font-bold text-white/50">HP:</span>
+                            <span className="text-sm font-bold text-white/95">
+                              {selectedMon.currentHp ?? '?'} <span className="text-white/50 text-xs">/ {selectedMon.maxHp ?? '?'}</span>
+                            </span>
+                          </div>
+                          {selectedMon.maxHp != null && selectedMon.currentHp != null && (
+                            <div className="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
+                              <div
+                                className="h-full rounded-full transition-all duration-700"
+                                style={{
+                                  width: `${(selectedMon.currentHp / selectedMon.maxHp) * 100}%`,
+                                  backgroundColor: selectedMon.currentHp / selectedMon.maxHp > 0.5 ? '#f97316' : selectedMon.currentHp / selectedMon.maxHp > 0.2 ? '#facc15' : '#ef4444'
+                                }}
+                              />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Stats Grid */}
+                        <div className="grid gap-y-1 text-[11px]">
+                          {(['atk', 'def', 'spe', 'spa', 'spd'] as const).map(stat => {
+                            const statLabel = { atk: 'Attack', def: 'Defense', spe: 'Speed', spa: 'Sp. Atk', spd: 'Sp. Def' }[stat];
+                            const isInc = nat?.increasedStat === stat;
+                            const isDec = nat?.decreasedStat === stat;
+                            return (
+                              <div key={stat} className="flex justify-between items-center">
+                                <span className="text-white/50">{statLabel}:</span>
+                                <span className={`font-mono font-bold ${isInc ? 'text-green-400' : isDec ? 'text-red-400' : 'text-white/90'}`}>
+                                  {selectedMon.stats?.[stat] ?? selectedMon.baseStats?.[stat] ?? '?'}
+                                  {isInc && <span className="text-[9px] ml-0.5">↑</span>}
+                                  {isDec && <span className="text-[9px] ml-0.5">↓</span>}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                     
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-2xl font-black tracking-tight truncate drop-shadow-sm">{selectedMon.nickname || name}</h2>
-                          {selectedMon.gender === 'M' && <span className="text-blue-400 font-bold drop-shadow-sm">♂</span>}
-                          {selectedMon.gender === 'F' && <span className="text-pink-400 font-bold drop-shadow-sm">♀</span>}
-                          {selectedMon.shiny && <Sparkles size={18} className="text-yellow-400 shrink-0 drop-shadow-md" />}
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-red-500 hover:bg-red-500/20 rounded-full transition-colors"
-                          onClick={() => handleKill(selectedMon, name)}
-                          title="Reportar como caído"
+                    {/* Toggle Stats Mode (Base vs Combat vs IV/EV) */}
+                    {(selectedMon.ivs || selectedMon.evs) && (
+                      <div className="mt-4 pt-3 border-t border-white/10 flex justify-center gap-2">
+                        <button 
+                          onClick={() => setShowStats(prev => prev === selectedMon.slot ? null : selectedMon.slot)}
+                          className="text-[10px] uppercase tracking-wider font-bold text-white/50 hover:text-white/90 transition-colors"
                         >
-                          <Skull size={18} />
-                        </Button>
+                          {showStats === selectedMon.slot ? 'Ocultar IVs/EVs' : 'Ver IVs/EVs'}
+                        </button>
                       </div>
-                      
-                      {selectedMon.nickname && selectedMon.nickname.toLowerCase() !== name.toLowerCase() && (
-                        <p className="text-sm font-medium text-muted-foreground mb-3">{name}</p>
-                      )}
-                      
-                      <div className="flex flex-wrap items-center gap-2 mt-2">
-                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-white/10 border border-white/10 backdrop-blur-md">
-                          Nv. {selectedMon.level}
-                        </span>
-                        {data?.types.map((t) => (
-                          <span
-                            key={t}
-                            className="text-xs font-bold px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary backdrop-blur-md"
-                          >
-                            {TYPE_LABELS[t] ?? t}
-                          </span>
-                        ))}
-                      </div>
-                      
-                      {(selectedMon.nature || selectedMon.ability) && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {selectedMon.nature && (
-                            <span className="text-xs font-medium px-3 py-1 rounded-md bg-secondary/50 border border-border inline-flex items-center gap-1">
-                              {selectedMon.nature}
-                              {(() => {
-                                const nat = NATURES.find(n => n.name === selectedMon.nature);
-                                if (!nat || (!nat.increasedStat && !nat.decreasedStat)) return <span className="text-muted-foreground ml-1">(Neutra)</span>;
-                                return (
-                                  <span className="flex gap-2 ml-2">
-                                    {nat.increasedStat && <span className="text-red-400 font-bold">+{nat.increasedStat.toUpperCase()}</span>}
-                                    {nat.decreasedStat && <span className="text-blue-400 font-bold">-{nat.decreasedStat.toUpperCase()}</span>}
-                                  </span>
-                                );
-                              })()}
-                            </span>
-                          )}
-                          {selectedMon.ability && (
-                            <span className="text-xs font-medium px-3 py-1 rounded-md bg-purple-500/20 text-purple-200 border border-purple-500/30 inline-flex items-center capitalize">
-                              {selectedMon.ability}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      
-                      {selectedMon.maxHp != null && selectedMon.currentHp != null && (
-                        <div className="mt-4">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">HP</span>
-                            <span className="text-xs font-mono font-bold">
-                              {selectedMon.currentHp} / {selectedMon.maxHp}
-                            </span>
-                          </div>
-                          <div className="w-full h-2 rounded-full bg-black/40 border border-white/5 overflow-hidden shadow-inner">
-                            <div
-                              className="h-full rounded-full transition-all duration-700 ease-out relative"
-                              style={{
-                                width: `${(selectedMon.currentHp / selectedMon.maxHp) * 100}%`,
-                                backgroundImage:
-                                  selectedMon.currentHp / selectedMon.maxHp > 0.5
-                                    ? 'linear-gradient(90deg, #22c55e, #4ade80)'
-                                    : selectedMon.currentHp / selectedMon.maxHp > 0.2
-                                    ? 'linear-gradient(90deg, #eab308, #fde047)'
-                                    : 'linear-gradient(90deg, #dc2626, #ef4444)',
-                                boxShadow:
-                                  selectedMon.currentHp / selectedMon.maxHp > 0.5
-                                    ? '0 0 10px rgba(74, 222, 128, 0.4)'
-                                    : selectedMon.currentHp / selectedMon.maxHp > 0.2
-                                    ? '0 0 10px rgba(250, 204, 21, 0.4)'
-                                    : '0 0 10px rgba(239, 68, 68, 0.4)',
-                              }}
-                            >
-                              <div className="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent opacity-50" />
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                    )}
 
-                      {(selectedMon.ivs || selectedMon.evs) && (
-                        <div className="mt-3">
-                          <button
-                            onClick={() => setShowStats(prev => prev === selectedMon.slot ? null : selectedMon.slot)}
-                            className="w-full text-xs font-bold px-3 py-1.5 rounded-md bg-white/5 border border-white/10 hover:bg-white/10 transition-colors flex items-center justify-center gap-2"
-                          >
-                            📊 {showStats === selectedMon.slot ? 'Ocultar Stats' : 'Ver Stats'}
-                          </button>
-                          
-                          {showStats === selectedMon.slot && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="mt-2 rounded-lg bg-black/20 border border-white/10 overflow-hidden"
-                            >
-                              <table className="w-full text-xs">
-                                <thead>
-                                  <tr className="border-b border-white/10">
-                                    <th className="px-2 py-1.5 text-left text-muted-foreground font-medium">Stat</th>
-                                    <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">IVs</th>
-                                    <th className="px-2 py-1.5 text-center text-muted-foreground font-medium">EVs</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map((stat) => (
-                                    <tr key={stat} className="border-b border-white/5">
-                                      <td className="px-2 py-1 font-bold uppercase">{stat}</td>
-                                      <td className="px-2 py-1 text-center">
-                                        {selectedMon.ivs && (
-                                          <span className={
-                                            selectedMon.ivs[stat] === 31 ? 'text-green-400 font-bold' :
-                                            selectedMon.ivs[stat] === 0 ? 'text-red-400 font-bold' :
-                                            ''
-                                          }>
-                                            {selectedMon.ivs[stat]}
-                                          </span>
-                                        )}
-                                      </td>
-                                      <td className="px-2 py-1 text-center">
-                                        {selectedMon.evs && (
-                                          <span className={selectedMon.evs[stat] === 252 ? 'text-yellow-400 font-bold' : ''}>
-                                            {selectedMon.evs[stat]}
-                                          </span>
-                                        )}
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                              {selectedMon.evs && (
-                                <div className="px-2 py-1.5 border-t border-white/10 text-xs text-muted-foreground text-right">
-                                  Total EVs: <span className="font-bold text-foreground">{selectedMon.evs.hp + selectedMon.evs.atk + selectedMon.evs.def + selectedMon.evs.spa + selectedMon.evs.spd + selectedMon.evs.spe}</span> / 510
-                                </div>
-                              )}
-                            </motion.div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
+                    {showStats === selectedMon.slot && (selectedMon.ivs || selectedMon.evs) && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="mt-3 bg-black/30 rounded-xl p-3 border border-white/5"
+                      >
+                         <table className="w-full text-[10px] font-mono">
+                          <thead>
+                            <tr className="text-white/40 border-b border-white/10">
+                              <th className="text-left pb-1">STAT</th>
+                              <th className="text-center pb-1">BASE</th>
+                              <th className="text-center pb-1">IV</th>
+                              <th className="text-center pb-1">EV</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map(stat => (
+                              <tr key={stat} className="border-b border-white/5 last:border-0">
+                                <td className="py-1 text-white/60 uppercase">{stat}</td>
+                                <td className="py-1 text-center text-white/80">{selectedMon.baseStats?.[stat] ?? '-'}</td>
+                                <td className={`py-1 text-center ${selectedMon.ivs?.[stat] === 31 ? 'text-green-400 font-bold' : selectedMon.ivs?.[stat] === 0 ? 'text-red-400 font-bold' : 'text-white/80'}`}>{selectedMon.ivs?.[stat] ?? '-'}</td>
+                                <td className={`py-1 text-center ${selectedMon.evs?.[stat] === 252 ? 'text-yellow-400 font-bold' : 'text-white/80'}`}>{selectedMon.evs?.[stat] ?? '-'}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                  
+                  {/* Speech Bubble Arrow pointing to the grid */}
+                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 rotate-45 border-r border-b border-white/20 bg-black/60 backdrop-blur-xl z-10" />
+                </div>
               );
             })()}
 
