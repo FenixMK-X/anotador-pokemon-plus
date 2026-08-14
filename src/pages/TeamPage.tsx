@@ -173,17 +173,14 @@ export default function TeamPage() {
               const data = speciesIndex.get(selectedMon.species);
               const name = data?.name ?? `#${selectedMon.species}`;
               
-              const primaryType = data?.types[0] || 'normal';
-              const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
-              const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
-
               const formDetails = (selectedMon.form && FORMS[selectedMon.species]?.[selectedMon.form]) 
                 ? FORMS[selectedMon.species][selectedMon.form] 
                 : null;
                 
-              const displayName = formDetails 
-                ? `${name} (${formDetails.suffix.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' ')})` 
-                : name;
+              const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
+              const primaryType = actualTypes[0];
+              const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
+              const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
                 
               const spriteId = formDetails ? formDetails.id : selectedMon.species;
 
@@ -204,7 +201,7 @@ export default function TeamPage() {
                         <div className="relative w-full aspect-square flex items-center justify-center mb-2">
                           <img
                             src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${spriteId}.png`}
-                            alt={displayName}
+                            alt={name}
                             loading="lazy"
                             className="w-32 h-32 object-contain drop-shadow-2xl scale-110"
                           />
@@ -222,11 +219,18 @@ export default function TeamPage() {
                         {/* Header: Name and Level */}
                         <div className="mb-2">
                           <div className="flex items-baseline justify-between gap-1 mb-1">
-                            <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95" title={displayName}>
-                              {selectedMon.nickname || displayName}
-                            </h2>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95" title={name}>
+                                {selectedMon.nickname || name}
+                              </h2>
+                              {formDetails && (
+                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/20 text-white shadow-sm border border-white/30 backdrop-blur-sm shrink-0">
+                                  {formDetails.suffix.replace(/-/g, ' ')}
+                                </span>
+                              )}
+                            </div>
                             <span className="text-[10px] font-bold text-white/60 shrink-0">
-                              Lv. {selectedMon.level}
+                              Lv. {selectedMon.level} | F: {selectedMon.form ?? 0}
                             </span>
                           </div>
                           
@@ -234,7 +238,7 @@ export default function TeamPage() {
                           <div className="text-[10px] uppercase tracking-wider font-medium text-white/50 flex items-center gap-1">
                             <span>Type:</span>
                             <span className="text-white/90 font-bold">
-                              {data?.types.map(t => TYPE_LABELS[t] || t).join(' / ').toUpperCase()}
+                              {actualTypes.map(t => TYPE_LABELS[t] || t).join(' / ').toUpperCase()}
                             </span>
                             {selectedMon.shiny && <Sparkles size={12} className="text-yellow-400 ml-1" />}
                             {selectedMon.gender === 'M' && <span className="text-blue-400 font-bold ml-1 text-xs">♂</span>}
