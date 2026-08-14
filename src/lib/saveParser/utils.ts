@@ -1,15 +1,14 @@
 // Permutaciones lexicográficas de 4 bloques (Gen 3: G/A/E/M).
 import { TABLE_INT, TABLE_KOR } from './charmaps';
 
-export const PERMS: number[][] = (() => {
-  const out: number[][] = [];
-  const build = (rest: number[], acc: number[]) => {
-    if (!rest.length) { out.push(acc); return; }
-    rest.forEach((v, i) => build([...rest.slice(0, i), ...rest.slice(i + 1)], [...acc, v]));
-  };
-  build([0, 1, 2, 3], []);
-  return out;
-})();
+export const PERMS = [
+  [0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 3, 1, 2],
+  [0, 2, 3, 1], [0, 3, 2, 1], [1, 0, 2, 3], [1, 0, 3, 2],
+  [2, 0, 1, 3], [3, 0, 1, 2], [2, 0, 3, 1], [3, 0, 2, 1],
+  [1, 2, 0, 3], [1, 3, 0, 2], [2, 1, 0, 3], [3, 1, 0, 2],
+  [2, 3, 0, 1], [3, 2, 0, 1], [1, 2, 3, 0], [1, 3, 2, 0],
+  [2, 1, 3, 0], [3, 1, 2, 0], [2, 3, 1, 0], [3, 2, 1, 0],
+];
 
 export function sum16(buf: Uint8Array, start: number, length: number): number {
   let s = 0;
