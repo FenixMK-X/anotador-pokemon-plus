@@ -7,6 +7,7 @@ import { MegalockerProvider } from "@/contexts/MegalockerContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
 import { ReloadPrompt } from "@/components/ReloadPrompt";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 const App = () => (
   // reducedMotion="user" hace que TODOS los componentes de Framer Motion
@@ -23,6 +24,7 @@ const App = () => (
           <BrowserRouter>
             <GameModeRouter />
           </BrowserRouter>
+          <SpeedInsights />
         </MegalockerProvider>
       </TooltipProvider>
     </ErrorBoundary>
