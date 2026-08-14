@@ -244,7 +244,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
 
   // Lógica de Rescate (Fallback Expansion)
   // Si encontramos un equipo pero tiene menos de 6 integrantes, forzamos la lectura de los bloques adyacentes.
-  if (best.run.length < 6) {
+  if (best.run.length < 6 && best.spec.format !== 'gen8') {
     const spec = best.spec;
     // Intentar expandir hacia atrás
     while (best.run.length < 6) {
