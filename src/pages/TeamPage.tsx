@@ -173,7 +173,7 @@ export default function TeamPage() {
               const data = speciesIndex.get(selectedMon.species);
               const name = data?.name ?? `#${selectedMon.species}`;
               
-              const formDetails = (selectedMon.form && FORMS[selectedMon.species]?.[selectedMon.form]) 
+              const formDetails = (selectedMon.form !== undefined && FORMS[selectedMon.species]?.[selectedMon.form]) 
                 ? FORMS[selectedMon.species][selectedMon.form] 
                 : null;
                 
