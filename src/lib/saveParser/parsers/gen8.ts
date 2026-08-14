@@ -1,5 +1,5 @@
 import { type PokemonData } from '../index';
-import { sum16, unshuffle, cryptBlocks, readUtf16 } from '../utils';
+import { sum16, unshuffle, cryptBlocks, readUtf16, PERMS } from '../utils';
 import { NATURES } from '../natures';
 import { ABILITY_BY_ID } from '../abilities';
 import { pokedex } from '@/data/pokedex';
@@ -31,8 +31,8 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     return null;
   }
 
-  const body = new Uint8Array(320);
-  unshuffle(enc, body, sv, 80);
+  const order = PERMS[sv % 24];
+  const body = unshuffle(enc, 0, 80, order);
   const bdv = new DataView(body.buffer, body.byteOffset);
 
   // --- Bloque A ---
