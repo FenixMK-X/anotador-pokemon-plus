@@ -90,33 +90,13 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
   const bytes = new Uint8Array(buffer);
   const byFormat = new Map<SaveFormat, Candidate[]>();
 
-  // Llave estática global para desofuscar partidas de Espada/Escudo (Gen 8)
-  const SWSH_XORPAD = new Uint8Array([
-    0xA0, 0x92, 0xD1, 0x06, 0x07, 0xDB, 0x32, 0xA1, 0xAE, 0x01, 0xF5, 0xC5, 0x1E, 0x84, 0x4F, 0xE3,
-    0x53, 0xCA, 0x37, 0xF4, 0xA7, 0xB0, 0x4D, 0xA0, 0x18, 0xB7, 0xC2, 0x97, 0xDA, 0x5F, 0x53, 0x2B,
-    0x75, 0xFA, 0x48, 0x16, 0xF8, 0xD4, 0x8A, 0x6F, 0x61, 0x05, 0xF4, 0xE2, 0xFD, 0x04, 0xB5, 0xA3,
-    0x0F, 0xFC, 0x44, 0x92, 0xCB, 0x32, 0xE6, 0x1B, 0xB9, 0xB1, 0x2E, 0x01, 0xB0, 0x56, 0x53, 0x36,
-    0xD2, 0xD1, 0x50, 0x3D, 0xDE, 0x5B, 0x2E, 0x0E, 0x52, 0xFD, 0xDF, 0x2F, 0x7B, 0xCA, 0x63, 0x50,
-    0xA4, 0x67, 0x5D, 0x23, 0x17, 0xC0, 0x52, 0xE1, 0xA6, 0x30, 0x7C, 0x2B, 0xB6, 0x70, 0x36, 0x5B,
-    0x2A, 0x27, 0x69, 0x33, 0xF5, 0x63, 0x7B, 0x36, 0x3F, 0x26, 0x9B, 0xA3, 0xED, 0x7A, 0x53, 0x00,
-    0xA4, 0x48, 0xB3, 0x50, 0x9E, 0x14, 0xA0, 0x52, 0xDE, 0x7E, 0x10, 0x2B, 0x1B, 0x77, 0x6E, 0
-  ]);
-
-  let gen8Bytes: Uint8Array | null = null;
-  // Solo aplicamos la decodificación global si el archivo es grande (típico de Switch, 1MB o más)
-  if (bytes.length >= 1000000) {
-    gen8Bytes = new Uint8Array(bytes.length);
-    for (let i = 0; i < bytes.length; i++) {
-      gen8Bytes[i] = bytes[i] ^ SWSH_XORPAD[i % SWSH_XORPAD.length];
-    }
-  }
+  // Generación 8 ahora lee los bytes crudos sin XOR (los archivos .main de Switch no están encriptados a nivel global)
 
   for (const spec of SPECS) {
     const found: Candidate[] = [];
     
-    // IMPORTANTE: Los lectores de Gen 3, 4, 5, 6 y 7 usan "bytes" crudos e inalterados.
-    // Solo si el escáner actual es el de Gen 8, usamos la versión desofuscada ("gen8Bytes").
-    const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+    // Todas las generaciones (incluida Gen 8) usan los bytes crudos (el encriptado PK8 lo maneja gen8.ts)
+    const sourceBytes = bytes;
     
     const limit = sourceBytes.length - spec.partySize;
     for (let off = 0; off <= limit; off += 4) {
@@ -176,7 +156,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       const firstOffset = best.run[0].offset;
       const prevOffset = firstOffset - spec.partySize;
       if (prevOffset >= 0) {
-        const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+        const sourceBytes = bytes;
         const decoded = spec.decode(sourceBytes.subarray(prevOffset, prevOffset + spec.partySize), true);
         if (decoded) {
           best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
@@ -190,7 +170,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       const lastOffset = best.run[best.run.length - 1].offset;
       const nextOffset = lastOffset + spec.partySize;
       if (nextOffset <= bytes.length - spec.partySize) {
-        const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
+        const sourceBytes = bytes;
         const decoded = spec.decode(sourceBytes.subarray(nextOffset, nextOffset + spec.partySize), true);
         if (decoded) {
           best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
