@@ -51,7 +51,7 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon, graveyard, state, getRegion } = useMegalocker();
+  const { addFallenPokemon, graveyard, globalState, getRegion } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -73,7 +73,7 @@ export default function TeamPage() {
     
     const { mon, name } = killTarget;
     const dexNum = pokedex.find(p => p.name.toLowerCase() === name.toLowerCase())?.id || undefined;
-    const regionName = state.selectedRegionId ? getRegion(state.selectedRegionId)?.name : undefined;
+    const regionName = globalState.selectedRegionId ? getRegion(globalState.selectedRegionId)?.name : undefined;
 
     addFallenPokemon({
       species: name,
