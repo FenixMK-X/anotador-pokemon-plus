@@ -181,6 +181,11 @@ export default function TeamPage() {
               const primaryType = actualTypes[0];
               const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
               const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
+              const isDead = graveyard.some(g =>
+                g.species === name &&
+                (g.nickname || '') === (selectedMon.nickname || '') &&
+                g.level === selectedMon.level
+              );
                 
               const spriteId = formDetails ? formDetails.id : selectedMon.species;
 
@@ -190,10 +195,18 @@ export default function TeamPage() {
                     initial={{ opacity: 0, scale: 0.95, y: 15 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                    className="relative glass-card rounded-[2rem] p-6 border border-white/20 shadow-2xl backdrop-blur-xl bg-black/60 z-20"
+                    className={`relative glass-card rounded-[2rem] p-6 border shadow-2xl backdrop-blur-xl z-20 transition-all duration-500 ${isDead ? 'grayscale opacity-50 bg-black/80 border-white/10' : 'border-white/20 bg-black/60'}`}
                   >
-                    {/* Dynamic Glow */}
-                    <div className={`absolute -top-24 -left-24 w-72 h-72 rounded-full blur-[90px] opacity-20 pointer-events-none ${glowColor}`} />
+                    {/* Dynamic Glow - apagado si muerto */}
+                    {!isDead && <div className={`absolute -top-24 -left-24 w-72 h-72 rounded-full blur-[90px] opacity-20 pointer-events-none ${glowColor}`} />}
+                    {/* Overlay caído */}
+                    {isDead && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none rounded-[2rem] z-30">
+                        <div className="flex flex-col items-center gap-1 opacity-40">
+                          <Skull size={40} className="text-white" />
+                        </div>
+                      </div>
+                    )}
                     
                     <div className="flex gap-4 relative z-10">
                       {/* Left side: Sprite and Ability */}
