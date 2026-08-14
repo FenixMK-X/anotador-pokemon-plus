@@ -144,11 +144,11 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       if (data[i] === k0 && data[i+1] === k1 && data[i+2] === k2 && data[i+3] === k3) {
         const xk = new SCXorShift32(keySearch);
         const type = data[i + 4] ^ xk.next();
-        if (type !== 6) continue; // 6 = Object (SCTypeCode.Object)
+        if (type !== 4) continue; // 4 = Object (SCTypeCode.Object)
         const numBytes = ((data[i+5] | (data[i+6]<<8) | (data[i+7]<<16) | (data[i+8]<<24)) >>> 0) ^ xk.next32();
         
         // Sanity check de longitud para evitar desencriptar basura si hay colisión de Key
-        if (numBytes > 0 && numBytes < 100000 && i + 9 + numBytes <= data.length) {
+        if (numBytes > 0 && numBytes < 2000000 && i + 9 + numBytes <= data.length) {
           let off = i + 9;
           for (let j = 0; j < numBytes; j++) {
             data[off + j] ^= xk.next();

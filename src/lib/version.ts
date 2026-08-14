@@ -1,2 +1,2 @@
 // Versión única de la app. Actualizar en CADA cambio entregado (ver AGENTS.md).
-export const APP_VERSION = '27.11';
+export const APP_VERSION = '28.0';
