@@ -190,8 +190,11 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     // Solo si el escáner actual es el de Gen 8, usamos la versión desofuscada ("gen8Bytes").
     const sourceBytes = (spec.format === 'gen8' && gen8Bytes) ? gen8Bytes : bytes;
     
+    // Gen 8 SCBlock payload starts at offset + 9, so it breaks 4-byte alignment
+    const step = spec.format === 'gen8' ? 1 : 4;
+
     const limit = sourceBytes.length - spec.partySize;
-    for (let off = 0; off <= limit; off += 4) {
+    for (let off = 0; off <= limit; off += step) {
       // (Eliminado el descarte rápido por EC=0 para permitir Pokémon hackeados con EC nulo)
 
       // Pre-filtro de nivel: solo si el nivel se puede leer sin encriptar (levelOffset >= 0).
