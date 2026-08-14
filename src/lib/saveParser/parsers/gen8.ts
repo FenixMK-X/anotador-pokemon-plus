@@ -31,8 +31,27 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     return null;
   }
 
-  const order = PERMS[sv % 24];
-  const body = unshuffle(enc, 0, 80, order);
+  // Gen 8 usa un arreglo estático de permutaciones que NO es lexicográfico.
+  const PERMS_GEN8 = [
+    [0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 3, 1, 2],
+    [0, 2, 3, 1], [0, 3, 2, 1], [1, 0, 2, 3], [1, 0, 3, 2],
+    [2, 0, 1, 3], [3, 0, 1, 2], [2, 0, 3, 1], [3, 0, 2, 1],
+    [1, 2, 0, 3], [1, 3, 0, 2], [2, 1, 0, 3], [3, 1, 0, 2],
+    [2, 3, 0, 1], [3, 2, 0, 1], [1, 2, 3, 0], [1, 3, 2, 0],
+    [2, 1, 3, 0], [3, 1, 2, 0], [2, 3, 1, 0], [3, 2, 1, 0]
+  ];
+
+  // El algoritmo unshuffle de Gen 8 es out[i] = in[order[i]]
+  function unshuffleGen8(data: Uint8Array, start: number, blockSize: number, order: number[]): Uint8Array {
+    const out = new Uint8Array(blockSize * 4);
+    for (let i = 0; i < 4; i++) {
+      out.set(data.subarray(start + order[i] * blockSize, start + (order[i] + 1) * blockSize), i * blockSize);
+    }
+    return out;
+  }
+
+  const order = PERMS_GEN8[sv % 24];
+  const body = unshuffleGen8(enc, 0, 80, order);
   const bdv = new DataView(body.buffer, body.byteOffset);
 
   // --- Bloque A ---
