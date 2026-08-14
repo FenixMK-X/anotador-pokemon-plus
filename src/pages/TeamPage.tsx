@@ -230,6 +230,24 @@ export default function TeamPage() {
                             {selectedMon.gender === 'F' && <span className="text-pink-400 font-bold ml-1 text-xs">♀</span>}
                           </div>
                         </div>
+                        
+                        {/* Nature Badge */}
+                        {selectedMon.nature && (
+                          <div className="mb-3">
+                            <span className="text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded bg-secondary/50 border border-border inline-flex items-center gap-1">
+                              {selectedMon.nature}
+                              {(() => {
+                                if (!nat || (!nat.increasedStat && !nat.decreasedStat)) return <span className="text-muted-foreground ml-1">(Neutra)</span>;
+                                return (
+                                  <span className="flex gap-1 ml-1">
+                                    {nat.increasedStat && <span className="text-green-400 font-bold">+{nat.increasedStat.toUpperCase()}</span>}
+                                    {nat.decreasedStat && <span className="text-red-400 font-bold">-{nat.decreasedStat.toUpperCase()}</span>}
+                                  </span>
+                                );
+                              })()}
+                            </span>
+                          </div>
+                        )}
 
                         {/* HP */}
                         <div className="mb-3">
@@ -251,39 +269,10 @@ export default function TeamPage() {
                             </div>
                           )}
                         </div>
-
-                        {/* Stats Grid */}
-                        <div className="grid gap-y-1 text-[11px]">
-                          {(['atk', 'def', 'spe', 'spa', 'spd'] as const).map(stat => {
-                            const statLabel = { atk: 'Attack', def: 'Defense', spe: 'Speed', spa: 'Sp. Atk', spd: 'Sp. Def' }[stat];
-                            const isInc = nat?.increasedStat === stat;
-                            const isDec = nat?.decreasedStat === stat;
-                            
-                            const base = data?.stats?.[stat] ?? 0;
-                            const iv = selectedMon.ivs?.[stat] ?? 0;
-                            const ev = selectedMon.evs?.[stat] ?? 0;
-                            const level = selectedMon.level || 1;
-                            const natureMod = isInc ? 1.1 : isDec ? 0.9 : 1.0;
-                            
-                            // Calculate final stat (standard formula)
-                            const finalStat = base > 0 ? Math.floor((Math.floor(0.01 * (2 * base + iv + Math.floor(0.25 * ev)) * level) + 5) * natureMod) : '?';
-
-                            return (
-                              <div key={stat} className="flex justify-between items-center">
-                                <span className="text-white/50">{statLabel}:</span>
-                                <span className={`font-mono font-bold ${isInc ? 'text-green-400' : isDec ? 'text-red-400' : 'text-white/90'}`}>
-                                  {finalStat}
-                                  {isInc && <span className="text-[9px] ml-0.5">↑</span>}
-                                  {isDec && <span className="text-[9px] ml-0.5">↓</span>}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
                       </div>
                     </div>
                     
-                    {/* Toggle Stats Mode (Base vs Combat vs IV/EV) */}
+                    {/* Toggle Stats Mode (IV/EV) */}
                     {(selectedMon.ivs || selectedMon.evs) && (
                       <div className="mt-4 pt-3 border-t border-white/10 flex justify-center gap-2">
                         <button 
@@ -306,7 +295,6 @@ export default function TeamPage() {
                           <thead>
                             <tr className="text-white/40 border-b border-white/10">
                               <th className="text-left pb-1">STAT</th>
-                              <th className="text-center pb-1">BASE</th>
                               <th className="text-center pb-1">IV</th>
                               <th className="text-center pb-1">EV</th>
                             </tr>
@@ -315,7 +303,6 @@ export default function TeamPage() {
                             {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map(stat => (
                               <tr key={stat} className="border-b border-white/5 last:border-0">
                                 <td className="py-1 text-white/60 uppercase">{stat}</td>
-                                <td className="py-1 text-center text-white/80">{data?.stats?.[stat] ?? '-'}</td>
                                 <td className={`py-1 text-center ${selectedMon.ivs?.[stat] === 31 ? 'text-green-400 font-bold' : selectedMon.ivs?.[stat] === 0 ? 'text-red-400 font-bold' : 'text-white/80'}`}>{selectedMon.ivs?.[stat] ?? '-'}</td>
                                 <td className={`py-1 text-center ${selectedMon.evs?.[stat] === 252 ? 'text-yellow-400 font-bold' : 'text-white/80'}`}>{selectedMon.evs?.[stat] ?? '-'}</td>
                               </tr>
