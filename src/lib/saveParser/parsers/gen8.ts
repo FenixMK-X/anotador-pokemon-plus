@@ -37,7 +37,7 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
 
   // --- Bloque A ---
   const species = bdv.getUint16(0x00, true);
-  if (species < 1 || species > 898) return null; // Gen 8 soporta hasta Calyrex
+  if (!force && (species < 1 || species > 898)) return null; // Gen 8 soporta hasta Calyrex
 
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
@@ -101,7 +101,7 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     
     const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
     level = bsDv.getUint8(0x00);
-    if (level <= 100) {
+    if (level > 0 && level <= 100) {
       // En Gen 8, Stat_HPCurrent está en body en lugar de party stats
       const hpCurrent = bdv.getUint16(0x82, true);
       const hpMax = bsDv.getUint16(0x02, true);
@@ -117,7 +117,11 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
           spa: bsDv.getUint16(0x0A, true),
           spd: bsDv.getUint16(0x0C, true),
         };
+      } else {
+        if (!force) return null; // Stats inválidos: es un Pokémon de Caja
       }
+    } else {
+      if (!force) return null; // Nivel inválido: es un Pokémon de Caja
     }
   }
 
