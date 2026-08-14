@@ -231,9 +231,20 @@ export default function TeamPage() {
                                 </div>
                               )}
                             </div>
-                            <span className="text-[10px] font-bold text-white/60 shrink-0 mt-1">
-                              Lv. {selectedMon.level}
-                            </span>
+                            <div className="flex items-center gap-1 shrink-0 mt-1">
+                              <span className="text-[10px] font-bold text-white/60">
+                                Lv. {selectedMon.level}
+                              </span>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6 text-muted-foreground hover:text-red-500 hover:bg-red-500/20 rounded-full transition-colors"
+                                onClick={() => handleKill(selectedMon, name)}
+                                title="Reportar como caído"
+                              >
+                                <Skull size={14} />
+                              </Button>
+                            </div>
                           </div>
                           
                           {/* Types */}
