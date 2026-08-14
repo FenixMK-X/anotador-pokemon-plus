@@ -137,6 +137,7 @@ export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
 
   return {
     species,
+    form: (body[0x15] >> 3) & 0x1F,
     nickname,
     shiny,
     pokeballId,

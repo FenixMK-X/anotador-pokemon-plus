@@ -12,6 +12,7 @@ export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8' | '
 export interface ParsedMon {
   slot: number;
   species: number;
+  form?: number;
   nickname: string;
   level: number;
   shiny: boolean;

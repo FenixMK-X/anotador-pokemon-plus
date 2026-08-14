@@ -125,6 +125,7 @@ export function decodeGen5(raw: Uint8Array) {
 
   return {
     species,
+    form: (body[0x38] >> 3) & 0x1F,
     nickname,
     shiny,
     pokeballId,

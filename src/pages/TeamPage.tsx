@@ -5,6 +5,7 @@ import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
+import { FORMS } from '../data/forms';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -176,6 +177,16 @@ export default function TeamPage() {
               const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
               const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
 
+              const formDetails = (selectedMon.form && FORMS[selectedMon.species]?.[selectedMon.form]) 
+                ? FORMS[selectedMon.species][selectedMon.form] 
+                : null;
+                
+              const displayName = formDetails 
+                ? `${name} (${formDetails.suffix.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' ')})` 
+                : name;
+                
+              const spriteId = formDetails ? formDetails.id : selectedMon.species;
+
               return (
                 <div className="relative mx-auto max-w-sm mb-6" key={`card-${selectedMon.slot}`}>
                   <motion.div
@@ -192,8 +203,8 @@ export default function TeamPage() {
                       <div className="flex flex-col items-center justify-between w-[40%] shrink-0">
                         <div className="relative w-full aspect-square flex items-center justify-center mb-2">
                           <img
-                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${selectedMon.species}.png`}
-                            alt={name}
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${spriteId}.png`}
+                            alt={displayName}
                             loading="lazy"
                             className="w-32 h-32 object-contain drop-shadow-2xl scale-110"
                           />
@@ -211,8 +222,8 @@ export default function TeamPage() {
                         {/* Header: Name and Level */}
                         <div className="mb-2">
                           <div className="flex items-baseline justify-between gap-1 mb-1">
-                            <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95">
-                              {selectedMon.nickname || name}
+                            <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95" title={displayName}>
+                              {selectedMon.nickname || displayName}
                             </h2>
                             <span className="text-[10px] font-bold text-white/60 shrink-0">
                               Lv. {selectedMon.level}

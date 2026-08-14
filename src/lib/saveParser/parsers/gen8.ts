@@ -146,6 +146,7 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
 
   return {
     species,
+    form: bdv.getUint8(0x1C),
     nickname,
     shiny,
     pokeballId,
