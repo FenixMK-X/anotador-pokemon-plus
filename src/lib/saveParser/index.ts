@@ -107,7 +107,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
   if (bytes.length >= 1000000) {
     gen8Bytes = new Uint8Array(bytes.length);
     for (let i = 0; i < bytes.length; i++) {
-      gen8Bytes[i] = bytes[i] ^ SWSH_XORPAD[i % 127];
+      gen8Bytes[i] = bytes[i] ^ SWSH_XORPAD[i % SWSH_XORPAD.length];
     }
   }
 
