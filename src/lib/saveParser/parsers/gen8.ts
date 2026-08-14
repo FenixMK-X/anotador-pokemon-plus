@@ -1,16 +1,11 @@
-import { PokemonData } from '../index';
-import { readUtf16, sum16, cryptBlocks, PERMS, unshuffle } from '../utils';
+import { type PokemonData } from '../index';
+import { sum16, unshuffle, cryptBlocks, readUtf16 } from '../utils';
+import { NATURES } from '../natures';
+import { ABILITY_BY_ID } from '../abilities';
+import { pokedex } from '@/data/pokedex';
 
 export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
-  const blockSize = 80;
-  const len = blockSize * 4; // 320 bytes del cuerpo principal
-  
-  // En Gen 8 un Pokémon en el equipo mide 344 bytes (8 + 320 + 16 de party stats)
-  if (raw.length < 8 + len) return null;
-
-  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-  const ec = dv.getUint32(0, true);
-  const checksum = dv.getUint16(6, true);
+  if (raw.length < 328) return null;
 
   if (force) {
     let isZero = true;
@@ -20,81 +15,133 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     if (isZero) return null;
   }
 
-  // Descartar si EC es nulo, a menos que se fuerce su lectura (modo rescate)
+  const dv = new DataView(raw.buffer, raw.byteOffset);
+  const ec = dv.getUint32(0, true);
+  const checksum = dv.getUint16(6, true);
+
   if (!force && (ec === 0 || ec === 0xffffffff)) return null;
 
-  // Desencriptar el cuerpo principal
-  const enc = raw.slice(8, 8 + len);
-  cryptBlocks(enc, ec, 0, len);
-  if (!force && sum16(enc, 0, len) !== checksum) return null;
+  // Payload: 320 bytes a partir del offset 8 (4 bloques de 80 bytes)
+  const enc = raw.slice(8, 328);
+  const sv = (ec >> 13) & 31;
 
-  // Desencriptar los Party Stats (si existen, son 16 bytes adicionales)
-  let level = 0;
-  let maxHp = 0;
-  if (raw.length >= 8 + len + 16) {
-    const partyStats = raw.slice(8 + len, 8 + len + 16);
-    cryptBlocks(partyStats, ec, 0, 16); // ¡No se deshace la permutación (unshuffle) de los Party Stats!
-    const pdv = new DataView(partyStats.buffer);
-    level = pdv.getUint8(0x00);      // Stat_Level (0x148 en archivo)
-    maxHp = pdv.getUint16(0x02, true); // Stat_HPMax (0x14A en archivo)
+  cryptBlocks(enc, ec, 0, 320);
+
+  if (!force && sum16(enc, 0, 320) !== checksum) {
+    return null;
   }
 
-  // Deshacer permutación del cuerpo principal
-  const order = PERMS[((ec & 0x3E000) >>> 0xD) % 24];
-  const body = unshuffle(enc, 0, blockSize, order);
-  const bdv = new DataView(body.buffer);
+  const body = new Uint8Array(320);
+  unshuffle(enc, body, sv, 80);
+  const bdv = new DataView(body.buffer, body.byteOffset);
 
-  // --- Bloque A (0x00 a 0x4F en body) ---
+  // --- Bloque A ---
   const species = bdv.getUint16(0x00, true);
-  if (species < 1 || species > 898) return null;
+  if (species < 1 || species > 898) return null; // Gen 8 soporta hasta Calyrex
 
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
-  const abilityId = bdv.getUint16(0x0C, true);
   const pid = bdv.getUint32(0x14, true);
-  const nature = bdv.getUint8(0x18);
+
+  // Shiny
+  const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 16;
+
+  // Ability
+  const abilityId = bdv.getUint16(0x0C, true);
+  const ability = ABILITY_BY_ID[abilityId];
+
+  // EVs
+  const evs = {
+    hp:  bdv.getUint8(0x1E),
+    atk: bdv.getUint8(0x1F),
+    def: bdv.getUint8(0x20),
+    spe: bdv.getUint8(0x21),
+    spa: bdv.getUint8(0x22),
+    spd: bdv.getUint8(0x23),
+  };
+
+  // Gender
+  let gender: 'M' | 'F' | 'N' = 'N';
   const genderByte = bdv.getUint8(0x1A);
-  const gender = ((genderByte >> 2) & 0x3) === 0 ? 'M' : ((genderByte >> 2) & 0x3) === 1 ? 'F' : 'N';
-  
-  const evHp = bdv.getUint8(0x1E);
-  const evAtk = bdv.getUint8(0x1F);
-  const evDef = bdv.getUint8(0x20);
-  const evSpe = bdv.getUint8(0x21);
-  const evSpa = bdv.getUint8(0x22);
-  const evSpd = bdv.getUint8(0x23);
+  const genderBits = (genderByte >> 2) & 3;
+  if (genderBits === 0) gender = 'M';
+  else if (genderBits === 1) gender = 'F';
 
-  // --- Bloque B (0x50 a 0x9F en body) ---
+  // --- Bloque B ---
   const nickname = readUtf16(body, 0x50, 12);
-  
-  const currentHp = bdv.getUint16(0x82, true); // (0x8A en archivo -> 0x82 en body)
+  if (!nickname || nickname.trim().length === 0) return null;
+
+  // --- Bloque C ---
+  // IVs y Form
   const iv32 = bdv.getUint32(0x84, true);
-  
-  const ivHp = iv32 & 0x1F;
-  const ivAtk = (iv32 >>> 5) & 0x1F;
-  const ivDef = (iv32 >>> 10) & 0x1F;
-  const ivSpe = (iv32 >>> 15) & 0x1F;
-  const ivSpa = (iv32 >>> 20) & 0x1F;
-  const ivSpd = (iv32 >>> 25) & 0x1F;
-  
-  // --- Bloque D (0xF0 a 0x13F en body) ---
-  const pokeballId = bdv.getUint8(0x11C); // (0x124 en archivo -> 0x11C en body)
+  const ivs = {
+    hp:  (iv32 >>>  0) & 0x1F,
+    atk: (iv32 >>>  5) & 0x1F,
+    def: (iv32 >>> 10) & 0x1F,
+    spe: (iv32 >>> 15) & 0x1F,
+    spa: (iv32 >>> 20) & 0x1F,
+    spd: (iv32 >>> 25) & 0x1F,
+  };
 
-  const shiny = ((tid ^ sid ^ (pid & 0xFFFF) ^ (pid >>> 16)) & 0xFFFF) < 16;
-
-  // Si level es 0 (porque no se enviaron Party Stats o porque están corruptos), intentar derivarlo de otra parte si fuera posible, pero confiamos en el partyStats.
+  const natureIndex = bdv.getUint8(0x18);
+  const nature = NATURES[natureIndex]?.name;
   
+  // Pokeball (Bloque D)
+  const pokeballId = bdv.getUint8(0x11C);
+
+  // --- Battle stats (Gen 8 Party, extraídos de los 16 bytes finales) ---
+  let currentHp: number | undefined;
+  let maxHp: number | undefined;
+  let level: number | undefined;
+  let stats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
+  
+  if (raw.length >= 344) {
+    const battleStats = raw.slice(328, 344);
+    cryptBlocks(battleStats, ec, 0, 16);
+    
+    const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
+    level = bsDv.getUint8(0x00);
+    if (level <= 100) {
+      // En Gen 8, Stat_HPCurrent está en body en lugar de party stats
+      const hpCurrent = bdv.getUint16(0x82, true);
+      const hpMax = bsDv.getUint16(0x02, true);
+      
+      if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
+        currentHp = hpCurrent;
+        maxHp = hpMax;
+        stats = {
+          hp: hpMax,
+          atk: bsDv.getUint16(0x04, true),
+          def: bsDv.getUint16(0x06, true),
+          spe: bsDv.getUint16(0x08, true),
+          spa: bsDv.getUint16(0x0A, true),
+          spd: bsDv.getUint16(0x0C, true),
+        };
+      }
+    }
+  }
+
+  // Base Stats
+  const dexEntry = pokedex.find(p => p.id === species);
+  let baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
+  if (dexEntry) {
+    baseStats = dexEntry.stats;
+  }
+
   return {
     species,
     nickname,
     shiny,
-    level,
     pokeballId,
-    nature: nature.toString(), // Simplificado temporalmente, habría que usar tabla de naturalezas
+    nature,
     gender,
+    level,
     currentHp,
     maxHp,
-    evs: { hp: evHp, atk: evAtk, def: evDef, spa: evSpa, spd: evSpd, spe: evSpe },
-    ivs: { hp: ivHp, atk: ivAtk, def: ivDef, spa: ivSpa, spd: ivSpd, spe: ivSpe },
-    // ability: abilityId.toString()
+    evs,
+    ivs,
+    stats,
+    baseStats,
+    ability,
   };
 }
