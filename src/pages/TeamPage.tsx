@@ -218,24 +218,26 @@ export default function TeamPage() {
                       <div className="flex-1 min-w-0 flex flex-col justify-between pt-2">
                         {/* Header: Name and Level */}
                         <div className="mb-2">
-                          <div className="flex items-baseline justify-between gap-1 mb-1">
-                            <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-start justify-between gap-1 mb-1">
+                            <div className="flex flex-col min-w-0">
                               <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95" title={name}>
                                 {selectedMon.nickname || name}
                               </h2>
                               {formDetails && (
-                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/20 text-white shadow-sm border border-white/30 backdrop-blur-sm shrink-0">
-                                  {formDetails.suffix.replace(/-/g, ' ')}
-                                </span>
+                                <div className="mt-0.5 flex">
+                                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/20 text-white shadow-sm border border-white/30 backdrop-blur-sm">
+                                    {formDetails.suffix.replace(/-/g, ' ')}
+                                  </span>
+                                </div>
                               )}
                             </div>
-                            <span className="text-[10px] font-bold text-white/60 shrink-0">
-                              Lv. {selectedMon.level} | F: {selectedMon.form ?? 0}
+                            <span className="text-[10px] font-bold text-white/60 shrink-0 mt-1">
+                              Lv. {selectedMon.level}
                             </span>
                           </div>
                           
                           {/* Types */}
-                          <div className="text-[10px] uppercase tracking-wider font-medium text-white/50 flex items-center gap-1">
+                          <div className="text-[10px] uppercase tracking-wider font-medium text-white/50 flex items-center gap-1 mt-1">
                             <span>Type:</span>
                             <span className="text-white/90 font-bold">
                               {actualTypes.map(t => TYPE_LABELS[t] || t).join(' / ').toUpperCase()}
