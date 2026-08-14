@@ -1,8 +1,17 @@
 import { type PokemonData } from '../index';
-import { sum16, unshuffle, cryptBlocks, readUtf16, PERMS } from '../utils';
+import { sum16, cryptBlocks, unshuffle, readUtf16 } from '../utils';
 import { NATURES } from '../natures';
 import { ABILITY_BY_ID } from '../abilities';
 import { pokedex } from '@/data/pokedex';
+
+const PERMS_GEN8 = [
+  [0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 3, 1, 2],
+  [0, 2, 3, 1], [0, 3, 2, 1], [1, 0, 2, 3], [1, 0, 3, 2],
+  [2, 0, 1, 3], [3, 0, 1, 2], [2, 0, 3, 1], [3, 0, 2, 1],
+  [1, 2, 0, 3], [1, 3, 0, 2], [2, 1, 0, 3], [3, 1, 0, 2],
+  [2, 3, 0, 1], [3, 2, 0, 1], [1, 2, 3, 0], [1, 3, 2, 0],
+  [2, 1, 3, 0], [3, 1, 2, 0], [2, 3, 1, 0], [3, 2, 1, 0],
+];
 
 export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
   if (raw.length < 328) return null;
@@ -31,7 +40,7 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     return null;
   }
 
-  const order = PERMS[sv % 24];
+  const order = PERMS_GEN8[sv % 24];
   const body = unshuffle(enc, 0, 80, order);
   const bdv = new DataView(body.buffer, body.byteOffset);
 
