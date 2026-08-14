@@ -258,11 +258,21 @@ export default function TeamPage() {
                             const statLabel = { atk: 'Attack', def: 'Defense', spe: 'Speed', spa: 'Sp. Atk', spd: 'Sp. Def' }[stat];
                             const isInc = nat?.increasedStat === stat;
                             const isDec = nat?.decreasedStat === stat;
+                            
+                            const base = data?.stats?.[stat] ?? 0;
+                            const iv = selectedMon.ivs?.[stat] ?? 0;
+                            const ev = selectedMon.evs?.[stat] ?? 0;
+                            const level = selectedMon.level || 1;
+                            const natureMod = isInc ? 1.1 : isDec ? 0.9 : 1.0;
+                            
+                            // Calculate final stat (standard formula)
+                            const finalStat = base > 0 ? Math.floor((Math.floor(0.01 * (2 * base + iv + Math.floor(0.25 * ev)) * level) + 5) * natureMod) : '?';
+
                             return (
                               <div key={stat} className="flex justify-between items-center">
                                 <span className="text-white/50">{statLabel}:</span>
                                 <span className={`font-mono font-bold ${isInc ? 'text-green-400' : isDec ? 'text-red-400' : 'text-white/90'}`}>
-                                  {selectedMon.stats?.[stat] ?? selectedMon.baseStats?.[stat] ?? '?'}
+                                  {finalStat}
                                   {isInc && <span className="text-[9px] ml-0.5">↑</span>}
                                   {isDec && <span className="text-[9px] ml-0.5">↓</span>}
                                 </span>
@@ -305,7 +315,7 @@ export default function TeamPage() {
                             {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map(stat => (
                               <tr key={stat} className="border-b border-white/5 last:border-0">
                                 <td className="py-1 text-white/60 uppercase">{stat}</td>
-                                <td className="py-1 text-center text-white/80">{selectedMon.baseStats?.[stat] ?? '-'}</td>
+                                <td className="py-1 text-center text-white/80">{data?.stats?.[stat] ?? '-'}</td>
                                 <td className={`py-1 text-center ${selectedMon.ivs?.[stat] === 31 ? 'text-green-400 font-bold' : selectedMon.ivs?.[stat] === 0 ? 'text-red-400 font-bold' : 'text-white/80'}`}>{selectedMon.ivs?.[stat] ?? '-'}</td>
                                 <td className={`py-1 text-center ${selectedMon.evs?.[stat] === 252 ? 'text-yellow-400 font-bold' : 'text-white/80'}`}>{selectedMon.evs?.[stat] ?? '-'}</td>
                               </tr>
