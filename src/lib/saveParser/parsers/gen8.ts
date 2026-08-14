@@ -101,28 +101,21 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     
     const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
     level = bsDv.getUint8(0x00);
-    if (level > 0 && level <= 100) {
-      // En Gen 8, Stat_HPCurrent está en body en lugar de party stats
-      const hpCurrent = bdv.getUint16(0x82, true);
-      const hpMax = bsDv.getUint16(0x02, true);
-      
-      if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
-        currentHp = hpCurrent;
-        maxHp = hpMax;
-        stats = {
-          hp: hpMax,
-          atk: bsDv.getUint16(0x04, true),
-          def: bsDv.getUint16(0x06, true),
-          spe: bsDv.getUint16(0x08, true),
-          spa: bsDv.getUint16(0x0A, true),
-          spd: bsDv.getUint16(0x0C, true),
-        };
-      } else {
-        if (!force) return null; // Stats inválidos: es un Pokémon de Caja
-      }
-    } else {
-      if (!force) return null; // Nivel inválido: es un Pokémon de Caja
-    }
+    
+    // En Gen 8, Stat_HPCurrent está en body en lugar de party stats
+    const hpCurrent = bdv.getUint16(0x82, true);
+    const hpMax = bsDv.getUint16(0x02, true);
+    
+    currentHp = hpCurrent;
+    maxHp = hpMax;
+    stats = {
+      hp: hpMax,
+      atk: bsDv.getUint16(0x04, true),
+      def: bsDv.getUint16(0x06, true),
+      spe: bsDv.getUint16(0x08, true),
+      spa: bsDv.getUint16(0x0A, true),
+      spd: bsDv.getUint16(0x0C, true),
+    };
   }
 
   // Base Stats

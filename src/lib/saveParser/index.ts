@@ -180,7 +180,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     
     // Desencriptar bloques internos de SCBlock con SCXorShift32
     decryptSCBlock(gen8Bytes, 0x2985FE5D); // KParty
-    decryptSCBlock(gen8Bytes, 0x0D66012C); // KBox
+    // decryptSCBlock(gen8Bytes, 0x0D66012C); // KBox (Eliminado: queremos que los Pokémon de caja fallen el checksum)
   }
 
   for (const spec of SPECS) {
