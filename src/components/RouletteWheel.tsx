@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { TicketType, PrizeResult } from '@/types/megalocker';
 import { getPrizesForTicket, spinRoulette } from '@/data/prizes';
 import { Heart, Crosshair, RotateCcw, Shuffle, Sparkles, Swords, Egg } from 'lucide-react';
@@ -79,8 +79,9 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
   const isCurrentPrizeEpic = result && isEpicPrize(result);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md p-4">
-      {/* Epic background effects */}
+    <MotionConfig reducedMotion="never">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-md p-4">
+        {/* Epic background effects */}
       <AnimatePresence>
         {isCurrentPrizeEpic && (
           <motion.div
@@ -203,6 +204,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
           )}
         </div>
       </motion.div>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
