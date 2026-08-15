@@ -27,6 +27,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
   const [isSpinning, setIsSpinning] = useState(false);
   const [result, setResult] = useState<PrizeResult | null>(null);
   const [displayedPrizes, setDisplayedPrizes] = useState<PrizeResult[]>([]);
+  const [spinId, setSpinId] = useState(0);
   
   const timeout1Ref = useRef<NodeJS.Timeout>();
   const timeout2Ref = useRef<NodeJS.Timeout>();
@@ -44,6 +45,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
     if (isSpinning) return;
     setIsSpinning(true);
     setResult(null);
+    setSpinId(prev => prev + 1);
 
     const sequence: PrizeResult[] = [];
     for (let i = 0; i < 20; i++) {
@@ -131,7 +133,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
           
           {isSpinning && displayedPrizes.length > 0 ? (
             <motion.div
-              key={Date.now()}
+              key={`spin-${spinId}`}
               className="flex flex-col items-center"
               initial={{ y: 0, filter: 'blur(0px)' }}
               animate={{ 
