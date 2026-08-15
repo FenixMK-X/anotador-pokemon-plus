@@ -479,6 +479,13 @@ export default function TeamPage() {
               </p>
             </div>
 
+            {globalState.selectedRegionId && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/5">
+                <span className="text-xs text-muted-foreground">📍 Región actual:</span>
+                <span className="text-xs font-semibold text-white">{getRegion(globalState.selectedRegionId)?.name || 'Desconocida'}</span>
+              </div>
+            )}
+
             <div className="space-y-2 pt-2">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Contexto del combate (Opcional)

@@ -30,7 +30,7 @@ interface MegalockerContextType {
   addFallenPokemon: (pokemon: Omit<FallenPokemon, 'id' | 'timestamp'>) => Promise<void>;
   removeFallenPokemon: (id: string) => Promise<void>;
   updateFallenPokemon: (id: string, updates: Partial<FallenPokemon>) => Promise<void>;
-  clearGraveyard: () => Promise<void>;
+  clearGraveyard: (activeRegion?: string) => Promise<void>;
   exportData: () => Promise<string | null>;
   importData: (jsonString: string) => Promise<boolean>;
 }

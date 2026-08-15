@@ -19,7 +19,7 @@ const TICKET_CONFIG: { type: TicketType; label: string; emoji: string; icon: typ
 ];
 
 export default function TicketsPage() {
-  const { tickets, buffs, useTicket: triggerTicket, recoverLives, addBuff, regions, battles, isLoading, prizeHistory, rouletteStats, recordPrize, graveyard, clearGraveyard } = useMegalocker();
+  const { tickets, buffs, useTicket: triggerTicket, recoverLives, addBuff, regions, battles, isLoading, prizeHistory, rouletteStats, recordPrize, graveyard, clearGraveyard, globalState, getRegion } = useMegalocker();
   const navigate = useNavigate();
 
   const currentRegion = regions.find(r => {
@@ -83,10 +83,11 @@ export default function TicketsPage() {
       await addBuff('shinyCharms', prize.value);
       toast.success(`¡Convierte un Pokémon en Shiny!`, { icon: '✨' });
     } else if (prize.effectType === 'nuzlocke_miracle') {
-      const revived = [...graveyard];
+      const activeRegionName = globalState.selectedRegionId ? getRegion(globalState.selectedRegionId)?.name : undefined;
+      const revived = activeRegionName ? graveyard.filter(p => p.region === activeRegionName) : [...graveyard];
       setMiracleRevived(revived);
-      await clearGraveyard();
-      toast.success(`🌈 ¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon vuelven a la vida`, { duration: 8000 });
+      await clearGraveyard(activeRegionName);
+      toast.success(`🌈 ¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon ${activeRegionName ? `de ${activeRegionName}` : ''} vuelven a la vida`, { duration: 8000 });
     }
   };
 

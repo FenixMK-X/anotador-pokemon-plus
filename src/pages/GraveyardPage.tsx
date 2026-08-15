@@ -10,7 +10,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { Button } from '@/components/ui/button';
 
 export default function GraveyardPage() {
-  const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading } = useMegalocker();
+  const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading, globalState, getRegion } = useMegalocker();
   const location = useLocation();
   const navigate = useNavigate();
   const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
@@ -20,6 +20,18 @@ export default function GraveyardPage() {
   // Epitaph edit state
   const [editingEpitaphId, setEditingEpitaphId] = useState<string | null>(null);
   const [epitaphText, setEpitaphText] = useState('');
+
+  const activeRegionName = globalState.selectedRegionId ? getRegion(globalState.selectedRegionId)?.name : undefined;
+
+  const groupedGraveyard = useMemo(() => {
+    const groups: Record<string, FallenPokemon[]> = {};
+    graveyard.forEach(p => {
+      const r = p.region || 'Región Desconocida';
+      if (!groups[r]) groups[r] = [];
+      groups[r].push(p);
+    });
+    return groups;
+  }, [graveyard]);
 
   // Stats
   const mostDeadlyRegion = useMemo(() => {
@@ -120,7 +132,7 @@ export default function GraveyardPage() {
           </motion.div>
         )}
 
-        {/* Tombstones Grid */}
+        {/* Tombstones Grid by Region */}
         {graveyard.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
@@ -134,37 +146,59 @@ export default function GraveyardPage() {
             <p className="text-sm text-muted-foreground/60 mt-1">Aún no has perdido a ningún Pokémon.</p>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <AnimatePresence>
-              {graveyard.map((pokemon, index) => (
-                <motion.button
-                  key={pokemon.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={revivingId === pokemon.id ? { 
-                    y: -20, 
-                    scale: 1.05, 
-                    opacity: [1, 1, 0],
-                    filter: ['brightness(1)', 'brightness(1.5)', 'brightness(2)'],
-                  } : { opacity: 1, scale: 1, y: 0, filter: 'brightness(1)' }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={revivingId === pokemon.id ? { duration: 2, ease: "easeInOut" } : { delay: index * 0.05 }}
-                  onClick={reviveMode && !revivingId ? () => handleTombstoneClick(pokemon) : undefined}
-                  drag={!reviveMode ? "x" : false}
-                  dragConstraints={{ left: -100, right: 0 }}
-                  dragElastic={0.2}
-                  onDragEnd={(e, info) => {
-                    if (!reviveMode && info.offset.x < -60) {
-                      handleRemove(pokemon.id, pokemon.nickname || pokemon.species);
-                    }
-                  }}
-                  whileDrag={{ scale: 0.95, opacity: 0.8 }}
-                  className={`relative overflow-hidden rounded-xl bg-gradient-to-b from-gray-800/80 to-gray-900/90 border p-4 shadow-xl group text-left ${
-                    reviveMode 
-                      ? 'cursor-pointer border-yellow-400/30 hover:border-yellow-400/60 hover:shadow-[0_0_15px_rgba(250,204,21,0.2)]' 
-                      : 'border-gray-700'
-                  }`}
-                >
+          <div className="space-y-8">
+            {Object.entries(groupedGraveyard).map(([regionName, pokemons]) => {
+              const isClosed = activeRegionName ? regionName !== activeRegionName : false;
+              return (
+                <div key={regionName} className="space-y-3">
+                  <div className="flex items-center gap-2 px-1">
+                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                      {regionName}
+                    </h2>
+                    <span className="text-sm text-muted-foreground bg-black/30 px-2 py-0.5 rounded-full border border-white/5">
+                      {pokemons.length}
+                    </span>
+                    {isClosed && (
+                      <div className="flex items-center gap-1.5 text-xs text-yellow-500/80 bg-yellow-500/10 px-2 py-0.5 rounded-full ml-auto">
+                        <span>Cerrado</span>
+                        <span title="Región Cerrada">🔒</span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <AnimatePresence>
+                      {pokemons.map((pokemon, index) => (
+                        <motion.button
+                          key={pokemon.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={revivingId === pokemon.id ? { 
+                            y: -20, 
+                            scale: 1.05, 
+                            opacity: [1, 1, 0],
+                            filter: ['brightness(1)', 'brightness(1.5)', 'brightness(2)'],
+                          } : { opacity: 1, scale: 1, y: 0, filter: 'brightness(1)' }}
+                          exit={{ opacity: 0, scale: 0.9 }}
+                          transition={revivingId === pokemon.id ? { duration: 2, ease: "easeInOut" } : { delay: index * 0.05 }}
+                          onClick={reviveMode && !revivingId && !isClosed ? () => handleTombstoneClick(pokemon) : undefined}
+                          drag={!reviveMode && !isClosed ? "x" : false}
+                          dragConstraints={{ left: -100, right: 0 }}
+                          dragElastic={0.2}
+                          onDragEnd={(e, info) => {
+                            if (!reviveMode && !isClosed && info.offset.x < -60) {
+                              handleRemove(pokemon.id, pokemon.nickname || pokemon.species);
+                            }
+                          }}
+                          whileDrag={!isClosed ? { scale: 0.95, opacity: 0.8 } : undefined}
+                          className={`relative overflow-hidden rounded-xl border p-4 shadow-xl group text-left ${
+                            isClosed 
+                              ? 'bg-gradient-to-b from-gray-900/90 to-gray-950 border-gray-800 opacity-75 cursor-not-allowed'
+                              : reviveMode 
+                                ? 'bg-gradient-to-b from-gray-800/80 to-gray-900/90 cursor-pointer border-yellow-400/30 hover:border-yellow-400/60 hover:shadow-[0_0_15px_rgba(250,204,21,0.2)]' 
+                                : 'bg-gradient-to-b from-gray-800/80 to-gray-900/90 border-gray-700'
+                          }`}
+                        >
                   {/* Glowing overlay during revive */}
                   <AnimatePresence>
                     {revivingId === pokemon.id && (
@@ -183,7 +217,7 @@ export default function GraveyardPage() {
                     )}
                   </AnimatePresence>
 
-                  {!reviveMode && (
+                  {!reviveMode && !isClosed && (
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleRemove(pokemon.id, pokemon.nickname || pokemon.species); }}
                       className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-danger hover:bg-black/60 z-10"
@@ -258,7 +292,7 @@ export default function GraveyardPage() {
                     </div>
                   </div>
                   
-                  {!reviveMode && (
+                  {!reviveMode && !isClosed && (
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -273,7 +307,11 @@ export default function GraveyardPage() {
                   )}
                 </motion.button>
               ))}
-            </AnimatePresence>
+                    </AnimatePresence>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

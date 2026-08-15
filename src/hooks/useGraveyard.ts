@@ -71,10 +71,15 @@ export function useGraveyard({ db, setGraveyard, setRouletteStats, setPrizeHisto
   }, [db, setGraveyard]);
 
   // Clear graveyard (Miracle)
-  const clearGraveyard = useCallback(async () => {
+  const clearGraveyard = useCallback(async (activeRegion?: string) => {
     if (!db) return;
-    await db.put('graveyard', [], 'main');
-    setGraveyard([]);
+    let newGraveyard: FallenPokemon[] = [];
+    if (activeRegion) {
+      const currentGraveyard = await db.get('graveyard', 'main') ?? [];
+      newGraveyard = currentGraveyard.filter(p => p.region !== activeRegion);
+    }
+    await db.put('graveyard', newGraveyard, 'main');
+    setGraveyard(newGraveyard);
   }, [db, setGraveyard]);
 
   return { addFallenPokemon, removeFallenPokemon, updateFallenPokemon, clearGraveyard, recordPrize };
