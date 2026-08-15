@@ -131,6 +131,7 @@ export function RouletteWheel({ ticketType, currentLeagueRevives = 0, onResult, 
           
           {isSpinning && displayedPrizes.length > 0 ? (
             <motion.div
+              key={Date.now()}
               className="flex flex-col items-center"
               initial={{ y: 0, filter: 'blur(0px)' }}
               animate={{ 

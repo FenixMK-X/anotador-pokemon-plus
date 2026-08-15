@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Skull, X, Ghost, MapPin, Sparkles, Pencil, Quote, Map } from 'lucide-react';
+import { Skull, X, Ghost, MapPin, Sparkles, Pencil, Quote, Map, ChevronDown, ChevronRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { FallenPokemon } from '@/types/megalocker';
@@ -20,6 +20,9 @@ export default function GraveyardPage() {
   // Epitaph edit state
   const [editingEpitaphId, setEditingEpitaphId] = useState<string | null>(null);
   const [epitaphText, setEpitaphText] = useState('');
+  
+  // Collapsed regions state
+  const [collapsedRegions, setCollapsedRegions] = useState<Record<string, boolean>>({});
 
   // Derive active region: Unilocker uses selectedRegionId, Megalocker uses first region with incomplete battles
   const activeRegionName = useMemo(() => {
@@ -44,6 +47,21 @@ export default function GraveyardPage() {
     });
     return groups;
   }, [graveyard]);
+
+  // Initialize collapsed state for closed regions
+  useEffect(() => {
+    setCollapsedRegions(prev => {
+      const newState = { ...prev };
+      let hasChanges = false;
+      Object.keys(groupedGraveyard).forEach(regionName => {
+        if (!(regionName in newState)) {
+          newState[regionName] = activeRegionName ? regionName !== activeRegionName : false;
+          hasChanges = true;
+        }
+      });
+      return hasChanges ? newState : prev;
+    });
+  }, [groupedGraveyard, activeRegionName]);
 
   // Stats
   const mostDeadlyRegion = useMemo(() => {
@@ -161,9 +179,15 @@ export default function GraveyardPage() {
           <div className="space-y-8">
             {Object.entries(groupedGraveyard).map(([regionName, pokemons]) => {
               const isClosed = activeRegionName ? regionName !== activeRegionName : false;
+              const isCollapsed = collapsedRegions[regionName] ?? isClosed;
+
               return (
-                <div key={regionName} className="space-y-3">
-                  <div className="flex items-center gap-2 px-1">
+                <div key={regionName} className="space-y-3 bg-black/10 rounded-2xl p-4 border border-white/5">
+                  <div 
+                    className="flex items-center gap-2 px-1 cursor-pointer hover:opacity-80 transition-opacity"
+                    onClick={() => setCollapsedRegions(prev => ({ ...prev, [regionName]: !isCollapsed }))}
+                  >
+                    {isCollapsed ? <ChevronRight size={20} className="text-muted-foreground" /> : <ChevronDown size={20} className="text-muted-foreground" />}
                     <h2 className="text-lg font-bold text-white flex items-center gap-2">
                       {regionName}
                     </h2>
@@ -178,8 +202,9 @@ export default function GraveyardPage() {
                     )}
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    <AnimatePresence>
+                  {!isCollapsed && (
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 pt-2">
+                      <AnimatePresence>
                       {pokemons.map((pokemon, index) => (
                         <motion.button
                           key={pokemon.id}
@@ -320,7 +345,8 @@ export default function GraveyardPage() {
                 </motion.button>
               ))}
                     </AnimatePresence>
-                  </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

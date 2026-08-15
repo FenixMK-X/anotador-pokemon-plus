@@ -51,7 +51,7 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon, graveyard, globalState, getRegion, regions, battles: allBattles } = useMegalocker();
+  const { addFallenPokemon, graveyard, globalState, getRegion, regions, battles: allBattles, loseLife } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -62,20 +62,22 @@ export default function TeamPage() {
   const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
   const [battleContext, setBattleContext] = useState('');
 
-  // Derive active region: Unilocker uses selectedRegionId, Megalocker uses first region with incomplete battles
-  const activeRegionName = useMemo(() => {
+  // Derive active region
+  const activeRegion = useMemo(() => {
     if (globalState.selectedRegionId) {
-      return getRegion(globalState.selectedRegionId)?.name;
+      const r = getRegion(globalState.selectedRegionId);
+      return r ? { id: r.id, name: r.name } : null;
     }
-    // Megalocker: find first region with incomplete battles
     for (const r of regions) {
       const regionBattles = allBattles.filter(b => b.regionId === r.id);
       if (regionBattles.length > 0 && regionBattles.some(b => !b.completed)) {
-        return r.name;
+        return { id: r.id, name: r.name };
       }
     }
-    return undefined;
+    return null;
   }, [globalState.selectedRegionId, getRegion, regions, allBattles]);
+
+  const activeRegionName = activeRegion?.name;
 
   const handleKill = (mon: ParsedMon, name: string) => {
     setKillTarget({ mon, name });
@@ -83,7 +85,7 @@ export default function TeamPage() {
     setKillModalOpen(true);
   };
 
-  const confirmKill = () => {
+  const confirmKill = async () => {
     if (!killTarget) return;
     
     const { mon, name } = killTarget;
@@ -98,7 +100,12 @@ export default function TeamPage() {
       region: activeRegionName,
       battleContext: battleContext.trim() || undefined,
     });
-    toast.success(`${mon.nickname || name} ha sido enviado al cementerio.`, { icon: '🪦' });
+    
+    if (activeRegion?.id) {
+      await loseLife(activeRegion.id);
+    }
+    
+    toast.success(`${mon.nickname || name} ha sido enviado al cementerio y se ha restado una vida.`, { icon: '🪦' });
     
     setKillModalOpen(false);
     setKillTarget(null);
