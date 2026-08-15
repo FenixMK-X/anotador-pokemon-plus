@@ -10,7 +10,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { Button } from '@/components/ui/button';
 
 export default function GraveyardPage() {
-  const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading, globalState, getRegion } = useMegalocker();
+  const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading, globalState, getRegion, regions, battles: allBattles } = useMegalocker();
   const location = useLocation();
   const navigate = useNavigate();
   const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
@@ -21,7 +21,19 @@ export default function GraveyardPage() {
   const [editingEpitaphId, setEditingEpitaphId] = useState<string | null>(null);
   const [epitaphText, setEpitaphText] = useState('');
 
-  const activeRegionName = globalState.selectedRegionId ? getRegion(globalState.selectedRegionId)?.name : undefined;
+  // Derive active region: Unilocker uses selectedRegionId, Megalocker uses first region with incomplete battles
+  const activeRegionName = useMemo(() => {
+    if (globalState.selectedRegionId) {
+      return getRegion(globalState.selectedRegionId)?.name;
+    }
+    for (const r of regions) {
+      const regionBattles = allBattles.filter(b => b.regionId === r.id);
+      if (regionBattles.length > 0 && regionBattles.some(b => !b.completed)) {
+        return r.name;
+      }
+    }
+    return undefined;
+  }, [globalState.selectedRegionId, getRegion, regions, allBattles]);
 
   const groupedGraveyard = useMemo(() => {
     const groups: Record<string, FallenPokemon[]> = {};

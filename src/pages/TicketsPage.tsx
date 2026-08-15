@@ -83,7 +83,9 @@ export default function TicketsPage() {
       await addBuff('shinyCharms', prize.value);
       toast.success(`¡Convierte un Pokémon en Shiny!`, { icon: '✨' });
     } else if (prize.effectType === 'nuzlocke_miracle') {
-      const activeRegionName = globalState.selectedRegionId ? getRegion(globalState.selectedRegionId)?.name : undefined;
+      const activeRegionName = globalState.selectedRegionId
+        ? getRegion(globalState.selectedRegionId)?.name
+        : currentRegion?.name;
       const revived = activeRegionName ? graveyard.filter(p => p.region === activeRegionName) : [...graveyard];
       setMiracleRevived(revived);
       await clearGraveyard(activeRegionName);

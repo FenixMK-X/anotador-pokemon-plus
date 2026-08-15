@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Upload, Users, X, Sparkles, FileWarning, Loader2, Skull, Gamepad2, MonitorPlay } from 'lucide-react';
 import { Layout } from '@/components/Layout';
@@ -51,7 +51,7 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon, graveyard, globalState, getRegion } = useMegalocker();
+  const { addFallenPokemon, graveyard, globalState, getRegion, regions, battles: allBattles } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -61,6 +61,21 @@ export default function TeamPage() {
   const [killModalOpen, setKillModalOpen] = useState(false);
   const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
   const [battleContext, setBattleContext] = useState('');
+
+  // Derive active region: Unilocker uses selectedRegionId, Megalocker uses first region with incomplete battles
+  const activeRegionName = useMemo(() => {
+    if (globalState.selectedRegionId) {
+      return getRegion(globalState.selectedRegionId)?.name;
+    }
+    // Megalocker: find first region with incomplete battles
+    for (const r of regions) {
+      const regionBattles = allBattles.filter(b => b.regionId === r.id);
+      if (regionBattles.length > 0 && regionBattles.some(b => !b.completed)) {
+        return r.name;
+      }
+    }
+    return undefined;
+  }, [globalState.selectedRegionId, getRegion, regions, allBattles]);
 
   const handleKill = (mon: ParsedMon, name: string) => {
     setKillTarget({ mon, name });
@@ -73,7 +88,6 @@ export default function TeamPage() {
     
     const { mon, name } = killTarget;
     const dexNum = pokedex.find(p => p.name.toLowerCase() === name.toLowerCase())?.id || undefined;
-    const regionName = globalState.selectedRegionId ? getRegion(globalState.selectedRegionId)?.name : undefined;
 
     addFallenPokemon({
       species: name,
@@ -81,7 +95,7 @@ export default function TeamPage() {
       level: mon.level,
       causeOfDeath: 'Crítico',
       dexNumber: dexNum,
-      region: regionName,
+      region: activeRegionName,
       battleContext: battleContext.trim() || undefined,
     });
     toast.success(`${mon.nickname || name} ha sido enviado al cementerio.`, { icon: '🪦' });
@@ -479,10 +493,10 @@ export default function TeamPage() {
               </p>
             </div>
 
-            {globalState.selectedRegionId && (
+            {activeRegionName && (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/5">
                 <span className="text-xs text-muted-foreground">📍 Región actual:</span>
-                <span className="text-xs font-semibold text-white">{getRegion(globalState.selectedRegionId)?.name || 'Desconocida'}</span>
+                <span className="text-xs font-semibold text-white">{activeRegionName}</span>
               </div>
             )}
 
