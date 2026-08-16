@@ -1,5 +1,13 @@
 # AGENTS.md — Reglas del proyecto
 
+## Reglas de Oro (OBLIGATORIAS)
+
+Las reglas completas están en [`REGLAS_DE_ORO.md`](REGLAS_DE_ORO.md) y son de cumplimiento obligatorio:
+
+1. Los lectores base de las generaciones 3 a 8, incluidos `gen8.ts` y `gen8a.ts`, son absolutamente intocables; la única excepción es el byte `form`, con su cambio documentado explícitamente.
+2. Todo cambio no trivial exige SDD: planificar antes de ejecutar, delimitar alcance y riesgos, y verificar el resultado.
+3. Cada entrega al usuario debe incrementar `APP_VERSION` en `src/lib/version.ts`.
+
 ## Versionado (OBLIGATORIO)
 
 Cada vez que se haga una actualización del sistema (cualquier cambio de código, funcionalidad, diseño o corrección que se entregue al usuario), se DEBE actualizar el número de versión de la app.

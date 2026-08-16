@@ -1,0 +1,26 @@
+# Reglas de Oro del Proyecto
+
+Estas reglas son obligatorias y prevalecen durante cualquier mantenimiento, corrección o ampliación del proyecto.
+
+## 1. Intocabilidad de los lectores base
+
+Los lectores base son absolutamente intocables. No se deben modificar, refactorizar ni reemplazar. Esto incluye los parsers de guardado de las generaciones 3 a 8, incluidos los lectores `gen8.ts` y `gen8a.ts`.
+
+La única excepción permitida es el byte `form`, siempre que el cambio esté documentado de forma explícita junto con su motivo y alcance.
+
+## 2. SDD obligatorio para cambios no triviales
+
+Antes de ejecutar cualquier cambio no trivial se debe aplicar SDD (*Plan antes de Ejecutar*):
+
+1. Definir el objetivo, alcance y archivos implicados.
+2. Identificar riesgos, dependencias y forma de verificación.
+3. Presentar o registrar el plan antes de realizar la modificación.
+4. Ejecutar únicamente las acciones incluidas en ese plan, ajustándolo de forma explícita si cambia el alcance.
+
+Se considera no trivial cualquier modificación que afecte lógica, datos persistidos, lectores/parsers, múltiples pantallas, arquitectura, comportamiento existente o que pueda introducir regresiones.
+
+## 3. Versionado obligatorio en cada entrega
+
+Cada actualización entregada al usuario debe incrementar `APP_VERSION` en `src/lib/version.ts`.
+
+La versión debe mantenerse centralizada en ese archivo e importarse desde allí; nunca se debe escribir de forma fija en otros archivos. Para cambios menores se incrementa el decimal; para cambios grandes puede incrementarse el número entero.
