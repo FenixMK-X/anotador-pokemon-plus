@@ -120,16 +120,23 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     baseStats = dexEntry.stats;
   }
 
+  const moves = [
+    bdv.getUint16(82 + 0, true),
+    bdv.getUint16(82 + 2, true),
+    bdv.getUint16(82 + 4, true),
+    bdv.getUint16(82 + 6, true)
+  ];
+
   return {
     species,
-    form: (body[0x15] >> 3) & 0x1F,
+    level,
     nickname,
     shiny,
-    pokeballId,
+    form,
+    pokeballId: pokeballId || 4,
     heldItemId,
-    nature,
+    nature: NATURES[pid % 25]?.name,
     gender,
-    level: (level !== undefined && level >= 0 && level <= 100) ? level : undefined,
     currentHp,
     maxHp,
     evs,
@@ -137,5 +144,6 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     stats,
     baseStats,
     ability,
+    moves
   };
 }

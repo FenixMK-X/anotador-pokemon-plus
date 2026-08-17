@@ -141,14 +141,23 @@ export function decodeGen4(raw: Uint8Array) {
   const abilityId = body[0x0D];
   const ability = ABILITY_BY_ID[abilityId];
 
+  const form = (body[0x38] >> 3) & 0x1F;
+
+  const moves = [
+    bdv.getUint16(32 + 0, true),
+    bdv.getUint16(32 + 2, true),
+    bdv.getUint16(32 + 4, true),
+    bdv.getUint16(32 + 6, true)
+  ];
+
   return {
     species,
-    form: (body[0x38] >> 3) & 0x1F,
+    level: (level >= 0 && level <= 100) ? level : undefined,
     nickname,
     shiny,
-    pokeballId,
+    form,
+    pokeballId: pokeballId || 4,
     heldItemId,
-    level: (level >= 0 && level <= 100) ? level : undefined,
     nature,
     gender,
     currentHp,
@@ -156,5 +165,6 @@ export function decodeGen4(raw: Uint8Array) {
     evs,
     ivs,
     ability,
+    moves
   };
 }

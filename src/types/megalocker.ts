@@ -170,4 +170,5 @@ export interface FallenPokemon {
   region?: string;
   battleContext?: string;
   epitaph?: string;
+  moves?: number[];
 }
