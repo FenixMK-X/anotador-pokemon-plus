@@ -255,7 +255,7 @@ export default function TeamPage() {
                       <div className="flex flex-col items-center justify-between w-[40%] shrink-0">
                         <div className="relative w-full aspect-square flex items-center justify-center mb-2">
                           <img
-                            src={`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${spriteId}.png`}
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${selectedMon.shiny ? 'shiny/' : ''}${spriteId}.png`}
                             alt={name}
                             loading="lazy"
                             className="w-32 h-32 object-contain drop-shadow-2xl scale-110"
@@ -486,11 +486,11 @@ export default function TeamPage() {
                       className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center"
                     >
                       <img
-                        src={`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
                         alt="Pokéball"
                         className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-50 grayscale' : isSelected ? 'brightness-125 drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]' : 'opacity-80 drop-shadow-lg grayscale-[0.2]'}`}
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items/poke-ball.png';
+                          (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
                         }}
                       />
                       {isDead && (
