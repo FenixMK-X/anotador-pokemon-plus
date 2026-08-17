@@ -1,5 +1,5 @@
 export interface FormDetails {
-  id: number;
+  id: number | string;
   suffix: string;
   types: string[];
 }
@@ -7,7 +7,7 @@ export interface FormDetails {
 export const FORMS: Record<number, Record<number, FormDetails>> = {
   "3": {
     "1": {
-      "id": 10133,
+      "id": "10033",
       "suffix": "mega",
       "types": [
         "grass",
@@ -17,7 +17,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "6": {
     "1": {
-      "id": 10134,
+      "id": "10034",
       "suffix": "mega-x",
       "types": [
         "fire",
@@ -25,7 +25,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10135,
+      "id": "10035",
       "suffix": "mega-y",
       "types": [
         "fire",
@@ -35,7 +35,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "9": {
     "1": {
-      "id": 10136,
+      "id": "10036",
       "suffix": "mega",
       "types": [
         "water"
@@ -44,7 +44,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "15": {
     "1": {
-      "id": 10192,
+      "id": "10090",
       "suffix": "mega",
       "types": [
         "bug",
@@ -54,7 +54,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "18": {
     "1": {
-      "id": 10175,
+      "id": "10073",
       "suffix": "mega",
       "types": [
         "normal",
@@ -64,7 +64,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "19": {
     "1": {
-      "id": 10193,
+      "id": "10091",
       "suffix": "alola",
       "types": [
         "dark",
@@ -74,7 +74,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "20": {
     "1": {
-      "id": 10194,
+      "id": "10092",
       "suffix": "alola",
       "types": [
         "dark",
@@ -82,7 +82,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10195,
+      "id": "10093",
       "suffix": "totem-alola",
       "types": [
         "dark",
@@ -92,105 +92,105 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "25": {
     "1": {
-      "id": 10187,
+      "id": "10085",
       "suffix": "cosplay",
       "types": [
         "electric"
       ]
     },
     "2": {
-      "id": 10182,
+      "id": "10080",
       "suffix": "rock-star",
       "types": [
         "electric"
       ]
     },
     "3": {
-      "id": 10183,
+      "id": "10081",
       "suffix": "belle",
       "types": [
         "electric"
       ]
     },
     "4": {
-      "id": 10184,
+      "id": "10082",
       "suffix": "pop-star",
       "types": [
         "electric"
       ]
     },
     "5": {
-      "id": 10185,
+      "id": "10083",
       "suffix": "phd",
       "types": [
         "electric"
       ]
     },
     "6": {
-      "id": 10186,
+      "id": "10084",
       "suffix": "libre",
       "types": [
         "electric"
       ]
     },
     "7": {
-      "id": 10196,
+      "id": "10094",
       "suffix": "original-cap",
       "types": [
         "electric"
       ]
     },
     "8": {
-      "id": 10197,
+      "id": "10095",
       "suffix": "hoenn-cap",
       "types": [
         "electric"
       ]
     },
     "9": {
-      "id": 10198,
+      "id": "10096",
       "suffix": "sinnoh-cap",
       "types": [
         "electric"
       ]
     },
     "10": {
-      "id": 10199,
+      "id": "10097",
       "suffix": "unova-cap",
       "types": [
         "electric"
       ]
     },
     "11": {
-      "id": 10200,
+      "id": "10098",
       "suffix": "kalos-cap",
       "types": [
         "electric"
       ]
     },
     "12": {
-      "id": 10201,
+      "id": "10099",
       "suffix": "alola-cap",
       "types": [
         "electric"
       ]
     },
     "13": {
-      "id": 10267,
+      "id": "10148",
       "suffix": "partner-cap",
       "types": [
         "electric"
       ]
     },
     "14": {
-      "id": 10317,
+      "id": "10158",
       "suffix": "starter",
       "types": [
         "electric"
       ]
     },
     "15": {
-      "id": 10319,
+      "id": "10160",
       "suffix": "world-cap",
       "types": [
         "electric"
@@ -199,31 +199,17 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "26": {
     "1": {
-      "id": 10202,
+      "id": "10100",
       "suffix": "alola",
       "types": [
         "electric",
         "psychic"
       ]
-    },
-    "2": {
-      "id": 10529,
-      "suffix": "mega-x",
-      "types": [
-        "electric"
-      ]
-    },
-    "3": {
-      "id": 10530,
-      "suffix": "mega-y",
-      "types": [
-        "electric"
-      ]
     }
   },
   "27": {
     "1": {
-      "id": 10203,
+      "id": "10101",
       "suffix": "alola",
       "types": [
         "ice",
@@ -233,7 +219,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "28": {
     "1": {
-      "id": 10204,
+      "id": "10102",
       "suffix": "alola",
       "types": [
         "ice",
@@ -241,19 +227,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "36": {
-    "1": {
-      "id": 10503,
-      "suffix": "mega",
-      "types": [
-        "fairy",
-        "flying"
-      ]
-    }
-  },
   "37": {
     "1": {
-      "id": 10205,
+      "id": "10103",
       "suffix": "alola",
       "types": [
         "ice"
@@ -262,7 +238,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "38": {
     "1": {
-      "id": 10206,
+      "id": "10104",
       "suffix": "alola",
       "types": [
         "ice",
@@ -272,7 +248,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "50": {
     "1": {
-      "id": 10207,
+      "id": "10105",
       "suffix": "alola",
       "types": [
         "ground",
@@ -282,7 +258,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "51": {
     "1": {
-      "id": 10208,
+      "id": "10106",
       "suffix": "alola",
       "types": [
         "ground",
@@ -292,14 +268,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "52": {
     "1": {
-      "id": 10209,
+      "id": "10107",
       "suffix": "alola",
       "types": [
         "dark"
       ]
     },
     "2": {
-      "id": 10320,
+      "id": "10161",
       "suffix": "galar",
       "types": [
         "steel"
@@ -308,7 +284,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "53": {
     "1": {
-      "id": 10210,
+      "id": "10108",
       "suffix": "alola",
       "types": [
         "dark"
@@ -317,7 +293,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "58": {
     "1": {
-      "id": 10398,
+      "id": "10229",
       "suffix": "hisui",
       "types": [
         "fire",
@@ -327,7 +303,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "59": {
     "1": {
-      "id": 10399,
+      "id": "10230",
       "suffix": "hisui",
       "types": [
         "fire",
@@ -337,26 +313,16 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "65": {
     "1": {
-      "id": 10137,
+      "id": "10037",
       "suffix": "mega",
       "types": [
         "psychic"
       ]
     }
   },
-  "71": {
-    "1": {
-      "id": 10504,
-      "suffix": "mega",
-      "types": [
-        "grass",
-        "poison"
-      ]
-    }
-  },
   "74": {
     "1": {
-      "id": 10211,
+      "id": "10109",
       "suffix": "alola",
       "types": [
         "rock",
@@ -366,7 +332,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "75": {
     "1": {
-      "id": 10212,
+      "id": "10110",
       "suffix": "alola",
       "types": [
         "rock",
@@ -376,7 +342,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "76": {
     "1": {
-      "id": 10213,
+      "id": "10111",
       "suffix": "alola",
       "types": [
         "rock",
@@ -386,7 +352,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "77": {
     "1": {
-      "id": 10321,
+      "id": "10162",
       "suffix": "galar",
       "types": [
         "psychic"
@@ -395,7 +361,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "78": {
     "1": {
-      "id": 10322,
+      "id": "10163",
       "suffix": "galar",
       "types": [
         "psychic",
@@ -405,7 +371,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "79": {
     "1": {
-      "id": 10323,
+      "id": "10164",
       "suffix": "galar",
       "types": [
         "psychic"
@@ -414,7 +380,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "80": {
     "1": {
-      "id": 10173,
+      "id": "10071",
       "suffix": "mega",
       "types": [
         "water",
@@ -422,7 +388,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10324,
+      "id": "10165",
       "suffix": "galar",
       "types": [
         "poison",
@@ -432,7 +398,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "83": {
     "1": {
-      "id": 10325,
+      "id": "10166",
       "suffix": "galar",
       "types": [
         "fighting"
@@ -441,7 +407,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "88": {
     "1": {
-      "id": 10214,
+      "id": "10112",
       "suffix": "alola",
       "types": [
         "poison",
@@ -451,7 +417,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "89": {
     "1": {
-      "id": 10215,
+      "id": "10113",
       "suffix": "alola",
       "types": [
         "poison",
@@ -461,7 +427,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "94": {
     "1": {
-      "id": 10138,
+      "id": "10038",
       "suffix": "mega",
       "types": [
         "ghost",
@@ -471,7 +437,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "100": {
     "1": {
-      "id": 10400,
+      "id": "10231",
       "suffix": "hisui",
       "types": [
         "electric",
@@ -481,7 +447,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "101": {
     "1": {
-      "id": 10401,
+      "id": "10232",
       "suffix": "hisui",
       "types": [
         "electric",
@@ -491,7 +457,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "103": {
     "1": {
-      "id": 10216,
+      "id": "10114",
       "suffix": "alola",
       "types": [
         "grass",
@@ -501,7 +467,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "105": {
     "1": {
-      "id": 10217,
+      "id": "10115",
       "suffix": "alola",
       "types": [
         "fire",
@@ -509,7 +475,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10268,
+      "id": "10149",
       "suffix": "totem",
       "types": [
         "fire",
@@ -519,7 +485,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "110": {
     "1": {
-      "id": 10326,
+      "id": "10167",
       "suffix": "galar",
       "types": [
         "poison",
@@ -529,26 +495,16 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "115": {
     "1": {
-      "id": 10139,
+      "id": "10039",
       "suffix": "mega",
       "types": [
         "normal"
       ]
     }
   },
-  "121": {
-    "1": {
-      "id": 10505,
-      "suffix": "mega",
-      "types": [
-        "water",
-        "psychic"
-      ]
-    }
-  },
   "122": {
     "1": {
-      "id": 10327,
+      "id": "10168",
       "suffix": "galar",
       "types": [
         "ice",
@@ -558,7 +514,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "127": {
     "1": {
-      "id": 10140,
+      "id": "10040",
       "suffix": "mega",
       "types": [
         "bug",
@@ -568,14 +524,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "128": {
     "1": {
-      "id": 10419,
+      "id": "10250",
       "suffix": "paldea-combat-breed",
       "types": [
         "fighting"
       ]
     },
     "2": {
-      "id": 10420,
+      "id": "10251",
       "suffix": "paldea-blaze-breed",
       "types": [
         "fighting",
@@ -583,7 +539,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10421,
+      "id": "10252",
       "suffix": "paldea-aqua-breed",
       "types": [
         "fighting",
@@ -593,7 +549,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "130": {
     "1": {
-      "id": 10141,
+      "id": "10041",
       "suffix": "mega",
       "types": [
         "water",
@@ -603,7 +559,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "133": {
     "1": {
-      "id": 10318,
+      "id": "10159",
       "suffix": "starter",
       "types": [
         "normal"
@@ -612,7 +568,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "142": {
     "1": {
-      "id": 10142,
+      "id": "10042",
       "suffix": "mega",
       "types": [
         "rock",
@@ -622,7 +578,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "144": {
     "1": {
-      "id": 10328,
+      "id": "10169",
       "suffix": "galar",
       "types": [
         "psychic",
@@ -632,7 +588,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "145": {
     "1": {
-      "id": 10329,
+      "id": "10170",
       "suffix": "galar",
       "types": [
         "fighting",
@@ -642,7 +598,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "146": {
     "1": {
-      "id": 10330,
+      "id": "10171",
       "suffix": "galar",
       "types": [
         "dark",
@@ -650,19 +606,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "149": {
-    "1": {
-      "id": 10506,
-      "suffix": "mega",
-      "types": [
-        "dragon",
-        "flying"
-      ]
-    }
-  },
   "150": {
     "1": {
-      "id": 10143,
+      "id": "10043",
       "suffix": "mega-x",
       "types": [
         "psychic",
@@ -670,26 +616,16 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10144,
+      "id": "10044",
       "suffix": "mega-y",
       "types": [
         "psychic"
       ]
     }
   },
-  "154": {
-    "1": {
-      "id": 10507,
-      "suffix": "mega",
-      "types": [
-        "grass",
-        "fairy"
-      ]
-    }
-  },
   "157": {
     "1": {
-      "id": 10402,
+      "id": "10233",
       "suffix": "hisui",
       "types": [
         "fire",
@@ -697,19 +633,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "160": {
-    "1": {
-      "id": 10508,
-      "suffix": "mega",
-      "types": [
-        "water",
-        "dragon"
-      ]
-    }
-  },
   "172": {
     "1": {
-      "id": 10065,
+      "id": "172",
       "suffix": "spiky-eared",
       "types": [
         "electric"
@@ -718,7 +644,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "181": {
     "1": {
-      "id": 10145,
+      "id": "10045",
       "suffix": "mega",
       "types": [
         "electric",
@@ -728,7 +654,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "194": {
     "1": {
-      "id": 10422,
+      "id": "10253",
       "suffix": "paldea",
       "types": [
         "poison",
@@ -738,7 +664,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "199": {
     "1": {
-      "id": 10331,
+      "id": "10172",
       "suffix": "galar",
       "types": [
         "poison",
@@ -748,196 +674,196 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "201": {
     "0": {
-      "id": 201,
+      "id": "201",
       "suffix": "a",
       "types": [
         "psychic"
       ]
     },
     "1": {
-      "id": 10001,
+      "id": "201",
       "suffix": "b",
       "types": [
         "psychic"
       ]
     },
     "2": {
-      "id": 10002,
+      "id": "201",
       "suffix": "c",
       "types": [
         "psychic"
       ]
     },
     "3": {
-      "id": 10003,
+      "id": "201",
       "suffix": "d",
       "types": [
         "psychic"
       ]
     },
     "4": {
-      "id": 10004,
+      "id": "201",
       "suffix": "e",
       "types": [
         "psychic"
       ]
     },
     "5": {
-      "id": 10005,
+      "id": "201",
       "suffix": "f",
       "types": [
         "psychic"
       ]
     },
     "6": {
-      "id": 10006,
+      "id": "201",
       "suffix": "g",
       "types": [
         "psychic"
       ]
     },
     "7": {
-      "id": 10007,
+      "id": "201",
       "suffix": "h",
       "types": [
         "psychic"
       ]
     },
     "8": {
-      "id": 10008,
+      "id": "201",
       "suffix": "i",
       "types": [
         "psychic"
       ]
     },
     "9": {
-      "id": 10009,
+      "id": "201",
       "suffix": "j",
       "types": [
         "psychic"
       ]
     },
     "10": {
-      "id": 10010,
+      "id": "201",
       "suffix": "k",
       "types": [
         "psychic"
       ]
     },
     "11": {
-      "id": 10011,
+      "id": "201",
       "suffix": "l",
       "types": [
         "psychic"
       ]
     },
     "12": {
-      "id": 10012,
+      "id": "201",
       "suffix": "m",
       "types": [
         "psychic"
       ]
     },
     "13": {
-      "id": 10013,
+      "id": "201",
       "suffix": "n",
       "types": [
         "psychic"
       ]
     },
     "14": {
-      "id": 10014,
+      "id": "201",
       "suffix": "o",
       "types": [
         "psychic"
       ]
     },
     "15": {
-      "id": 10015,
+      "id": "201",
       "suffix": "p",
       "types": [
         "psychic"
       ]
     },
     "16": {
-      "id": 10016,
+      "id": "201",
       "suffix": "q",
       "types": [
         "psychic"
       ]
     },
     "17": {
-      "id": 10017,
+      "id": "201",
       "suffix": "r",
       "types": [
         "psychic"
       ]
     },
     "18": {
-      "id": 10018,
+      "id": "201",
       "suffix": "s",
       "types": [
         "psychic"
       ]
     },
     "19": {
-      "id": 10019,
+      "id": "201",
       "suffix": "t",
       "types": [
         "psychic"
       ]
     },
     "20": {
-      "id": 10020,
+      "id": "201",
       "suffix": "u",
       "types": [
         "psychic"
       ]
     },
     "21": {
-      "id": 10021,
+      "id": "201",
       "suffix": "v",
       "types": [
         "psychic"
       ]
     },
     "22": {
-      "id": 10022,
+      "id": "201",
       "suffix": "w",
       "types": [
         "psychic"
       ]
     },
     "23": {
-      "id": 10023,
+      "id": "201",
       "suffix": "x",
       "types": [
         "psychic"
       ]
     },
     "24": {
-      "id": 10024,
+      "id": "201",
       "suffix": "y",
       "types": [
         "psychic"
       ]
     },
     "25": {
-      "id": 10025,
+      "id": "201",
       "suffix": "z",
       "types": [
         "psychic"
       ]
     },
     "26": {
-      "id": 10026,
+      "id": "201",
       "suffix": "exclamation",
       "types": [
         "psychic"
       ]
     },
     "27": {
-      "id": 10027,
+      "id": "201",
       "suffix": "question",
       "types": [
         "psychic"
@@ -946,7 +872,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "208": {
     "1": {
-      "id": 10174,
+      "id": "10072",
       "suffix": "mega",
       "types": [
         "steel",
@@ -956,7 +882,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "211": {
     "1": {
-      "id": 10403,
+      "id": "10234",
       "suffix": "hisui",
       "types": [
         "dark",
@@ -966,7 +892,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "212": {
     "1": {
-      "id": 10146,
+      "id": "10046",
       "suffix": "mega",
       "types": [
         "bug",
@@ -976,7 +902,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "214": {
     "1": {
-      "id": 10147,
+      "id": "10047",
       "suffix": "mega",
       "types": [
         "bug",
@@ -986,7 +912,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "215": {
     "1": {
-      "id": 10404,
+      "id": "10235",
       "suffix": "hisui",
       "types": [
         "fighting",
@@ -996,26 +922,16 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "222": {
     "1": {
-      "id": 10332,
+      "id": "10173",
       "suffix": "galar",
       "types": [
         "ghost"
       ]
     }
   },
-  "227": {
-    "1": {
-      "id": 10509,
-      "suffix": "mega",
-      "types": [
-        "steel",
-        "flying"
-      ]
-    }
-  },
   "229": {
     "1": {
-      "id": 10148,
+      "id": "10048",
       "suffix": "mega",
       "types": [
         "dark",
@@ -1025,7 +941,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "248": {
     "1": {
-      "id": 10149,
+      "id": "10049",
       "suffix": "mega",
       "types": [
         "rock",
@@ -1035,7 +951,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "254": {
     "1": {
-      "id": 10167,
+      "id": "10065",
       "suffix": "mega",
       "types": [
         "grass",
@@ -1045,7 +961,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "257": {
     "1": {
-      "id": 10150,
+      "id": "10050",
       "suffix": "mega",
       "types": [
         "fire",
@@ -1055,7 +971,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "260": {
     "1": {
-      "id": 10166,
+      "id": "10064",
       "suffix": "mega",
       "types": [
         "water",
@@ -1065,7 +981,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "263": {
     "1": {
-      "id": 10333,
+      "id": "10174",
       "suffix": "galar",
       "types": [
         "dark",
@@ -1075,7 +991,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "264": {
     "1": {
-      "id": 10334,
+      "id": "10175",
       "suffix": "galar",
       "types": [
         "dark",
@@ -1085,7 +1001,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "282": {
     "1": {
-      "id": 10151,
+      "id": "10051",
       "suffix": "mega",
       "types": [
         "psychic",
@@ -1095,7 +1011,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "302": {
     "1": {
-      "id": 10168,
+      "id": "10066",
       "suffix": "mega",
       "types": [
         "dark",
@@ -1105,7 +1021,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "303": {
     "1": {
-      "id": 10152,
+      "id": "10052",
       "suffix": "mega",
       "types": [
         "steel",
@@ -1115,7 +1031,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "306": {
     "1": {
-      "id": 10153,
+      "id": "10053",
       "suffix": "mega",
       "types": [
         "steel"
@@ -1124,7 +1040,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "308": {
     "1": {
-      "id": 10154,
+      "id": "10054",
       "suffix": "mega",
       "types": [
         "fighting",
@@ -1134,7 +1050,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "310": {
     "1": {
-      "id": 10155,
+      "id": "10055",
       "suffix": "mega",
       "types": [
         "electric"
@@ -1143,7 +1059,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "319": {
     "1": {
-      "id": 10172,
+      "id": "10070",
       "suffix": "mega",
       "types": [
         "water",
@@ -1153,7 +1069,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "323": {
     "1": {
-      "id": 10189,
+      "id": "10087",
       "suffix": "mega",
       "types": [
         "fire",
@@ -1163,7 +1079,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "334": {
     "1": {
-      "id": 10169,
+      "id": "10067",
       "suffix": "mega",
       "types": [
         "dragon",
@@ -1173,21 +1089,21 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "351": {
     "1": {
-      "id": 10028,
+      "id": "10013",
       "suffix": "sunny",
       "types": [
         "fire"
       ]
     },
     "2": {
-      "id": 10029,
+      "id": "10014",
       "suffix": "rainy",
       "types": [
         "water"
       ]
     },
     "3": {
-      "id": 10030,
+      "id": "10015",
       "suffix": "snowy",
       "types": [
         "ice"
@@ -1196,43 +1112,25 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "354": {
     "1": {
-      "id": 10156,
+      "id": "10056",
       "suffix": "mega",
       "types": [
         "ghost"
-      ]
-    }
-  },
-  "358": {
-    "1": {
-      "id": 10531,
-      "suffix": "mega",
-      "types": [
-        "psychic",
-        "steel"
       ]
     }
   },
   "359": {
     "1": {
-      "id": 10157,
+      "id": "10057",
       "suffix": "mega",
       "types": [
         "dark"
-      ]
-    },
-    "2": {
-      "id": 10532,
-      "suffix": "mega-z",
-      "types": [
-        "dark",
-        "ghost"
       ]
     }
   },
   "362": {
     "1": {
-      "id": 10176,
+      "id": "10074",
       "suffix": "mega",
       "types": [
         "ice"
@@ -1241,7 +1139,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "373": {
     "1": {
-      "id": 10191,
+      "id": "10089",
       "suffix": "mega",
       "types": [
         "dragon",
@@ -1251,7 +1149,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "376": {
     "1": {
-      "id": 10178,
+      "id": "10076",
       "suffix": "mega",
       "types": [
         "steel",
@@ -1261,7 +1159,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "380": {
     "1": {
-      "id": 10164,
+      "id": "10062",
       "suffix": "mega",
       "types": [
         "dragon",
@@ -1271,7 +1169,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "381": {
     "1": {
-      "id": 10165,
+      "id": "10063",
       "suffix": "mega",
       "types": [
         "dragon",
@@ -1281,7 +1179,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "382": {
     "1": {
-      "id": 10179,
+      "id": "10077",
       "suffix": "primal",
       "types": [
         "water"
@@ -1290,7 +1188,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "383": {
     "1": {
-      "id": 10180,
+      "id": "10078",
       "suffix": "primal",
       "types": [
         "ground",
@@ -1300,7 +1198,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "384": {
     "1": {
-      "id": 10181,
+      "id": "10079",
       "suffix": "mega",
       "types": [
         "dragon",
@@ -1310,61 +1208,51 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "386": {
     "0": {
-      "id": 386,
+      "id": "386",
       "suffix": "normal",
       "types": [
         "psychic"
       ]
     },
     "1": {
-      "id": 10031,
+      "id": "10001",
       "suffix": "attack",
       "types": [
         "psychic"
       ]
     },
     "2": {
-      "id": 10032,
+      "id": "10002",
       "suffix": "defense",
       "types": [
         "psychic"
       ]
     },
     "3": {
-      "id": 10033,
+      "id": "10003",
       "suffix": "speed",
       "types": [
         "psychic"
       ]
     }
   },
-  "398": {
-    "1": {
-      "id": 10533,
-      "suffix": "mega",
-      "types": [
-        "fighting",
-        "flying"
-      ]
-    }
-  },
   "412": {
     "0": {
-      "id": 412,
+      "id": "412",
       "suffix": "plant",
       "types": [
         "bug"
       ]
     },
     "1": {
-      "id": 10034,
+      "id": "412",
       "suffix": "sandy",
       "types": [
         "bug"
       ]
     },
     "2": {
-      "id": 10035,
+      "id": "412",
       "suffix": "trash",
       "types": [
         "bug"
@@ -1373,7 +1261,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "413": {
     "0": {
-      "id": 413,
+      "id": "413",
       "suffix": "plant",
       "types": [
         "bug",
@@ -1381,7 +1269,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10036,
+      "id": "10004",
       "suffix": "sandy",
       "types": [
         "bug",
@@ -1389,7 +1277,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10037,
+      "id": "10005",
       "suffix": "trash",
       "types": [
         "bug",
@@ -1399,7 +1287,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "414": {
     "0": {
-      "id": 414,
+      "id": "414",
       "suffix": "plant",
       "types": [
         "bug",
@@ -1407,7 +1295,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10269,
+      "id": "414",
       "suffix": "sandy",
       "types": [
         "bug",
@@ -1415,7 +1303,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10270,
+      "id": "414",
       "suffix": "trash",
       "types": [
         "bug",
@@ -1425,14 +1313,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "421": {
     "0": {
-      "id": 421,
+      "id": "421",
       "suffix": "overcast",
       "types": [
         "grass"
       ]
     },
     "1": {
-      "id": 10038,
+      "id": "421",
       "suffix": "sunshine",
       "types": [
         "grass"
@@ -1441,14 +1329,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "422": {
     "0": {
-      "id": 422,
+      "id": "422",
       "suffix": "west",
       "types": [
         "water"
       ]
     },
     "1": {
-      "id": 10039,
+      "id": "422",
       "suffix": "east",
       "types": [
         "water"
@@ -1457,7 +1345,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "423": {
     "0": {
-      "id": 423,
+      "id": "423",
       "suffix": "west",
       "types": [
         "water",
@@ -1465,7 +1353,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10040,
+      "id": "423",
       "suffix": "east",
       "types": [
         "water",
@@ -1475,7 +1363,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "428": {
     "1": {
-      "id": 10190,
+      "id": "10088",
       "suffix": "mega",
       "types": [
         "normal",
@@ -1485,33 +1373,18 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "445": {
     "1": {
-      "id": 10158,
+      "id": "10058",
       "suffix": "mega",
       "types": [
         "dragon",
         "ground"
       ]
-    },
-    "2": {
-      "id": 10534,
-      "suffix": "mega-z",
-      "types": [
-        "dragon"
-      ]
     }
   },
   "448": {
     "1": {
-      "id": 10159,
+      "id": "10059",
       "suffix": "mega",
-      "types": [
-        "fighting",
-        "steel"
-      ]
-    },
-    "2": {
-      "id": 10535,
-      "suffix": "mega-z",
       "types": [
         "fighting",
         "steel"
@@ -1520,7 +1393,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "460": {
     "1": {
-      "id": 10160,
+      "id": "10060",
       "suffix": "mega",
       "types": [
         "grass",
@@ -1530,7 +1403,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "475": {
     "1": {
-      "id": 10170,
+      "id": "10068",
       "suffix": "mega",
       "types": [
         "psychic",
@@ -1538,19 +1411,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "478": {
-    "1": {
-      "id": 10510,
-      "suffix": "mega",
-      "types": [
-        "ice",
-        "ghost"
-      ]
-    }
-  },
   "479": {
     "1": {
-      "id": 10058,
+      "id": "10008",
       "suffix": "heat",
       "types": [
         "electric",
@@ -1558,7 +1421,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10059,
+      "id": "10009",
       "suffix": "wash",
       "types": [
         "electric",
@@ -1566,7 +1429,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10060,
+      "id": "10010",
       "suffix": "frost",
       "types": [
         "electric",
@@ -1574,7 +1437,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "4": {
-      "id": 10061,
+      "id": "10011",
       "suffix": "fan",
       "types": [
         "electric",
@@ -1582,7 +1445,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "5": {
-      "id": 10062,
+      "id": "10012",
       "suffix": "mow",
       "types": [
         "electric",
@@ -1592,7 +1455,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "483": {
     "1": {
-      "id": 10414,
+      "id": "10245",
       "suffix": "origin",
       "types": [
         "steel",
@@ -1602,7 +1465,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "484": {
     "1": {
-      "id": 10415,
+      "id": "10246",
       "suffix": "origin",
       "types": [
         "water",
@@ -1610,19 +1473,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "485": {
-    "1": {
-      "id": 10536,
-      "suffix": "mega",
-      "types": [
-        "fire",
-        "steel"
-      ]
-    }
-  },
   "487": {
     "0": {
-      "id": 487,
+      "id": "487",
       "suffix": "altered",
       "types": [
         "ghost",
@@ -1630,7 +1483,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10063,
+      "id": "10007",
       "suffix": "origin",
       "types": [
         "ghost",
@@ -1638,25 +1491,16 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "491": {
-    "1": {
-      "id": 10537,
-      "suffix": "mega",
-      "types": [
-        "dark"
-      ]
-    }
-  },
   "492": {
     "0": {
-      "id": 492,
+      "id": "492",
       "suffix": "land",
       "types": [
         "grass"
       ]
     },
     "1": {
-      "id": 10064,
+      "id": "10006",
       "suffix": "sky",
       "types": [
         "grass",
@@ -1666,152 +1510,142 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "493": {
     "0": {
-      "id": 493,
+      "id": "493",
       "suffix": "normal",
       "types": [
         "normal"
       ]
     },
     "1": {
-      "id": 10045,
+      "id": "493",
       "suffix": "fighting",
       "types": [
         "normal"
       ]
     },
     "2": {
-      "id": 10047,
+      "id": "493",
       "suffix": "flying",
       "types": [
         "normal"
       ]
     },
     "3": {
-      "id": 10052,
+      "id": "493",
       "suffix": "poison",
       "types": [
         "normal"
       ]
     },
     "4": {
-      "id": 10050,
+      "id": "493",
       "suffix": "ground",
       "types": [
         "normal"
       ]
     },
     "5": {
-      "id": 10054,
+      "id": "493",
       "suffix": "rock",
       "types": [
         "normal"
       ]
     },
     "6": {
-      "id": 10041,
+      "id": "493",
       "suffix": "bug",
       "types": [
         "normal"
       ]
     },
     "7": {
-      "id": 10048,
+      "id": "493",
       "suffix": "ghost",
       "types": [
         "normal"
       ]
     },
     "8": {
-      "id": 10055,
+      "id": "493",
       "suffix": "steel",
       "types": [
         "normal"
       ]
     },
     "9": {
-      "id": 10046,
+      "id": "493",
       "suffix": "fire",
       "types": [
         "normal"
       ]
     },
     "10": {
-      "id": 10056,
+      "id": "493",
       "suffix": "water",
       "types": [
         "normal"
       ]
     },
     "11": {
-      "id": 10049,
+      "id": "493",
       "suffix": "grass",
       "types": [
         "normal"
       ]
     },
     "12": {
-      "id": 10044,
+      "id": "493",
       "suffix": "electric",
       "types": [
         "normal"
       ]
     },
     "13": {
-      "id": 10053,
+      "id": "493",
       "suffix": "psychic",
       "types": [
         "normal"
       ]
     },
     "14": {
-      "id": 10051,
+      "id": "493",
       "suffix": "ice",
       "types": [
         "normal"
       ]
     },
     "15": {
-      "id": 10043,
+      "id": "493",
       "suffix": "dragon",
       "types": [
         "normal"
       ]
     },
     "16": {
-      "id": 10042,
+      "id": "493",
       "suffix": "dark",
       "types": [
         "normal"
       ]
     },
     "17": {
-      "id": 10085,
+      "id": "493",
       "suffix": "fairy",
       "types": [
         "normal"
       ]
     },
     "18": {
-      "id": 10057,
+      "id": "493",
       "suffix": "unknown",
       "types": [
         "normal"
       ]
     }
   },
-  "500": {
-    "1": {
-      "id": 10511,
-      "suffix": "mega",
-      "types": [
-        "fire",
-        "fighting"
-      ]
-    }
-  },
   "503": {
     "1": {
-      "id": 10405,
+      "id": "10236",
       "suffix": "hisui",
       "types": [
         "water",
@@ -1819,19 +1653,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "530": {
-    "1": {
-      "id": 10512,
-      "suffix": "mega",
-      "types": [
-        "ground",
-        "steel"
-      ]
-    }
-  },
   "531": {
     "1": {
-      "id": 10171,
+      "id": "10069",
       "suffix": "mega",
       "types": [
         "normal",
@@ -1839,19 +1663,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "545": {
-    "1": {
-      "id": 10513,
-      "suffix": "mega",
-      "types": [
-        "bug",
-        "poison"
-      ]
-    }
-  },
   "549": {
     "1": {
-      "id": 10406,
+      "id": "10237",
       "suffix": "hisui",
       "types": [
         "grass",
@@ -1861,21 +1675,21 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "550": {
     "0": {
-      "id": 550,
+      "id": "550",
       "suffix": "red-striped",
       "types": [
         "water"
       ]
     },
     "1": {
-      "id": 10066,
+      "id": "10016",
       "suffix": "blue-striped",
       "types": [
         "water"
       ]
     },
     "2": {
-      "id": 10416,
+      "id": "10247",
       "suffix": "white-striped",
       "types": [
         "water"
@@ -1884,7 +1698,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "554": {
     "1": {
-      "id": 10335,
+      "id": "10176",
       "suffix": "galar",
       "types": [
         "ice"
@@ -1893,14 +1707,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "555": {
     "0": {
-      "id": 555,
+      "id": "555",
       "suffix": "standard",
       "types": [
         "fire"
       ]
     },
     "1": {
-      "id": 10067,
+      "id": "10017",
       "suffix": "zen",
       "types": [
         "fire",
@@ -1908,14 +1722,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10336,
+      "id": "10177",
       "suffix": "galar-standard",
       "types": [
         "ice"
       ]
     },
     "3": {
-      "id": 10337,
+      "id": "10178",
       "suffix": "galar-zen",
       "types": [
         "ice",
@@ -1923,19 +1737,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "560": {
-    "1": {
-      "id": 10514,
-      "suffix": "mega",
-      "types": [
-        "dark",
-        "fighting"
-      ]
-    }
-  },
   "562": {
     "1": {
-      "id": 10338,
+      "id": "10179",
       "suffix": "galar",
       "types": [
         "ground",
@@ -1945,7 +1749,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "570": {
     "1": {
-      "id": 10407,
+      "id": "10238",
       "suffix": "hisui",
       "types": [
         "normal",
@@ -1955,7 +1759,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "571": {
     "1": {
-      "id": 10408,
+      "id": "10239",
       "suffix": "hisui",
       "types": [
         "normal",
@@ -1965,7 +1769,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "585": {
     "0": {
-      "id": 585,
+      "id": "585",
       "suffix": "spring",
       "types": [
         "normal",
@@ -1973,7 +1777,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10068,
+      "id": "585",
       "suffix": "summer",
       "types": [
         "normal",
@@ -1981,7 +1785,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10069,
+      "id": "585",
       "suffix": "autumn",
       "types": [
         "normal",
@@ -1989,7 +1793,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10070,
+      "id": "585",
       "suffix": "winter",
       "types": [
         "normal",
@@ -1999,7 +1803,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "586": {
     "0": {
-      "id": 586,
+      "id": "586",
       "suffix": "spring",
       "types": [
         "normal",
@@ -2007,7 +1811,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10071,
+      "id": "586",
       "suffix": "summer",
       "types": [
         "normal",
@@ -2015,7 +1819,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10072,
+      "id": "586",
       "suffix": "autumn",
       "types": [
         "normal",
@@ -2023,7 +1827,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10073,
+      "id": "586",
       "suffix": "winter",
       "types": [
         "normal",
@@ -2031,64 +1835,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "592": {
-    "0": {
-      "id": 592,
-      "suffix": "male",
-      "types": [
-        "water",
-        "ghost"
-      ]
-    },
-    "1": {
-      "id": 10552,
-      "suffix": "female",
-      "types": [
-        "water",
-        "ghost"
-      ]
-    }
-  },
-  "593": {
-    "0": {
-      "id": 593,
-      "suffix": "male",
-      "types": [
-        "water",
-        "ghost"
-      ]
-    },
-    "1": {
-      "id": 10553,
-      "suffix": "female",
-      "types": [
-        "water",
-        "ghost"
-      ]
-    }
-  },
-  "604": {
-    "1": {
-      "id": 10515,
-      "suffix": "mega",
-      "types": [
-        "electric"
-      ]
-    }
-  },
-  "609": {
-    "1": {
-      "id": 10516,
-      "suffix": "mega",
-      "types": [
-        "ghost",
-        "fire"
-      ]
-    }
-  },
   "618": {
     "1": {
-      "id": 10339,
+      "id": "10180",
       "suffix": "galar",
       "types": [
         "ground",
@@ -2096,19 +1845,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "623": {
-    "1": {
-      "id": 10538,
-      "suffix": "mega",
-      "types": [
-        "ground",
-        "ghost"
-      ]
-    }
-  },
   "628": {
     "1": {
-      "id": 10409,
+      "id": "10240",
       "suffix": "hisui",
       "types": [
         "psychic",
@@ -2118,14 +1857,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "641": {
     "0": {
-      "id": 641,
+      "id": "641",
       "suffix": "incarnate",
       "types": [
         "flying"
       ]
     },
     "1": {
-      "id": 10079,
+      "id": "10019",
       "suffix": "therian",
       "types": [
         "flying"
@@ -2134,7 +1873,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "642": {
     "0": {
-      "id": 642,
+      "id": "642",
       "suffix": "incarnate",
       "types": [
         "electric",
@@ -2142,7 +1881,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10080,
+      "id": "10020",
       "suffix": "therian",
       "types": [
         "electric",
@@ -2152,7 +1891,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "645": {
     "0": {
-      "id": 645,
+      "id": "645",
       "suffix": "incarnate",
       "types": [
         "ground",
@@ -2160,7 +1899,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10081,
+      "id": "10021",
       "suffix": "therian",
       "types": [
         "ground",
@@ -2170,7 +1909,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "646": {
     "1": {
-      "id": 10083,
+      "id": "10023",
       "suffix": "white",
       "types": [
         "dragon",
@@ -2178,7 +1917,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10082,
+      "id": "10022",
       "suffix": "black",
       "types": [
         "dragon",
@@ -2188,7 +1927,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "647": {
     "0": {
-      "id": 647,
+      "id": "647",
       "suffix": "ordinary",
       "types": [
         "water",
@@ -2196,7 +1935,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10084,
+      "id": "10024",
       "suffix": "resolute",
       "types": [
         "water",
@@ -2206,7 +1945,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "648": {
     "0": {
-      "id": 648,
+      "id": "648",
       "suffix": "aria",
       "types": [
         "normal",
@@ -2214,7 +1953,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10074,
+      "id": "10018",
       "suffix": "pirouette",
       "types": [
         "normal",
@@ -2224,7 +1963,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "649": {
     "1": {
-      "id": 10075,
+      "id": "649",
       "suffix": "douse",
       "types": [
         "bug",
@@ -2232,7 +1971,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10076,
+      "id": "649",
       "suffix": "shock",
       "types": [
         "bug",
@@ -2240,7 +1979,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10077,
+      "id": "649",
       "suffix": "burn",
       "types": [
         "bug",
@@ -2248,7 +1987,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "4": {
-      "id": 10078,
+      "id": "649",
       "suffix": "chill",
       "types": [
         "bug",
@@ -2256,29 +1995,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "652": {
-    "1": {
-      "id": 10517,
-      "suffix": "mega",
-      "types": [
-        "grass",
-        "fighting"
-      ]
-    }
-  },
-  "655": {
-    "1": {
-      "id": 10518,
-      "suffix": "mega",
-      "types": [
-        "fire",
-        "psychic"
-      ]
-    }
-  },
   "658": {
     "1": {
-      "id": 10218,
+      "id": "10116",
       "suffix": "battle-bond",
       "types": [
         "water",
@@ -2286,16 +2005,8 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10219,
+      "id": "10117",
       "suffix": "ash",
-      "types": [
-        "water",
-        "dark"
-      ]
-    },
-    "3": {
-      "id": 10519,
-      "suffix": "mega",
       "types": [
         "water",
         "dark"
@@ -2304,140 +2015,140 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "664": {
     "0": {
-      "id": 664,
+      "id": "664",
       "suffix": "icy-snow",
       "types": [
         "bug"
       ]
     },
     "1": {
-      "id": 10271,
+      "id": "664",
       "suffix": "polar",
       "types": [
         "bug"
       ]
     },
     "2": {
-      "id": 10272,
+      "id": "664",
       "suffix": "tundra",
       "types": [
         "bug"
       ]
     },
     "3": {
-      "id": 10273,
+      "id": "664",
       "suffix": "continental",
       "types": [
         "bug"
       ]
     },
     "4": {
-      "id": 10274,
+      "id": "664",
       "suffix": "garden",
       "types": [
         "bug"
       ]
     },
     "5": {
-      "id": 10275,
+      "id": "664",
       "suffix": "elegant",
       "types": [
         "bug"
       ]
     },
     "6": {
-      "id": 10276,
+      "id": "664",
       "suffix": "meadow",
       "types": [
         "bug"
       ]
     },
     "7": {
-      "id": 10277,
+      "id": "664",
       "suffix": "modern",
       "types": [
         "bug"
       ]
     },
     "8": {
-      "id": 10278,
+      "id": "664",
       "suffix": "marine",
       "types": [
         "bug"
       ]
     },
     "9": {
-      "id": 10279,
+      "id": "664",
       "suffix": "archipelago",
       "types": [
         "bug"
       ]
     },
     "10": {
-      "id": 10280,
+      "id": "664",
       "suffix": "high-plains",
       "types": [
         "bug"
       ]
     },
     "11": {
-      "id": 10281,
+      "id": "664",
       "suffix": "sandstorm",
       "types": [
         "bug"
       ]
     },
     "12": {
-      "id": 10282,
+      "id": "664",
       "suffix": "river",
       "types": [
         "bug"
       ]
     },
     "13": {
-      "id": 10283,
+      "id": "664",
       "suffix": "monsoon",
       "types": [
         "bug"
       ]
     },
     "14": {
-      "id": 10284,
+      "id": "664",
       "suffix": "savanna",
       "types": [
         "bug"
       ]
     },
     "15": {
-      "id": 10285,
+      "id": "664",
       "suffix": "sun",
       "types": [
         "bug"
       ]
     },
     "16": {
-      "id": 10286,
+      "id": "664",
       "suffix": "ocean",
       "types": [
         "bug"
       ]
     },
     "17": {
-      "id": 10287,
+      "id": "664",
       "suffix": "jungle",
       "types": [
         "bug"
       ]
     },
     "18": {
-      "id": 10288,
+      "id": "664",
       "suffix": "fancy",
       "types": [
         "bug"
       ]
     },
     "19": {
-      "id": 10289,
+      "id": "664",
       "suffix": "poke-ball",
       "types": [
         "bug"
@@ -2446,140 +2157,140 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "665": {
     "0": {
-      "id": 665,
+      "id": "665",
       "suffix": "icy-snow",
       "types": [
         "bug"
       ]
     },
     "1": {
-      "id": 10290,
+      "id": "665",
       "suffix": "polar",
       "types": [
         "bug"
       ]
     },
     "2": {
-      "id": 10291,
+      "id": "665",
       "suffix": "tundra",
       "types": [
         "bug"
       ]
     },
     "3": {
-      "id": 10292,
+      "id": "665",
       "suffix": "continental",
       "types": [
         "bug"
       ]
     },
     "4": {
-      "id": 10293,
+      "id": "665",
       "suffix": "garden",
       "types": [
         "bug"
       ]
     },
     "5": {
-      "id": 10294,
+      "id": "665",
       "suffix": "elegant",
       "types": [
         "bug"
       ]
     },
     "6": {
-      "id": 10295,
+      "id": "665",
       "suffix": "meadow",
       "types": [
         "bug"
       ]
     },
     "7": {
-      "id": 10296,
+      "id": "665",
       "suffix": "modern",
       "types": [
         "bug"
       ]
     },
     "8": {
-      "id": 10297,
+      "id": "665",
       "suffix": "marine",
       "types": [
         "bug"
       ]
     },
     "9": {
-      "id": 10298,
+      "id": "665",
       "suffix": "archipelago",
       "types": [
         "bug"
       ]
     },
     "10": {
-      "id": 10299,
+      "id": "665",
       "suffix": "high-plains",
       "types": [
         "bug"
       ]
     },
     "11": {
-      "id": 10300,
+      "id": "665",
       "suffix": "sandstorm",
       "types": [
         "bug"
       ]
     },
     "12": {
-      "id": 10301,
+      "id": "665",
       "suffix": "river",
       "types": [
         "bug"
       ]
     },
     "13": {
-      "id": 10302,
+      "id": "665",
       "suffix": "monsoon",
       "types": [
         "bug"
       ]
     },
     "14": {
-      "id": 10303,
+      "id": "665",
       "suffix": "savanna",
       "types": [
         "bug"
       ]
     },
     "15": {
-      "id": 10304,
+      "id": "665",
       "suffix": "sun",
       "types": [
         "bug"
       ]
     },
     "16": {
-      "id": 10305,
+      "id": "665",
       "suffix": "ocean",
       "types": [
         "bug"
       ]
     },
     "17": {
-      "id": 10306,
+      "id": "665",
       "suffix": "jungle",
       "types": [
         "bug"
       ]
     },
     "18": {
-      "id": 10307,
+      "id": "665",
       "suffix": "fancy",
       "types": [
         "bug"
       ]
     },
     "19": {
-      "id": 10308,
+      "id": "665",
       "suffix": "poke-ball",
       "types": [
         "bug"
@@ -2588,7 +2299,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "666": {
     "0": {
-      "id": 10086,
+      "id": "666",
       "suffix": "icy-snow",
       "types": [
         "bug",
@@ -2596,7 +2307,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10087,
+      "id": "666",
       "suffix": "polar",
       "types": [
         "bug",
@@ -2604,7 +2315,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10088,
+      "id": "666",
       "suffix": "tundra",
       "types": [
         "bug",
@@ -2612,7 +2323,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10089,
+      "id": "666",
       "suffix": "continental",
       "types": [
         "bug",
@@ -2620,7 +2331,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "4": {
-      "id": 10090,
+      "id": "666",
       "suffix": "garden",
       "types": [
         "bug",
@@ -2628,7 +2339,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "5": {
-      "id": 10091,
+      "id": "666",
       "suffix": "elegant",
       "types": [
         "bug",
@@ -2636,7 +2347,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "6": {
-      "id": 666,
+      "id": "666",
       "suffix": "meadow",
       "types": [
         "bug",
@@ -2644,7 +2355,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "7": {
-      "id": 10092,
+      "id": "666",
       "suffix": "modern",
       "types": [
         "bug",
@@ -2652,7 +2363,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "8": {
-      "id": 10093,
+      "id": "666",
       "suffix": "marine",
       "types": [
         "bug",
@@ -2660,7 +2371,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "9": {
-      "id": 10094,
+      "id": "666",
       "suffix": "archipelago",
       "types": [
         "bug",
@@ -2668,7 +2379,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "10": {
-      "id": 10095,
+      "id": "666",
       "suffix": "high-plains",
       "types": [
         "bug",
@@ -2676,7 +2387,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "11": {
-      "id": 10096,
+      "id": "666",
       "suffix": "sandstorm",
       "types": [
         "bug",
@@ -2684,7 +2395,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "12": {
-      "id": 10097,
+      "id": "666",
       "suffix": "river",
       "types": [
         "bug",
@@ -2692,7 +2403,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "13": {
-      "id": 10098,
+      "id": "666",
       "suffix": "monsoon",
       "types": [
         "bug",
@@ -2700,7 +2411,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "14": {
-      "id": 10099,
+      "id": "666",
       "suffix": "savanna",
       "types": [
         "bug",
@@ -2708,7 +2419,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "15": {
-      "id": 10100,
+      "id": "666",
       "suffix": "sun",
       "types": [
         "bug",
@@ -2716,7 +2427,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "16": {
-      "id": 10101,
+      "id": "666",
       "suffix": "ocean",
       "types": [
         "bug",
@@ -2724,7 +2435,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "17": {
-      "id": 10102,
+      "id": "666",
       "suffix": "jungle",
       "types": [
         "bug",
@@ -2732,7 +2443,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "18": {
-      "id": 10161,
+      "id": "666",
       "suffix": "fancy",
       "types": [
         "bug",
@@ -2740,7 +2451,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "19": {
-      "id": 10162,
+      "id": "666",
       "suffix": "poke-ball",
       "types": [
         "bug",
@@ -2748,63 +2459,37 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "668": {
-    "0": {
-      "id": 668,
-      "suffix": "male",
-      "types": [
-        "fire",
-        "normal"
-      ]
-    },
-    "1": {
-      "id": 10551,
-      "suffix": "female",
-      "types": [
-        "fire",
-        "normal"
-      ]
-    },
-    "2": {
-      "id": 10520,
-      "suffix": "mega",
-      "types": [
-        "fire",
-        "normal"
-      ]
-    }
-  },
   "669": {
     "0": {
-      "id": 669,
+      "id": "669",
       "suffix": "red",
       "types": [
         "fairy"
       ]
     },
     "1": {
-      "id": 10103,
+      "id": "669",
       "suffix": "yellow",
       "types": [
         "fairy"
       ]
     },
     "2": {
-      "id": 10104,
+      "id": "669",
       "suffix": "orange",
       "types": [
         "fairy"
       ]
     },
     "3": {
-      "id": 10105,
+      "id": "669",
       "suffix": "blue",
       "types": [
         "fairy"
       ]
     },
     "4": {
-      "id": 10106,
+      "id": "669",
       "suffix": "white",
       "types": [
         "fairy"
@@ -2813,50 +2498,43 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "670": {
     "0": {
-      "id": 670,
+      "id": "670",
       "suffix": "red",
       "types": [
         "fairy"
       ]
     },
     "1": {
-      "id": 10107,
+      "id": "670",
       "suffix": "yellow",
       "types": [
         "fairy"
       ]
     },
     "2": {
-      "id": 10108,
+      "id": "670",
       "suffix": "orange",
       "types": [
         "fairy"
       ]
     },
     "3": {
-      "id": 10109,
+      "id": "670",
       "suffix": "blue",
       "types": [
         "fairy"
       ]
     },
     "4": {
-      "id": 10110,
+      "id": "670",
       "suffix": "white",
       "types": [
         "fairy"
       ]
     },
     "5": {
-      "id": 10163,
+      "id": "10061",
       "suffix": "eternal",
-      "types": [
-        "fairy"
-      ]
-    },
-    "6": {
-      "id": 10521,
-      "suffix": "mega",
       "types": [
         "fairy"
       ]
@@ -2864,35 +2542,35 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "671": {
     "0": {
-      "id": 671,
+      "id": "671",
       "suffix": "red",
       "types": [
         "fairy"
       ]
     },
     "1": {
-      "id": 10111,
+      "id": "671",
       "suffix": "yellow",
       "types": [
         "fairy"
       ]
     },
     "2": {
-      "id": 10112,
+      "id": "671",
       "suffix": "orange",
       "types": [
         "fairy"
       ]
     },
     "3": {
-      "id": 10113,
+      "id": "671",
       "suffix": "blue",
       "types": [
         "fairy"
       ]
     },
     "4": {
-      "id": 10114,
+      "id": "671",
       "suffix": "white",
       "types": [
         "fairy"
@@ -2901,70 +2579,70 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "676": {
     "0": {
-      "id": 676,
+      "id": "676",
       "suffix": "natural",
       "types": [
         "normal"
       ]
     },
     "1": {
-      "id": 10115,
+      "id": "676",
       "suffix": "heart",
       "types": [
         "normal"
       ]
     },
     "2": {
-      "id": 10116,
+      "id": "676",
       "suffix": "star",
       "types": [
         "normal"
       ]
     },
     "3": {
-      "id": 10117,
+      "id": "676",
       "suffix": "diamond",
       "types": [
         "normal"
       ]
     },
     "4": {
-      "id": 10118,
+      "id": "676",
       "suffix": "debutante",
       "types": [
         "normal"
       ]
     },
     "5": {
-      "id": 10119,
+      "id": "676",
       "suffix": "matron",
       "types": [
         "normal"
       ]
     },
     "6": {
-      "id": 10120,
+      "id": "676",
       "suffix": "dandy",
       "types": [
         "normal"
       ]
     },
     "7": {
-      "id": 10121,
+      "id": "676",
       "suffix": "la-reine",
       "types": [
         "normal"
       ]
     },
     "8": {
-      "id": 10122,
+      "id": "676",
       "suffix": "kabuki",
       "types": [
         "normal"
       ]
     },
     "9": {
-      "id": 10123,
+      "id": "676",
       "suffix": "pharaoh",
       "types": [
         "normal"
@@ -2973,29 +2651,15 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "678": {
     "0": {
-      "id": 678,
+      "id": "678",
       "suffix": "male",
       "types": [
         "psychic"
       ]
     },
     "1": {
-      "id": 10124,
+      "id": "10025",
       "suffix": "female",
-      "types": [
-        "psychic"
-      ]
-    },
-    "2": {
-      "id": 10539,
-      "suffix": "mega-male",
-      "types": [
-        "psychic"
-      ]
-    },
-    "3": {
-      "id": 10554,
-      "suffix": "mega-female",
       "types": [
         "psychic"
       ]
@@ -3003,7 +2667,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "681": {
     "0": {
-      "id": 681,
+      "id": "681",
       "suffix": "shield",
       "types": [
         "steel",
@@ -3011,7 +2675,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10125,
+      "id": "10026",
       "suffix": "blade",
       "types": [
         "steel",
@@ -3019,49 +2683,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "687": {
-    "1": {
-      "id": 10522,
-      "suffix": "mega",
-      "types": [
-        "dark",
-        "psychic"
-      ]
-    }
-  },
-  "689": {
-    "1": {
-      "id": 10523,
-      "suffix": "mega",
-      "types": [
-        "rock",
-        "fighting"
-      ]
-    }
-  },
-  "691": {
-    "1": {
-      "id": 10524,
-      "suffix": "mega",
-      "types": [
-        "poison",
-        "dragon"
-      ]
-    }
-  },
-  "701": {
-    "1": {
-      "id": 10525,
-      "suffix": "mega",
-      "types": [
-        "fighting",
-        "flying"
-      ]
-    }
-  },
   "705": {
     "1": {
-      "id": 10410,
+      "id": "10241",
       "suffix": "hisui",
       "types": [
         "steel",
@@ -3071,7 +2695,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "706": {
     "1": {
-      "id": 10411,
+      "id": "10242",
       "suffix": "hisui",
       "types": [
         "steel",
@@ -3081,7 +2705,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "710": {
     "0": {
-      "id": 710,
+      "id": "710",
       "suffix": "average",
       "types": [
         "ghost",
@@ -3089,7 +2713,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10126,
+      "id": "10027",
       "suffix": "small",
       "types": [
         "ghost",
@@ -3097,7 +2721,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10127,
+      "id": "10028",
       "suffix": "large",
       "types": [
         "ghost",
@@ -3105,7 +2729,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10128,
+      "id": "10029",
       "suffix": "super",
       "types": [
         "ghost",
@@ -3115,7 +2739,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "711": {
     "0": {
-      "id": 711,
+      "id": "711",
       "suffix": "average",
       "types": [
         "ghost",
@@ -3123,7 +2747,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10129,
+      "id": "10030",
       "suffix": "small",
       "types": [
         "ghost",
@@ -3131,7 +2755,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10130,
+      "id": "10031",
       "suffix": "large",
       "types": [
         "ghost",
@@ -3139,7 +2763,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10131,
+      "id": "10032",
       "suffix": "super",
       "types": [
         "ghost",
@@ -3149,7 +2773,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "713": {
     "1": {
-      "id": 10412,
+      "id": "10243",
       "suffix": "hisui",
       "types": [
         "ice",
@@ -3159,14 +2783,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "716": {
     "0": {
-      "id": 10132,
+      "id": "716",
       "suffix": "neutral",
       "types": [
         "fairy"
       ]
     },
     "1": {
-      "id": 716,
+      "id": "716",
       "suffix": "active",
       "types": [
         "fairy"
@@ -3175,7 +2799,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "718": {
     "0": {
-      "id": 718,
+      "id": "718",
       "suffix": "50",
       "types": [
         "dragon",
@@ -3183,7 +2807,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10340,
+      "id": "10181",
       "suffix": "10",
       "types": [
         "dragon",
@@ -3191,7 +2815,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10220,
+      "id": "10118",
       "suffix": "10-power-construct",
       "types": [
         "dragon",
@@ -3199,7 +2823,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10221,
+      "id": "10119",
       "suffix": "50-power-construct",
       "types": [
         "dragon",
@@ -3207,16 +2831,8 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "4": {
-      "id": 10222,
+      "id": "10120",
       "suffix": "complete",
-      "types": [
-        "dragon",
-        "ground"
-      ]
-    },
-    "5": {
-      "id": 10526,
-      "suffix": "mega",
       "types": [
         "dragon",
         "ground"
@@ -3225,7 +2841,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "719": {
     "1": {
-      "id": 10177,
+      "id": "10075",
       "suffix": "mega",
       "types": [
         "rock",
@@ -3235,7 +2851,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "720": {
     "0": {
-      "id": 720,
+      "id": "720",
       "suffix": "confined",
       "types": [
         "psychic",
@@ -3243,7 +2859,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10188,
+      "id": "10086",
       "suffix": "unbound",
       "types": [
         "psychic",
@@ -3253,7 +2869,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "724": {
     "1": {
-      "id": 10413,
+      "id": "10244",
       "suffix": "hisui",
       "types": [
         "grass",
@@ -3263,7 +2879,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "735": {
     "1": {
-      "id": 10223,
+      "id": "10121",
       "suffix": "totem",
       "types": [
         "normal"
@@ -3272,7 +2888,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "738": {
     "1": {
-      "id": 10224,
+      "id": "10122",
       "suffix": "totem",
       "types": [
         "bug",
@@ -3280,19 +2896,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "740": {
-    "1": {
-      "id": 10540,
-      "suffix": "mega",
-      "types": [
-        "fighting",
-        "ice"
-      ]
-    }
-  },
   "741": {
     "0": {
-      "id": 741,
+      "id": "741",
       "suffix": "baile",
       "types": [
         "fire",
@@ -3300,7 +2906,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10225,
+      "id": "10123",
       "suffix": "pom-pom",
       "types": [
         "electric",
@@ -3308,7 +2914,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10226,
+      "id": "10124",
       "suffix": "pau",
       "types": [
         "psychic",
@@ -3316,7 +2922,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10227,
+      "id": "10125",
       "suffix": "sensu",
       "types": [
         "ghost",
@@ -3326,7 +2932,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "743": {
     "1": {
-      "id": 10309,
+      "id": "10150",
       "suffix": "totem",
       "types": [
         "bug",
@@ -3336,7 +2942,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "744": {
     "1": {
-      "id": 10310,
+      "id": "10151",
       "suffix": "own-tempo",
       "types": [
         "rock"
@@ -3345,21 +2951,21 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "745": {
     "0": {
-      "id": 745,
+      "id": "745",
       "suffix": "midday",
       "types": [
         "rock"
       ]
     },
     "1": {
-      "id": 10228,
+      "id": "10126",
       "suffix": "midnight",
       "types": [
         "rock"
       ]
     },
     "2": {
-      "id": 10311,
+      "id": "10152",
       "suffix": "dusk",
       "types": [
         "rock"
@@ -3368,14 +2974,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "746": {
     "0": {
-      "id": 746,
+      "id": "746",
       "suffix": "solo",
       "types": [
         "water"
       ]
     },
     "1": {
-      "id": 10229,
+      "id": "10127",
       "suffix": "school",
       "types": [
         "water"
@@ -3384,7 +2990,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "752": {
     "1": {
-      "id": 10312,
+      "id": "10153",
       "suffix": "totem",
       "types": [
         "water",
@@ -3394,7 +3000,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "754": {
     "1": {
-      "id": 10230,
+      "id": "10128",
       "suffix": "totem",
       "types": [
         "grass"
@@ -3403,7 +3009,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "758": {
     "1": {
-      "id": 10231,
+      "id": "10129",
       "suffix": "totem",
       "types": [
         "poison",
@@ -3411,138 +3017,128 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "768": {
-    "1": {
-      "id": 10541,
-      "suffix": "mega",
-      "types": [
-        "bug",
-        "steel"
-      ]
-    }
-  },
   "773": {
     "0": {
-      "id": 773,
+      "id": "773",
       "suffix": "normal",
       "types": [
         "normal"
       ]
     },
     "1": {
-      "id": 10232,
+      "id": "773",
       "suffix": "fighting",
       "types": [
         "normal"
       ]
     },
     "2": {
-      "id": 10233,
+      "id": "773",
       "suffix": "flying",
       "types": [
         "normal"
       ]
     },
     "3": {
-      "id": 10234,
+      "id": "773",
       "suffix": "poison",
       "types": [
         "normal"
       ]
     },
     "4": {
-      "id": 10235,
+      "id": "773",
       "suffix": "ground",
       "types": [
         "normal"
       ]
     },
     "5": {
-      "id": 10236,
+      "id": "773",
       "suffix": "rock",
       "types": [
         "normal"
       ]
     },
     "6": {
-      "id": 10237,
+      "id": "773",
       "suffix": "bug",
       "types": [
         "normal"
       ]
     },
     "7": {
-      "id": 10238,
+      "id": "773",
       "suffix": "ghost",
       "types": [
         "normal"
       ]
     },
     "8": {
-      "id": 10239,
+      "id": "773",
       "suffix": "steel",
       "types": [
         "normal"
       ]
     },
     "9": {
-      "id": 10240,
+      "id": "773",
       "suffix": "fire",
       "types": [
         "normal"
       ]
     },
     "10": {
-      "id": 10241,
+      "id": "773",
       "suffix": "water",
       "types": [
         "normal"
       ]
     },
     "11": {
-      "id": 10242,
+      "id": "773",
       "suffix": "grass",
       "types": [
         "normal"
       ]
     },
     "12": {
-      "id": 10243,
+      "id": "773",
       "suffix": "electric",
       "types": [
         "normal"
       ]
     },
     "13": {
-      "id": 10244,
+      "id": "773",
       "suffix": "psychic",
       "types": [
         "normal"
       ]
     },
     "14": {
-      "id": 10245,
+      "id": "773",
       "suffix": "ice",
       "types": [
         "normal"
       ]
     },
     "15": {
-      "id": 10246,
+      "id": "773",
       "suffix": "dragon",
       "types": [
         "normal"
       ]
     },
     "16": {
-      "id": 10247,
+      "id": "773",
       "suffix": "dark",
       "types": [
         "normal"
       ]
     },
     "17": {
-      "id": 10248,
+      "id": "773",
       "suffix": "fairy",
       "types": [
         "normal"
@@ -3551,7 +3147,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "774": {
     "0": {
-      "id": 774,
+      "id": "774",
       "suffix": "red-meteor",
       "types": [
         "rock",
@@ -3559,7 +3155,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10249,
+      "id": "10130",
       "suffix": "orange-meteor",
       "types": [
         "rock",
@@ -3567,7 +3163,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10250,
+      "id": "10131",
       "suffix": "yellow-meteor",
       "types": [
         "rock",
@@ -3575,7 +3171,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10251,
+      "id": "10132",
       "suffix": "green-meteor",
       "types": [
         "rock",
@@ -3583,7 +3179,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "4": {
-      "id": 10252,
+      "id": "10133",
       "suffix": "blue-meteor",
       "types": [
         "rock",
@@ -3591,7 +3187,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "5": {
-      "id": 10253,
+      "id": "10134",
       "suffix": "indigo-meteor",
       "types": [
         "rock",
@@ -3599,7 +3195,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "6": {
-      "id": 10254,
+      "id": "10135",
       "suffix": "violet-meteor",
       "types": [
         "rock",
@@ -3607,7 +3203,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "7": {
-      "id": 10255,
+      "id": "10136",
       "suffix": "red",
       "types": [
         "rock",
@@ -3615,7 +3211,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "8": {
-      "id": 10256,
+      "id": "10137",
       "suffix": "orange",
       "types": [
         "rock",
@@ -3623,7 +3219,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "9": {
-      "id": 10257,
+      "id": "10138",
       "suffix": "yellow",
       "types": [
         "rock",
@@ -3631,7 +3227,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "10": {
-      "id": 10258,
+      "id": "10139",
       "suffix": "green",
       "types": [
         "rock",
@@ -3639,7 +3235,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "11": {
-      "id": 10259,
+      "id": "10140",
       "suffix": "blue",
       "types": [
         "rock",
@@ -3647,7 +3243,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "12": {
-      "id": 10260,
+      "id": "10141",
       "suffix": "indigo",
       "types": [
         "rock",
@@ -3655,7 +3251,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "13": {
-      "id": 10261,
+      "id": "10142",
       "suffix": "violet",
       "types": [
         "rock",
@@ -3665,7 +3261,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "777": {
     "1": {
-      "id": 10313,
+      "id": "10154",
       "suffix": "totem",
       "types": [
         "electric",
@@ -3675,7 +3271,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "778": {
     "0": {
-      "id": 778,
+      "id": "778",
       "suffix": "disguised",
       "types": [
         "ghost",
@@ -3683,7 +3279,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10262,
+      "id": "10143",
       "suffix": "busted",
       "types": [
         "ghost",
@@ -3691,7 +3287,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10263,
+      "id": "10144",
       "suffix": "totem-disguised",
       "types": [
         "ghost",
@@ -3699,7 +3295,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10264,
+      "id": "10145",
       "suffix": "totem-busted",
       "types": [
         "ghost",
@@ -3707,19 +3303,9 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     }
   },
-  "780": {
-    "1": {
-      "id": 10527,
-      "suffix": "mega",
-      "types": [
-        "normal",
-        "dragon"
-      ]
-    }
-  },
   "784": {
     "1": {
-      "id": 10265,
+      "id": "10146",
       "suffix": "totem",
       "types": [
         "dragon",
@@ -3729,7 +3315,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "800": {
     "1": {
-      "id": 10314,
+      "id": "10155",
       "suffix": "dusk",
       "types": [
         "psychic",
@@ -3737,7 +3323,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10315,
+      "id": "10156",
       "suffix": "dawn",
       "types": [
         "psychic",
@@ -3745,7 +3331,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "3": {
-      "id": 10316,
+      "id": "10157",
       "suffix": "ultra",
       "types": [
         "psychic",
@@ -3755,42 +3341,17 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "801": {
     "1": {
-      "id": 10266,
+      "id": "10147",
       "suffix": "original",
       "types": [
         "steel",
         "fairy"
       ]
-    },
-    "2": {
-      "id": 10542,
-      "suffix": "mega",
-      "types": [
-        "steel",
-        "fairy"
-      ]
-    },
-    "3": {
-      "id": 10543,
-      "suffix": "mega",
-      "types": [
-        "steel",
-        "fairy"
-      ]
-    }
-  },
-  "807": {
-    "1": {
-      "id": 10544,
-      "suffix": "mega",
-      "types": [
-        "electric"
-      ]
     }
   },
   "845": {
     "1": {
-      "id": 10341,
+      "id": "10182",
       "suffix": "gulping",
       "types": [
         "flying",
@@ -3798,7 +3359,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10342,
+      "id": "10183",
       "suffix": "gorging",
       "types": [
         "flying",
@@ -3808,7 +3369,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "849": {
     "0": {
-      "id": 849,
+      "id": "849",
       "suffix": "amped",
       "types": [
         "electric",
@@ -3816,7 +3377,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10343,
+      "id": "10184",
       "suffix": "low-key",
       "types": [
         "electric",
@@ -3826,14 +3387,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "854": {
     "0": {
-      "id": 854,
+      "id": "854",
       "suffix": "phony",
       "types": [
         "ghost"
       ]
     },
     "1": {
-      "id": 10344,
+      "id": "854",
       "suffix": "antique",
       "types": [
         "ghost"
@@ -3842,14 +3403,14 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "855": {
     "0": {
-      "id": 855,
+      "id": "855",
       "suffix": "phony",
       "types": [
         "ghost"
       ]
     },
     "1": {
-      "id": 10345,
+      "id": "855",
       "suffix": "antique",
       "types": [
         "ghost"
@@ -3858,466 +3419,457 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "869": {
     "0": {
-      "id": 869,
+      "id": "869",
       "suffix": "vanilla-cream-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "1": {
-      "id": 10346,
+      "id": "869",
       "suffix": "ruby-cream-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "2": {
-      "id": 10347,
+      "id": "869",
       "suffix": "matcha-cream-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "3": {
-      "id": 10348,
+      "id": "869",
       "suffix": "mint-cream-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "4": {
-      "id": 10349,
+      "id": "869",
       "suffix": "lemon-cream-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "5": {
-      "id": 10350,
+      "id": "869",
       "suffix": "salted-cream-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "6": {
-      "id": 10351,
+      "id": "869",
       "suffix": "ruby-swirl-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "7": {
-      "id": 10352,
+      "id": "869",
       "suffix": "caramel-swirl-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "8": {
-      "id": 10353,
+      "id": "869",
       "suffix": "rainbow-swirl-strawberry-sweet",
       "types": [
         "fairy"
       ]
     },
     "9": {
-      "id": 10449,
+      "id": "869",
       "suffix": "vanilla-cream-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "10": {
-      "id": 10450,
+      "id": "869",
       "suffix": "ruby-cream-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "11": {
-      "id": 10451,
+      "id": "869",
       "suffix": "matcha-cream-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "12": {
-      "id": 10452,
+      "id": "869",
       "suffix": "mint-cream-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "13": {
-      "id": 10453,
+      "id": "869",
       "suffix": "lemon-cream-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "14": {
-      "id": 10454,
+      "id": "869",
       "suffix": "salted-cream-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "15": {
-      "id": 10455,
+      "id": "869",
       "suffix": "ruby-swirl-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "16": {
-      "id": 10456,
+      "id": "869",
       "suffix": "caramel-swirl-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "17": {
-      "id": 10457,
+      "id": "869",
       "suffix": "rainbow-swirl-berry-sweet",
       "types": [
         "fairy"
       ]
     },
     "18": {
-      "id": 10458,
+      "id": "869",
       "suffix": "vanilla-cream-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "19": {
-      "id": 10459,
+      "id": "869",
       "suffix": "ruby-cream-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "20": {
-      "id": 10460,
+      "id": "869",
       "suffix": "matcha-cream-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "21": {
-      "id": 10461,
+      "id": "869",
       "suffix": "mint-cream-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "22": {
-      "id": 10462,
+      "id": "869",
       "suffix": "lemon-cream-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "23": {
-      "id": 10463,
+      "id": "869",
       "suffix": "salted-cream-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "24": {
-      "id": 10464,
+      "id": "869",
       "suffix": "ruby-swirl-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "25": {
-      "id": 10465,
+      "id": "869",
       "suffix": "caramel-swirl-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "26": {
-      "id": 10466,
+      "id": "869",
       "suffix": "rainbow-swirl-love-sweet",
       "types": [
         "fairy"
       ]
     },
     "27": {
-      "id": 10467,
+      "id": "869",
       "suffix": "vanilla-cream-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "28": {
-      "id": 10468,
+      "id": "869",
       "suffix": "ruby-cream-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "29": {
-      "id": 10469,
+      "id": "869",
       "suffix": "matcha-cream-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "30": {
-      "id": 10470,
+      "id": "869",
       "suffix": "mint-cream-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "31": {
-      "id": 10471,
+      "id": "869",
       "suffix": "lemon-cream-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "32": {
-      "id": 10472,
+      "id": "869",
       "suffix": "salted-cream-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "33": {
-      "id": 10473,
+      "id": "869",
       "suffix": "ruby-swirl-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "34": {
-      "id": 10474,
+      "id": "869",
       "suffix": "caramel-swirl-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "35": {
-      "id": 10475,
+      "id": "869",
       "suffix": "rainbow-swirl-star-sweet",
       "types": [
         "fairy"
       ]
     },
     "36": {
-      "id": 10476,
+      "id": "869",
       "suffix": "vanilla-cream-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "37": {
-      "id": 10477,
+      "id": "869",
       "suffix": "ruby-cream-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "38": {
-      "id": 10478,
+      "id": "869",
       "suffix": "matcha-cream-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "39": {
-      "id": 10479,
+      "id": "869",
       "suffix": "mint-cream-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "40": {
-      "id": 10480,
+      "id": "869",
       "suffix": "lemon-cream-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "41": {
-      "id": 10481,
+      "id": "869",
       "suffix": "salted-cream-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "42": {
-      "id": 10482,
+      "id": "869",
       "suffix": "ruby-swirl-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "43": {
-      "id": 10483,
+      "id": "869",
       "suffix": "caramel-swirl-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "44": {
-      "id": 10484,
+      "id": "869",
       "suffix": "rainbow-swirl-clover-sweet",
       "types": [
         "fairy"
       ]
     },
     "45": {
-      "id": 10485,
+      "id": "869",
       "suffix": "vanilla-cream-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "46": {
-      "id": 10486,
+      "id": "869",
       "suffix": "ruby-cream-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "47": {
-      "id": 10487,
+      "id": "869",
       "suffix": "matcha-cream-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "48": {
-      "id": 10488,
+      "id": "869",
       "suffix": "mint-cream-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "49": {
-      "id": 10489,
+      "id": "869",
       "suffix": "lemon-cream-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "50": {
-      "id": 10490,
+      "id": "869",
       "suffix": "salted-cream-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "51": {
-      "id": 10491,
+      "id": "869",
       "suffix": "ruby-swirl-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "52": {
-      "id": 10492,
+      "id": "869",
       "suffix": "caramel-swirl-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "53": {
-      "id": 10493,
+      "id": "869",
       "suffix": "rainbow-swirl-flower-sweet",
       "types": [
         "fairy"
       ]
     },
     "54": {
-      "id": 10494,
+      "id": "869",
       "suffix": "vanilla-cream-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "55": {
-      "id": 10495,
+      "id": "869",
       "suffix": "ruby-cream-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "56": {
-      "id": 10496,
+      "id": "869",
       "suffix": "matcha-cream-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "57": {
-      "id": 10497,
+      "id": "869",
       "suffix": "mint-cream-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "58": {
-      "id": 10498,
+      "id": "869",
       "suffix": "lemon-cream-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "59": {
-      "id": 10499,
+      "id": "869",
       "suffix": "salted-cream-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "60": {
-      "id": 10500,
+      "id": "869",
       "suffix": "ruby-swirl-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "61": {
-      "id": 10501,
+      "id": "869",
       "suffix": "caramel-swirl-ribbon-sweet",
       "types": [
         "fairy"
       ]
     },
     "62": {
-      "id": 10502,
+      "id": "869",
       "suffix": "rainbow-swirl-ribbon-sweet",
       "types": [
         "fairy"
       ]
     }
   },
-  "870": {
-    "1": {
-      "id": 10528,
-      "suffix": "mega",
-      "types": [
-        "fighting"
-      ]
-    }
-  },
   "875": {
     "0": {
-      "id": 875,
+      "id": "875",
       "suffix": "ice",
       "types": [
         "ice"
       ]
     },
     "1": {
-      "id": 10354,
+      "id": "10185",
       "suffix": "noice",
       "types": [
         "ice"
@@ -4326,7 +3878,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "876": {
     "0": {
-      "id": 876,
+      "id": "876",
       "suffix": "male",
       "types": [
         "psychic",
@@ -4334,7 +3886,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10355,
+      "id": "10186",
       "suffix": "female",
       "types": [
         "psychic",
@@ -4344,7 +3896,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "877": {
     "0": {
-      "id": 877,
+      "id": "877",
       "suffix": "full-belly",
       "types": [
         "electric",
@@ -4352,7 +3904,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10356,
+      "id": "10187",
       "suffix": "hangry",
       "types": [
         "electric",
@@ -4362,7 +3914,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "888": {
     "1": {
-      "id": 10357,
+      "id": "10188",
       "suffix": "crowned",
       "types": [
         "fairy",
@@ -4372,7 +3924,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "889": {
     "1": {
-      "id": 10358,
+      "id": "10189",
       "suffix": "crowned",
       "types": [
         "fighting",
@@ -4382,7 +3934,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "890": {
     "1": {
-      "id": 10359,
+      "id": "10190",
       "suffix": "eternamax",
       "types": [
         "poison",
@@ -4392,7 +3944,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "892": {
     "0": {
-      "id": 892,
+      "id": "892",
       "suffix": "single-strike",
       "types": [
         "fighting",
@@ -4400,7 +3952,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10360,
+      "id": "10191",
       "suffix": "rapid-strike",
       "types": [
         "fighting",
@@ -4410,7 +3962,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "893": {
     "1": {
-      "id": 10361,
+      "id": "10192",
       "suffix": "dada",
       "types": [
         "dark",
@@ -4420,7 +3972,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "898": {
     "1": {
-      "id": 10362,
+      "id": "10193",
       "suffix": "ice",
       "types": [
         "psychic",
@@ -4428,7 +3980,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "2": {
-      "id": 10363,
+      "id": "10194",
       "suffix": "shadow",
       "types": [
         "psychic",
@@ -4438,7 +3990,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "901": {
     "1": {
-      "id": 10441,
+      "id": "10272",
       "suffix": "bloodmoon",
       "types": [
         "ground",
@@ -4448,7 +4000,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "902": {
     "0": {
-      "id": 902,
+      "id": "902",
       "suffix": "male",
       "types": [
         "water",
@@ -4456,7 +4008,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10417,
+      "id": "10248",
       "suffix": "female",
       "types": [
         "water",
@@ -4466,7 +4018,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
   },
   "905": {
     "0": {
-      "id": 905,
+      "id": "905",
       "suffix": "incarnate",
       "types": [
         "fairy",
@@ -4474,7 +4026,7 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
       ]
     },
     "1": {
-      "id": 10418,
+      "id": "10249",
       "suffix": "therian",
       "types": [
         "fairy",
