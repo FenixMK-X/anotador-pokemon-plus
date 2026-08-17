@@ -82,6 +82,7 @@ interface Candidate {
   shiny: boolean;
   level: number;
   pokeballId?: number;
+  heldItemId?: number;
   nature?: string;
   gender?: 'M' | 'F' | 'N';
   currentHp?: number;
@@ -89,6 +90,7 @@ interface Candidate {
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ability?: string;
+  moves?: number[];
 }
 
 export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
@@ -220,7 +222,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       // Eliminada la validación estricta if (level < 0 || level > 100) continue;
       // para evitar rechazar Pokémon legales que tengan datos de combate peculiares.
 
-      found.push({ offset: off, spec, level, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
+      found.push({ offset: off, spec, level, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, heldItemId: decoded.heldItemId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability, moves: decoded.moves });
     }
     if (found.length) byFormat.set(spec.format, found);
   }
@@ -259,7 +261,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         const sourceBytes = (spec.format.startsWith('gen8') && gen8Bytes) ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(prevOffset, prevOffset + spec.partySize), true);
         if (decoded) {
-          best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
+          best.run.unshift({ offset: prevOffset, spec, level: decoded.level || 0, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, heldItemId: decoded.heldItemId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability, moves: decoded.moves });
           continue;
         }
       }
@@ -273,7 +275,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         const sourceBytes = (spec.format.startsWith('gen8') && gen8Bytes) ? gen8Bytes : bytes;
         const decoded = spec.decode(sourceBytes.subarray(nextOffset, nextOffset + spec.partySize), true);
         if (decoded) {
-          best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability });
+          best.run.push({ offset: nextOffset, spec, level: decoded.level || 0, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, heldItemId: decoded.heldItemId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, ability: decoded.ability, moves: decoded.moves });
           continue;
         }
       }
@@ -293,6 +295,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       shiny: c.shiny,
       format: best!.spec.format,
       pokeballId: c.pokeballId,
+      heldItemId: c.heldItemId,
       nature: c.nature,
       gender: c.gender,
       currentHp: c.currentHp,
@@ -300,6 +303,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       evs: c.evs,
       ivs: c.ivs,
       ability: c.ability,
+      moves: c.moves,
     })),
   };
 }

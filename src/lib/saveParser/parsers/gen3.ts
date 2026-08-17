@@ -4,6 +4,7 @@ import { NATURES } from '../natures';
 import { GENDER_RATES } from '../genderRates';
 import { pokedex } from '../../../data/pokedex';
 import { ABILITY_BY_NAME } from '../abilities';
+import { getGen3NationalItem } from '../gen3Items';
 
 // Tabla de caracteres occidentales de Gen 3.
 const GEN3_CHARS: Record<number, string> = (() => {
@@ -39,8 +40,10 @@ export function decodeGen3(raw: Uint8Array) {
   
   const growthPos = order.indexOf(0);
   const internal = new DataView(body.buffer).getUint16(growthPos * 12, true);
+  const rawHeldItemId = new DataView(body.buffer).getUint16(growthPos * 12 + 2, true);
   const species = gen3IndexToNational(internal);
   if (species < 1 || species > 386) return null;
+  const heldItemId = getGen3NationalItem(rawHeldItemId);
   
   const tid = otid & 0xffff;
   const sid = otid >>> 16;
@@ -133,7 +136,8 @@ export function decodeGen3(raw: Uint8Array) {
     nickname: readGen3Text(raw, 8, 10), 
     shiny,
     pokeballId: pokeballId || 4,
-    nature,
+    heldItemId,
+    nature: NATURES[pid % 25]?.name,
     gender,
     currentHp,
     maxHp,

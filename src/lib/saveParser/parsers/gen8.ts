@@ -56,6 +56,7 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
 
   // --- Bloque A ---
   const species = bdv.getUint16(0x00, true);
+  const heldItemId = bdv.getUint16(0x02, true);
   if (!force && (species < 1 || species > 898)) return null; // Gen 8 soporta hasta Calyrex
 
   const tid = bdv.getUint16(0x04, true);
@@ -150,6 +151,7 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     nickname,
     shiny,
     pokeballId,
+    heldItemId,
     nature,
     gender,
     level,

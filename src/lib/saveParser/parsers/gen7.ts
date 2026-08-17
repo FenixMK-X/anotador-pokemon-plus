@@ -38,6 +38,7 @@ export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
 
   // --- Bloque A (0x00 a 0x37) ---
   const species = bdv.getUint16(0x00, true);
+  const heldItemId = bdv.getUint16(0x02, true);
   // Max species en Gen 7 es 807 (Zeraora)
   if (species < 1 || species > 807) return null;
 
@@ -141,6 +142,7 @@ export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
     nickname,
     shiny,
     pokeballId,
+    heldItemId,
     nature,
     gender,
     level,

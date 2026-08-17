@@ -5,7 +5,8 @@ import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
-import { FORMS } from '../data/forms';
+import { FORMS } from '@/data/forms';
+import { ITEMS } from '@/data/items';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -261,10 +262,41 @@ export default function TeamPage() {
                           />
                         </div>
                         <div className="text-center w-full">
-                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">Ability</p>
-                          <p className="text-xs font-bold text-white/90 capitalize leading-tight">
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">Habilidad</p>
+                          <p className="text-xs font-bold text-white/90 capitalize leading-tight mb-2">
                             {selectedMon.ability || 'Unknown'}
                           </p>
+                          
+                          {selectedMon.heldItemId !== undefined ? (
+                            <>
+                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">Objeto</p>
+                              <div className="flex items-center justify-center gap-1.5 bg-black/20 rounded-full px-2 py-1 mx-auto w-fit border border-white/5">
+                                {selectedMon.heldItemId === 0 ? (
+                                  <span className="text-[10px] text-white/50">Sin objeto</span>
+                                ) : (
+                                  <>
+                                    {ITEMS[selectedMon.heldItemId]?.sprite && (
+                                      <img 
+                                        src={ITEMS[selectedMon.heldItemId].sprite} 
+                                        className="w-4 h-4 object-contain filter drop-shadow-sm"
+                                        alt="item" 
+                                      />
+                                    )}
+                                    <span className="text-[10px] font-medium text-white/90 truncate max-w-[80px]" title={ITEMS[selectedMon.heldItemId]?.name || `Objeto #${selectedMon.heldItemId}`}>
+                                      {ITEMS[selectedMon.heldItemId]?.name || `Desconocido #${selectedMon.heldItemId}`}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">Objeto</p>
+                              <div className="flex items-center justify-center bg-black/20 rounded-full px-2 py-1 mx-auto w-fit border border-white/5">
+                                <span className="text-[9px] text-white/40 italic">Reimportar partida</span>
+                              </div>
+                            </>
+                          )}
                         </div>
                       </div>
 

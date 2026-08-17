@@ -56,10 +56,12 @@ export function decodeGen4(raw: Uint8Array) {
   const order = PERMS[shiftValue];
   const body = unshuffle(enc, 0, 32, order);
   const bdv = new DataView(body.buffer);
+  const udv = new DataView(body.buffer);
 
   // --- Bloque A: Species ---
-  const species = bdv.getUint16(0x00, true);
-  if (species < 1 || species > 493) return null; // 493 máximo en Gen 4 (Arceus)
+  const species = udv.getUint16(0, true);
+  const heldItemId = udv.getUint16(2, true);
+  if (species === 0 || species > 493) return null; // 493 máximo en Gen 4 (Arceus)
 
   // --- Bloque A: TID y SID (para cálculo de shiny) ---
   const tid = bdv.getUint16(0x04, true);
@@ -145,6 +147,7 @@ export function decodeGen4(raw: Uint8Array) {
     nickname,
     shiny,
     pokeballId,
+    heldItemId,
     level: (level >= 0 && level <= 100) ? level : undefined,
     nature,
     gender,

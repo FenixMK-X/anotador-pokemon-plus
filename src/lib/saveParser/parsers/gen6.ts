@@ -29,7 +29,7 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   const species = bdv.getUint16(0x00, true);
   if (species < 1 || species > 721) return null;
 
-  const heldItem = bdv.getUint16(0x02, true);
+  const heldItemId = bdv.getUint16(0x02, true);
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
   const pid = bdv.getUint32(0x10, true);
@@ -126,9 +126,10 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     nickname,
     shiny,
     pokeballId,
+    heldItemId,
     nature,
     gender,
-    level,
+    level: (level !== undefined && level >= 0 && level <= 100) ? level : undefined,
     currentHp,
     maxHp,
     evs,

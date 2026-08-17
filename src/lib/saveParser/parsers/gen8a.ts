@@ -67,8 +67,9 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
   const body = unshuffleGen8a(enc, 0, 88, order);
   const bdv = new DataView(body.buffer, body.byteOffset);
 
-  // --- Bloque A ---
+  // --- Bloque A (0x00 a 0x57) ---
   const species = bdv.getUint16(0x00, true);
+  const heldItemId = bdv.getUint16(0x02, true);
   if (!force && (species < 1 || species > 905)) return null; // Gen 8a (LA) soporta hasta Enamorus
 
   const tid = bdv.getUint16(0x04, true);
@@ -165,6 +166,7 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
     nickname,
     shiny,
     pokeballId,
+    heldItemId,
     nature,
     gender,
     level,

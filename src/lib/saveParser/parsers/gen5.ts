@@ -54,7 +54,8 @@ export function decodeGen5(raw: Uint8Array) {
 
   // --- Bloque A: Species ---
   const species = bdv.getUint16(0x00, true);
-  if (species < 1 || species > 649) return null; // 649 máximo en Gen 5
+  const heldItemId = bdv.getUint16(0x02, true);
+  if (species === 0 || species > 649) return null; // 649 máximo en Gen 5
 
   // --- Bloque A: TID y SID ---
   const tid = bdv.getUint16(0x04, true);
@@ -129,6 +130,7 @@ export function decodeGen5(raw: Uint8Array) {
     nickname,
     shiny,
     pokeballId,
+    heldItemId,
     level: (level >= 0 && level <= 100) ? level : undefined,
     nature,
     gender,
