@@ -87,12 +87,21 @@ export function decodeGen3(raw: Uint8Array) {
   // HP Current: 0x56 (u16 LE), HP Max: 0x58 (u16 LE)
   let currentHp: number | undefined;
   let maxHp: number | undefined;
+  let stats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
   if (raw.length >= 100) {
     const hpCurrent = dv.getUint16(0x56, true);
     const hpMax = dv.getUint16(0x58, true);
     if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
       currentHp = hpCurrent;
       maxHp = hpMax;
+      stats = {
+        hp: hpMax,
+        atk: dv.getUint16(0x5A, true),
+        def: dv.getUint16(0x5C, true),
+        spe: dv.getUint16(0x5E, true),
+        spa: dv.getUint16(0x60, true),
+        spd: dv.getUint16(0x62, true)
+      };
     }
   }
 
@@ -144,6 +153,7 @@ export function decodeGen3(raw: Uint8Array) {
     evs,
     ivs,
     ability,
+    stats,
   };
 }
 

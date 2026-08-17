@@ -112,9 +112,18 @@ export function decodeGen4(raw: Uint8Array) {
   const hpMax = bsDv.getUint16(8, true);
   let currentHp: number | undefined;
   let maxHp: number | undefined;
+  let stats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } | undefined;
   if (hpMax > 0 && hpMax <= 999 && hpCurrent <= hpMax) {
     currentHp = hpCurrent;
     maxHp = hpMax;
+    stats = {
+      hp: hpMax,
+      atk: bsDv.getUint16(10, true),
+      def: bsDv.getUint16(12, true),
+      spe: bsDv.getUint16(14, true),
+      spa: bsDv.getUint16(16, true),
+      spd: bsDv.getUint16(18, true)
+    };
   }
 
   // EVs en Bloque A: body[0x10..0x15] (HP, ATK, DEF, SPE, SPA, SPD)
@@ -156,5 +165,6 @@ export function decodeGen4(raw: Uint8Array) {
     evs,
     ivs,
     ability,
+    stats,
   };
 }

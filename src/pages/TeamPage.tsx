@@ -422,17 +422,20 @@ export default function TeamPage() {
                               const ev = selectedMon.evs?.[stat] ?? 0;
                               const level = selectedMon.level || 100;
                               
-                              let total = 0;
-                              if (base > 0) {
-                                if (stat === 'hp') {
-                                  total = base === 1 ? 1 : Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100) + level + 10;
-                                } else {
-                                  let natMod = 1.0;
-                                  if (nat) {
-                                    if (nat.increasedStat === stat) natMod = 1.1;
-                                    if (nat.decreasedStat === stat) natMod = 0.9;
+                              let total = selectedMon.stats?.[stat];
+                              if (!total) {
+                                total = 0;
+                                if (base > 0) {
+                                  if (stat === 'hp') {
+                                    total = base === 1 ? 1 : Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100) + level + 10;
+                                  } else {
+                                    let natMod = 1.0;
+                                    if (nat) {
+                                      if (nat.increasedStat === stat) natMod = 1.1;
+                                      if (nat.decreasedStat === stat) natMod = 0.9;
+                                    }
+                                    total = Math.floor((Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100) + 5) * natMod);
                                   }
-                                  total = Math.floor((Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100) + 5) * natMod);
                                 }
                               }
 
