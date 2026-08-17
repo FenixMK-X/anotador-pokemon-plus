@@ -409,18 +409,43 @@ export default function TeamPage() {
                           <thead>
                             <tr className="text-white/40 border-b border-white/10">
                               <th className="text-left pb-1">STAT</th>
+                              <th className="text-center pb-1">BASE</th>
                               <th className="text-center pb-1">IV</th>
                               <th className="text-center pb-1">EV</th>
+                              <th className="text-center pb-1 font-bold text-white/60">TOTAL</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map(stat => (
-                              <tr key={stat} className="border-b border-white/5 last:border-0">
-                                <td className="py-1 text-white/60 uppercase">{stat}</td>
-                                <td className={`py-1 text-center ${selectedMon.ivs?.[stat] === 31 ? 'text-green-400 font-bold' : selectedMon.ivs?.[stat] === 0 ? 'text-red-400 font-bold' : 'text-white/80'}`}>{selectedMon.ivs?.[stat] ?? '-'}</td>
-                                <td className={`py-1 text-center ${selectedMon.evs?.[stat] === 252 ? 'text-yellow-400 font-bold' : 'text-white/80'}`}>{selectedMon.evs?.[stat] ?? '-'}</td>
-                              </tr>
-                            ))}
+                            {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map(stat => {
+                              const base = pokedex[selectedMon.species - 1]?.stats?.[stat] ?? 0;
+                              const iv = selectedMon.ivs?.[stat] ?? 0;
+                              const ev = selectedMon.evs?.[stat] ?? 0;
+                              const level = selectedMon.level || 100;
+                              
+                              let total = 0;
+                              if (base > 0) {
+                                if (stat === 'hp') {
+                                  total = base === 1 ? 1 : Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100) + level + 10;
+                                } else {
+                                  let natMod = 1.0;
+                                  if (nat) {
+                                    if (nat.increasedStat === stat) natMod = 1.1;
+                                    if (nat.decreasedStat === stat) natMod = 0.9;
+                                  }
+                                  total = Math.floor((Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100) + 5) * natMod);
+                                }
+                              }
+
+                              return (
+                                <tr key={stat} className="border-b border-white/5 last:border-0">
+                                  <td className="py-1 text-white/60 uppercase">{stat}</td>
+                                  <td className="py-1 text-center text-white/50">{base || '-'}</td>
+                                  <td className={`py-1 text-center ${iv === 31 ? 'text-green-400 font-bold' : iv === 0 ? 'text-red-400 font-bold' : 'text-white/80'}`}>{selectedMon.ivs?.[stat] ?? '-'}</td>
+                                  <td className={`py-1 text-center ${ev === 252 ? 'text-yellow-400 font-bold' : 'text-white/80'}`}>{selectedMon.evs?.[stat] ?? '-'}</td>
+                                  <td className="py-1 text-center text-white/90 font-bold">{total || '-'}</td>
+                                </tr>
+                              );
+                            })}
                           </tbody>
                         </table>
                       </motion.div>
