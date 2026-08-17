@@ -59,13 +59,6 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
   const heldItemId = bdv.getUint16(0x02, true);
   if (!force && (species < 1 || species > 898)) return null; // Gen 8 soporta hasta Calyrex
 
-  const moves = [
-    bdv.getUint16(0x6A + 0, true),
-    bdv.getUint16(0x6A + 2, true),
-    bdv.getUint16(0x6A + 4, true),
-    bdv.getUint16(0x6A + 6, true)
-  ];
-
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
   const pid = bdv.getUint32(0x14, true);
@@ -168,7 +161,6 @@ export function decodeGen8(raw: Uint8Array, force = false): PokemonData | null {
     ivs,
     stats,
     baseStats,
-    ability: abilityName,
-    moves
+    ability,
   };
 }

@@ -46,13 +46,6 @@ export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
   const sid = bdv.getUint16(0x06, true);
   const pid = bdv.getUint32(0x10, true);
 
-  const moves = [
-    bdv.getUint16(0x52 + 0, true),
-    bdv.getUint16(0x52 + 2, true),
-    bdv.getUint16(0x52 + 4, true),
-    bdv.getUint16(0x52 + 6, true)
-  ];
-
   // Cálculo de Shiny (mismo que Gen 6)
   const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 16;
 
@@ -160,6 +153,5 @@ export function decodeGen7(raw: Uint8Array, force = false): PokemonData | null {
     stats,
     baseStats,
     ability,
-    moves
   };
 }

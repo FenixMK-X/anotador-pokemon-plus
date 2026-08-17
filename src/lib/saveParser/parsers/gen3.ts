@@ -49,19 +49,10 @@ export function decodeGen3(raw: Uint8Array) {
   const sid = otid >>> 16;
   const shiny = ((tid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) & 0xffff) < 8;
   
+  // Extraer Pokéball (Bloque 3 -> Misc)
   const miscPos = order.indexOf(3);
   const ballByte = new DataView(body.buffer).getUint8(miscPos * 12 + 3);
   const pokeballId = (ballByte >> 3) & 0xF;
-
-  // Extraer Ataques (Bloque 1 -> Attacks & PP)
-  const attacksPos = order.indexOf(1);
-  const dvBody = new DataView(body.buffer);
-  const moves = [
-    dvBody.getUint16(attacksPos * 12 + 0, true),
-    dvBody.getUint16(attacksPos * 12 + 2, true),
-    dvBody.getUint16(attacksPos * 12 + 4, true),
-    dvBody.getUint16(attacksPos * 12 + 6, true)
-  ];
 
   const natureIndex = pid % 25;
   const nature = NATURES[natureIndex]?.name;
