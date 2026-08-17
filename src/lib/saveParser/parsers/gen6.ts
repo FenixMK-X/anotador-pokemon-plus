@@ -30,9 +30,6 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   const species = bdv.getUint16(0x00, true);
   if (species < 1 || species > 721) return null;
 
-  const heldItemId = dvDec.getUint16(2, true);
-  const iv32 = dvDec.getUint32(108, true);
-
   const moves = [
     dvDec.getUint16(82 + 0, true),
     dvDec.getUint16(82 + 2, true),
@@ -146,7 +143,6 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     stats,
     baseStats,
     ability,
-    heldItemId,
     moves
   };
 }

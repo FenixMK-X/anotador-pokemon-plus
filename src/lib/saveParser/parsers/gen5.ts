@@ -92,8 +92,6 @@ export function decodeGen5(raw: Uint8Array) {
   // HP Current: battleStats[6] (u16 LE), HP Max: battleStats[8] (u16 LE)
   const bsDv = new DataView(battleStats.buffer, battleStats.byteOffset);
   const dvDec = new DataView(body.buffer);
-  const heldItemIdDec = dvDec.getUint16(2, true);
-  const iv32 = dvDec.getUint32(56, true);
 
   const moves = [
     dvDec.getUint16(32 + 0, true),
@@ -149,7 +147,6 @@ export function decodeGen5(raw: Uint8Array) {
     evs,
     ivs,
     ability: abilityName,
-    heldItemId,
     moves
   };
 }
