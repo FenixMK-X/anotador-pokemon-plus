@@ -270,7 +270,7 @@ export default function GraveyardPage() {
                     {pokemon.dexNumber ? (
                       <div className="w-14 h-14 relative flex items-center justify-center mb-1">
                         <img 
-                          src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.dexNumber}.png`}
+                          src={`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/${pokemon.dexNumber}.png`}
                           alt={pokemon.species}
                           className="w-full h-full object-contain filter grayscale-[100%] brightness-[0.6] contrast-125 drop-shadow-md"
                         />
