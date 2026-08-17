@@ -156,7 +156,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         
         // Sanity check de longitud para evitar desencriptar basura si hay colisión de Key
         if (numBytes > 0 && numBytes < 2000000 && i + 9 + numBytes <= data.length) {
-          let off = i + 9;
+          const off = i + 9;
           for (let j = 0; j < numBytes; j++) {
             data[off + j] ^= xk.next();
           }

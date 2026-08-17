@@ -26,12 +26,11 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileHandleRef = useRef<unknown>(null);
 
   if (isLoading) {
     return <LoadingScreen />;
   }
-
-  const fileHandleRef = useRef<any>(null);
 
   const handleExport = async () => {
     const dataString = await exportData();
@@ -43,7 +42,7 @@ export default function SettingsPage() {
     try {
       if ('showSaveFilePicker' in window) {
         if (!fileHandleRef.current) {
-          fileHandleRef.current = await (window as any).showSaveFilePicker({
+          fileHandleRef.current = await (window as unknown as Window & { showSaveFilePicker: (options: unknown) => Promise<FileSystemFileHandle> }).showSaveFilePicker({
             suggestedName: 'megalocker-save.json',
             types: [{
               description: 'JSON File',
@@ -52,7 +51,7 @@ export default function SettingsPage() {
           });
         }
         
-        const writable = await fileHandleRef.current.createWritable();
+        const writable = await (fileHandleRef.current as unknown as FileSystemFileHandle).createWritable();
         await writable.write(dataString);
         await writable.close();
         toast.success('Partida guardada correctamente', { icon: '💾' });
@@ -69,8 +68,8 @@ export default function SettingsPage() {
         URL.revokeObjectURL(url);
         toast.success('Partida exportada correctamente', { icon: '💾' });
       }
-    } catch (err: any) {
-      if (err.name !== 'AbortError') {
+    } catch (err: unknown) {
+      if ((err as Error).name !== 'AbortError') {
         toast.error('Error al guardar el archivo');
         console.error(err);
       }
@@ -111,7 +110,7 @@ export default function SettingsPage() {
   const handleForceUpdate = () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
-        for(let registration of registrations) {
+        for(const registration of registrations) {
           registration.unregister();
         }
         window.location.reload();
