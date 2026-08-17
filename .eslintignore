@@ -1,6 +1,0 @@
-dist
-eslint.config.js
-index_old.ts
-old_utils.ts
-test_saves/
-src/lib/saveParser/parsers/gen4_charset.ts
