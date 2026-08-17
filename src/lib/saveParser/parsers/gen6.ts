@@ -24,12 +24,21 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   const order = PERMS[((ec & 0x3E000) >>> 0xD) % 24];
   const body = unshuffle(enc, 0, blockSize, order);
   const bdv = new DataView(body.buffer);
+  const dvDec = new DataView(body.buffer);
 
   // --- Bloque A ---
   const species = bdv.getUint16(0x00, true);
   if (species < 1 || species > 721) return null;
 
-  const heldItemId = bdv.getUint16(0x02, true);
+  const heldItemId = dvDec.getUint16(2, true);
+  const iv32 = dvDec.getUint32(108, true);
+
+  const moves = [
+    dvDec.getUint16(82 + 0, true),
+    dvDec.getUint16(82 + 2, true),
+    dvDec.getUint16(82 + 4, true),
+    dvDec.getUint16(82 + 6, true)
+  ];
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
   const pid = bdv.getUint32(0x10, true);
@@ -137,5 +146,7 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     stats,
     baseStats,
     ability,
+    heldItemId,
+    moves
   };
 }

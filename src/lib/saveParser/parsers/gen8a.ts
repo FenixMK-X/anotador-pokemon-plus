@@ -70,7 +70,14 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
   // --- Bloque A (0x00 a 0x57) ---
   const species = bdv.getUint16(0x00, true);
   const heldItemId = bdv.getUint16(0x02, true);
-  if (!force && (species < 1 || species > 905)) return null; // Gen 8a (LA) soporta hasta Enamorus
+  if (!force && (species < 1 || species > 905)) return null; // LA llega hasta Enamorus (905)
+
+  const moves = [
+    bdv.getUint16(0x6A + 0, true),
+    bdv.getUint16(0x6A + 2, true),
+    bdv.getUint16(0x6A + 4, true),
+    bdv.getUint16(0x6A + 6, true)
+  ];
 
   const tid = bdv.getUint16(0x04, true);
   const sid = bdv.getUint16(0x06, true);
@@ -176,6 +183,7 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
     ivs,
     stats,
     baseStats,
-    ability,
+    ability: abilityName,
+    moves
   };
 }
