@@ -131,13 +131,6 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
-  const moves = [
-    bdv.getUint16(12, true),
-    bdv.getUint16(14, true),
-    bdv.getUint16(16, true),
-    bdv.getUint16(18, true)
-  ];
-
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
@@ -151,6 +144,6 @@ export function decodeGen3(raw: Uint8Array) {
     evs,
     ivs,
     ability,
-    moves
   };
 }
+

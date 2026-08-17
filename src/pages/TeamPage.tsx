@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
 import { FORMS } from '@/data/forms';
 import { ITEMS } from '@/data/items';
-import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -387,38 +386,6 @@ export default function TeamPage() {
                       </div>
                     </div>
                     
-                    {/* Movimientos */}
-                    {selectedMon.moves && selectedMon.moves.some(m => m > 0) && (
-                      <div className="mt-3 pt-3 border-t border-white/10">
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {selectedMon.moves.map((moveId, i) => {
-                            if (!moveId) return <div key={i} className="h-6 bg-black/20 rounded border border-white/5" />;
-                            const move = MOVES[moveId];
-                            const moveName = move?.name || `Mto. ${moveId}`;
-                            const moveType = move?.type || 'normal';
-                            
-                            const typeColors: Record<string, string> = {
-                              normal: '#A8A77A', fire: '#EE8130', water: '#6390F0', electric: '#F7D02C',
-                              grass: '#7AC74C', ice: '#96D9D6', fighting: '#C22E28', poison: '#A33EA1',
-                              ground: '#E2BF65', flying: '#A98FF3', psychic: '#F95587', bug: '#A6B91A',
-                              rock: '#B6A136', ghost: '#735797', dragon: '#6F35FC', dark: '#705898',
-                              steel: '#B7B7CE', fairy: '#D685AD'
-                            };
-                            const color = typeColors[moveType.toLowerCase()] || '#A8A77A';
-
-                            return (
-                              <div key={i} className="relative overflow-hidden h-6 rounded border border-white/10 bg-black/40 flex items-center justify-center">
-                                <div className="absolute inset-0 opacity-20" style={{ backgroundColor: color }} />
-                                <span className="relative z-10 text-[10px] font-bold text-white/90 truncate px-1" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
-                                  {moveName}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
                     {/* Toggle Stats Mode (IV/EV) */}
                     {(selectedMon.ivs || selectedMon.evs) && (
                       <div className="mt-4 pt-3 border-t border-white/10 flex justify-center gap-2">

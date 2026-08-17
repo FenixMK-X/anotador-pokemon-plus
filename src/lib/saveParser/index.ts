@@ -24,10 +24,7 @@ export interface ParsedMon {
   maxHp?: number;
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
-  stats?: { hp: number, atk: number, def: number, spa: number, spd: number, spe: number };
-  baseStats?: { hp: number, atk: number, def: number, spa: number, spd: number, spe: number };
   ability?: string;
-  moves?: number[];
 }
 
 export interface ParsedSave {
