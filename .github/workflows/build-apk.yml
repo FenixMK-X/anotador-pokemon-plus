@@ -68,6 +68,11 @@ jobs:
           }
           EOF
 
+      - name: Set APK version to 3.2.1
+        run: |
+          sed -i 's/versionCode 1/versionCode 30201/' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "3.2.1"/' android/app/build.gradle
+
       - name: Sync Capacitor
         run: npx cap sync android
 
