@@ -42,7 +42,8 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 
 ### Regla de incremento para la APK (NUEVO)
 - Al subir la versión web (ej. `31.2` a `31.3`), también se debe subir la versión del APK en `.github/workflows/build-apk.yml`.
-- Equivalencia: la versión web `31.X` se mapea a la APK como `3.1.X`. Por ejemplo: web `31.2` → APK `3.1.2`. Web `31.4` → APK `3.1.4`.
+- Equivalencia: la versión web `XX.Y` se mapea a la APK como `X.X.Y`. Por ejemplo: web `31.2` → APK `3.1.2`. Web `31.4` → APK `3.1.4`.
+- **Salto de versión:** Cuando la web pasa de `31.9` a `32.0`, la APK pasa a `3.2.0` (y su versionCode será `30200`).
 - Hay que actualizar tanto el `versionName` (ej. `"3.1.4"`) como el `versionCode` (incrementarlo, ej. `30104`).
 
 ## Notas del proyecto
