@@ -56,22 +56,39 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  hideSystemUI();
+              }
 
-                  // Modo inmersivo: oculta barra de navegación y barra de estado
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      hideSystemUI();
+                  }
+              }
+
+              private void hideSystemUI() {
                   WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-                  WindowInsetsControllerCompat controller =
-                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-                  controller.hide(WindowInsetsCompat.Type.systemBars());
-                  controller.setSystemBarsBehavior(
-                      WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  if (controller != null) {
+                      controller.hide(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.navigationBars());
+                      controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                  }
               }
           }
           EOF
 
-      - name: Set APK version to 3.2.1
+      - name: Generate Android Icons from PWA
         run: |
-          sed -i 's/versionCode 1/versionCode 30201/' android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "3.2.1"/' android/app/build.gradle
+          mkdir -p assets
+          cp public/pwa-512x512.png assets/icon.png
+          cp public/pwa-512x512.png assets/splash.png
+          npx @capacitor/assets generate --android
+
+      - name: Set APK version to 3.1.4
+        run: |
+          sed -i 's/versionCode 1/versionCode 30104/' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "3.1.4"/' android/app/build.gradle
 
       - name: Sync Capacitor
         run: npx cap sync android
