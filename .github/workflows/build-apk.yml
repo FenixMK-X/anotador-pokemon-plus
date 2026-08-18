@@ -41,6 +41,33 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Enable fullscreen immersive mode
+        run: |
+          cat > android/app/src/main/java/com/megalocker/tracker/MainActivity.java << 'EOF'
+          package com.megalocker.tracker;
+
+          import android.os.Bundle;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  // Modo inmersivo: oculta barra de navegación y barra de estado
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat controller =
+                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  controller.hide(WindowInsetsCompat.Type.systemBars());
+                  controller.setSystemBarsBehavior(
+                      WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          EOF
+
       - name: Sync Capacitor
         run: npx cap sync android
 
