@@ -75,6 +75,9 @@ jobs:
                       controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                   }
               }
+          }
+          EOF
+
       - name: Copy static debug keystore
         run: |
           mkdir -p ~/.android
