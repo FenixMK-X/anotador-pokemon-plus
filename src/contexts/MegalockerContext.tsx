@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useMemo, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
 import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult, FallenPokemon } from '@/types/megalocker';
+import { App as CapacitorApp } from '@capacitor/app';
+import { bubble } from '@/lib/floatingBubble';
+import { isNativePlatform } from '@/lib/nativeSaveManager';
 
 interface MegalockerContextType {
   globalState: GlobalState;
@@ -55,6 +58,36 @@ export function MegalockerProvider({ children }: { children: ReactNode }) {
     storage.graveyard,
     storage.isLoading,
   ]);
+
+  // Lógica de la Burbuja Flotante
+  const currentLivesRef = React.useRef(0);
+
+  React.useEffect(() => {
+    currentLivesRef.current = storage.globalState.gameMode === 'unilocker'
+      ? storage.regions.find(r => r.id === storage.globalState.selectedRegionId)?.remainingLives ?? 0
+      : storage.globalState.totalLives;
+
+    bubble.update(currentLivesRef.current);
+  }, [storage.globalState, storage.regions]);
+
+  React.useEffect(() => {
+    if (!isNativePlatform()) return;
+
+    const sub = CapacitorApp.addListener('appStateChange', async ({ isActive }) => {
+      const { hasPermission } = await bubble.checkPermission();
+      if (!hasPermission) return;
+
+      if (isActive) {
+        bubble.hide();
+      } else {
+        bubble.show(currentLivesRef.current);
+      }
+    });
+
+    return () => {
+      sub.then(s => s.remove());
+    };
+  }, []);
 
   return (
     <MegalockerContext.Provider value={value}>
