@@ -79,6 +79,17 @@ jobs:
           }
           EOF
 
+      - name: Inject Android Native Code Patches
+        run: |
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/drawable
+          cp -r .github/android-patches/java/* android/app/src/main/java/
+          cp -r .github/android-patches/res/* android/app/src/main/res/
+          
+          # Inject SYSTEM_ALERT_WINDOW and FloatingBubbleService into AndroidManifest.xml
+          sed -i '/<uses-permission android:name="android.permission.INTERNET" \/>/a \    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>' android/app/src/main/AndroidManifest.xml
+          sed -i '/<\/application>/i \        <service android:name="com.megalocker.tracker.FloatingBubbleService" android:enabled="true" android:exported="false" \/>' android/app/src/main/AndroidManifest.xml
+
       - name: Copy static debug keystore
         run: |
           mkdir -p ~/.android
