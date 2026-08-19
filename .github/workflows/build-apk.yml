@@ -57,6 +57,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   registerPlugin(FloatingBubblePlugin.class);
+                  registerPlugin(FileAccessPlugin.class);
                   hideSystemUI();
               }
 
@@ -87,7 +88,7 @@ jobs:
           cp -r .github/android-patches/res/* android/app/src/main/res/
           
           # Inject SYSTEM_ALERT_WINDOW and FloatingBubbleService into AndroidManifest.xml
-          sed -i '/<uses-permission android:name="android.permission.INTERNET" \/>/a \    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>' android/app/src/main/AndroidManifest.xml
+          sed -i '/<uses-permission android:name="android.permission.INTERNET" \/>/a \    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" \/>\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" \/>' android/app/src/main/AndroidManifest.xml
           sed -i '/<\/application>/i \        <service android:name="com.megalocker.tracker.FloatingBubbleService" android:enabled="true" android:exported="false" \/>' android/app/src/main/AndroidManifest.xml
 
       - name: Copy static debug keystore
@@ -102,10 +103,10 @@ jobs:
           cp public/pwa-512x512.png assets/splash.png
           npx @capacitor/assets generate --android
 
-      - name: Set APK version to 3.2.0
+      - name: Set APK version to 3.2.1
         run: |
-          sed -i 's/versionCode 1/versionCode 30200/' android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "3.2.0"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 30201/' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "3.2.1"/' android/app/build.gradle
 
       - name: Sync Capacitor
         run: npx cap sync android
