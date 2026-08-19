@@ -53,10 +53,9 @@ export default function SettingsPage() {
     // ── APK: guardar en carpeta persistente del dispositivo ──
     if (isNativePlatform()) {
       try {
-        // Reutilizar nombre existente o generar uno nuevo
         let filename = getCurrentSaveFilename();
         if (!filename) {
-          const regionName = globalState.selectedRegionId
+          const regionName = globalState.gameMode === 'unilocker'
             ? regions.find(r => r.id === globalState.selectedRegionId)?.name
             : undefined;
           filename = generateSaveFilename(globalState.gameMode, regionName);
@@ -64,14 +63,15 @@ export default function SettingsPage() {
         }
         await saveToFile(filename, dataString);
         toast.success(`Partida guardada: ${filename}`, { icon: '💾', duration: 3000 });
+        return; // Si funcionó el nativo, salimos
       } catch (err) {
-        toast.error('Error al guardar en el dispositivo');
-        console.error(err);
+        toast.error('Motor nativo desactualizado. Usando exportación web de emergencia...', { duration: 4000 });
+        console.error("Native save failed, falling back to Web Export", err);
+        // NO hacemos return. Dejamos que continúe hacia la exportación Web (Blob).
       }
-      return;
     }
 
-    // ── Web: comportamiento original ──
+    // ── Web / Fallback de emergencia ──
     try {
       if ('showSaveFilePicker' in window) {
         if (!fileHandleRef.current) {
