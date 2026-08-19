@@ -309,8 +309,13 @@ export default function TeamPage() {
                               <h2 className="text-lg font-black tracking-tight uppercase truncate drop-shadow-sm text-white/95" title={name}>
                                 {selectedMon.nickname || name}
                               </h2>
+                              {selectedMon.nickname && (
+                                <div className="text-[10px] font-bold text-white/60 truncate uppercase tracking-widest mt-0.5">
+                                  ({name})
+                                </div>
+                              )}
                               {formDetails && (
-                                <div className="mt-0.5 flex">
+                                <div className="mt-1 flex">
                                   <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/20 text-white shadow-sm border border-white/30 backdrop-blur-sm">
                                     {formDetails.suffix.replace(/-/g, ' ')}
                                   </span>
