@@ -271,6 +271,40 @@ export default function SettingsPage() {
           </Button>
         </motion.div>
 
+        {/* Floating Bubble Management */}
+        {isNativePlatform() && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.33 }}
+            className="glass-card p-4 space-y-4"
+          >
+            <h2 className="font-display font-semibold text-lg flex items-center gap-2">
+              <RefreshCw size={18} className="text-pink-500" />
+              Burbuja Flotante
+            </h2>
+            
+            <p className="text-sm text-muted-foreground mb-2">
+              Muestra tus vidas actuales en una burbuja mientras juegas.
+            </p>
+
+            <Button 
+              onClick={async () => {
+                const { hasPermission } = await import('@/lib/floatingBubble').then(m => m.bubble.checkPermission());
+                if (hasPermission) {
+                  toast.success('El permiso ya está otorgado. La burbuja aparecerá al minimizar la app.');
+                } else {
+                  import('@/lib/floatingBubble').then(m => m.bubble.requestPermission());
+                }
+              }}
+              className="w-full bg-pink-500/20 text-pink-500 hover:bg-pink-500/30 border border-pink-500/30"
+              variant="outline"
+            >
+              Otorgar Permiso de Burbuja
+            </Button>
+          </motion.div>
+        )}
+
         {/* Data Management */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
