@@ -334,7 +334,7 @@ export default function SettingsPage() {
             {/* En la APK: abre modal con lista de guardados. En la web: abre selector de archivos */}
             <input 
               type="file" 
-              accept=".json" 
+              accept=".json,.sav,.main" 
               className="hidden" 
               ref={fileInputRef} 
               onChange={handleImport}
@@ -348,6 +348,32 @@ export default function SettingsPage() {
               Importar
             </Button>
           </div>
+        </motion.div>
+
+        {/* External Tools */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.38 }}
+          className="glass-card p-4 space-y-4 border-accent/20"
+        >
+          <h2 className="font-display font-semibold text-lg flex items-center gap-2">
+            <Zap size={18} className="text-accent" />
+            Herramientas Externas
+          </h2>
+          
+          <p className="text-sm text-muted-foreground mb-2">
+            Puedes usar PKHeX Web para editar tu archivo de guardado de forma segura y luego importarlo de vuelta aquí.
+          </p>
+
+          <Button 
+            onClick={() => window.open('https://pkhex-web.github.io', '_blank')}
+            className="w-full bg-[#1e40af]/20 text-[#60a5fa] hover:bg-[#1e40af]/30 border border-[#3b82f6]/30"
+            variant="outline"
+          >
+            <Settings size={16} className="mr-2" />
+            Abrir PKHeX Web
+          </Button>
         </motion.div>
 
         {/* Reset Button */}
