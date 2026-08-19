@@ -20,11 +20,21 @@ import {
 } from '@/components/ui/alert-dialog';
 import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
 import { APP_VERSION } from '@/lib/version';
+import {
+  isNativePlatform,
+  generateSaveFilename,
+  saveToFile,
+  getCurrentSaveFilename,
+  setCurrentSaveFilename,
+  clearCurrentSaveFilename,
+} from '@/lib/nativeSaveManager';
+import { SaveListModal } from '@/components/SaveListModal';
 
 export default function SettingsPage() {
   const { globalState, regions, battles, resetAll, isLoading, exportData, importData } = useMegalocker();
   const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (isLoading) {
@@ -40,6 +50,28 @@ export default function SettingsPage() {
       return;
     }
 
+    // ── APK: guardar en carpeta persistente del dispositivo ──
+    if (isNativePlatform()) {
+      try {
+        // Reutilizar nombre existente o generar uno nuevo
+        let filename = getCurrentSaveFilename();
+        if (!filename) {
+          const regionName = globalState.selectedRegionId
+            ? regions.find(r => r.id === globalState.selectedRegionId)?.name
+            : undefined;
+          filename = generateSaveFilename(globalState.gameMode, regionName);
+          setCurrentSaveFilename(filename);
+        }
+        await saveToFile(filename, dataString);
+        toast.success(`Partida guardada: ${filename}`, { icon: '💾', duration: 3000 });
+      } catch (err) {
+        toast.error('Error al guardar en el dispositivo');
+        console.error(err);
+      }
+      return;
+    }
+
+    // ── Web: comportamiento original ──
     try {
       if ('showSaveFilePicker' in window) {
         if (!fileHandleRef.current) {
@@ -101,8 +133,20 @@ export default function SettingsPage() {
     }
   };
 
+  // Importar desde el modal nativo (APK)
+  const handleNativeImport = async (jsonString: string) => {
+    const success = await importData(jsonString);
+    if (success) {
+      toast.success('Partida importada correctamente', { icon: '✅' });
+      setTimeout(() => window.location.reload(), 1500);
+    } else {
+      toast.error('Archivo de guardado inválido o corrupto', { icon: '❌' });
+    }
+  };
+
   const handleReset = async () => {
     setIsResetting(true);
+    clearCurrentSaveFilename(); // Limpiar el nombre de guardado actual al resetear
     await resetAll();
     setIsResetting(false);
     navigate('/');
@@ -253,6 +297,7 @@ export default function SettingsPage() {
               Exportar
             </Button>
             
+            {/* En la APK: abre modal con lista de guardados. En la web: abre selector de archivos */}
             <input 
               type="file" 
               accept=".json" 
@@ -261,7 +306,7 @@ export default function SettingsPage() {
               onChange={handleImport}
             />
             <Button 
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => isNativePlatform() ? setShowSaveModal(true) : fileInputRef.current?.click()}
               className="w-full bg-accent/20 text-accent hover:bg-accent/30 border border-accent/30"
               variant="outline"
             >
@@ -334,6 +379,13 @@ export default function SettingsPage() {
           <p className="mt-1">100% Offline • Datos guardados localmente</p>
         </motion.div>
       </div>
+
+      {/* Modal de guardados nativos (solo APK) */}
+      <SaveListModal
+        isOpen={showSaveModal}
+        onClose={() => setShowSaveModal(false)}
+        onImport={handleNativeImport}
+      />
     </Layout>
   );
 }
