@@ -7,26 +7,40 @@ import { MegalockerProvider } from "@/contexts/MegalockerContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
 import { ReloadPrompt } from "@/components/ReloadPrompt";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Capacitor } from '@capacitor/core';
+import { useState } from "react";
+import { IntroScreen } from "@/components/IntroScreen";
 
-const App = () => (
-  // reducedMotion="user" hace que TODOS los componentes de Framer Motion
-  // respeten prefers-reduced-motion del sistema: las animaciones de
-  // transformación/layout se vuelven instantáneas (mejor rendimiento y
-  // accesibilidad) sin tocar cada componente individualmente.
-  <MotionConfig reducedMotion="user">
-    <ErrorBoundary>
-      <TooltipProvider>
-        <MegalockerProvider>
-          <Toaster />
-          <Sonner />
-          <ReloadPrompt />
-          <BrowserRouter>
-            <GameModeRouter />
-          </BrowserRouter>
-        </MegalockerProvider>
-      </TooltipProvider>
-    </ErrorBoundary>
-  </MotionConfig>
-);
+const App = () => {
+  // Comprobamos si estamos en la APK de Android (nativo). Si es así, mostramos la intro.
+  const [showIntro, setShowIntro] = useState(() => Capacitor.isNativePlatform());
+
+  return (
+    // reducedMotion="user" hace que TODOS los componentes de Framer Motion
+    // respeten prefers-reduced-motion del sistema: las animaciones de
+    // transformación/layout se vuelven instantáneas (mejor rendimiento y
+    // accesibilidad) sin tocar cada componente individualmente.
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <TooltipProvider>
+          <MegalockerProvider>
+            <Toaster />
+            <Sonner />
+            <ReloadPrompt />
+            
+            {showIntro ? (
+              <IntroScreen onComplete={() => setShowIntro(false)} />
+            ) : (
+              <BrowserRouter>
+                <GameModeRouter />
+              </BrowserRouter>
+            )}
+
+          </MegalockerProvider>
+        </TooltipProvider>
+      </ErrorBoundary>
+    </MotionConfig>
+  );
+};
 
 export default App;
