@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   SaveFileInfo,
@@ -7,7 +7,7 @@ import {
   deleteSaveFile,
   setCurrentSaveFilename,
 } from '@/lib/nativeSaveManager';
-import { Trash2, X, FolderOpen } from 'lucide-react';
+import { Trash2, X, FolderOpen, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import {
@@ -31,6 +31,7 @@ export function SaveListModal({ isOpen, onClose, onImport }: SaveListModalProps)
   const [saves, setSaves] = useState<SaveFileInfo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -53,6 +54,27 @@ export function SaveListModal({ isOpen, onClose, onImport }: SaveListModalProps)
       onClose();
     } else {
       toast.error('Error al leer el archivo de guardado');
+    }
+  };
+
+  const handleExternalFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const content = event.target?.result as string;
+      if (content) {
+        // Al cargar un archivo externo, limpiamos el nombre actual para que no lo sobrescriba
+        // por error a menos que el usuario vuelva a exportar de forma manual.
+        setCurrentSaveFilename(''); 
+        onImport(content);
+        onClose();
+      }
+    };
+    reader.readAsText(file);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -85,7 +107,6 @@ export function SaveListModal({ isOpen, onClose, onImport }: SaveListModalProps)
       return `Unilocker${save.regionName ? ` · ${save.regionName}` : ''}`;
     }
     if (save.gameMode === 'megalocker') return 'Megalocker';
-    // Fallback: parsear desde el nombre del archivo
     if (save.name.startsWith('Unilocker')) return 'Unilocker';
     if (save.name.startsWith('Megalocker')) return 'Megalocker';
     return 'Guardado';
@@ -143,8 +164,8 @@ export function SaveListModal({ isOpen, onClose, onImport }: SaveListModalProps)
               ) : saves.length === 0 ? (
                 <div className="text-center py-8 text-slate-400">
                   <FolderOpen size={40} className="mx-auto mb-3 opacity-50" />
-                  <p>No hay guardados disponibles</p>
-                  <p className="text-xs mt-1">Exporta tu partida primero</p>
+                  <p>No hay guardados de la App</p>
+                  <p className="text-xs mt-1">Usa "Archivo Externo" para importar desde PC</p>
                 </div>
               ) : (
                 saves.map((save, i) => (
@@ -188,11 +209,26 @@ export function SaveListModal({ isOpen, onClose, onImport }: SaveListModalProps)
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t border-slate-700">
+            <div className="p-3 border-t border-slate-700 flex gap-2">
+              <input 
+                type="file" 
+                accept=".json" 
+                className="hidden" 
+                ref={fileInputRef} 
+                onChange={handleExternalFile}
+              />
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                variant="outline"
+                className="flex-1 bg-primary/10 text-primary border-primary/30 hover:bg-primary/20"
+              >
+                <Upload size={16} className="mr-2" />
+                Archivo Externo
+              </Button>
               <Button
                 onClick={onClose}
                 variant="outline"
-                className="w-full border-slate-600"
+                className="flex-1 border-slate-600"
               >
                 Cancelar
               </Button>

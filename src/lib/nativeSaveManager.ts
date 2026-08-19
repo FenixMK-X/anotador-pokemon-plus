@@ -30,14 +30,10 @@ export function generateSaveFilename(
   gameMode: 'megalocker' | 'unilocker' | null,
   regionName?: string
 ): string {
-  const date = new Date();
-  const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  const timeStr = `${String(date.getHours()).padStart(2, '0')}-${String(date.getMinutes()).padStart(2, '0')}`;
-
   if (gameMode === 'unilocker' && regionName) {
-    return `Unilocker_${regionName}_${dateStr}_${timeStr}.json`;
+    return `Unilocker_${regionName}.json`;
   }
-  return `Megalocker_${dateStr}_${timeStr}.json`;
+  return `Megalocker.json`;
 }
 
 // ─── Guardar / Leer / Listar / Borrar ──────────────────────────────
