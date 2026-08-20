@@ -48,7 +48,7 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 
 ### Regla de incremento para PC / .EXE (NUEVO)
 - Al subir la versión web (ej. `32.5`), también se debe subir la versión del ejecutable en `src-tauri/tauri.conf.json`.
-- Equivalencia: la versión web `XX.Y` se mapea a Tauri como `XX.Y.0` (porque requiere obligatoriamente 3 dígitos). Por ejemplo: web `32.5` → Tauri `"32.5.0"`.
+- Equivalencia: la versión del `.exe` **es exactamente la misma que la del APK** (`X.X.Y`). Por ejemplo: web `32.5` → Tauri `"3.2.5"`.
 
 ## Notas del proyecto
 
