@@ -46,6 +46,10 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 - **Salto de versión:** Cuando la web pasa de `31.9` a `32.0`, la APK pasa a `3.2.0` (y su versionCode será `30200`).
 - Hay que actualizar tanto el `versionName` (ej. `"3.1.4"`) como el `versionCode` (incrementarlo, ej. `30104`).
 
+### Regla de incremento para PC / .EXE (NUEVO)
+- Al subir la versión web (ej. `32.5`), también se debe subir la versión del ejecutable en `src-tauri/tauri.conf.json`.
+- Equivalencia: la versión web `XX.Y` se mapea a Tauri como `XX.Y.0` (porque requiere obligatoriamente 3 dígitos). Por ejemplo: web `32.5` → Tauri `"32.5.0"`.
+
 ## Notas del proyecto
 
 - App 100% offline: **no** reinstalar ni re-agregar Supabase ni ninguna base de datos remota. El usuario lo rechazó explícitamente.
