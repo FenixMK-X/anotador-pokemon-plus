@@ -57,13 +57,9 @@ export function generateSaveFilename(
 // ─── Guardar / Leer / Listar / Borrar ──────────────────────────────
 
 export async function saveToFile(filename: string, data: string): Promise<void> {
-  await ensureSaveFolder();
-  await Filesystem.writeFile({
-    path: `${SAVE_FOLDER}/${filename}`,
-    data,
-    directory: Directory.ExternalStorage,
-    encoding: Encoding.UTF8,
-  });
+  const granted = await ensureFilePermission();
+  if (!granted) throw new Error("PERMISO_DENEGADO");
+  await fileAccess.writeFile(`${SAVE_FOLDER}/${filename}`, data);
 }
 
 export interface SaveFileInfo {
@@ -78,13 +74,8 @@ export interface SaveFileInfo {
 export async function listSaves(): Promise<SaveFileInfo[]> {
   const granted = await ensureFilePermission();
   if (!granted) throw new Error("PERMISO_DENEGADO");
-  await ensureSaveFolder();
   try {
-    const result = await Filesystem.readdir({
-      path: SAVE_FOLDER,
-      directory: Directory.ExternalStorage,
-    });
-
+    const result = await fileAccess.listFiles(SAVE_FOLDER);
     const saves: SaveFileInfo[] = [];
     for (const file of result.files) {
       if (file.name.endsWith('.json')) {
@@ -92,14 +83,8 @@ export async function listSaves(): Promise<SaveFileInfo[]> {
           name: file.name,
           modifiedDate: file.mtime || 0,
         };
-
-        // Leer el contenido para extraer metadata de vista previa
         try {
-          const content = await Filesystem.readFile({
-            path: `${SAVE_FOLDER}/${file.name}`,
-            directory: Directory.ExternalStorage,
-            encoding: Encoding.UTF8,
-          });
+          const content = await fileAccess.readFile(`${SAVE_FOLDER}/${file.name}`);
           const parsed = JSON.parse(content.data as string);
           if (parsed.globalState) {
             info.gameMode = parsed.globalState.gameMode;
@@ -131,8 +116,6 @@ export async function listSaves(): Promise<SaveFileInfo[]> {
         saves.push(info);
       }
     }
-
-    // Ordenar de más reciente a más antiguo
     return saves.sort((a, b) => b.modifiedDate - a.modifiedDate);
   } catch (e: any) {
     console.error('Error listando guardados:', e);
@@ -144,10 +127,7 @@ export async function deleteSaveFile(filename: string): Promise<boolean> {
   const granted = await ensureFilePermission();
   if (!granted) throw new Error("PERMISO_DENEGADO");
   try {
-    await Filesystem.deleteFile({
-      path: `${SAVE_FOLDER}/${filename}`,
-      directory: Directory.ExternalStorage,
-    });
+    await fileAccess.deleteFile(`${SAVE_FOLDER}/${filename}`);
     return true;
   } catch (e) {
     console.error(`Error borrando ${filename}:`, e);
@@ -159,11 +139,7 @@ export async function loadFromFile(filename: string): Promise<string | null> {
   const granted = await ensureFilePermission();
   if (!granted) throw new Error("PERMISO_DENEGADO");
   try {
-    const result = await Filesystem.readFile({
-      path: `${SAVE_FOLDER}/${filename}`,
-      directory: Directory.ExternalStorage,
-      encoding: Encoding.UTF8,
-    });
+    const result = await fileAccess.readFile(`${SAVE_FOLDER}/${filename}`);
     return result.data as string;
   } catch (e) {
     console.error(`Error cargando guardado ${filename}:`, e);
