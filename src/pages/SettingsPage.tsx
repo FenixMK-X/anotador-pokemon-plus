@@ -90,16 +90,26 @@ export default function SettingsPage() {
         toast.success('Partida guardada correctamente', { icon: '💾' });
       } else {
         // Fallback tradicional
-        const blob = new Blob([dataString], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'megalocker-save.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        toast.success('Partida exportada correctamente', { icon: '💾' });
+        if (isNativePlatform()) {
+          try {
+            await navigator.clipboard.writeText(dataString);
+            toast.success('⚠️ Partida COPIADA AL PORTAPAPELES. Pegá este texto en WhatsApp, Bloc de Notas o donde quieras para guardarla.', { icon: '📋', duration: 15000 });
+          } catch (clipErr) {
+            toast.error('Error al copiar al portapapeles. Da los permisos si te los pide.');
+            console.error(clipErr);
+          }
+        } else {
+          const blob = new Blob([dataString], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'megalocker-save.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast.success('Partida exportada correctamente', { icon: '💾' });
+        }
       }
     } catch (err: any) {
       if (err.name !== 'AbortError') {
@@ -141,6 +151,26 @@ export default function SettingsPage() {
       setTimeout(() => window.location.reload(), 1500);
     } else {
       toast.error('Archivo de guardado inválido o corrupto', { icon: '❌' });
+    }
+  };
+
+  const handleImportClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text || (!text.includes('globalState') && !text.includes('megalocker'))) {
+        toast.error('No hay una partida válida en el portapapeles');
+        return;
+      }
+      const success = await importData(text);
+      if (success) {
+        toast.success('Partida importada desde portapapeles', { icon: '✅' });
+        setTimeout(() => window.location.reload(), 1500);
+      } else {
+        toast.error('Archivo de guardado inválido o corrupto', { icon: '❌' });
+      }
+    } catch (e) {
+      toast.error('Error al leer el portapapeles (permiso denegado)');
+      console.error(e);
     }
   };
 
@@ -348,6 +378,18 @@ export default function SettingsPage() {
               Importar
             </Button>
           </div>
+          
+          {/* Botón extra para importar de portapapeles en caso de emergencia */}
+          {isNativePlatform() && (
+            <Button 
+              onClick={handleImportClipboard}
+              className="w-full mt-2 bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30 border border-yellow-500/30"
+              variant="outline"
+            >
+              <Upload size={16} className="mr-2" />
+              Importar desde Portapapeles (Rescate)
+            </Button>
+          )}
         </motion.div>
 
         {/* External Tools */}
