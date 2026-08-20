@@ -63,8 +63,8 @@ export default function SettingsPage() {
         }
         await saveToFile(filename, dataString);
         toast.success(`Partida guardada: ${filename}`, { icon: '💾', duration: 3000 });
-      } catch (err) {
-        toast.error('Error al guardar nativamente (da los permisos requeridos)', { duration: 4000 });
+      } catch (err: any) {
+        toast.error(`Error nativo: ${err.message || 'Desconocido'}`, { duration: 6000 });
         console.error("Native save failed", err);
       }
       return; // Si es nativo, termine como termine, salimos de la función.
