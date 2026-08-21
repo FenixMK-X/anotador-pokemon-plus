@@ -150,6 +150,19 @@ export function decodeGen4(raw: Uint8Array) {
   const abilityId = body[0x0D];
   const ability = ABILITY_BY_ID[abilityId];
 
+  // --- Bloque B: Movimientos (0x20 a 0x27) ---
+  const moves: number[] = [];
+  const m1 = bdv.getUint16(0x20, true);
+  const m2 = bdv.getUint16(0x22, true);
+  const m3 = bdv.getUint16(0x24, true);
+  const m4 = bdv.getUint16(0x26, true);
+  if (m1) moves.push(m1);
+  if (m2) moves.push(m2);
+  if (m3) moves.push(m3);
+  if (m4) moves.push(m4);
+
+
+
   return {
     species,
     form: (body[0x38] >> 3) & 0x1F,
@@ -166,5 +179,6 @@ export function decodeGen4(raw: Uint8Array) {
     ivs,
     ability,
     stats,
+    moves,
   };
 }
