@@ -26,22 +26,45 @@ export class ShowdownClient {
     this.setupIframe();
   }
 
+  private iframeReady = false;
+  private pendingIframeMessages: string[] = [];
+
   private setupIframe() {
     if (typeof window === 'undefined') return;
     this.iframe = document.createElement('iframe');
     this.iframe.src = 'https://play.pokemonshowdown.com/~~showdown/crossdomain.php?v=1';
     this.iframe.style.display = 'none';
+    
+    // Add it to DOM
     document.body.appendChild(this.iframe);
 
     window.addEventListener('message', (e) => {
       if (e.origin !== 'https://play.pokemonshowdown.com') return;
-      if (e.data === 'authtest') return; // Ignore initial ready message
+      if (e.data === 'authtest') {
+        this.iframeReady = true;
+        for (const msg of this.pendingIframeMessages) {
+          this.iframe?.contentWindow?.postMessage(msg, 'https://play.pokemonshowdown.com');
+        }
+        this.pendingIframeMessages = [];
+        return;
+      }
       
       if (this.assertionPromise) {
         this.assertionPromise(e.data);
         this.assertionPromise = null;
       }
     });
+
+    this.iframe.onload = () => {
+      // Just in case authtest is missed
+      if (!this.iframeReady) {
+        this.iframeReady = true;
+        for (const msg of this.pendingIframeMessages) {
+          this.iframe?.contentWindow?.postMessage(msg, 'https://play.pokemonshowdown.com');
+        }
+        this.pendingIframeMessages = [];
+      }
+    };
   }
 
   private async getAssertionViaIframe(challstr: string): Promise<string> {
@@ -51,7 +74,14 @@ export class ShowdownClient {
         return;
       }
       this.assertionPromise = resolve;
-      this.iframe.contentWindow.postMessage(`getassertion&userid=${this.requestedUsername}&challstr=${challstr}`, 'https://play.pokemonshowdown.com');
+      
+      const msg = `act=getassertion&userid=${this.requestedUsername}&challstr=${challstr}`;
+      
+      if (this.iframeReady) {
+        this.iframe.contentWindow.postMessage(msg, 'https://play.pokemonshowdown.com');
+      } else {
+        this.pendingIframeMessages.push(msg);
+      }
       
       // Timeout fallback
       setTimeout(() => {
