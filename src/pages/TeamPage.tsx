@@ -60,6 +60,11 @@ export default function TeamPage() {
   const [showStats, setShowStats] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    setSelectedSlot(null);
+    setShowStats(null);
+  }, [save]);
+
   const [killModalOpen, setKillModalOpen] = useState(false);
   const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
   const [battleContext, setBattleContext] = useState('');
@@ -127,6 +132,7 @@ export default function TeamPage() {
         return;
       }
       setSave(parsed);
+      setSelectedSlot(null);
       localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(parsed));
       toast.success(`Equipo cargado (${parsed.formatLabel})`, { icon: '⚔️' });
     } catch {
