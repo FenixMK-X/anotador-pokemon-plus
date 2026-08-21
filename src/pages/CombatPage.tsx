@@ -29,11 +29,19 @@ export default function CombatPage() {
     }
   };
 
+  const [friendName, setFriendName] = useState('');
+
   const handleSearch = () => {
     if (status === 'connected') {
       showdownClient.searchBattle('gen8randombattle');
     } else if (status === 'searching') {
       showdownClient.cancelSearch();
+    }
+  };
+
+  const handleChallenge = () => {
+    if (status === 'connected' && friendName.trim()) {
+      showdownClient.challengeUser(friendName.trim(), 'gen8randombattle');
     }
   };
 
@@ -73,12 +81,42 @@ export default function CombatPage() {
           </div>
           
           {(status === 'connected' || status === 'searching') && (
-            <Button 
-              className="w-full" 
-              onClick={handleSearch}
-            >
-              {status === 'searching' ? 'Cancelar Búsqueda' : 'Buscar Partida (Gen 8 Random)'}
-            </Button>
+            <div className="space-y-4 pt-4 border-t border-white/10">
+              <div className="bg-black/20 p-3 rounded-xl border border-white/5">
+                <p className="text-xs text-muted-foreground mb-1">Tu nombre de usuario:</p>
+                <p className="font-mono text-sm text-primary">{showdownClient.username}</p>
+              </div>
+              
+              <div className="flex gap-2">
+                <input 
+                  type="text" 
+                  placeholder="Usuario amigo..."
+                  value={friendName}
+                  onChange={e => setFriendName(e.target.value)}
+                  className="flex-1 bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary/50"
+                />
+                <Button 
+                  onClick={handleChallenge}
+                  disabled={status === 'searching' || !friendName.trim()}
+                >
+                  Desafiar
+                </Button>
+              </div>
+
+              <div className="relative flex items-center py-2">
+                <div className="flex-grow border-t border-white/10"></div>
+                <span className="flex-shrink-0 mx-4 text-xs text-muted-foreground uppercase tracking-wider">O también</span>
+                <div className="flex-grow border-t border-white/10"></div>
+              </div>
+
+              <Button 
+                variant="secondary"
+                className="w-full" 
+                onClick={handleSearch}
+              >
+                {status === 'searching' ? 'Cancelar Búsqueda' : 'Buscar Aleatorio (Gen 8 Random)'}
+              </Button>
+            </div>
           )}
         </div>
 

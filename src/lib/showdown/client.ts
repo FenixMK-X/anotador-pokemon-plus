@@ -72,6 +72,21 @@ export class ShowdownClient {
              if (this.onUpdate) this.onUpdate();
            }
         }
+        
+        // Handle incoming challenges
+        if (line.startsWith('|updatechallenges|')) {
+          try {
+            const challengesInfo = JSON.parse(line.slice(18));
+            if (challengesInfo.challengesFrom) {
+              const challengers = Object.keys(challengesInfo.challengesFrom);
+              if (challengers.length > 0) {
+                this.acceptChallenge(challengers[0]); // Auto accept
+              }
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }
       }
     };
     
@@ -108,6 +123,15 @@ export class ShowdownClient {
   public searchBattle(format: string = 'gen9ou') {
     this.setStatus('searching');
     this.send(`|/search ${format}`);
+  }
+  
+  public challengeUser(username: string, format: string = 'gen8randombattle') {
+    this.setStatus('searching');
+    this.send(`|/challenge ${username}, ${format}`);
+  }
+  
+  public acceptChallenge(username: string) {
+    this.send(`|/accept ${username}`);
   }
   
   public cancelSearch() {
