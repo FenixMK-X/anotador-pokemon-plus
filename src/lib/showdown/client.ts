@@ -50,8 +50,12 @@ export class ShowdownClient {
         if (line.startsWith('|updateuser|')) {
           const parts = line.split('|');
           if (parts[2]) {
-            this.username = parts[2].trim();
-            if (this.onUpdate) this.onUpdate();
+            const newName = parts[2].trim();
+            // Don't show the temporary guest name if we are expecting a login
+            if (!newName.startsWith('Guest ')) {
+              this.username = newName;
+              if (this.onUpdate) this.onUpdate();
+            }
           }
         }
         
