@@ -36,6 +36,7 @@ interface MegalockerContextType {
   clearGraveyard: (activeRegion?: string) => Promise<void>;
   exportData: () => Promise<string | null>;
   importData: (jsonString: string) => Promise<boolean>;
+  toggleCombat: (enabled: boolean) => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);

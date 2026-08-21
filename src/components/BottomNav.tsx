@@ -9,7 +9,7 @@ const allNavItems = [
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
   { path: '/referencia', icon: Library, label: 'Referencia', modes: ['megalocker', 'unilocker'] },
   { path: '/team', icon: Users, label: 'Equipo', modes: ['megalocker', 'unilocker'] },
-  { path: '/combat', icon: Sword, label: 'Combate', modes: ['megalocker', 'unilocker'] },
+  { path: '/combat', icon: Sword, label: 'Combate', modes: ['unilocker'] },
   { path: '/graveyard', icon: Ghost, label: 'Cementerio', modes: ['megalocker', 'unilocker'] },
 ];
 
@@ -17,9 +17,13 @@ export function BottomNav() {
   const location = useLocation();
   const { globalState } = useMegalocker();
   
-  const navItems = allNavItems.filter(item => 
-    item.modes.includes(globalState.gameMode || 'megalocker')
-  );
+  const navItems = allNavItems.filter(item => {
+    const isModeAllowed = item.modes.includes(globalState.gameMode || 'megalocker');
+    if (item.path === '/combat') {
+      return isModeAllowed && globalState.enableCombat;
+    }
+    return isModeAllowed;
+  });
 
   return (
     <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4">

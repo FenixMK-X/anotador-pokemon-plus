@@ -525,6 +525,18 @@ export function useMegalockerStorage() {
     }
   }, [db]);
 
+  // Toggle Combat Feature
+  const toggleCombat = useCallback(async (enabled: boolean) => {
+    if (!db) return;
+    const currentGlobalState = await db.get('globalState', 'main');
+    const newGlobalState: GlobalState = {
+      ...(currentGlobalState ?? { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' }),
+      enableCombat: enabled,
+    };
+    await db.put('globalState', newGlobalState, 'main');
+    setGlobalState(newGlobalState);
+  }, [db]);
+
   return {
     globalState,
     regions,
@@ -547,5 +559,6 @@ export function useMegalockerStorage() {
     ...graveyardActions,
     exportData,
     importData,
+    toggleCombat,
   };
 }
