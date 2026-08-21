@@ -11,7 +11,8 @@ export class ShowdownClient {
   public battle: Battle | null = null;
   
   public status: ShowdownStatus = 'disconnected';
-  public username: string = `Guest${Math.floor(Math.random() * 1000000)}`;
+  public requestedUsername: string = `Pkmn${Math.floor(Math.random() * 1000000)}`;
+  public username: string = this.requestedUsername;
   public onStatusChange?: (status: ShowdownStatus) => void;
   public onMessage?: (msg: string) => void;
   public onUpdate?: () => void;
@@ -112,13 +113,13 @@ export class ShowdownClient {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           act: 'getassertion',
-          userid: this.username,
+          userid: this.requestedUsername,
           challstr: challstr
         })
       });
       const assertion = await res.text();
       if (assertion) {
-        this.send(`|/trn ${this.username},0,${assertion}`);
+        this.send(`|/trn ${this.requestedUsername},0,${assertion}`);
       }
     } catch (e) {
       console.error('Login error', e);
