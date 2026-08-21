@@ -8,16 +8,21 @@ import { toast } from 'sonner';
 export default function CombatPage() {
   const [status, setStatus] = useState(showdownClient.status);
   const [logs, setLogs] = useState<string[]>([]);
+  const [, setUpdateTick] = useState(0);
   
   useEffect(() => {
     showdownClient.onStatusChange = (s) => setStatus(s);
     showdownClient.onMessage = (msg) => {
       setLogs(prev => [...prev, msg].slice(-20)); // Keep last 20 messages
     };
+    showdownClient.onUpdate = () => {
+      setUpdateTick(t => t + 1);
+    };
     
     return () => {
       showdownClient.onStatusChange = undefined;
       showdownClient.onMessage = undefined;
+      showdownClient.onUpdate = undefined;
     };
   }, []);
 

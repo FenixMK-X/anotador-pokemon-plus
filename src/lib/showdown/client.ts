@@ -45,6 +45,15 @@ export class ShowdownClient {
           await this.login(challstr);
         }
         
+        // Handle actual username assigned by server
+        if (line.startsWith('|updateuser|')) {
+          const parts = line.split('|');
+          if (parts[2]) {
+            this.username = parts[2].trim();
+            if (this.onUpdate) this.onUpdate();
+          }
+        }
+        
         // Handle battle initialization
         if (line.startsWith('>battle-')) {
           this.battleId = line.slice(1); // >battle-gen8ou-12345
