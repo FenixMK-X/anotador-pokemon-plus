@@ -2,6 +2,8 @@ import { Protocol } from '@pkmn/protocol';
 import { Battle } from '@pkmn/client';
 import { Dex } from '@pkmn/dex';
 import { Generations } from '@pkmn/data';
+import { CapacitorHttp } from '@capacitor/core';
+import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 
 type ShowdownStatus = 'disconnected' | 'connecting' | 'connected' | 'searching' | 'battling';
 
@@ -32,16 +34,20 @@ export class ShowdownClient {
   private setupIframe() {
     if (typeof window === 'undefined') return;
     this.iframe = document.createElement('iframe');
-    this.iframe.src = 'https://play.pokemonshowdown.com/~~showdown/crossdomain.php?v=1';
+    this.iframe.src = 'https://play.pokemonshowdown.com/crossdomain.php?v=1';
     this.iframe.style.display = 'none';
     
     // Add it to DOM
     document.body.appendChild(this.iframe);
 
     window.addEventListener('message', (e) => {
+      // DEBUG: Log all messages to see what's happening
+      if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] message from ${e.origin}: ${e.data?.substring(0,20)}`);
+      
       if (e.origin !== 'https://play.pokemonshowdown.com') return;
       if (e.data === 'authtest') {
         this.iframeReady = true;
+        if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] iframe ready. Pending msgs: ${this.pendingIframeMessages.length}`);
         for (const msg of this.pendingIframeMessages) {
           this.iframe?.contentWindow?.postMessage(msg, 'https://play.pokemonshowdown.com');
         }
@@ -50,15 +56,23 @@ export class ShowdownClient {
       }
       
       if (this.assertionPromise) {
+        if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] Assertion promise resolved via message!`);
         this.assertionPromise(e.data);
         this.assertionPromise = null;
       }
     });
 
     this.iframe.onload = () => {
+      if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] iframe onload triggered. Sending authtest...`);
+      // Trigger authtest manually just in case
+      this.iframe?.contentWindow?.postMessage('authtest', 'https://play.pokemonshowdown.com');
+      
       // Just in case authtest is missed
       if (!this.iframeReady) {
         this.iframeReady = true;
+        if (this.pendingIframeMessages.length > 0 && this.onMessage) {
+           this.onMessage(`> [CLIENT-DEBUG] Sending ${this.pendingIframeMessages.length} pending msgs on load.`);
+        }
         for (const msg of this.pendingIframeMessages) {
           this.iframe?.contentWindow?.postMessage(msg, 'https://play.pokemonshowdown.com');
         }
