@@ -112,6 +112,7 @@ export class ShowdownClient {
   
   private async login(challstr: string) {
     try {
+      if (this.onMessage) this.onMessage(`> [CLIENT] Requesting assertion for ${this.requestedUsername}...`);
       const res = await fetch('https://play.pokemonshowdown.com/action.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -122,11 +123,20 @@ export class ShowdownClient {
         })
       });
       const assertion = await res.text();
+      
       if (assertion) {
+        if (assertion.startsWith(';')) {
+          if (this.onMessage) this.onMessage(`> [CLIENT] Assertion error: ${assertion}`);
+        } else {
+          if (this.onMessage) this.onMessage(`> [CLIENT] Assertion received. Logging in...`);
+        }
         this.send(`|/trn ${this.requestedUsername},0,${assertion}`);
+      } else {
+        if (this.onMessage) this.onMessage(`> [CLIENT] Empty assertion received.`);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('Login error', e);
+      if (this.onMessage) this.onMessage(`> [CLIENT] Network error during login: ${e.message}`);
     }
   }
 
