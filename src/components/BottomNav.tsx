@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, Library, Ghost, Users } from 'lucide-react';
+import { Home, Map, Library, Ghost, Users, Sword } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -9,6 +9,7 @@ const allNavItems = [
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
   { path: '/referencia', icon: Library, label: 'Referencia', modes: ['megalocker', 'unilocker'] },
   { path: '/team', icon: Users, label: 'Equipo', modes: ['megalocker', 'unilocker'] },
+  { path: '/combat', icon: Sword, label: 'Combate', modes: ['megalocker', 'unilocker'] },
   { path: '/graveyard', icon: Ghost, label: 'Cementerio', modes: ['megalocker', 'unilocker'] },
 ];
 

@@ -1,0 +1,100 @@
+import { useState, useEffect } from 'react';
+import { Layout } from '@/components/Layout';
+import { Button } from '@/components/ui/button';
+import { showdownClient } from '@/lib/showdown/client';
+import { Sword, Loader2, Wifi, WifiOff } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function CombatPage() {
+  const [status, setStatus] = useState(showdownClient.status);
+  const [logs, setLogs] = useState<string[]>([]);
+  
+  useEffect(() => {
+    showdownClient.onStatusChange = (s) => setStatus(s);
+    showdownClient.onMessage = (msg) => {
+      setLogs(prev => [...prev, msg].slice(-20)); // Keep last 20 messages
+    };
+    
+    return () => {
+      showdownClient.onStatusChange = undefined;
+      showdownClient.onMessage = undefined;
+    };
+  }, []);
+
+  const handleConnect = () => {
+    if (status === 'disconnected') {
+      showdownClient.connect();
+    } else {
+      showdownClient.disconnect();
+    }
+  };
+
+  const handleSearch = () => {
+    if (status === 'connected') {
+      showdownClient.searchBattle('gen8randombattle');
+    } else if (status === 'searching') {
+      showdownClient.cancelSearch();
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="space-y-6 pb-28">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-black tracking-tight flex items-center gap-2">
+            <Sword className="text-primary" size={24} />
+            Combate
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Encuentra partidas en Pokémon Showdown y pelea con tu equipo.
+          </p>
+        </header>
+
+        <div className="glass-card rounded-2xl p-5 space-y-4 border border-white/10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {status === 'disconnected' ? (
+                <WifiOff className="text-red-400" size={20} />
+              ) : status === 'connecting' ? (
+                <Loader2 className="text-yellow-400 animate-spin" size={20} />
+              ) : (
+                <Wifi className="text-green-400" size={20} />
+              )}
+              <span className="font-medium text-white/90 capitalize">{status}</span>
+            </div>
+            <Button 
+              variant={status === 'disconnected' ? 'default' : 'secondary'} 
+              size="sm" 
+              onClick={handleConnect}
+              disabled={status === 'connecting'}
+            >
+              {status === 'disconnected' ? 'Conectar' : 'Desconectar'}
+            </Button>
+          </div>
+          
+          {(status === 'connected' || status === 'searching') && (
+            <Button 
+              className="w-full" 
+              onClick={handleSearch}
+            >
+              {status === 'searching' ? 'Cancelar Búsqueda' : 'Buscar Partida (Gen 8 Random)'}
+            </Button>
+          )}
+        </div>
+
+        {logs.length > 0 && (
+          <div className="glass-card rounded-2xl p-4 border border-white/10 bg-black/40 overflow-hidden">
+            <h3 className="text-xs font-bold text-white/50 mb-2 uppercase tracking-wider">Últimos mensajes (Consola)</h3>
+            <div className="space-y-1 font-mono text-[10px] text-white/70 h-64 overflow-y-auto no-scrollbar flex flex-col-reverse">
+              {logs.map((log, i) => (
+                <div key={i} className="break-all border-b border-white/5 pb-1 mb-1">
+                  {log.split('\n').map((l, j) => <div key={j}>{l}</div>)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}
