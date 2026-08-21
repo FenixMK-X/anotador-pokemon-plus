@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy } from 'lucide-react';
+import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy, FileWarning, Sparkles } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
