@@ -57,6 +57,17 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
   if (!nickname || nickname.trim().length === 0) return null;
 
   // --- Bloque C ---
+  // Movimientos (Block B final: 0x5A a 0x61)
+  const moves: number[] = [];
+  const m1 = bdv.getUint16(0x5A, true);
+  const m2 = bdv.getUint16(0x5C, true);
+  const m3 = bdv.getUint16(0x5E, true);
+  const m4 = bdv.getUint16(0x60, true);
+  if (m1) moves.push(m1);
+  if (m2) moves.push(m2);
+  if (m3) moves.push(m3);
+  if (m4) moves.push(m4);
+
   // IVs y Form
   const iv32 = bdv.getUint32(0x6C, true);
   const ivs = {
@@ -137,5 +148,6 @@ export function decodeGen6(raw: Uint8Array): PokemonData | null {
     stats,
     baseStats,
     ability,
+    moves,
   };
 }
