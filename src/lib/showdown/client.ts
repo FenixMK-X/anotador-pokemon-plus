@@ -18,8 +18,49 @@ export class ShowdownClient {
   public onUpdate?: () => void;
   public battleId: string | null = null;
 
+  private iframe: HTMLIFrameElement | null = null;
+  private assertionPromise: ((assertion: string) => void) | null = null;
+
   constructor() {
     this.gens = new Generations(Dex);
+    this.setupIframe();
+  }
+
+  private setupIframe() {
+    if (typeof window === 'undefined') return;
+    this.iframe = document.createElement('iframe');
+    this.iframe.src = 'https://play.pokemonshowdown.com/~~showdown/crossdomain.php?v=1';
+    this.iframe.style.display = 'none';
+    document.body.appendChild(this.iframe);
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'https://play.pokemonshowdown.com') return;
+      if (e.data === 'authtest') return; // Ignore initial ready message
+      
+      if (this.assertionPromise) {
+        this.assertionPromise(e.data);
+        this.assertionPromise = null;
+      }
+    });
+  }
+
+  private async getAssertionViaIframe(challstr: string): Promise<string> {
+    return new Promise((resolve) => {
+      if (!this.iframe || !this.iframe.contentWindow) {
+        resolve('');
+        return;
+      }
+      this.assertionPromise = resolve;
+      this.iframe.contentWindow.postMessage(`getassertion&userid=${this.requestedUsername}&challstr=${challstr}`, 'https://play.pokemonshowdown.com');
+      
+      // Timeout fallback
+      setTimeout(() => {
+        if (this.assertionPromise) {
+          this.assertionPromise('');
+          this.assertionPromise = null;
+        }
+      }, 5000);
+    });
   }
 
   public connect() {
@@ -112,34 +153,9 @@ export class ShowdownClient {
   
   private async login(challstr: string) {
     try {
-      if (this.onMessage) this.onMessage(`> [CLIENT] Requesting assertion for ${this.requestedUsername}...`);
+      if (this.onMessage) this.onMessage(`> [CLIENT] Requesting assertion for ${this.requestedUsername} via iframe...`);
       
-      let assertion = '';
-      try {
-        const res = await fetch('https://play.pokemonshowdown.com/action.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({
-            act: 'getassertion',
-            userid: this.requestedUsername,
-            challstr: challstr
-          })
-        });
-        assertion = await res.text();
-      } catch (err: any) {
-        if (this.onMessage) this.onMessage(`> [CLIENT] Direct fetch failed (${err.message}). Trying CORS proxy...`);
-        // Fallback to CORS proxy if direct fetch fails (e.g. in Capacitor/Browser)
-        const proxyRes = await fetch('https://corsproxy.io/?https://play.pokemonshowdown.com/action.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({
-            act: 'getassertion',
-            userid: this.requestedUsername,
-            challstr: challstr
-          })
-        });
-        assertion = await proxyRes.text();
-      }
+      const assertion = await this.getAssertionViaIframe(challstr);
       
       if (assertion) {
         if (assertion.startsWith(';')) {
@@ -149,11 +165,11 @@ export class ShowdownClient {
         }
         this.send(`|/trn ${this.requestedUsername},0,${assertion}`);
       } else {
-        if (this.onMessage) this.onMessage(`> [CLIENT] Empty assertion received.`);
+        if (this.onMessage) this.onMessage(`> [CLIENT] Empty assertion received or timed out.`);
       }
     } catch (e: any) {
       console.error('Login error', e);
-      if (this.onMessage) this.onMessage(`> [CLIENT] Network error during login: ${e.message}`);
+      if (this.onMessage) this.onMessage(`> [CLIENT] Iframe login error: ${e.message}`);
     }
   }
 
