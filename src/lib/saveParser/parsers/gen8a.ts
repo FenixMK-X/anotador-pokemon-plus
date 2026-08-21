@@ -105,12 +105,12 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
   const nickname = readUtf16(body, 0x58, 12);
   if (!force && (!nickname || nickname.trim().length === 0)) return null;
 
-  // Movimientos (Block B offset 0x22 -> en body: 0x7A)
+  // Movimientos (PKHeX 0x54 -> en body: 0x4C)
   const moves: number[] = [];
-  const m1 = bdv.getUint16(0x7A, true);
-  const m2 = bdv.getUint16(0x7C, true);
-  const m3 = bdv.getUint16(0x7E, true);
-  const m4 = bdv.getUint16(0x80, true);
+  const m1 = bdv.getUint16(0x4C, true);
+  const m2 = bdv.getUint16(0x4E, true);
+  const m3 = bdv.getUint16(0x50, true);
+  const m4 = bdv.getUint16(0x52, true);
   if (m1) moves.push(m1);
   if (m2) moves.push(m2);
   if (m3) moves.push(m3);
