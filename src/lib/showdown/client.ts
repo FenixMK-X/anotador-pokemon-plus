@@ -144,11 +144,26 @@ export class ShowdownClient {
       }
       
       if (assertion) {
+        // Process assertion like the official client does
+        if (assertion.startsWith('\r')) assertion = assertion.slice(1);
+        if (assertion.startsWith('\n')) assertion = assertion.slice(1);
+        
         if (assertion.startsWith(';')) {
           if (this.onMessage) this.onMessage(`> [CLIENT] Assertion error: ${assertion}`);
-        } else {
-          if (this.onMessage) this.onMessage(`> [CLIENT] Assertion received. Logging in...`);
+          return;
         }
+        
+        if (assertion.charAt(0) !== '1') {
+          try {
+            const data = JSON.parse(assertion);
+            assertion = data.assertion;
+          } catch (e) {}
+        }
+
+        // Clean up any rogue newlines just in case
+        assertion = assertion.replace(/\r/g, '').replace(/\n/g, '');
+
+        if (this.onMessage) this.onMessage(`> [CLIENT] Assertion received. Logging in...`);
         this.send(`|/trn ${this.requestedUsername},0,${assertion}`);
       } else {
         if (this.onMessage) this.onMessage(`> [CLIENT] Empty assertion received.`);
