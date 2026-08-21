@@ -120,7 +120,7 @@ export class ShowdownClient {
       const url = `https://play.pokemonshowdown.com/action.php?act=getassertion&userid=${this.requestedUsername}&challstr=${challstr}`;
       
       const isCapacitor = typeof window !== 'undefined' && !!(window as any).Capacitor?.isNative;
-      const isTauri = typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
+      const isTauri = typeof window !== 'undefined' && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window || '__TAURI_IPC__' in window);
       
       if (isCapacitor) {
         if (this.onMessage) this.onMessage(`> [CLIENT] Using CapacitorHttp native request...`);
@@ -136,8 +136,10 @@ export class ShowdownClient {
            throw e;
         }
       } else {
-        if (this.onMessage) this.onMessage(`> [CLIENT] Using browser fetch (might fail CORS)...`);
-        const response = await window.fetch(url, { method: 'GET' });
+        if (this.onMessage) this.onMessage(`> [CLIENT] Using browser fetch (via Vite proxy)...`);
+        // If in Vite dev mode, this will hit our local proxy avoiding CORS
+        const proxyUrl = `/api/showdown-action?act=getassertion&userid=${this.requestedUsername}&challstr=${challstr}`;
+        const response = await window.fetch(proxyUrl, { method: 'GET' });
         assertion = await response.text();
       }
       
