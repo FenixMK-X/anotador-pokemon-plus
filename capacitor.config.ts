@@ -7,6 +7,11 @@ const config: CapacitorConfig = {
   // Sin bloque "server": la app carga desde los archivos locales dentro del APK (100% offline)
   android: {
     backgroundColor: '#0F172A',
+  },
+  plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
   }
 };
 

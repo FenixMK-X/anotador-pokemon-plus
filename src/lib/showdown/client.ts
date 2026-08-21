@@ -20,91 +20,8 @@ export class ShowdownClient {
   public onUpdate?: () => void;
   public battleId: string | null = null;
 
-  private iframe: HTMLIFrameElement | null = null;
-  private assertionPromise: ((assertion: string) => void) | null = null;
-
   constructor() {
     this.gens = new Generations(Dex);
-    this.setupIframe();
-  }
-
-  private iframeReady = false;
-  private pendingIframeMessages: string[] = [];
-
-  private setupIframe() {
-    if (typeof window === 'undefined') return;
-    this.iframe = document.createElement('iframe');
-    this.iframe.src = 'https://play.pokemonshowdown.com/crossdomain.php?v=1';
-    this.iframe.style.display = 'none';
-    
-    // Add it to DOM
-    document.body.appendChild(this.iframe);
-
-    window.addEventListener('message', (e) => {
-      // DEBUG: Log all messages to see what's happening
-      if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] message from ${e.origin}: ${e.data?.substring(0,20)}`);
-      
-      if (e.origin !== 'https://play.pokemonshowdown.com') return;
-      if (e.data === 'authtest') {
-        this.iframeReady = true;
-        if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] iframe ready. Pending msgs: ${this.pendingIframeMessages.length}`);
-        for (const msg of this.pendingIframeMessages) {
-          this.iframe?.contentWindow?.postMessage(msg, 'https://play.pokemonshowdown.com');
-        }
-        this.pendingIframeMessages = [];
-        return;
-      }
-      
-      if (this.assertionPromise) {
-        if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] Assertion promise resolved via message!`);
-        this.assertionPromise(e.data);
-        this.assertionPromise = null;
-      }
-    });
-
-    this.iframe.onload = () => {
-      if (this.onMessage) this.onMessage(`> [CLIENT-DEBUG] iframe onload triggered. Sending authtest...`);
-      // Trigger authtest manually just in case
-      this.iframe?.contentWindow?.postMessage('authtest', 'https://play.pokemonshowdown.com');
-      
-      // Just in case authtest is missed
-      if (!this.iframeReady) {
-        this.iframeReady = true;
-        if (this.pendingIframeMessages.length > 0 && this.onMessage) {
-           this.onMessage(`> [CLIENT-DEBUG] Sending ${this.pendingIframeMessages.length} pending msgs on load.`);
-        }
-        for (const msg of this.pendingIframeMessages) {
-          this.iframe?.contentWindow?.postMessage(msg, 'https://play.pokemonshowdown.com');
-        }
-        this.pendingIframeMessages = [];
-      }
-    };
-  }
-
-  private async getAssertionViaIframe(challstr: string): Promise<string> {
-    return new Promise((resolve) => {
-      if (!this.iframe || !this.iframe.contentWindow) {
-        resolve('');
-        return;
-      }
-      this.assertionPromise = resolve;
-      
-      const msg = `act=getassertion&userid=${this.requestedUsername}&challstr=${challstr}`;
-      
-      if (this.iframeReady) {
-        this.iframe.contentWindow.postMessage(msg, 'https://play.pokemonshowdown.com');
-      } else {
-        this.pendingIframeMessages.push(msg);
-      }
-      
-      // Timeout fallback
-      setTimeout(() => {
-        if (this.assertionPromise) {
-          this.assertionPromise('');
-          this.assertionPromise = null;
-        }
-      }, 5000);
-    });
   }
 
   public connect() {
@@ -197,9 +114,32 @@ export class ShowdownClient {
   
   private async login(challstr: string) {
     try {
-      if (this.onMessage) this.onMessage(`> [CLIENT] Requesting assertion for ${this.requestedUsername} via iframe...`);
+      if (this.onMessage) this.onMessage(`> [CLIENT] Requesting assertion for ${this.requestedUsername}...`);
       
-      const assertion = await this.getAssertionViaIframe(challstr);
+      let assertion = '';
+      const url = `https://play.pokemonshowdown.com/action.php?act=getassertion&userid=${this.requestedUsername}&challstr=${challstr}`;
+      
+      const isCapacitor = typeof window !== 'undefined' && !!(window as any).Capacitor?.isNative;
+      const isTauri = typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
+      
+      if (isCapacitor) {
+        if (this.onMessage) this.onMessage(`> [CLIENT] Using CapacitorHttp native request...`);
+        const response = await CapacitorHttp.get({ url });
+        assertion = response.data;
+      } else if (isTauri) {
+        if (this.onMessage) this.onMessage(`> [CLIENT] Using Tauri native plugin-http...`);
+        try {
+          const response = await tauriFetch(url, { method: 'GET' });
+          assertion = await response.text();
+        } catch (e: any) {
+           if (this.onMessage) this.onMessage(`> [CLIENT] Tauri native fetch failed: ${e.message}`);
+           throw e;
+        }
+      } else {
+        if (this.onMessage) this.onMessage(`> [CLIENT] Using browser fetch (might fail CORS)...`);
+        const response = await window.fetch(url, { method: 'GET' });
+        assertion = await response.text();
+      }
       
       if (assertion) {
         if (assertion.startsWith(';')) {
@@ -209,11 +149,11 @@ export class ShowdownClient {
         }
         this.send(`|/trn ${this.requestedUsername},0,${assertion}`);
       } else {
-        if (this.onMessage) this.onMessage(`> [CLIENT] Empty assertion received or timed out.`);
+        if (this.onMessage) this.onMessage(`> [CLIENT] Empty assertion received.`);
       }
     } catch (e: any) {
       console.error('Login error', e);
-      if (this.onMessage) this.onMessage(`> [CLIENT] Iframe login error: ${e.message}`);
+      if (this.onMessage) this.onMessage(`> [CLIENT] Login error: ${e.message}`);
     }
   }
 
