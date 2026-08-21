@@ -105,6 +105,17 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
   const nickname = readUtf16(body, 0x58, 12);
   if (!force && (!nickname || nickname.trim().length === 0)) return null;
 
+  // Movimientos (Block B offset 0x22 -> en body: 0x7A)
+  const moves: number[] = [];
+  const m1 = bdv.getUint16(0x7A, true);
+  const m2 = bdv.getUint16(0x7C, true);
+  const m3 = bdv.getUint16(0x7E, true);
+  const m4 = bdv.getUint16(0x80, true);
+  if (m1) moves.push(m1);
+  if (m2) moves.push(m2);
+  if (m3) moves.push(m3);
+  if (m4) moves.push(m4);
+
   // --- Bloque C ---
   // IVs (0x8C in body = 0x94 in Data)
   const iv32 = bdv.getUint32(0x8C, true);
@@ -177,5 +188,6 @@ export function decodeGen8a(raw: Uint8Array, force = false): PokemonData | null 
     stats,
     baseStats,
     ability,
+    moves,
   };
 }
