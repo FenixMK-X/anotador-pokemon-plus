@@ -140,6 +140,18 @@ export function decodeGen3(raw: Uint8Array) {
     }
   }
 
+  // Extraer Movimientos (Bloque 1 -> Attacks)
+  const attacksPos = order.indexOf(1);
+  const moves: number[] = [];
+  const m1 = new DataView(body.buffer).getUint16(attacksPos * 12 + 0, true);
+  const m2 = new DataView(body.buffer).getUint16(attacksPos * 12 + 2, true);
+  const m3 = new DataView(body.buffer).getUint16(attacksPos * 12 + 4, true);
+  const m4 = new DataView(body.buffer).getUint16(attacksPos * 12 + 6, true);
+  if (m1) moves.push(m1);
+  if (m2) moves.push(m2);
+  if (m3) moves.push(m3);
+  if (m4) moves.push(m4);
+
   return { 
     species, 
     nickname: readGen3Text(raw, 8, 10), 
@@ -154,6 +166,7 @@ export function decodeGen3(raw: Uint8Array) {
     ivs,
     ability,
     stats,
+    moves,
   };
 }
 

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
 import { FORMS } from '@/data/forms';
 import { ITEMS } from '@/data/items';
+import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -388,6 +389,22 @@ export default function TeamPage() {
                             </div>
                           )}
                         </div>
+                        
+                        {/* Moves */}
+                        {selectedMon.moves && selectedMon.moves.length > 0 && (
+                          <div className="space-y-1 mt-1 border-t border-white/10 pt-2">
+                            {selectedMon.moves.filter(m => m > 0).map((moveId, i) => {
+                               const move = MOVES[moveId];
+                               if (!move) return null;
+                               return (
+                                 <div key={i} className="flex items-center justify-between bg-black/20 rounded px-2 py-1 border border-white/5">
+                                   <span className="text-[10px] font-bold text-white/90 uppercase tracking-wide truncate max-w-[100px]">{move.name}</span>
+                                   <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded text-white shadow-sm border border-white/20 ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>{TYPE_LABELS[move.type] || move.type}</span>
+                                 </div>
+                               );
+                            })}
+                          </div>
+                        )}
                       </div>
                     </div>
                     
