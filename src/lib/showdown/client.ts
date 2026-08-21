@@ -113,16 +113,33 @@ export class ShowdownClient {
   private async login(challstr: string) {
     try {
       if (this.onMessage) this.onMessage(`> [CLIENT] Requesting assertion for ${this.requestedUsername}...`);
-      const res = await fetch('https://play.pokemonshowdown.com/action.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          act: 'getassertion',
-          userid: this.requestedUsername,
-          challstr: challstr
-        })
-      });
-      const assertion = await res.text();
+      
+      let assertion = '';
+      try {
+        const res = await fetch('https://play.pokemonshowdown.com/action.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            act: 'getassertion',
+            userid: this.requestedUsername,
+            challstr: challstr
+          })
+        });
+        assertion = await res.text();
+      } catch (err: any) {
+        if (this.onMessage) this.onMessage(`> [CLIENT] Direct fetch failed (${err.message}). Trying CORS proxy...`);
+        // Fallback to CORS proxy if direct fetch fails (e.g. in Capacitor/Browser)
+        const proxyRes = await fetch('https://corsproxy.io/?https://play.pokemonshowdown.com/action.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            act: 'getassertion',
+            userid: this.requestedUsername,
+            challstr: challstr
+          })
+        });
+        assertion = await proxyRes.text();
+      }
       
       if (assertion) {
         if (assertion.startsWith(';')) {
