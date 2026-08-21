@@ -26,6 +26,8 @@ export interface ParsedMon {
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   stats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ability?: string;
+  heldItemId?: number;
+  moves?: number[];
 }
 
 export interface ParsedSave {

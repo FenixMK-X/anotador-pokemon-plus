@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, Users, X, Sparkles, FileWarning, Loader2, Skull, Gamepad2, MonitorPlay } from 'lucide-react';
+import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
+import { toShowdownFormat } from '@/lib/showdown/serializer';
 import { FORMS } from '@/data/forms';
 import { ITEMS } from '@/data/items';
 import { MOVES } from '@/data/moves';
@@ -206,9 +207,23 @@ export default function TeamPage() {
                 {save.team.length} {save.team.length === 1 ? 'miembro' : 'miembros'}
               </span>
             </div>
-            <Button variant="ghost" size="sm" onClick={clearTeam} className="shrink-0 h-8 px-2 text-white/50 hover:text-white hover:bg-white/10">
-              <X size={14} className="mr-1" /> Limpiar
-            </Button>
+            <div className="flex items-center gap-1 shrink-0">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => {
+                  const text = toShowdownFormat(save.team);
+                  navigator.clipboard.writeText(text);
+                  toast.success('Equipo copiado al portapapeles');
+                }} 
+                className="h-8 px-2 text-white/50 hover:text-white hover:bg-white/10"
+              >
+                <Copy size={14} className="mr-1" /> Showdown
+              </Button>
+              <Button variant="ghost" size="sm" onClick={clearTeam} className="h-8 px-2 text-white/50 hover:text-white hover:bg-white/10">
+                <X size={14} className="mr-1" /> Limpiar
+              </Button>
+            </div>
           </div>
         )}
 
