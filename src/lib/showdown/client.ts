@@ -144,6 +144,12 @@ export class ShowdownClient {
       }
       
       if (assertion) {
+        // Prevent sending Cloudflare or proxy HTML errors to chat
+        if (assertion.toLowerCase().includes('<!doctype') || assertion.toLowerCase().includes('<html')) {
+          if (this.onMessage) this.onMessage(`> [CLIENT] Error: The login server returned an HTML page (likely Cloudflare block). You must test using Tauri or Android, not the browser.`);
+          return;
+        }
+
         // Process assertion like the official client does
         if (assertion.startsWith('\r')) assertion = assertion.slice(1);
         if (assertion.startsWith('\n')) assertion = assertion.slice(1);
