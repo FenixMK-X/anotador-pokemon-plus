@@ -9,9 +9,6 @@ const config: CapacitorConfig = {
     backgroundColor: '#0F172A',
   },
   plugins: {
-    CapacitorHttp: {
-      enabled: true,
-    },
   }
 };
 

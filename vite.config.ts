@@ -9,13 +9,6 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
-    proxy: {
-      '/api/showdown-action': {
-        target: 'https://play.pokemonshowdown.com',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/showdown-action/, '/action.php'),
-      },
-    },
     hmr: {
       overlay: false,
     },
