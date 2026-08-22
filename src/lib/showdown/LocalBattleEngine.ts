@@ -44,10 +44,12 @@ export class LocalBattleEngine {
   }
 
   public sendP1Choice(choice: string) {
+    console.log("[LocalBattleEngine] p1 writes choice:", choice);
     this.streams.p1.write(choice);
   }
 
   public sendP2Choice(choice: string) {
+    console.log("[LocalBattleEngine] p2 writes choice:", choice);
     this.streams.p2.write(choice);
   }
 

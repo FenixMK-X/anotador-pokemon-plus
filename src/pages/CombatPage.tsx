@@ -14,6 +14,16 @@ export default function CombatPage() {
   const engineRef = useRef<LocalBattleEngine | null>(null);
 
   useEffect(() => {
+    if (status === 'idle' || status === 'error') {
+      if (engineRef.current) {
+        engineRef.current.destroy();
+        engineRef.current = null;
+      }
+      setLogs([]); // clear logs on disconnect
+    }
+  }, [status]);
+
+  useEffect(() => {
     return () => {
       if (engineRef.current) {
         engineRef.current.destroy();
@@ -28,9 +38,12 @@ export default function CombatPage() {
 
   useEffect(() => {
     setOnMessage((msg) => {
+      console.log("[CombatPage] Received WebRTC message:", msg);
       if (msg.type === 'BATTLE_LOG') {
         appendLog(msg.payload);
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
+        appendLog(`> Recibiste del oponente: ${msg.payload}`);
+        console.log(`[CombatPage] Host passing P2 choice to engine:`, msg.payload);
         engineRef.current.sendP2Choice(msg.payload);
       }
     });
@@ -38,19 +51,19 @@ export default function CombatPage() {
 
   useEffect(() => {
     if (status === 'connected' && isHost) {
-      // Initialize the engine!
-      engineRef.current = new LocalBattleEngine();
-      engineRef.current.setCallbacks(
-        (chunk) => {
-          // P1 (Host) logs
-          appendLog(chunk);
-        },
-        (chunk) => {
-          // P2 (Client) logs - send over network
-          sendMessage({ type: 'BATTLE_LOG', payload: chunk });
-        }
-      );
-      engineRef.current.startBattle("Host", "Client");
+      if (!engineRef.current) {
+        console.log("[CombatPage] Initializing LocalBattleEngine");
+        engineRef.current = new LocalBattleEngine();
+        engineRef.current.setCallbacks(
+          (chunk) => {
+            appendLog(chunk);
+          },
+          (chunk) => {
+            sendMessage({ type: 'BATTLE_LOG', payload: chunk });
+          }
+        );
+        engineRef.current.startBattle("Host", "Client");
+      }
     }
   }, [status, isHost, sendMessage]);
 
@@ -58,10 +71,13 @@ export default function CombatPage() {
     if (!command.trim()) return;
     
     appendLog(`> Enviaste: ${command}`);
+    console.log(`[CombatPage] handleSend: "${command}". isHost=${isHost}`);
     
     if (isHost && engineRef.current) {
+      console.log(`[CombatPage] Sending P1 choice to engine`);
       engineRef.current.sendP1Choice(command);
     } else {
+      console.log(`[CombatPage] Sending P2 choice to Host via WebRTC`);
       sendMessage({ type: 'CHOICE', payload: command });
     }
     
