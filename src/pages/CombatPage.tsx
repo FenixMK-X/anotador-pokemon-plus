@@ -67,18 +67,18 @@ export default function CombatPage() {
     }
   }, [status, isHost, sendMessage]);
 
-  const handleSend = () => {
-    if (!command.trim()) return;
+  const handleSend = (cmd: string) => {
+    if (!cmd.trim()) return;
     
-    appendLog(`> Enviaste: ${command}`);
-    console.log(`[CombatPage] handleSend: "${command}". isHost=${isHost}`);
+    appendLog(`> Enviaste: ${cmd}`);
+    console.log(`[CombatPage] handleSend: "${cmd}". isHost=${isHost}`);
     
     if (isHost && engineRef.current) {
       console.log(`[CombatPage] Sending P1 choice to engine`);
-      engineRef.current.sendP1Choice(command);
+      engineRef.current.sendP1Choice(cmd);
     } else {
       console.log(`[CombatPage] Sending P2 choice to Host via WebRTC`);
-      sendMessage({ type: 'CHOICE', payload: command });
+      sendMessage({ type: 'CHOICE', payload: cmd });
     }
     
     setCommand('');
@@ -130,14 +130,23 @@ export default function CombatPage() {
             ))}
           </div>
 
-          <div className="flex gap-2">
-            <Input 
-              placeholder="Ej: move 1 / switch 2"
-              value={command}
-              onChange={e => setCommand(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleSend()}
-            />
-            <Button onClick={handleSend}>Enviar</Button>
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="secondary" onClick={() => handleSend('move 1')}>Ataque 1</Button>
+              <Button variant="secondary" onClick={() => handleSend('move 2')}>Ataque 2</Button>
+              <Button variant="secondary" onClick={() => handleSend('move 3')}>Ataque 3</Button>
+              <Button variant="secondary" onClick={() => handleSend('move 4')}>Ataque 4</Button>
+            </div>
+            
+            <div className="flex gap-2">
+              <Input 
+                placeholder="Ej: switch 2"
+                value={command}
+                onChange={e => setCommand(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleSend(command)}
+              />
+              <Button onClick={() => handleSend(command)}>Enviar</Button>
+            </div>
           </div>
         </div>
       )}
