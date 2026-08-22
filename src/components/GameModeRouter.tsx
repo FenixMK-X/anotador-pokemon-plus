@@ -19,6 +19,7 @@ const PokedexPage = lazy(() => import("@/pages/PokedexPage"));
 const GraveyardPage = lazy(() => import("@/pages/GraveyardPage"));
 const ReferenciaPage = lazy(() => import("@/pages/ReferenciaPage"));
 const TeamPage = lazy(() => import("@/pages/TeamPage"));
+const CombatPage = lazy(() => import("@/pages/CombatPage"));
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -63,6 +64,7 @@ export function GameModeRouter() {
             <Route path="/pokedex" element={<PageTransition><PokedexPage /></PageTransition>} />
             <Route path="/team" element={<PageTransition><TeamPage /></PageTransition>} />
             <Route path="/graveyard" element={<PageTransition><GraveyardPage /></PageTransition>} />
+            <Route path="/combat" element={<PageTransition><CombatPage /></PageTransition>} />
             {globalState.gameMode !== 'unilocker' && <Route path="/tickets" element={<PageTransition><TicketsPage /></PageTransition>} />}
             <Route path="/install" element={<PageTransition><InstallPage /></PageTransition>} />
             <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
