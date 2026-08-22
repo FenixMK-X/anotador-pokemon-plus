@@ -233,7 +233,7 @@ export default function CombatPage() {
                                   <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-2 sm:px-3 py-1 sm:py-1.5 rounded-l-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-36 sm:w-40">
                                     <div className="text-[10px] sm:text-xs font-bold text-white drop-shadow-md truncate">{oppState.name}</div>
                                     <div className="w-full bg-gray-700 h-1.5 sm:h-2 rounded-full overflow-hidden border border-gray-900">
-                                      <div className={`${hpColor} h-full transition-all duration-500`} style={{ width: `${hpPct}%` }} />
+                                      <div className={`${hpColor} h-full transition-all duration-1000 ease-out`} style={{ width: `${hpPct}%` }} />
                                     </div>
                                     <div className={`text-[9px] sm:text-[10px] text-right font-bold ${oppState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>
                                       {oppState.hp.split(' ')[0]}
@@ -274,7 +274,7 @@ export default function CombatPage() {
                                       <span className={`shrink-0 ${myState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>{myState.hp}</span>
                                     </div>
                                     <div className="w-full bg-gray-700 h-1.5 sm:h-2 rounded-full overflow-hidden border border-gray-900">
-                                      <div className={`${hpColor} h-full transition-all duration-500`} style={{ width: `${hpPct}%` }} />
+                                      <div className={`${hpColor} h-full transition-all duration-1000 ease-out`} style={{ width: `${hpPct}%` }} />
                                     </div>
                                   </div>
                                 </>
@@ -287,67 +287,72 @@ export default function CombatPage() {
                   })()}
                 </div>
 
-                {battleRequest.wait && !selectedAction ? (
-                  <div className="text-center py-4 bg-white/5 rounded-xl border border-white/10 text-muted-foreground animate-pulse">
-                    Esperando a que el oponente elija...
-                  </div>
-                ) : battleRequest.forceSwitch && !selectedAction ? (
-                  <div className="text-center py-2 bg-red-900/20 rounded-xl border border-red-500/50 text-red-400 font-bold animate-pulse">
-                    ¡Tu Pokémon se debilitó! Elige a un reemplazo.
-                  </div>
-                ) : (
-                  <div className="flex flex-col bg-black/40 rounded-xl border border-white/10 p-3 shadow-inner">
-                    {!battleRequest.forceSwitch && (
-                      <>
-                        <div className="text-xs font-bold text-white/50 mb-2">Ataques</div>
-                        <div className="grid grid-cols-2 gap-2 mb-4">
-                          {battleRequest.active?.[0]?.moves?.map((move: any, idx: number) => {
-                            const actionName = `move ${idx + 1}`;
-                            const isSelected = selectedAction === actionName;
-                            return (
-                              <button 
-                                key={idx} 
-                                className={`h-12 rounded-lg text-sm font-bold shadow-sm transition-all border ${isSelected ? 'bg-primary border-primary text-primary-foreground ring-2 ring-primary ring-offset-1 ring-offset-black' : move.disabled ? 'bg-gray-800/50 border-gray-700 text-gray-500 grayscale' : 'bg-gradient-to-b from-gray-700 to-gray-800 border-gray-600 text-white hover:from-gray-600 hover:to-gray-700'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
-                                onClick={() => handleAction(actionName)}
-                                disabled={move.disabled || (selectedAction !== null && !isSelected)}
-                              >
-                                {move.move}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                    
-                    {battleRequest.side?.pokemon && (
-                      <>
-                        <div className="text-xs font-bold text-white/50 mb-2">Pokémon</div>
-                        <div className="grid grid-cols-3 gap-2">
-                          {battleRequest.side.pokemon.map((poke: any, idx: number) => {
-                            const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-                            const isFainted = poke.condition === '0 fnt';
-                            const isCurrentActive = poke.active && !isFainted;
-                            const actionName = `switch ${idx + 1}`;
-                            const isSelected = selectedAction === actionName;
-                            
-                            return (
-                              <button 
-                                key={idx} 
-                                className={`relative flex flex-col items-center justify-center p-1 rounded-lg border transition-all ${isSelected ? 'bg-primary border-primary ring-2 ring-primary' : isCurrentActive ? 'bg-primary/20 border-primary cursor-default' : isFainted ? 'bg-red-900/20 border-red-900/50 opacity-50 grayscale' : 'bg-gray-800 border-gray-600 hover:bg-gray-700'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
-                                onClick={() => !isCurrentActive && !isFainted && handleAction(actionName)}
-                                disabled={isCurrentActive || isFainted || (selectedAction !== null && !isSelected)}
-                              >
-                                <img src={`https://play.pokemonshowdown.com/sprites/dex/${species}.png`} alt={species} className="h-8 mb-1" />
-                                <span className="text-[9px] font-bold leading-none mb-1">{poke.ident.substring(4)}</span>
-                                <span className={`text-[8px] ${isFainted ? 'text-red-400' : 'text-green-400'}`}>{poke.condition}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
+                <div className="flex flex-col gap-2 mt-2">
+                  {battleRequest.wait && !selectedAction && (
+                    <div className="text-center py-3 bg-white/5 rounded-xl border border-white/10 text-muted-foreground animate-pulse">
+                      Esperando a que el oponente elija...
+                    </div>
+                  )}
+                  {battleRequest.forceSwitch && !selectedAction && (
+                    <div className="text-center py-3 bg-red-900/20 rounded-xl border border-red-500/50 text-red-400 font-bold animate-pulse">
+                      ¡Tu Pokémon se debilitó! Elige a un reemplazo.
+                    </div>
+                  )}
+
+                  {!(battleRequest.wait && !selectedAction) && (
+                    <div className="flex flex-col bg-white/5 rounded-xl border border-white/10 p-3 shadow-inner backdrop-blur-sm">
+                      {!battleRequest.forceSwitch && (
+                        <>
+                          <div className="text-xs font-bold text-white/50 mb-2">Ataques</div>
+                          <div className="grid grid-cols-2 gap-2 mb-4">
+                            {battleRequest.active?.[0]?.moves?.map((move: any, idx: number) => {
+                              const actionName = `move ${idx + 1}`;
+                              const isSelected = selectedAction === actionName;
+                              return (
+                                <button 
+                                  key={idx} 
+                                  className={`h-12 rounded-lg text-sm font-bold shadow-sm transition-all border transform active:scale-95 ${isSelected ? 'bg-primary border-primary text-primary-foreground ring-2 ring-primary ring-offset-1 ring-offset-black scale-105' : move.disabled ? 'bg-gray-800/50 border-gray-700 text-gray-500 grayscale' : 'bg-gradient-to-b from-gray-700 to-gray-800 border-gray-600 text-white hover:from-gray-600 hover:to-gray-700'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
+                                  onClick={() => handleAction(actionName)}
+                                  disabled={move.disabled || (selectedAction !== null && !isSelected)}
+                                >
+                                  {move.move}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </>
+                      )}
+                      
+                      {battleRequest.side?.pokemon && (
+                        <>
+                          <div className="text-xs font-bold text-white/50 mb-2">Pokémon</div>
+                          <div className="grid grid-cols-3 gap-2">
+                            {battleRequest.side.pokemon.map((poke: any, idx: number) => {
+                              const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                              const isFainted = poke.condition === '0 fnt';
+                              const isCurrentActive = poke.active && !isFainted;
+                              const actionName = `switch ${idx + 1}`;
+                              const isSelected = selectedAction === actionName;
+                              
+                              return (
+                                <button 
+                                  key={idx} 
+                                  className={`relative flex flex-col items-center justify-center p-1 rounded-lg border transition-all transform active:scale-95 ${isSelected ? 'bg-primary border-primary ring-2 ring-primary scale-105' : isCurrentActive ? 'bg-primary/20 border-primary cursor-default' : isFainted ? 'bg-red-900/20 border-red-900/50 opacity-50 grayscale' : 'bg-gray-800 border-gray-600 hover:bg-gray-700'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
+                                  onClick={() => !isCurrentActive && !isFainted && handleAction(actionName)}
+                                  disabled={isCurrentActive || isFainted || (selectedAction !== null && !isSelected)}
+                                >
+                                  <img src={`https://play.pokemonshowdown.com/sprites/dex/${species}.png`} alt={species} className="h-8 mb-1" />
+                                  <span className="text-[9px] font-bold leading-none mb-1">{poke.ident.substring(4)}</span>
+                                  <span className={`text-[8px] ${isFainted ? 'text-red-400' : 'text-green-400'}`}>{poke.condition}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
               </>
             ) : null}
           </div>
