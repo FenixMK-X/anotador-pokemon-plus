@@ -11,6 +11,7 @@ export default function CombatPage() {
   const [inputRoom, setInputRoom] = useState('');
   const [logs, setLogs] = useState<string[]>([]);
   const [command, setCommand] = useState('');
+  const [battleRequest, setBattleRequest] = useState<any>(null);
   
   const engineRef = useRef<LocalBattleEngine | null>(null);
 
@@ -35,6 +36,22 @@ export default function CombatPage() {
 
   const appendLog = (msg: string) => {
     setLogs(prev => [...prev, msg].slice(-100)); // Keep last 100 lines
+  };
+
+  const handleBattleLog = (chunk: string) => {
+    appendLog(chunk);
+    const lines = chunk.split('\n');
+    for (const line of lines) {
+      if (line.startsWith('|request|')) {
+        try {
+          const reqJson = JSON.parse(line.substring(9));
+          console.log("[CombatPage] Parsed Battle Request:", reqJson);
+          setBattleRequest(reqJson);
+        } catch(e) {
+          console.error("Error parsing request JSON:", e);
+        }
+      }
+    }
   };
 
   const getMyPackedTeam = () => {
@@ -66,7 +83,7 @@ export default function CombatPage() {
     setOnMessage((msg) => {
       console.log("[CombatPage] Received WebRTC message:", msg);
       if (msg.type === 'BATTLE_LOG') {
-        appendLog(msg.payload);
+        handleBattleLog(msg.payload);
       } else if (msg.type === 'CHAT') {
         appendLog(msg.payload);
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
@@ -81,7 +98,7 @@ export default function CombatPage() {
         engineRef.current = new LocalBattleEngine();
         engineRef.current.setCallbacks(
           (chunk) => {
-            appendLog(chunk);
+            handleBattleLog(chunk);
           },
           (chunk) => {
             sendMessage({ type: 'BATTLE_LOG', payload: chunk });
@@ -155,27 +172,58 @@ export default function CombatPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="text-xs text-center text-muted-foreground">Team Preview (Elegir primero)</div>
-            <div className="grid grid-cols-3 gap-2">
-              <Button variant="outline" onClick={() => handleSend('team 1')}>Slot 1</Button>
-              <Button variant="outline" onClick={() => handleSend('team 2')}>Slot 2</Button>
-              <Button variant="outline" onClick={() => handleSend('team 3')}>Slot 3</Button>
-              <Button variant="outline" onClick={() => handleSend('team 4')}>Slot 4</Button>
-              <Button variant="outline" onClick={() => handleSend('team 5')}>Slot 5</Button>
-              <Button variant="outline" onClick={() => handleSend('team 6')}>Slot 6</Button>
-            </div>
-
-            <div className="text-xs text-center text-muted-foreground mt-2">Acciones</div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="secondary" onClick={() => handleSend('move 1')}>Ataque 1</Button>
-              <Button variant="secondary" onClick={() => handleSend('move 2')}>Ataque 2</Button>
-              <Button variant="secondary" onClick={() => handleSend('move 3')}>Ataque 3</Button>
-              <Button variant="secondary" onClick={() => handleSend('move 4')}>Ataque 4</Button>
-            </div>
+            {battleRequest?.teamPreview ? (
+              <>
+                <div className="text-xs text-center text-muted-foreground">Team Preview (Elegir primero)</div>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button variant="outline" onClick={() => handleSend('team 1')}>Slot 1</Button>
+                  <Button variant="outline" onClick={() => handleSend('team 2')}>Slot 2</Button>
+                  <Button variant="outline" onClick={() => handleSend('team 3')}>Slot 3</Button>
+                  <Button variant="outline" onClick={() => handleSend('team 4')}>Slot 4</Button>
+                  <Button variant="outline" onClick={() => handleSend('team 5')}>Slot 5</Button>
+                  <Button variant="outline" onClick={() => handleSend('team 6')}>Slot 6</Button>
+                </div>
+              </>
+            ) : battleRequest?.active ? (
+              <>
+                <div className="text-xs text-center text-muted-foreground">Acciones</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {battleRequest.active[0]?.moves?.map((move: any, idx: number) => (
+                    <Button 
+                      key={idx} 
+                      variant="secondary" 
+                      onClick={() => handleSend(`move ${idx + 1}`)}
+                      disabled={move.disabled}
+                    >
+                      {move.move}
+                    </Button>
+                  ))}
+                </div>
+                
+                {battleRequest.side?.pokemon && (
+                  <>
+                    <div className="text-xs text-center text-muted-foreground mt-2">Cambiar Pokémon</div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {battleRequest.side.pokemon.map((poke: any, idx: number) => (
+                        <Button 
+                          key={idx} 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => handleSend(`switch ${idx + 1}`)}
+                          disabled={poke.active || poke.condition === '0 fnt'}
+                        >
+                          {poke.ident.substring(4)}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            ) : null}
             
-            <div className="flex gap-2 mt-2">
+            <div className="flex gap-2 mt-4">
               <Input 
-                placeholder="Ej: switch 2"
+                placeholder="Comando manual (Ej: switch 2)"
                 value={command}
                 onChange={e => setCommand(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSend(command)}
