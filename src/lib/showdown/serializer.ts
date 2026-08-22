@@ -137,3 +137,56 @@ export function toShowdownFormat(team: ParsedMon[]): string {
     return lines.join('\n');
   }).join('\n\n');
 }
+
+export function toPackedShowdownFormat(team: ParsedMon[]): string {
+  // @pkmn/sim Teams.pack expects PokemonSet objects
+  const sets = team.map(mon => {
+    let speciesName = pokedex.find(p => p.id === mon.species)?.name || `Unknown (${mon.species})`;
+    if (mon.form && FORMS[mon.species]?.[mon.form]) {
+      const suffix = FORMS[mon.species][mon.form].suffix;
+      speciesName += '-' + formatSuffix(suffix);
+    }
+
+    const item = mon.heldItemId ? EN_ITEMS[mon.heldItemId]?.split('-').map(capitalize).join('') : '';
+    const ability = mon.ability ? ABILITY_ES_TO_EN[mon.ability]?.split('-').map(capitalize).join('') : '';
+    const moves = (mon.moves || []).map(m => EN_MOVES[m]?.split('-').map(capitalize).join('') || '');
+    const nature = mon.nature ? NATURES.find(n => n.name === mon.nature)?.nameEn || '' : '';
+
+    return {
+      name: mon.nickname || '',
+      species: speciesName,
+      item: item,
+      ability: ability,
+      moves: moves,
+      nature: nature,
+      evs: mon.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+      ivs: mon.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      level: mon.level || 100,
+      shiny: !!mon.shiny,
+      gender: mon.gender || ''
+    };
+  });
+
+  // Re-implementar la lgica de Teams.pack localmente porque @pkmn/sim
+  // a veces choca en el navegador si requiere @pkmn/sets.
+  // Formato: name|species|item|ability|moves|nature|evs|gender|ivs|shiny|level|happiness,hpType,pokeball,gigantamax,teraType
+  return sets.map(set => {
+    const p = [
+      set.name || '',
+      set.species || '',
+      set.item || '',
+      set.ability || '',
+      set.moves.join(','),
+      set.nature || '',
+      set.evs ? [set.evs.hp||'', set.evs.atk||'', set.evs.def||'', set.evs.spa||'', set.evs.spd||'', set.evs.spe||''].join(',') : '',
+      set.gender || '',
+      set.ivs ? [set.ivs.hp===31?'':set.ivs.hp, set.ivs.atk===31?'':set.ivs.atk, set.ivs.def===31?'':set.ivs.def, set.ivs.spa===31?'':set.ivs.spa, set.ivs.spd===31?'':set.ivs.spd, set.ivs.spe===31?'':set.ivs.spe].join(',') : '',
+      set.shiny ? 'S' : '',
+      set.level === 100 ? '' : set.level,
+      '' // happiness,hpType etc
+    ];
+    // Trim trailing empty fields
+    while (p.length > 0 && p[p.length - 1] === '') p.pop();
+    return p.join('|');
+  }).join(']');
+}

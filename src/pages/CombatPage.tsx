@@ -3,6 +3,7 @@ import { useCombatP2P } from '@/hooks/useCombatP2P';
 import { LocalBattleEngine } from '@/lib/showdown/LocalBattleEngine';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
 
 export default function CombatPage() {
   const { status, error, roomId, isHost, hostGame, joinGame, sendMessage, setOnMessage, disconnect } = useCombatP2P();
@@ -36,6 +37,31 @@ export default function CombatPage() {
     setLogs(prev => [...prev, msg].slice(-100)); // Keep last 100 lines
   };
 
+  const getMyPackedTeam = () => {
+    try {
+      const stored = localStorage.getItem('megalocker-team-save');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.team) {
+          // Necesitamos importar toPackedShowdownFormat
+          return toPackedShowdownFormat(parsed.team);
+        }
+      }
+    } catch(e) {
+      console.error(e);
+    }
+    return '';
+  };
+
+  useEffect(() => {
+    if (status === 'connected' && !isHost) {
+      // Si somos cliente y nos conectamos, mandamos nuestro equipo
+      const myTeam = getMyPackedTeam();
+      sendMessage({ type: 'TEAM_DATA', payload: myTeam });
+      appendLog('> Esperando a que el Host inicie la batalla...');
+    }
+  }, [status, isHost, sendMessage]);
+
   useEffect(() => {
     setOnMessage((msg) => {
       console.log("[CombatPage] Received WebRTC message:", msg);
@@ -46,14 +72,12 @@ export default function CombatPage() {
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
         appendLog(`> Recibiste del oponente: ${msg.payload}`);
         engineRef.current.sendP2Choice(msg.payload);
-      }
-    });
-  }, [setOnMessage, isHost]);
-
-  useEffect(() => {
-    if (status === 'connected' && isHost) {
-      if (!engineRef.current) {
-        console.log("[CombatPage] Initializing LocalBattleEngine");
+      } else if (msg.type === 'TEAM_DATA' && isHost && !engineRef.current) {
+        // Recibimos el equipo del cliente, ahora s iniciamos la batalla
+        console.log("[CombatPage] Received Client Team, Initializing LocalBattleEngine");
+        const clientTeam = msg.payload;
+        const hostTeam = getMyPackedTeam();
+        
         engineRef.current = new LocalBattleEngine();
         engineRef.current.setCallbacks(
           (chunk) => {
@@ -63,10 +87,10 @@ export default function CombatPage() {
             sendMessage({ type: 'BATTLE_LOG', payload: chunk });
           }
         );
-        engineRef.current.startBattle("Host", "Client");
+        engineRef.current.startBattle("Host", "Client", hostTeam, clientTeam);
       }
-    }
-  }, [status, isHost, sendMessage]);
+    });
+  }, [setOnMessage, isHost, sendMessage]);
 
   const handleSend = (cmd: string) => {
     if (!cmd.trim()) return;
@@ -131,6 +155,17 @@ export default function CombatPage() {
           </div>
 
           <div className="flex flex-col gap-2">
+            <div className="text-xs text-center text-muted-foreground">Team Preview (Elegir primero)</div>
+            <div className="grid grid-cols-3 gap-2">
+              <Button variant="outline" onClick={() => handleSend('team 1')}>Slot 1</Button>
+              <Button variant="outline" onClick={() => handleSend('team 2')}>Slot 2</Button>
+              <Button variant="outline" onClick={() => handleSend('team 3')}>Slot 3</Button>
+              <Button variant="outline" onClick={() => handleSend('team 4')}>Slot 4</Button>
+              <Button variant="outline" onClick={() => handleSend('team 5')}>Slot 5</Button>
+              <Button variant="outline" onClick={() => handleSend('team 6')}>Slot 6</Button>
+            </div>
+
+            <div className="text-xs text-center text-muted-foreground mt-2">Acciones</div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="secondary" onClick={() => handleSend('move 1')}>Ataque 1</Button>
               <Button variant="secondary" onClick={() => handleSend('move 2')}>Ataque 2</Button>
@@ -138,7 +173,7 @@ export default function CombatPage() {
               <Button variant="secondary" onClick={() => handleSend('move 4')}>Ataque 4</Button>
             </div>
             
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-2">
               <Input 
                 placeholder="Ej: switch 2"
                 value={command}

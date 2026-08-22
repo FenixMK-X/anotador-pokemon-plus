@@ -3,8 +3,10 @@ import { Peer, DataConnection } from 'peerjs';
 
 export type ConnectionStatus = 'idle' | 'hosting' | 'connecting' | 'connected' | 'error';
 
+export type P2PMessageType = 'CHAT' | 'CHOICE' | 'BATTLE_LOG' | 'TEAM_DATA' | 'BATTLE_START' | 'ERROR';
+
 export interface P2PMessage {
-  type: 'BATTLE_START' | 'BATTLE_LOG' | 'CHOICE' | 'CHAT' | 'ERROR';
+  type: P2PMessageType;
   payload: any;
 }
 
