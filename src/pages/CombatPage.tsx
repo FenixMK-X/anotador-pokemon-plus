@@ -25,6 +25,11 @@ export default function CombatPage() {
     handleSend(action);
   };
 
+  const handleCancel = () => {
+    setSelectedAction(null);
+    handleSend('cancel');
+  };
+
   useEffect(() => {
     if (status === 'idle' || status === 'error') {
       if (engineRef.current) {
@@ -230,50 +235,52 @@ export default function CombatPage() {
                               const hpColor = hpPct > 50 ? 'bg-green-500' : hpPct > 20 ? 'bg-yellow-500' : 'bg-red-500';
                               return (
                                 <>
-                                  <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-2 sm:px-3 py-1 sm:py-1.5 rounded-l-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-36 sm:w-40">
-                                    <div className="text-[10px] sm:text-xs font-bold text-white drop-shadow-md truncate">{oppState.name}</div>
-                                    <div className="w-full bg-gray-700 h-1.5 sm:h-2 rounded-full overflow-hidden border border-gray-900">
-                                      <div className={`${hpColor} h-full transition-all duration-1000 ease-out`} style={{ width: `${hpPct}%` }} />
+                                  <div className="bg-red-600 px-2 sm:px-3 py-1 sm:py-1.5 border-[3px] border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] flex flex-col gap-1 w-36 sm:w-44 transform -skew-x-6 z-20">
+                                    <div className="skew-x-6 flex justify-between items-end">
+                                      <span className="text-[10px] sm:text-xs font-black italic text-white uppercase tracking-wider truncate drop-shadow-md">{oppState.name}</span>
+                                      <span className={`text-[9px] sm:text-[10px] font-black italic ${oppState.hp.includes('fnt') ? 'text-black' : 'text-white'}`}>
+                                        {oppState.hp.split(' ')[0]}
+                                      </span>
                                     </div>
-                                    <div className={`text-[9px] sm:text-[10px] text-right font-bold ${oppState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>
-                                      {oppState.hp.split(' ')[0]}
+                                    <div className="w-full bg-black h-2 sm:h-2.5 overflow-hidden border border-gray-900 skew-x-6">
+                                      <div className={`${hpColor} h-full transition-all duration-1000 ease-out`} style={{ width: `${hpPct}%` }} />
                                     </div>
                                   </div>
                                   <img 
                                     src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`} 
                                     onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                                    className={`h-16 sm:h-20 drop-shadow-2xl mt-2 sm:mt-4 mr-4 sm:mr-8 ${oppState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
+                                    className={`h-16 sm:h-24 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] mt-2 sm:mt-4 mr-4 sm:mr-8 ${oppState.hp.includes('fnt') ? 'opacity-0' : ''} transform -scale-x-100`} 
                                     alt="Opponent" 
                                   />
                                 </>
                               );
                             })()
                           ) : (
-                            <span className="text-xs text-white/50 italic mb-4">Esperando...</span>
+                            <span className="text-xs font-black italic text-white/50 uppercase tracking-widest mb-4">Esperando...</span>
                           )}
                         </div>
 
                         {/* JUGADOR (Abajo Izquierda) */}
-                        <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-8 z-10 flex flex-col items-start">
+                        <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-6 z-10 flex flex-col items-start">
                           {myState && (
                             (() => {
                               const hpMatch = myState.hp.match(/^(\d+)\/(\d+)/);
                               const hpPct = hpMatch ? (parseInt(hpMatch[1]) / parseInt(hpMatch[2])) * 100 : (myState.hp.includes('fnt') ? 0 : 100);
-                              const hpColor = hpPct > 50 ? 'bg-green-500' : hpPct > 20 ? 'bg-yellow-500' : 'bg-red-500';
+                              const hpColor = hpPct > 50 ? 'bg-green-400' : hpPct > 20 ? 'bg-yellow-400' : 'bg-red-500';
                               return (
                                 <>
                                   <img 
                                     src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`} 
                                     onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                                    className={`h-20 sm:h-24 drop-shadow-2xl mb-1 sm:mb-2 ml-2 sm:ml-4 ${myState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
+                                    className={`h-20 sm:h-32 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] mb-1 sm:mb-2 ml-2 sm:ml-4 ${myState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
                                     alt="Active" 
                                   />
-                                  <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-r-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-40 sm:w-48">
-                                    <div className="text-[10px] sm:text-xs font-bold text-white drop-shadow-md flex justify-between">
-                                      <span className="truncate pr-1">{myState.name}</span>
-                                      <span className={`shrink-0 ${myState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>{myState.hp}</span>
+                                  <div className="bg-white px-2 sm:px-3 py-1 sm:py-1.5 border-[3px] border-black shadow-[4px_4px_0_0_rgba(220,38,38,1)] flex flex-col gap-1 w-40 sm:w-52 transform -skew-x-6 z-20">
+                                    <div className="skew-x-6 flex justify-between items-end">
+                                      <span className="text-[10px] sm:text-sm font-black italic text-black uppercase tracking-wider truncate pr-1">{myState.name}</span>
+                                      <span className={`shrink-0 text-[10px] sm:text-xs font-black italic ${myState.hp.includes('fnt') ? 'text-red-600' : 'text-gray-900'}`}>{myState.hp}</span>
                                     </div>
-                                    <div className="w-full bg-gray-700 h-1.5 sm:h-2 rounded-full overflow-hidden border border-gray-900">
+                                    <div className="w-full bg-black h-2 sm:h-2.5 overflow-hidden border border-gray-900 skew-x-6">
                                       <div className={`${hpColor} h-full transition-all duration-1000 ease-out`} style={{ width: `${hpPct}%` }} />
                                     </div>
                                   </div>
@@ -299,23 +306,34 @@ export default function CombatPage() {
                     </div>
                   )}
 
+                  {selectedAction && !battleRequest.wait && (
+                    <div className="flex justify-center my-2">
+                      <button 
+                        className="bg-red-600 hover:bg-red-500 text-white font-black italic px-8 py-3 rounded-lg shadow-[4px_4px_0_0_rgba(0,0,0,1)] border-2 border-black transform transition-all active:scale-95 uppercase tracking-widest -skew-x-12"
+                        onClick={handleCancel}
+                      >
+                        <span className="block skew-x-12">Cancelar Elección</span>
+                      </button>
+                    </div>
+                  )}
+
                   {!(battleRequest.wait && !selectedAction) && (
                     <div className="flex flex-col bg-white/5 rounded-xl border border-white/10 p-3 shadow-inner backdrop-blur-sm">
                       {!battleRequest.forceSwitch && (
                         <>
                           <div className="text-xs font-bold text-white/50 mb-2">Ataques</div>
-                          <div className="grid grid-cols-2 gap-2 mb-4">
+                          <div className="grid grid-cols-2 gap-3 mb-6 transform -skew-x-3 px-2">
                             {battleRequest.active?.[0]?.moves?.map((move: any, idx: number) => {
                               const actionName = `move ${idx + 1}`;
                               const isSelected = selectedAction === actionName;
                               return (
                                 <button 
                                   key={idx} 
-                                  className={`h-12 rounded-lg text-sm font-bold shadow-sm transition-all border transform active:scale-95 ${isSelected ? 'bg-primary border-primary text-primary-foreground ring-2 ring-primary ring-offset-1 ring-offset-black scale-105' : move.disabled ? 'bg-gray-800/50 border-gray-700 text-gray-500 grayscale' : 'bg-gradient-to-b from-gray-700 to-gray-800 border-gray-600 text-white hover:from-gray-600 hover:to-gray-700'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
+                                  className={`relative h-14 text-sm sm:text-base font-black italic transition-all border-[3px] border-black transform active:translate-y-1 active:shadow-none uppercase tracking-wider overflow-hidden ${isSelected ? 'bg-white text-black scale-105 shadow-[6px_6px_0_0_rgba(220,38,38,1)]' : move.disabled ? 'bg-gray-800 text-gray-600 grayscale shadow-none translate-y-1' : 'bg-red-600 text-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] hover:bg-red-500'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
                                   onClick={() => handleAction(actionName)}
                                   disabled={move.disabled || (selectedAction !== null && !isSelected)}
                                 >
-                                  {move.move}
+                                  <span className="block skew-x-3 drop-shadow-md">{move.move}</span>
                                 </button>
                               );
                             })}
@@ -326,7 +344,7 @@ export default function CombatPage() {
                       {battleRequest.side?.pokemon && (
                         <>
                           <div className="text-xs font-bold text-white/50 mb-2">Pokémon</div>
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-3 gap-3 px-2">
                             {battleRequest.side.pokemon.map((poke: any, idx: number) => {
                               const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
                               const isFainted = poke.condition === '0 fnt';
@@ -337,13 +355,15 @@ export default function CombatPage() {
                               return (
                                 <button 
                                   key={idx} 
-                                  className={`relative flex flex-col items-center justify-center p-1 rounded-lg border transition-all transform active:scale-95 ${isSelected ? 'bg-primary border-primary ring-2 ring-primary scale-105' : isCurrentActive ? 'bg-primary/20 border-primary cursor-default' : isFainted ? 'bg-red-900/20 border-red-900/50 opacity-50 grayscale' : 'bg-gray-800 border-gray-600 hover:bg-gray-700'} ${selectedAction && !isSelected ? 'opacity-50' : ''}`}
+                                  className={`relative flex flex-col items-center justify-center p-1 border-[3px] border-black transition-all transform active:translate-y-1 active:shadow-none overflow-hidden ${isSelected ? 'bg-white text-black scale-105 shadow-[6px_6px_0_0_rgba(220,38,38,1)]' : isCurrentActive ? 'bg-white/20 text-white cursor-default shadow-none translate-y-1 grayscale' : isFainted ? 'bg-gray-900 text-red-500 opacity-60 shadow-none translate-y-1' : 'bg-red-600 hover:bg-red-500 text-white shadow-[4px_4px_0_0_rgba(0,0,0,1)]'} ${selectedAction && !isSelected ? 'opacity-50' : ''} -skew-x-3`}
                                   onClick={() => !isCurrentActive && !isFainted && handleAction(actionName)}
                                   disabled={isCurrentActive || isFainted || (selectedAction !== null && !isSelected)}
                                 >
-                                  <img src={`https://play.pokemonshowdown.com/sprites/dex/${species}.png`} alt={species} className="h-8 mb-1" />
-                                  <span className="text-[9px] font-bold leading-none mb-1">{poke.ident.substring(4)}</span>
-                                  <span className={`text-[8px] ${isFainted ? 'text-red-400' : 'text-green-400'}`}>{poke.condition}</span>
+                                  <div className="skew-x-3 flex flex-col items-center">
+                                    <img src={`https://play.pokemonshowdown.com/sprites/dex/${species}.png`} alt={species} className="h-10 sm:h-12 -mb-2 drop-shadow-md" />
+                                    <span className="text-[10px] sm:text-xs font-black italic uppercase tracking-wider">{poke.ident.substring(4)}</span>
+                                    <span className={`text-[9px] font-bold ${isFainted ? 'text-red-400' : 'text-green-300'}`}>{poke.condition}</span>
+                                  </div>
                                 </button>
                               );
                             })}
