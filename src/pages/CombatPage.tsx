@@ -295,8 +295,19 @@ export default function CombatPage() {
                 </div>
 
                 <div className="flex flex-col gap-2 mt-2">
-                  {battleRequest.wait && !selectedAction && (
-                    <div className="text-center py-3 bg-white/5 rounded-xl border border-white/10 text-muted-foreground animate-pulse">
+                  {(() => {
+                    const isBusy = logQueue.length > 0 || isAnimating;
+                    if (isBusy) {
+                      return (
+                        <div className="text-center py-4 bg-black/60 rounded-xl border-2 border-red-500 text-white font-black italic tracking-widest text-lg uppercase skew-x-3 shadow-[4px_4px_0_0_rgba(220,38,38,1)]">
+                          <span className="block -skew-x-3 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]">¡Acción en curso!</span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <>
+                        {battleRequest.wait && !selectedAction && (
+                          <div className="text-center py-3 bg-white/5 rounded-xl border border-white/10 text-muted-foreground animate-pulse">
                       Esperando a que el oponente elija...
                     </div>
                   )}
@@ -372,6 +383,9 @@ export default function CombatPage() {
                       )}
                     </div>
                   )}
+                      </>
+                    );
+                  })()}
                 </div>
               </>
             ) : null}
