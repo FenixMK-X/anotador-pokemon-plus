@@ -160,7 +160,7 @@ export default function CombatPage() {
           {error && <p className="text-red-500 text-sm text-center mt-4 bg-red-500/10 p-2 rounded w-full border border-red-500/20">{error}</p>}
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-140px)] max-w-md mx-auto relative bg-black/20 rounded-2xl p-2 shadow-2xl border border-white/5">
+        <div className="flex flex-col max-h-[calc(100svh-120px)] overflow-y-auto max-w-md mx-auto relative bg-black/20 rounded-2xl p-2 shadow-2xl border border-white/5">
           
           <div className="flex justify-between items-center mb-4 bg-white/5 p-3 rounded-xl border border-white/10">
             <div>
@@ -209,7 +209,7 @@ export default function CombatPage() {
                 </div>
                 
                 {/* Sprites Activos Simulados */}
-                <div className="flex justify-between items-end bg-[url('https://play.pokemonshowdown.com/sprites/bg/nebula.jpg')] bg-cover bg-center h-48 rounded-xl border border-white/10 p-4 shadow-inner mb-2 relative overflow-hidden">
+                <div className="flex justify-between items-end bg-[url('https://play.pokemonshowdown.com/sprites/bg/nebula.jpg')] bg-cover bg-center h-56 sm:h-64 rounded-xl border border-white/10 p-2 sm:p-4 shadow-inner mb-2 relative overflow-hidden">
                   <div className="absolute inset-0 bg-black/40" />
                   
                   {/* P1 (Nosotros) y P2 (Oponente) */}
@@ -222,7 +222,7 @@ export default function CombatPage() {
                     return (
                       <>
                         {/* OPONENTE (Arriba Derecha) */}
-                        <div className="absolute top-4 right-8 z-10 flex flex-col items-end">
+                        <div className="absolute top-2 right-2 sm:top-4 sm:right-8 z-10 flex flex-col items-end">
                           {oppState ? (
                             (() => {
                               const hpMatch = oppState.hp.match(/^(\d+)\/(\d+)/);
@@ -230,19 +230,19 @@ export default function CombatPage() {
                               const hpColor = hpPct > 50 ? 'bg-green-500' : hpPct > 20 ? 'bg-yellow-500' : 'bg-red-500';
                               return (
                                 <>
-                                  <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-3 py-1.5 rounded-l-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-40">
-                                    <div className="text-xs font-bold text-white drop-shadow-md">{oppState.name}</div>
-                                    <div className="w-full bg-gray-700 h-2 rounded-full overflow-hidden border border-gray-900">
+                                  <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-2 sm:px-3 py-1 sm:py-1.5 rounded-l-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-36 sm:w-40">
+                                    <div className="text-[10px] sm:text-xs font-bold text-white drop-shadow-md truncate">{oppState.name}</div>
+                                    <div className="w-full bg-gray-700 h-1.5 sm:h-2 rounded-full overflow-hidden border border-gray-900">
                                       <div className={`${hpColor} h-full transition-all duration-500`} style={{ width: `${hpPct}%` }} />
                                     </div>
-                                    <div className={`text-[10px] text-right font-bold ${oppState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>
+                                    <div className={`text-[9px] sm:text-[10px] text-right font-bold ${oppState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>
                                       {oppState.hp.split(' ')[0]}
                                     </div>
                                   </div>
                                   <img 
                                     src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`} 
                                     onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                                    className={`h-20 drop-shadow-2xl mt-4 mr-8 ${oppState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
+                                    className={`h-16 sm:h-20 drop-shadow-2xl mt-2 sm:mt-4 mr-4 sm:mr-8 ${oppState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
                                     alt="Opponent" 
                                   />
                                 </>
@@ -254,7 +254,7 @@ export default function CombatPage() {
                         </div>
 
                         {/* JUGADOR (Abajo Izquierda) */}
-                        <div className="absolute bottom-4 left-8 z-10 flex flex-col items-start">
+                        <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-8 z-10 flex flex-col items-start">
                           {myState && (
                             (() => {
                               const hpMatch = myState.hp.match(/^(\d+)\/(\d+)/);
@@ -265,15 +265,15 @@ export default function CombatPage() {
                                   <img 
                                     src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`} 
                                     onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                                    className={`h-24 drop-shadow-2xl mb-2 ml-4 ${myState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
+                                    className={`h-20 sm:h-24 drop-shadow-2xl mb-1 sm:mb-2 ml-2 sm:ml-4 ${myState.hp.includes('fnt') ? 'opacity-0' : ''}`} 
                                     alt="Active" 
                                   />
-                                  <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-3 py-1.5 rounded-r-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-48">
-                                    <div className="text-xs font-bold text-white drop-shadow-md flex justify-between">
-                                      <span>{myState.name}</span>
-                                      <span className={myState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}>{myState.hp}</span>
+                                  <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-r-lg border border-gray-600 shadow-xl flex flex-col gap-1 w-40 sm:w-48">
+                                    <div className="text-[10px] sm:text-xs font-bold text-white drop-shadow-md flex justify-between">
+                                      <span className="truncate pr-1">{myState.name}</span>
+                                      <span className={`shrink-0 ${myState.hp.includes('fnt') ? 'text-red-400' : 'text-gray-300'}`}>{myState.hp}</span>
                                     </div>
-                                    <div className="w-full bg-gray-700 h-2 rounded-full overflow-hidden border border-gray-900">
+                                    <div className="w-full bg-gray-700 h-1.5 sm:h-2 rounded-full overflow-hidden border border-gray-900">
                                       <div className={`${hpColor} h-full transition-all duration-500`} style={{ width: `${hpPct}%` }} />
                                     </div>
                                   </div>
