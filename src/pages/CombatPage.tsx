@@ -95,28 +95,34 @@ export default function CombatPage() {
         setTimeout(() => setSpriteAnim(prev => ({ ...prev, [attackerSide]: '' })), 500);
         delay = 800;
       } else if (action === '-damage' || action === '-heal') {
-        const player = parts[2]?.substring(0, 2) || '';
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const hp = parts[3] || '';
         // Animate the target getting hit
-        setSpriteAnim(prev => ({ ...prev, [player]: 'hit' }));
-        setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 400);
-        setBattleState(prev => ({ ...prev, [player]: { ...prev[player], hp } }));
+        if (player === 'p1' || player === 'p2') {
+          setSpriteAnim(prev => ({ ...prev, [player]: 'hit' }));
+          setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 400);
+          setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), hp } }));
+        }
         setActionLog(action === '-damage' ? '¡Golpe directo!' : 'Se recuperó HP.');
         delay = 1200;
       } else if (action === 'switch' || action === 'drag') {
-        const player = parts[2]?.substring(0, 2) || '';
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const name = parts[2]?.substring(5) || '';
         const species = (parts[3] || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
         const hp = parts[4] || '';
-        setBattleState(prev => ({ ...prev, [player]: { name, species, hp } }));
+        if (player === 'p1' || player === 'p2') {
+          setBattleState(prev => ({ ...prev, [player]: { name, species, hp } }));
+          setSpriteAnim(prev => ({ ...prev, [player]: 'enter' }));
+          setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 600);
+        }
         setActionLog(`¡${name} entró al campo!`);
-        setSpriteAnim(prev => ({ ...prev, [player]: 'enter' }));
-        setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 600);
         delay = 900;
       } else if (action === 'faint') {
-        const player = parts[2]?.substring(0, 2) || '';
-        setBattleState(prev => ({ ...prev, [player]: { ...prev[player], hp: '0 fnt' } }));
-        setSpriteAnim(prev => ({ ...prev, [player]: 'faint' }));
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
+        if (player === 'p1' || player === 'p2') {
+          setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), hp: '0 fnt' } }));
+          setSpriteAnim(prev => ({ ...prev, [player]: 'faint' }));
+        }
         setActionLog(`${parts[2]?.substring(5)} se debilitó...`);
         delay = 1200;
       } else if (action === '-supereffective') {
@@ -207,10 +213,11 @@ export default function CombatPage() {
 
   // HP bar renderer component
   const HpBar = ({ hp, name, isOpponent }: { hp: string, name: string, isOpponent: boolean }) => {
-    const hpMatch = hp.match(/^(\d+)\/(\d+)/);
-    const hpPct = hpMatch ? (parseInt(hpMatch[1]) / parseInt(hpMatch[2])) * 100 : (hp.includes('fnt') ? 0 : 100);
+    const safeHp = hp || '';
+    const hpMatch = safeHp.match(/^(\d+)\/(\d+)/);
+    const hpPct = hpMatch ? (parseInt(hpMatch[1]) / parseInt(hpMatch[2])) * 100 : (safeHp.includes('fnt') ? 0 : 100);
     const hpColor = hpPct > 50 ? 'bg-green-400' : hpPct > 20 ? 'bg-yellow-400' : 'bg-red-500';
-    const hpText = hpMatch ? `${hpMatch[1]}/${hpMatch[2]}` : hp.includes('fnt') ? 'FNT' : '???';
+    const hpText = hpMatch ? `${hpMatch[1]}/${hpMatch[2]}` : safeHp.includes('fnt') ? 'FNT' : '???';
 
     return (
       <div className={`transform -skew-x-6 border-[3px] border-black shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] z-20 ${isOpponent ? 'bg-red-600 w-36 sm:w-44' : 'bg-white w-44 sm:w-52'}`}>
@@ -229,7 +236,7 @@ export default function CombatPage() {
             </div>
           </div>
           {/* HP numbers */}
-          <div className={`text-right text-[10px] sm:text-xs font-black italic mt-0.5 ${isOpponent ? 'text-white' : hp.includes('fnt') ? 'text-red-600' : 'text-gray-800'}`}>
+          <div className={`text-right text-[10px] sm:text-xs font-black italic mt-0.5 ${isOpponent ? 'text-white' : safeHp.includes('fnt') ? 'text-red-600' : 'text-gray-800'}`}>
             {hpText}
           </div>
         </div>
@@ -300,7 +307,7 @@ export default function CombatPage() {
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {battleRequest.side?.pokemon?.map((poke: any, idx: number) => {
-                    const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const species = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
                     const actionName = `team ${idx + 1}`;
                     const isSelected = selectedAction === actionName;
                     return (
@@ -312,7 +319,7 @@ export default function CombatPage() {
                         <div className="h-16 w-16 flex items-center justify-center mb-2 drop-shadow-md">
                           <img src={`https://play.pokemonshowdown.com/sprites/ani/${species}.gif`} onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${species}.png`; }} alt={species} className="max-h-full max-w-full" />
                         </div>
-                        <span className="text-xs font-bold">{poke.ident.substring(4)}</span>
+                        <span className="text-xs font-bold">{poke.ident?.substring(4) || '???'}</span>
                       </button>
                     );
                   })}
@@ -340,7 +347,7 @@ export default function CombatPage() {
                               <img 
                                 src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`} 
                                 onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                                className={`h-16 sm:h-24 drop-shadow-[0_0_12px_rgba(255,50,50,0.4)] mt-1 mr-2 sm:mr-6 transform -scale-x-100 ${oppState.hp.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`} 
+                                className={`h-16 sm:h-24 drop-shadow-[0_0_12px_rgba(255,50,50,0.4)] mt-1 mr-2 sm:mr-6 transform -scale-x-100 ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`} 
                                 alt="Opponent" 
                               />
                             </>
@@ -356,7 +363,7 @@ export default function CombatPage() {
                               <img 
                                 src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`} 
                                 onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                                className={`h-20 sm:h-28 drop-shadow-[0_0_12px_rgba(50,100,255,0.4)] mb-0 ml-1 sm:ml-4 ${myState.hp.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`} 
+                                className={`h-20 sm:h-28 drop-shadow-[0_0_12px_rgba(50,100,255,0.4)] mb-0 ml-1 sm:ml-4 ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`} 
                                 alt="Active" 
                               />
                               <HpBar hp={myState.hp} name={myState.name} isOpponent={false} />
@@ -455,7 +462,7 @@ export default function CombatPage() {
                               </div>
                               <div className="grid grid-cols-3 gap-2 pl-1">
                                 {battleRequest.side.pokemon.map((poke: any, idx: number) => {
-                                  const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                                  const species = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
                                   const isFainted = poke.condition === '0 fnt';
                                   const isCurrentActive = poke.active && !isFainted;
                                   const actionName = `switch ${idx + 1}`;
@@ -479,7 +486,7 @@ export default function CombatPage() {
                                     >
                                       <div className="skew-x-3 flex flex-col items-center">
                                         <img src={`https://play.pokemonshowdown.com/sprites/dex/${species}.png`} alt={species} className={`h-10 sm:h-11 -mb-1 drop-shadow-md ${isFainted ? 'grayscale' : ''}`} />
-                                        <span className="text-[9px] sm:text-[10px] font-black italic uppercase leading-tight">{poke.ident.substring(4)}</span>
+                                        <span className="text-[9px] sm:text-[10px] font-black italic uppercase leading-tight">{poke.ident?.substring(4) || '???'}</span>
                                         <span className={`text-[8px] font-bold ${isFainted ? 'text-red-400' : isCurrentActive ? 'text-blue-300' : 'text-green-300'}`}>
                                           {isCurrentActive ? 'EN CAMPO' : poke.condition}
                                         </span>
