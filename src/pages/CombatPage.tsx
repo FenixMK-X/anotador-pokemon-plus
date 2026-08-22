@@ -10,7 +10,6 @@ export default function CombatPage() {
   
   const [inputRoom, setInputRoom] = useState('');
   const [logs, setLogs] = useState<string[]>([]);
-  const [command, setCommand] = useState('');
   const [battleRequest, setBattleRequest] = useState<any>(null);
   const [battleState, setBattleState] = useState<{ p1: any, p2: any }>({ p1: null, p2: null });
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
@@ -45,12 +44,7 @@ export default function CombatPage() {
     };
   }, []);
 
-  const appendLog = (msg: string) => {
-    setLogs(prev => [...prev, msg].slice(-100)); // Keep last 100 lines
-  };
-
   const handleBattleLog = (chunk: string) => {
-    appendLog(chunk);
     const lines = chunk.split('\n');
     for (const line of lines) {
       if (line.startsWith('|request|')) {
@@ -87,7 +81,6 @@ export default function CombatPage() {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && parsed.team) {
-          // Necesitamos importar toPackedShowdownFormat
           return toPackedShowdownFormat(parsed.team);
         }
       }
@@ -99,10 +92,8 @@ export default function CombatPage() {
 
   useEffect(() => {
     if (status === 'connected' && !isHost) {
-      // Si somos cliente y nos conectamos, mandamos nuestro equipo
       const myTeam = getMyPackedTeam();
       sendMessage({ type: 'TEAM_DATA', payload: myTeam });
-      appendLog('> Esperando a que el Host inicie la batalla...');
     }
   }, [status, isHost, sendMessage]);
 
@@ -111,13 +102,9 @@ export default function CombatPage() {
       console.log("[CombatPage] Received WebRTC message:", msg);
       if (msg.type === 'BATTLE_LOG') {
         handleBattleLog(msg.payload);
-      } else if (msg.type === 'CHAT') {
-        appendLog(msg.payload);
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
-        appendLog(`> Recibiste del oponente: ${msg.payload}`);
         engineRef.current.sendP2Choice(msg.payload);
       } else if (msg.type === 'TEAM_DATA' && isHost && !engineRef.current) {
-        // Recibimos el equipo del cliente, ahora s iniciamos la batalla
         console.log("[CombatPage] Received Client Team, Initializing LocalBattleEngine");
         const clientTeam = msg.payload;
         const hostTeam = getMyPackedTeam();
@@ -139,17 +126,11 @@ export default function CombatPage() {
   const handleSend = (cmd: string) => {
     if (!cmd.trim()) return;
     
-    appendLog(`> Enviaste: ${cmd}`);
-    
     if (isHost && engineRef.current) {
       engineRef.current.sendP1Choice(cmd);
-      // Avisarle al Cliente que el Host ya jugó (para que no piense que se trabó)
-      sendMessage({ type: 'CHAT', payload: '> El Host ya eligió su jugada. ¡Te toca!' });
     } else {
       sendMessage({ type: 'CHOICE', payload: cmd });
     }
-    
-    setCommand('');
   };
 
   return (
@@ -157,45 +138,42 @@ export default function CombatPage() {
       <h1 className="text-2xl font-bold text-center">Combate P2P Offline</h1>
       
       {status === 'idle' || status === 'error' ? (
-        <div className="space-y-4">
-          <p className="text-sm text-center text-muted-foreground">
-            Elige si quieres crear una sala (Host) o unirte a una existente.
-          </p>
-          <div className="flex gap-2">
-            <Input 
-              placeholder="Ej: PIKACHU-123" 
-              value={inputRoom} 
-              onChange={e => setInputRoom(e.target.value.toUpperCase())}
-            />
+        <div className="space-y-4 flex flex-col h-[60vh] justify-center items-center">
+          <div className="text-center mb-4">
+            <h2 className="text-2xl font-bold text-primary mb-2 tracking-widest">SALA DE COMBATE</h2>
+            <p className="text-muted-foreground text-sm">Conéctate vía WebRTC para luchar.</p>
           </div>
-          <div className="flex gap-2">
-            <Button className="w-full" onClick={() => hostGame(inputRoom || 'SALA-' + Math.floor(Math.random()*10000))}>
+          <Input 
+            placeholder="ID de la Sala (ej: mi-sala-123)"
+            value={inputRoom}
+            onChange={(e) => setInputRoom(e.target.value)}
+            className="text-center text-lg h-12 bg-black/40 border-primary/30"
+          />
+          <div className="flex gap-4 w-full mt-4">
+            <Button className="w-full h-12 text-lg font-bold shadow-lg" onClick={() => hostGame(inputRoom || 'SALA-' + Math.floor(Math.random()*10000))}>
               Crear Sala
             </Button>
-            <Button className="w-full" variant="outline" onClick={() => joinGame(inputRoom)} disabled={!inputRoom}>
+            <Button className="w-full h-12 text-lg font-bold shadow-lg bg-gray-800 hover:bg-gray-700" variant="outline" onClick={() => joinGame(inputRoom)} disabled={!inputRoom}>
               Unirse
             </Button>
           </div>
-          {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+          {error && <p className="text-red-500 text-sm text-center mt-4 bg-red-500/10 p-2 rounded w-full border border-red-500/20">{error}</p>}
         </div>
       ) : (
-        <div className="space-y-4 flex flex-col h-[60vh]">
-          <div className="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/10">
-            <div>
-              <p className="text-xs text-muted-foreground">Sala actual</p>
-              <p className="font-bold">{roomId}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Estado</p>
-              <p className="font-bold text-primary capitalize">{status}</p>
-            </div>
-            <Button size="sm" variant="destructive" onClick={disconnect}>Desconectar</Button>
-          </div>
+        <div className="flex flex-col h-[calc(100vh-140px)] max-w-md mx-auto relative bg-black/20 rounded-2xl p-2 shadow-2xl border border-white/5">
           
-          <div className="flex-1 bg-black/50 rounded-xl p-3 overflow-y-auto font-mono text-[10px] whitespace-pre-wrap border border-white/10">
-            {logs.map((log, i) => (
-              <div key={i}>{log}</div>
-            ))}
+          <div className="flex justify-between items-center mb-4 bg-white/5 p-3 rounded-xl border border-white/10">
+            <div>
+              <div className="text-xs text-muted-foreground">Sala actual</div>
+              <div className="font-bold text-lg text-primary tracking-widest">{roomId}</div>
+            </div>
+            <div className="text-right">
+              <div className="text-xs text-muted-foreground">Rol</div>
+              <div className="font-bold">{isHost ? 'Host' : 'Invitado'}</div>
+            </div>
+            <Button variant="destructive" size="sm" onClick={disconnect}>
+              Salir
+            </Button>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -372,31 +350,6 @@ export default function CombatPage() {
                 )}
               </>
             ) : null}
-            
-            <div className="flex gap-2 mt-4">
-              <Input 
-                placeholder="Comando manual (Ej: switch 2)"
-                value={command}
-                onChange={e => setCommand(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleSend(command)}
-              />
-              <Button onClick={() => handleSend(command)}>Enviar</Button>
-            </div>
-            
-            {isHost && (
-              <Button 
-                variant="destructive" 
-                onClick={() => {
-                  if (engineRef.current) {
-                    appendLog('> [DEBUG] Forzando turnos (move 1) para P1 y P2 simultáneamente...');
-                    engineRef.current.sendP1Choice('move 1');
-                    engineRef.current.sendP2Choice('move 1');
-                  }
-                }}
-              >
-                [Debug Host] Forzar Turno (Ambos move 1)
-              </Button>
-            )}
           </div>
         </div>
       )}
