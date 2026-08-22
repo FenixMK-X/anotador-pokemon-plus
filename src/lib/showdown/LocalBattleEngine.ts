@@ -18,15 +18,25 @@ export class LocalBattleEngine {
 
     // Escuchamos el stream del Jugador 1 (Host)
     (async () => {
-      for await (const chunk of this.streams.p1) {
-        if (this.onP1Message) this.onP1Message(chunk);
+      try {
+        for await (const chunk of this.streams.p1) {
+          if (this.onP1Message) this.onP1Message(chunk);
+        }
+      } catch (e) {
+        console.error("Error en stream p1:", e);
+        if (this.onP1Message) this.onP1Message("> [ERROR FATAL] " + e);
       }
     })();
 
     // Escuchamos el stream del Jugador 2 (Client por WebRTC)
     (async () => {
-      for await (const chunk of this.streams.p2) {
-        if (this.onP2Message) this.onP2Message(chunk);
+      try {
+        for await (const chunk of this.streams.p2) {
+          if (this.onP2Message) this.onP2Message(chunk);
+        }
+      } catch (e) {
+        console.error("Error en stream p2:", e);
+        if (this.onP2Message) this.onP2Message("> [ERROR FATAL] " + e);
       }
     })();
   }
@@ -38,9 +48,14 @@ export class LocalBattleEngine {
 
   public startBattle(p1Name: string = "Jugador 1", p2Name: string = "Jugador 2") {
     // Iniciamos la batalla
-    this.stream.write('>start {"formatid":"gen8randombattle"}');
-    this.stream.write('>player p1 {"name":"' + p1Name + '"}');
-    this.stream.write('>player p2 {"name":"' + p2Name + '"}');
+    try {
+      this.stream.write('>start {"formatid":"gen8randombattle"}');
+      this.stream.write('>player p1 {"name":"' + p1Name + '"}');
+      this.stream.write('>player p2 {"name":"' + p2Name + '"}');
+    } catch (e) {
+      console.error("Error starting battle:", e);
+      if (this.onP1Message) this.onP1Message("> [ERROR FATAL startBattle] " + e);
+    }
   }
 
   public sendP1Choice(choice: string) {
