@@ -171,22 +171,34 @@ export function toPackedShowdownFormat(team: ParsedMon[]): string {
   // a veces choca en el navegador si requiere @pkmn/sets.
   // Formato: name|species|item|ability|moves|nature|evs|gender|ivs|shiny|level|happiness,hpType,pokeball,gigantamax,teraType
   return sets.map(set => {
+    let evs = '';
+    if (set.evs) {
+      evs = [set.evs.hp||'', set.evs.atk||'', set.evs.def||'', set.evs.spa||'', set.evs.spd||'', set.evs.spe||''].join(',');
+      if (evs === ',,,,,') evs = '';
+    }
+    let ivs = '';
+    if (set.ivs) {
+      ivs = [set.ivs.hp===31?'':set.ivs.hp, set.ivs.atk===31?'':set.ivs.atk, set.ivs.def===31?'':set.ivs.def, set.ivs.spa===31?'':set.ivs.spa, set.ivs.spd===31?'':set.ivs.spd, set.ivs.spe===31?'':set.ivs.spe].join(',');
+      if (ivs === ',,,,,') ivs = '';
+    }
+
+    const speciesPacked = set.species.replace(/[^A-Za-z0-9]+/g, '');
+    const namePacked = (set.name || set.species).replace(/[^A-Za-z0-9]+/g, '');
+
     const p = [
-      set.name || '',
-      set.species || '',
+      set.name || set.species,
+      namePacked === speciesPacked ? '' : speciesPacked,
       set.item || '',
-      set.ability || '',
+      set.ability || '-',
       set.moves.join(','),
       set.nature || '',
-      set.evs ? [set.evs.hp||'', set.evs.atk||'', set.evs.def||'', set.evs.spa||'', set.evs.spd||'', set.evs.spe||''].join(',') : '',
+      evs,
       set.gender || '',
-      set.ivs ? [set.ivs.hp===31?'':set.ivs.hp, set.ivs.atk===31?'':set.ivs.atk, set.ivs.def===31?'':set.ivs.def, set.ivs.spa===31?'':set.ivs.spa, set.ivs.spd===31?'':set.ivs.spd, set.ivs.spe===31?'':set.ivs.spe].join(',') : '',
+      ivs,
       set.shiny ? 'S' : '',
       set.level === 100 ? '' : set.level,
-      '' // happiness,hpType etc
+      '' // happiness
     ];
-    // Trim trailing empty fields
-    while (p.length > 0 && p[p.length - 1] === '') p.pop();
     return p.join('|');
   }).join(']');
 }

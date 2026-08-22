@@ -174,24 +174,63 @@ export default function CombatPage() {
           <div className="flex flex-col gap-2">
             {battleRequest?.teamPreview ? (
               <>
-                <div className="text-xs text-center text-muted-foreground">Team Preview (Elegir primero)</div>
-                <div className="grid grid-cols-3 gap-2">
-                  <Button variant="outline" onClick={() => handleSend('team 1')}>Slot 1</Button>
-                  <Button variant="outline" onClick={() => handleSend('team 2')}>Slot 2</Button>
-                  <Button variant="outline" onClick={() => handleSend('team 3')}>Slot 3</Button>
-                  <Button variant="outline" onClick={() => handleSend('team 4')}>Slot 4</Button>
-                  <Button variant="outline" onClick={() => handleSend('team 5')}>Slot 5</Button>
-                  <Button variant="outline" onClick={() => handleSend('team 6')}>Slot 6</Button>
+                <div className="text-xs text-center text-muted-foreground bg-black/40 py-2 rounded-lg mb-2 border border-white/10 shadow-inner">
+                  Elige a tu líder para comenzar
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  {battleRequest.side?.pokemon?.map((poke: any, idx: number) => {
+                    const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                    return (
+                      <button 
+                        key={idx}
+                        className="relative flex flex-col items-center justify-center p-3 rounded-xl bg-gradient-to-b from-white/10 to-transparent border border-white/20 hover:bg-white/20 transition-all hover:scale-105 active:scale-95"
+                        onClick={() => handleSend(`team ${idx + 1}`)}
+                      >
+                        <div className="h-16 w-16 flex items-center justify-center mb-2 drop-shadow-md">
+                          <img src={`https://play.pokemonshowdown.com/sprites/gen5/${species}.png`} alt={species} className="max-h-full max-w-full" />
+                        </div>
+                        <span className="text-xs font-bold">{poke.ident.substring(4)}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             ) : battleRequest?.active ? (
               <>
-                <div className="text-xs text-center text-muted-foreground">Acciones</div>
+                <div className="text-xs text-center font-bold tracking-widest text-white/50 uppercase mt-2 mb-1">
+                  En Combate
+                </div>
+                
+                {/* Sprites Activos Simulados (Opcional, pero visualmente atractivo) */}
+                <div className="flex justify-between items-end bg-[url('https://play.pokemonshowdown.com/sprites/bg/nebula.jpg')] bg-cover bg-center h-32 rounded-xl border border-white/10 p-4 shadow-inner mb-2 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-black/40" />
+                  {/* Jugador Actual */}
+                  {battleRequest.side?.pokemon?.find((p:any) => p.active) && (
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="bg-black/60 px-2 py-1 rounded text-[10px] font-bold mb-1 border border-white/10 flex items-center gap-2">
+                        {battleRequest.side.pokemon.find((p:any) => p.active).ident.substring(4)}
+                        <span className="text-green-400">{battleRequest.side.pokemon.find((p:any) => p.active).condition}</span>
+                      </div>
+                      <img 
+                        src={`https://play.pokemonshowdown.com/sprites/gen5back/${battleRequest.side.pokemon.find((p:any) => p.active).details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '')}.png`} 
+                        className="h-16 drop-shadow-lg" 
+                        alt="Active" 
+                      />
+                    </div>
+                  )}
+                  {/* Enemigo (Todava no tenemos su estado completo en side, se asume por BATTLE_LOG, as que dejamos espacio) */}
+                  <div className="relative z-10 flex flex-col items-center">
+                     <span className="text-xs text-white/50 italic">Oponente</span>
+                  </div>
+                </div>
+
+                <div className="text-xs text-center text-muted-foreground mt-2 mb-1">Ataques</div>
                 <div className="grid grid-cols-2 gap-2">
                   {battleRequest.active[0]?.moves?.map((move: any, idx: number) => (
                     <Button 
                       key={idx} 
                       variant="secondary" 
+                      className={`h-12 text-sm font-bold shadow-sm ${move.disabled ? 'opacity-50 grayscale' : 'bg-gradient-to-b from-white/10 to-transparent hover:from-white/20'}`}
                       onClick={() => handleSend(`move ${idx + 1}`)}
                       disabled={move.disabled}
                     >
@@ -202,19 +241,24 @@ export default function CombatPage() {
                 
                 {battleRequest.side?.pokemon && (
                   <>
-                    <div className="text-xs text-center text-muted-foreground mt-2">Cambiar Pokémon</div>
+                    <div className="text-xs text-center text-muted-foreground mt-4 mb-1">Cambiar Pokémon</div>
                     <div className="grid grid-cols-3 gap-2">
-                      {battleRequest.side.pokemon.map((poke: any, idx: number) => (
-                        <Button 
-                          key={idx} 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => handleSend(`switch ${idx + 1}`)}
-                          disabled={poke.active || poke.condition === '0 fnt'}
-                        >
-                          {poke.ident.substring(4)}
-                        </Button>
-                      ))}
+                      {battleRequest.side.pokemon.map((poke: any, idx: number) => {
+                        const species = poke.details.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                        const isFainted = poke.condition === '0 fnt';
+                        return (
+                          <button 
+                            key={idx} 
+                            className={`relative flex flex-col items-center justify-center p-2 rounded-lg border transition-all ${poke.active ? 'bg-primary/20 border-primary cursor-default' : isFainted ? 'bg-red-900/20 border-red-900/50 opacity-50 grayscale' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}
+                            onClick={() => !poke.active && !isFainted && handleSend(`switch ${idx + 1}`)}
+                            disabled={poke.active || isFainted}
+                          >
+                            <img src={`https://play.pokemonshowdown.com/sprites/gen5/${species}.png`} alt={species} className="h-10 mb-1" />
+                            <span className="text-[10px] font-bold leading-none">{poke.ident.substring(4)}</span>
+                            <span className={`text-[9px] mt-1 ${isFainted ? 'text-red-400' : 'text-green-400'}`}>{poke.condition}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </>
                 )}
