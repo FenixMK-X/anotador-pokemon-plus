@@ -57,6 +57,8 @@ export default function CombatPage() {
   const handleSend = () => {
     if (!command.trim()) return;
     
+    appendLog(`> Enviaste: ${command}`);
+    
     if (isHost && engineRef.current) {
       engineRef.current.sendP1Choice(command);
     } else {
