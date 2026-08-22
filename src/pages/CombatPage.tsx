@@ -41,9 +41,10 @@ export default function CombatPage() {
       console.log("[CombatPage] Received WebRTC message:", msg);
       if (msg.type === 'BATTLE_LOG') {
         appendLog(msg.payload);
+      } else if (msg.type === 'CHAT') {
+        appendLog(msg.payload);
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
         appendLog(`> Recibiste del oponente: ${msg.payload}`);
-        console.log(`[CombatPage] Host passing P2 choice to engine:`, msg.payload);
         engineRef.current.sendP2Choice(msg.payload);
       }
     });
@@ -71,13 +72,12 @@ export default function CombatPage() {
     if (!cmd.trim()) return;
     
     appendLog(`> Enviaste: ${cmd}`);
-    console.log(`[CombatPage] handleSend: "${cmd}". isHost=${isHost}`);
     
     if (isHost && engineRef.current) {
-      console.log(`[CombatPage] Sending P1 choice to engine`);
       engineRef.current.sendP1Choice(cmd);
+      // Avisarle al Cliente que el Host ya jugó (para que no piense que se trabó)
+      sendMessage({ type: 'CHAT', payload: '> El Host ya eligió su jugada. ¡Te toca!' });
     } else {
-      console.log(`[CombatPage] Sending P2 choice to Host via WebRTC`);
       sendMessage({ type: 'CHOICE', payload: cmd });
     }
     
@@ -147,6 +147,21 @@ export default function CombatPage() {
               />
               <Button onClick={() => handleSend(command)}>Enviar</Button>
             </div>
+            
+            {isHost && (
+              <Button 
+                variant="destructive" 
+                onClick={() => {
+                  if (engineRef.current) {
+                    appendLog('> [DEBUG] Forzando turnos (move 1) para P1 y P2 simultáneamente...');
+                    engineRef.current.sendP1Choice('move 1');
+                    engineRef.current.sendP2Choice('move 1');
+                  }
+                }}
+              >
+                [Debug Host] Forzar Turno (Ambos move 1)
+              </Button>
+            )}
           </div>
         </div>
       )}
