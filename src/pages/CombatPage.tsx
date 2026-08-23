@@ -81,7 +81,6 @@ export default function CombatPage() {
   const [logQueue, setLogQueue] = useState<string[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const [spriteAnim, setSpriteAnim] = useState<{ p1: string, p2: string }>({ p1: '', p2: '' });
-  const [showSpotify, setShowSpotify] = useState(true);
   const [menuLevel, setMenuLevel] = useState<'root'|'moves'|'pokemon'>('root');
   const engineRef = useRef<LocalBattleEngine | null>(null);
 
@@ -399,215 +398,226 @@ export default function CombatPage() {
                 /* BATTLE ARENA */
         ) : (battleRequest?.active || battleRequest?.wait || battleRequest?.forceSwitch) ? (
           <>
-            {/* Spotify Widget */}
-            {showSpotify && (
-              <div className="absolute top-2 left-2 z-50 opacity-50 hover:opacity-100 transition-opacity flex items-center gap-2">
-                <iframe style={{borderRadius: '12px'}} src="https://open.spotify.com/embed/track/3znIACSXPLn3HFCf7moZ28?utm_source=generator&theme=0" width="250" height="80" frameBorder="0" allowFullScreen={false} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-                <button onClick={() => setShowSpotify(false)} className="bg-black text-white p-2 rounded-full border border-gray-700">X</button>
-              </div>
-            )}
-            {!showSpotify && (
-              <button onClick={() => setShowSpotify(true)} className="absolute top-2 left-2 z-50 bg-black p-2 rounded-full border border-gray-700 opacity-50"><Music size={16}/></button>
-            )}
-
             {(() => {
               const myId = battleRequest.side?.id || 'p1';
               const oppId = myId === 'p1' ? 'p2' : 'p1';
               const myState = battleState[myId as 'p1'|'p2'];
               const oppState = battleState[oppId as 'p1'|'p2'];
+              const myName = myState?.name || '???';
+              const oppName = oppState?.name || 'ENEMIGO';
+              
+              // Header instruction text
+              const headerText = menuLevel === 'pokemon' 
+                ? `¡ELIGE UN POKÉMON PARA INTERCAMBIAR! (SELECCIÓN DE EQUIPO)`
+                : `¡ELIGE TU ATAQUE USANDO EL CÍRCULO CENTRAL DE ${myName.toUpperCase()}! (CÍRCULO DE ATAQUE)`;
+
               return (
-                <div className="flex-1 flex w-full relative bg-black overflow-hidden">
+                <div className="flex-1 flex flex-col w-full relative bg-black overflow-hidden">
                   
-                  {/* Action Log Central Overlay (Higher Z-index) */}
-                  <AnimatePresence>
-                    {actionLog && (
-                      <motion.div 
-                        initial={{ scale: 0.5, opacity: 0, skewX: -15, y: '-50%', x: '-50%' }}
-                        animate={{ scale: [1.2, 1], opacity: 1, skewX: -15, y: '-50%', x: '-50%' }}
-                        exit={{ scale: 0.8, opacity: 0, skewX: -15, y: '-60%', x: '-50%' }}
-                        transition={{ duration: 0.3, ease: "easeOut" }}
-                        className="absolute top-1/2 left-1/2 z-50 pointer-events-none w-11/12 max-w-lg"
-                      >
-                        <div className="bg-black/90 border-[4px] border-red-600 p-4 sm:p-6 text-center shadow-[8px_8px_0_0_rgba(220,38,38,1)]" style={{ clipPath: 'polygon(5% 0, 100% 5%, 95% 100%, 0 95%)' }}>
-                          <span className="text-white font-black italic uppercase text-2xl sm:text-4xl tracking-widest drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">{actionLog}</span>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* LEFT PANEL: 60% BATTLE FIELD */}
-                  <div className="w-[60%] h-full relative bg-[url('https://play.pokemonshowdown.com/sprites/bg-default.png')] bg-cover bg-center border-r-[12px] border-black flex flex-col justify-between" style={{ clipPath: 'polygon(0 0, 100% 0, 90% 100%, 0 100%)' }}>
-                    <div className="absolute inset-0 bg-red-900/40 mix-blend-multiply" />
-                    
-                    {/* PLAYER HUD (Top Left) */}
-                    <div className="absolute top-8 left-4 z-10">
-                      {myState && (
-                        <div className="relative transform skew-x-[-15deg] origin-left scale-90 sm:scale-100">
-                          <HpBar hp={myState.hp} name={myState.name} rawDetails={myState.rawDetails || ''} isOpponent={false} />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* ENEMY HUD (Bottom Left) */}
-                    <div className="absolute bottom-8 left-4 z-10">
-                      {oppState ? (
-                        <div className="relative transform skew-x-[-15deg] origin-left scale-90 sm:scale-100">
-                          <HpBar hp={oppState.hp} name={oppState.name} rawDetails={oppState.rawDetails || ''} isOpponent={true} />
-                        </div>
-                      ) : <span className="text-xs font-black italic text-white/50 uppercase tracking-widest">Esperando...</span>}
-                    </div>
-
-                    {/* BATTLE SPRITES */}
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      {/* Enemy (Left, Front) */}
-                      {oppState && (
-                        <div className="absolute left-[15%] top-[35%]">
-                          <img src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
-                               onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                               className={`h-28 sm:h-40 drop-shadow-[0_0_15px_rgba(255,50,50,0.6)] ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`}
-                               alt="Opponent" />
-                        </div>
-                      )}
-                      
-                      {/* Player (Right, Back) */}
-                      {myState && (
-                        <div className="absolute right-[10%] bottom-[15%]">
-                          <img src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
-                               onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                               className={`h-36 sm:h-56 drop-shadow-[0_0_15px_rgba(50,100,255,0.6)] ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`}
-                               alt="Active" />
-                        </div>
-                      )}
-                    </div>
+                  {/* TOP INSTRUCTION BAR */}
+                  <div className="w-full bg-zinc-900 border-b-4 border-red-600 py-2 px-4 z-40" style={{ clipPath: 'polygon(0 0, 100% 0, 98% 100%, 2% 100%)' }}>
+                    <p className="text-white font-black italic uppercase text-xs sm:text-sm md:text-base text-center tracking-wider drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">{headerText}</p>
                   </div>
 
-                  {/* RIGHT PANEL: 40% COMMAND MENU */}
-                  <div className="w-[40%] h-full bg-zinc-900 relative flex flex-col justify-center border-l-[8px] border-red-600 z-20" style={{ marginLeft: '-5%' }}>
-                    {(!isWait && !isBusy) && (
-                      <motion.div 
-                        initial={{ x: 300, opacity: 0 }} 
-                        animate={{ x: 0, opacity: 1 }} 
-                        transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                        className="w-full h-full relative flex items-center"
-                      >
-                        {/* THE COMMAND CIRCLE (Overlapping left panel) */}
-                        <div className="absolute left-[-100px] sm:left-[-140px] top-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 cursor-pointer select-none z-30"
-                             onClick={() => menuLevel !== 'root' && !forceSwitch ? setMenuLevel('root') : null}>
-                          <motion.div 
-                            animate={{ rotate: 360 }} 
-                            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                            className="absolute inset-0 bg-red-600 rounded-full border-[8px] border-black shadow-[0_0_30px_rgba(255,0,0,0.5)] border-dashed" 
-                          />
-                          <div className="absolute inset-2 bg-black rounded-full border-[6px] border-white flex flex-col items-center justify-center transform -rotate-12">
-                            <span className="text-white font-black italic text-3xl sm:text-5xl tracking-tighter leading-none" style={{textShadow: '3px 3px 0 #000'}}>
-                              {forceSwitch ? 'CAMBIO' : 'ATAQUE'}
-                            </span>
-                            <span className="text-red-500 font-black text-xs sm:text-sm tracking-widest mt-1 bg-white px-2 rounded-sm transform rotate-6 border-2 border-black">
-                              {forceSwitch ? 'REQUERIDO' : '(ACTIVO)'}
-                            </span>
-                          </div>
-                        </div>
+                  {/* MAIN CONTENT AREA */}
+                  <div className="flex-1 flex w-full relative overflow-hidden">
 
-                        {/* MOVES LIST (Shooting out to the right) */}
-                        {menuLevel === 'root' && !forceSwitch && (
-                          <div className="absolute left-[80px] sm:left-[100px] top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20 w-[120%]">
-                            <AnimatePresence>
+                    {/* Action Log Central Overlay */}
+                    <AnimatePresence>
+                      {actionLog && (
+                        <motion.div 
+                          initial={{ scale: 0.5, opacity: 0 }}
+                          animate={{ scale: [1.15, 1], opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeOut" }}
+                          className="absolute top-1/2 left-[30%] -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none w-[55%] max-w-md"
+                        >
+                          <div className="bg-black/90 border-[4px] border-red-600 p-3 sm:p-5 text-center shadow-[6px_6px_0_0_rgba(220,38,38,1)] transform -skew-x-12" style={{ clipPath: 'polygon(5% 0, 100% 5%, 95% 100%, 0 95%)' }}>
+                            <span className="text-white font-black italic uppercase text-xl sm:text-3xl tracking-widest drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">{actionLog}</span>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* LEFT PANEL: ~60% BATTLE FIELD */}
+                    <div className="w-[58%] h-full relative bg-[url('https://play.pokemonshowdown.com/sprites/bg-default.png')] bg-cover bg-center flex flex-col justify-between border-r-4 border-black" style={{ clipPath: 'polygon(0 0, 100% 0, 92% 100%, 0 100%)' }}>
+                      <div className="absolute inset-0 bg-red-950/50 mix-blend-multiply" />
+                      
+                      {/* PLAYER HUD (Top Left) - Like the mockup */}
+                      <div className="absolute top-3 sm:top-4 left-3 sm:left-4 z-20">
+                        {myState && (
+                          <HpBar hp={myState.hp} name={myState.name} rawDetails={myState.rawDetails || ''} isOpponent={false} />
+                        )}
+                      </div>
+
+                      {/* ENEMY HUD (Bottom Left) - Like the mockup */}
+                      <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 z-20">
+                        {oppState ? (
+                          <HpBar hp={oppState.hp} name={oppState.name} rawDetails={oppState.rawDetails || ''} isOpponent={true} />
+                        ) : <span className="text-xs font-black italic text-white/50 uppercase tracking-widest">Esperando...</span>}
+                      </div>
+
+                      {/* BATTLE SPRITES */}
+                      <div className="absolute inset-0 pointer-events-none">
+                        {/* Enemy (Left, Front) */}
+                        {oppState && (
+                          <div className="absolute left-[8%] sm:left-[12%] bottom-[20%] sm:bottom-[25%]">
+                            <img src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
+                                 onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
+                                 className={`h-24 sm:h-36 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`}
+                                 alt="Opponent" />
+                          </div>
+                        )}
+                        
+                        {/* Player (Right-Center, Back) - Big and prominent */}
+                        {myState && (
+                          <div className="absolute right-[5%] sm:right-[8%] bottom-[10%] sm:bottom-[12%]">
+                            <img src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
+                                 onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
+                                 className={`h-36 sm:h-52 md:h-64 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`}
+                                 alt="Active" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* RIGHT PANEL: ~42% COMMAND MENU */}
+                    <div className="w-[42%] h-full bg-zinc-900 relative flex flex-col z-20" style={{ marginLeft: '-4%' }}>
+                      {(!isWait && !isBusy) ? (
+                        <motion.div 
+                          initial={{ x: 200, opacity: 0 }} 
+                          animate={{ x: 0, opacity: 1 }} 
+                          transition={{ type: "spring", stiffness: 350, damping: 28 }}
+                          className="w-full h-full relative flex flex-col"
+                        >
+                          {/* THE COMMAND CIRCLE (Overlapping left panel) */}
+                          <div className="absolute left-[-60px] sm:left-[-90px] top-1/2 -translate-y-1/2 w-32 h-32 sm:w-44 sm:h-44 cursor-pointer select-none z-30"
+                               onClick={() => menuLevel !== 'root' && !forceSwitch ? setMenuLevel('root') : null}>
+                            <div className="absolute inset-0 bg-red-600 rounded-full border-[6px] sm:border-[8px] border-black shadow-[0_0_25px_rgba(255,0,0,0.4)]" />
+                            <div className="absolute inset-[6px] sm:inset-2 bg-black rounded-full border-[4px] sm:border-[6px] border-white flex flex-col items-center justify-center">
+                              <span className="text-white font-black italic text-xl sm:text-3xl md:text-4xl tracking-tighter leading-none" style={{textShadow: '2px 2px 0 #000'}}>
+                                {menuLevel === 'pokemon' ? 'SELECCIÓN' : 'ATAQUE'}
+                              </span>
+                              <span className="text-white font-black text-[8px] sm:text-xs tracking-widest mt-0.5 bg-red-600 px-2 py-0.5 border border-black">
+                                {menuLevel === 'pokemon' ? 'DE EQUIPO' : forceSwitch ? '⚠ CAMBIO' : '⊗ ACTIVO'}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* MOVES LIST (Fan out to the right from circle) */}
+                          {menuLevel === 'root' && !forceSwitch && (
+                            <div className="flex-1 flex flex-col justify-center pl-[60px] sm:pl-[70px] pr-2 gap-2 sm:gap-3">
                               {battleRequest?.active?.[0]?.moves.map((move: any, idx: number) => {
                                 const actionName = `move ${idx + 1}`;
                                 const isSelected = selectedAction === actionName;
                                 const isDisabled = move.disabled;
-                                // 2 reds top, 2 blacks bottom
                                 const isRed = idx < 2;
-                                const bgClass = isRed ? 'bg-red-600' : 'bg-black';
-                                const textClass = isRed ? 'text-white' : 'text-white';
-                                const hoverBgClass = isRed ? 'hover:bg-black hover:text-red-500' : 'hover:bg-red-600 hover:text-black';
+                                const bgColor = isDisabled ? 'bg-gray-800' : isSelected ? 'bg-white' : isRed ? 'bg-red-600' : 'bg-zinc-950';
+                                const textColor = isDisabled ? 'text-gray-500' : isSelected ? 'text-black' : 'text-white';
                                 
                                 return (
                                   <motion.button key={idx}
-                                    initial={{ x: -100, opacity: 0, skewX: -15 }}
-                                    animate={{ x: 0, opacity: 1, skewX: -15 }}
-                                    exit={{ x: -100, opacity: 0 }}
-                                    transition={{ type: "spring", stiffness: 400, damping: 20, delay: idx * 0.1 }}
-                                    whileHover={{ scale: isDisabled ? 1 : 1.05, x: isDisabled ? 0 : 30 }}
+                                    initial={{ x: -80, opacity: 0 }}
+                                    animate={{ x: 0, opacity: 1 }}
+                                    transition={{ type: "spring", stiffness: 500, damping: 22, delay: idx * 0.08 }}
+                                    whileHover={!isDisabled ? { scale: 1.06, x: 15 } : {}}
                                     onClick={() => { if(!isDisabled) { handleAction(actionName); setMenuLevel('root'); } }}
                                     disabled={isDisabled}
-                                    className={`relative p-3 sm:p-5 text-left border-[4px] border-white ${bgClass} ${textClass} ${!isDisabled && hoverBgClass} ${isDisabled && 'opacity-50 grayscale cursor-not-allowed'} transition-colors shadow-[6px_6px_0_0_rgba(0,0,0,1)] w-full`}
-                                    style={{ clipPath: 'polygon(0 0, 100% 10%, 95% 100%, 5% 90%)' }}>
+                                    className={`relative py-2 sm:py-3 px-3 sm:px-5 text-left border-[3px] sm:border-[4px] border-black ${bgColor} ${textColor} shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-colors cursor-pointer`}
+                                    style={{ clipPath: 'polygon(0 0, 100% 8%, 97% 100%, 3% 92%)', transform: `rotate(${(idx - 1.5) * 4}deg)` }}>
                                     <div className="flex items-center">
                                       {getTypeIcon(move.move)}
-                                      <span className="font-black italic uppercase text-lg sm:text-2xl ml-2 tracking-wide drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)]">{move.move}</span>
+                                      <span className="font-black italic uppercase text-sm sm:text-lg md:text-xl ml-1 tracking-wider drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)] truncate">{move.move}</span>
                                     </div>
-                                    {!isDisabled && <div className="absolute top-1/2 -translate-y-1/2 right-4 text-xs font-black bg-white/90 text-black px-2 py-1 transform skew-x-12 border-2 border-black shadow-[2px_2px_0_rgba(0,0,0,1)]">{move.pp}/{move.maxpp}</div>}
+                                    {!isDisabled && <div className="absolute top-1/2 -translate-y-1/2 right-2 sm:right-3 text-[9px] sm:text-xs font-black bg-white/90 text-black px-1.5 py-0.5 border-2 border-black transform skew-x-6">{move.pp}/{move.maxpp}</div>}
                                   </motion.button>
                                 );
                               })}
-                            </AnimatePresence>
-                          </div>
-                        )}
+                            </div>
+                          )}
 
-                        {/* BOTTOM BUTTONS (Item, Switch, Mechanic) */}
-                        {menuLevel === 'root' && (
-                          <div className="absolute bottom-6 right-6 flex gap-3 flex-wrap justify-end z-40 max-w-[200px]">
-                            <motion.button whileHover={{ scale: 1.1, rotate: 5 }} onClick={() => null} className="bg-yellow-400 text-black border-[4px] border-black p-3 sm:p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)]" style={{ clipPath: 'polygon(15% 0, 100% 15%, 85% 100%, 0 85%)' }} title="OBJETO">
-                              <Backpack className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
-                            </motion.button>
-                            <motion.button whileHover={{ scale: 1.1, rotate: -5 }} onClick={() => setMenuLevel('pokemon')} className="bg-blue-500 text-white border-[4px] border-black p-3 sm:p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)]" style={{ clipPath: 'polygon(0 15%, 85% 0, 100% 85%, 15% 100%)' }} title="CAMBIAR POKÉMON">
-                              <RefreshCcw className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
-                            </motion.button>
-                            <motion.button whileHover={{ scale: 1.1, rotate: 10 }} onClick={() => null} className="bg-gray-600 text-white border-[4px] border-black p-3 sm:p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)]" style={{ clipPath: 'polygon(10% 10%, 90% 0, 100% 90%, 0 100%)' }} title="MECÁNICA">
-                              <Settings className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
-                            </motion.button>
-                          </div>
-                        )}
-
-                        {/* POKEMON MENU (Overlay inside Right Panel) */}
-                        <AnimatePresence>
-                          {menuLevel === 'pokemon' && (
-                            <motion.div 
-                              initial={{ opacity: 0, scale: 0.9, skewX: 10 }} 
-                              animate={{ opacity: 1, scale: 1, skewX: 0 }} 
-                              exit={{ opacity: 0, scale: 0.9, skewX: -10 }}
-                              className="absolute inset-0 bg-blue-900/95 z-50 p-6 overflow-y-auto border-l-[8px] border-white backdrop-blur-sm"
-                            >
-                              <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-white font-black italic uppercase text-3xl sm:text-4xl transform -skew-x-12 drop-shadow-[3px_3px_0_rgba(0,0,0,1)]">POKÉMON</h3>
-                                <button onClick={() => !forceSwitch && setMenuLevel('root')} className="text-black bg-white px-3 py-1 font-black transform skew-x-12 hover:bg-red-600 hover:text-white border-4 border-black shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors text-sm sm:text-base">X CERRAR</button>
-                              </div>
-                              <div className="grid grid-cols-1 gap-4 pr-2">
+                          {/* POKEMON MENU (Inside Right Panel) */}
+                          <AnimatePresence>
+                            {menuLevel === 'pokemon' && (
+                              <motion.div 
+                                initial={{ opacity: 0, x: 50 }} 
+                                animate={{ opacity: 1, x: 0 }} 
+                                exit={{ opacity: 0, x: 50 }}
+                                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                                className="flex-1 flex flex-col justify-center pl-[60px] sm:pl-[70px] pr-2 gap-2 overflow-y-auto py-2"
+                              >
                                 {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
                                   const pSpecies = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
                                   const isFainted = poke.condition === '0 fnt';
                                   const isCurrentActive = poke.active && !isFainted;
                                   const actionName = `switch ${idx + 1}`;
+                                  const pokeHp = poke.condition || '???';
+                                  const hpMatch = pokeHp.match(/^(\d+)\/(\d+)/);
+                                  const hpPct = hpMatch ? (parseInt(hpMatch[1]) / parseInt(hpMatch[2])) * 100 : (pokeHp.includes('fnt') ? 0 : 100);
+                                  const hpColor = hpPct > 50 ? 'bg-[#55ff55]' : hpPct > 20 ? 'bg-yellow-400' : 'bg-red-500';
                                   
                                   return (
                                     <motion.button key={idx}
-                                      whileHover={!isCurrentActive && !isFainted ? { scale: 1.05, x: 20 } : {}}
+                                      initial={{ x: -50, opacity: 0 }}
+                                      animate={{ x: 0, opacity: 1 }}
+                                      transition={{ delay: idx * 0.06 }}
+                                      whileHover={!isCurrentActive && !isFainted ? { scale: 1.04, x: 8 } : {}}
                                       onClick={() => { if(!isCurrentActive && !isFainted) { handleAction(actionName); setMenuLevel('root'); } }}
                                       disabled={isCurrentActive || isFainted}
-                                      className={`relative flex items-center p-3 sm:p-4 border-[4px] border-black transform -skew-x-6 ${isCurrentActive ? 'bg-blue-300 text-black opacity-90' : isFainted ? 'bg-gray-800 text-red-500 opacity-60 grayscale cursor-not-allowed' : 'bg-white text-black hover:bg-red-600 hover:text-white hover:border-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]'} transition-colors w-full`}
-                                      style={{ clipPath: 'polygon(0 0, 100% 5%, 95% 100%, 5% 95%)' }}>
-                                      <img src={`https://play.pokemonshowdown.com/sprites/dex/${pSpecies}.png`} alt={pSpecies} className="h-12 sm:h-16 drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]" />
-                                      <div className="ml-4 text-left flex-1">
-                                        <div className="font-black italic uppercase text-lg sm:text-xl leading-tight">{poke.ident?.substring(4) || '???'}</div>
-                                        <div className="text-xs sm:text-sm font-bold mt-1 bg-black text-white px-2 inline-block transform skew-x-12">{isCurrentActive ? 'EN CAMPO' : poke.condition}</div>
+                                      className={`relative flex items-center p-1.5 sm:p-2 border-[3px] border-black ${isCurrentActive ? 'bg-blue-900/80 text-white' : isFainted ? 'bg-gray-800 text-red-500 opacity-50 grayscale' : 'bg-red-600 text-white hover:bg-white hover:text-black'} shadow-[3px_3px_0_rgba(0,0,0,1)] transition-colors`}
+                                      style={{ clipPath: 'polygon(0 0, 100% 5%, 98% 100%, 2% 95%)' }}>
+                                      <img src={`https://play.pokemonshowdown.com/sprites/dex/${pSpecies}.png`} alt={pSpecies} className={`h-10 sm:h-14 drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)] ${isFainted ? 'grayscale' : ''}`} />
+                                      <div className="ml-2 flex-1 min-w-0">
+                                        <div className="font-black italic uppercase text-xs sm:text-base leading-tight truncate">{poke.ident?.substring(4) || '???'}</div>
+                                        <div className="flex items-center gap-1 mt-0.5">
+                                          <span className="text-[9px] sm:text-[10px] font-bold opacity-80">HP</span>
+                                          <div className="flex-1 h-1.5 sm:h-2 bg-gray-900 border border-black rounded-sm overflow-hidden">
+                                            <div className={`${hpColor} h-full transition-all duration-700`} style={{ width: `${hpPct}%` }} />
+                                          </div>
+                                        </div>
+                                        <div className="text-[10px] sm:text-xs font-black mt-0.5">{hpMatch ? `${hpMatch[1]}/${hpMatch[2]}` : isFainted ? 'KO' : '???'}</div>
                                       </div>
                                     </motion.button>
                                   );
                                 })}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </motion.div>
-                    )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          {/* BOTTOM ACTION BAR (OBJETO, CAMBIAR POKÉMON, MECÁNICA/VOLVER) */}
+                          <div className="w-full bg-black border-t-4 border-red-600 py-2 px-2 sm:px-4 flex items-center justify-end gap-2 sm:gap-3 z-40">
+                            <motion.button whileHover={{ scale: 1.08 }} className="flex items-center gap-1 bg-zinc-800 text-white border-[3px] border-black px-2 sm:px-3 py-1.5 sm:py-2 shadow-[3px_3px_0_rgba(0,0,0,1)] text-[10px] sm:text-xs font-black italic uppercase" style={{ clipPath: 'polygon(5% 0, 100% 5%, 95% 100%, 0 95%)' }}>
+                              <Backpack className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={3} />
+                              <span className="hidden sm:inline">OBJETO</span>
+                            </motion.button>
+                            <motion.button whileHover={{ scale: 1.08 }} onClick={() => setMenuLevel('pokemon')} className={`flex items-center gap-1 ${menuLevel === 'pokemon' ? 'bg-red-600' : 'bg-zinc-800'} text-white border-[3px] border-black px-2 sm:px-3 py-1.5 sm:py-2 shadow-[3px_3px_0_rgba(0,0,0,1)] text-[10px] sm:text-xs font-black italic uppercase`} style={{ clipPath: 'polygon(0 5%, 95% 0, 100% 95%, 5% 100%)' }}>
+                              <RefreshCcw className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={3} />
+                              <span className="hidden sm:inline">CAMBIAR POKÉMON</span>
+                            </motion.button>
+                            {menuLevel === 'pokemon' ? (
+                              <motion.button whileHover={{ scale: 1.08 }} onClick={() => !forceSwitch && setMenuLevel('root')} className="flex items-center gap-1 bg-white text-black border-[3px] border-black px-2 sm:px-3 py-1.5 sm:py-2 shadow-[3px_3px_0_rgba(0,0,0,1)] text-[10px] sm:text-xs font-black italic uppercase" style={{ clipPath: 'polygon(5% 5%, 95% 0, 100% 95%, 0 100%)' }}>
+                                <span>VOLVER</span>
+                              </motion.button>
+                            ) : (
+                              <motion.button whileHover={{ scale: 1.08 }} className="flex items-center gap-1 bg-zinc-700 text-white border-[3px] border-black px-2 sm:px-3 py-1.5 sm:py-2 shadow-[3px_3px_0_rgba(0,0,0,1)] text-[10px] sm:text-xs font-black italic uppercase" style={{ clipPath: 'polygon(5% 5%, 95% 0, 100% 95%, 0 100%)' }}>
+                                <Settings className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={3} />
+                                <span className="hidden sm:inline">MECÁNICA</span>
+                              </motion.button>
+                            )}
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <div className="flex-1 flex items-center justify-center">
+                          <div className="text-white/30 font-black italic uppercase text-lg animate-pulse">Esperando...</div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
             })()}
           </>
         ) : (
-
           <div className="flex-1 flex items-center justify-center bg-gray-900">
             <span className="text-white/50 italic animate-pulse">Iniciando el encuentro...</span>
           </div>
