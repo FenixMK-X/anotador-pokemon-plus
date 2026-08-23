@@ -182,7 +182,14 @@ export default function CombatPage() {
       } else if (action === '-crit') {
         setActionLog('¡Golpe crítico!'); delay = 500;
       } else if (action === '-miss') {
-        setActionLog('¡El ataque falló!'); delay = 800;
+          setActionLog('¡El ataque falló!'); delay = 800;
+        } else if (action === '-immune') {
+          const pokeName = parts[2] ? parts[2].substring(5) : 'el objetivo';
+          setActionLog(`¡No afecta a ${pokeName}!`); delay = 1000;
+        } else if (action === '-fail') {
+          setActionLog('¡Pero falló!'); delay = 800;
+        } else if (action === '-block') {
+          setActionLog('¡El ataque fue bloqueado!'); delay = 800;
       } else if (action === 'turn') {
         setActionLog(`--- Turno ${parts[2]} ---`); delay = 400;
       } else if (action === 'start') {
