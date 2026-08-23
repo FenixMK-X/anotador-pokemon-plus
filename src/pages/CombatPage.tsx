@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Music } from 'lucide-react';
+import { ArrowLeft, Music, Backpack, RefreshCcw, Settings } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { LocalBattleEngine } from '@/lib/showdown/LocalBattleEngine';
 import { EN_MOVES } from '@/data/englishNames';
 import { MOVES } from '@/data/moves';
@@ -395,7 +396,7 @@ export default function CombatPage() {
             </div>
           </div>
 
-        /* BATTLE ARENA */
+                /* BATTLE ARENA */
         ) : (battleRequest?.active || battleRequest?.wait || battleRequest?.forceSwitch) ? (
           <>
             {/* Spotify Widget */}
@@ -405,157 +406,208 @@ export default function CombatPage() {
                 <button onClick={() => setShowSpotify(false)} className="bg-black text-white p-2 rounded-full border border-gray-700">X</button>
               </div>
             )}
-        {!showSpotify && (
+            {!showSpotify && (
               <button onClick={() => setShowSpotify(true)} className="absolute top-2 left-2 z-50 bg-black p-2 rounded-full border border-gray-700 opacity-50"><Music size={16}/></button>
             )}
 
-            <div className="flex-1 relative bg-[url('https://play.pokemonshowdown.com/sprites/bg-default.png')] bg-cover bg-center overflow-hidden flex flex-col justify-between">
-              <div className="absolute inset-0 bg-black/30 mix-blend-multiply" />
-              
-              {(() => {
-                const myId = battleRequest.side?.id || 'p1';
-                const oppId = myId === 'p1' ? 'p2' : 'p1';
-                const myState = battleState[myId as 'p1'|'p2'];
-                const oppState = battleState[oppId as 'p1'|'p2'];
-                return (
-                  <>
-                    {/* Action Log */}
+            {(() => {
+              const myId = battleRequest.side?.id || 'p1';
+              const oppId = myId === 'p1' ? 'p2' : 'p1';
+              const myState = battleState[myId as 'p1'|'p2'];
+              const oppState = battleState[oppId as 'p1'|'p2'];
+              return (
+                <div className="flex-1 flex w-full relative bg-black overflow-hidden">
+                  
+                  {/* Action Log Central Overlay (Higher Z-index) */}
+                  <AnimatePresence>
                     {actionLog && (
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none w-11/12 max-w-lg animate-[floatAction_1s_ease-in-out_forwards]">
-                        <div className="bg-black/90 border-[4px] border-red-600 p-3 sm:p-5 text-center shadow-[6px_6px_0_0_rgba(220,38,38,1)] transform -skew-x-12">
-                          <span className="text-white font-black italic uppercase text-2xl sm:text-4xl tracking-widest" style={{textShadow: '2px 2px 0 #000, -1px -1px 0 #000'}}>{actionLog}</span>
+                      <motion.div 
+                        initial={{ scale: 0.5, opacity: 0, skewX: -15, y: '-50%', x: '-50%' }}
+                        animate={{ scale: [1.2, 1], opacity: 1, skewX: -15, y: '-50%', x: '-50%' }}
+                        exit={{ scale: 0.8, opacity: 0, skewX: -15, y: '-60%', x: '-50%' }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
+                        className="absolute top-1/2 left-1/2 z-50 pointer-events-none w-11/12 max-w-lg"
+                      >
+                        <div className="bg-black/90 border-[4px] border-red-600 p-4 sm:p-6 text-center shadow-[8px_8px_0_0_rgba(220,38,38,1)]" style={{ clipPath: 'polygon(5% 0, 100% 5%, 95% 100%, 0 95%)' }}>
+                          <span className="text-white font-black italic uppercase text-2xl sm:text-4xl tracking-widest drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">{actionLog}</span>
                         </div>
-                      </div>
+                      </motion.div>
                     )}
+                  </AnimatePresence>
 
-                    {/* OPPONENT */}
-                    <div className="absolute top-4 sm:top-8 right-2 sm:right-8 z-10 flex flex-col items-end">
-                      {oppState ? (
-                        <>
-                          <HpBar hp={oppState.hp} name={oppState.name} rawDetails={oppState.rawDetails || ''} isOpponent={true} />
-                          <img src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
-                            onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                            className={`h-24 sm:h-32 drop-shadow-[0_0_15px_rgba(255,50,50,0.6)] mt-4 mr-6 sm:mr-12 transform -scale-x-100 ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`}
-                            alt="Opponent" />
-                        </>
-                      ) : <span className="text-xs font-black italic text-white/50 uppercase tracking-widest">Esperando...</span>}
-                    </div>
-
-                    {/* Action Log */}
-                    {actionLog && (
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none w-11/12 max-w-lg">
-                        <div className="bg-black/80 border-[3px] border-red-600 p-3 sm:p-4 text-center shadow-[4px_4px_0_0_rgba(220,38,38,0.5)] transform -skew-x-12">
-                          <span className="text-white font-black italic uppercase text-lg sm:text-2xl tracking-wider animate-pulse">{actionLog}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* PLAYER */}
-                    <div className="absolute bottom-32 sm:bottom-40 left-8 sm:left-16 z-10 flex flex-col items-start">
+                  {/* LEFT PANEL: 60% BATTLE FIELD */}
+                  <div className="w-[60%] h-full relative bg-[url('https://play.pokemonshowdown.com/sprites/bg-default.png')] bg-cover bg-center border-r-[12px] border-black flex flex-col justify-between" style={{ clipPath: 'polygon(0 0, 100% 0, 90% 100%, 0 100%)' }}>
+                    <div className="absolute inset-0 bg-red-900/40 mix-blend-multiply" />
+                    
+                    {/* PLAYER HUD (Top Left) */}
+                    <div className="absolute top-8 left-4 z-10">
                       {myState && (
-                        <>
-                          <img src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
-                            onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                            className={`h-32 sm:h-48 drop-shadow-[0_0_15px_rgba(50,100,255,0.6)] mb-4 ml-8 sm:ml-12 ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`}
-                            alt="Active" />
+                        <div className="relative transform skew-x-[-15deg] origin-left scale-90 sm:scale-100">
                           <HpBar hp={myState.hp} name={myState.name} rawDetails={myState.rawDetails || ''} isOpponent={false} />
-                        </>
+                        </div>
                       )}
                     </div>
 
-                    {/* P5 RADIAL MENU */}
+                    {/* ENEMY HUD (Bottom Left) */}
+                    <div className="absolute bottom-8 left-4 z-10">
+                      {oppState ? (
+                        <div className="relative transform skew-x-[-15deg] origin-left scale-90 sm:scale-100">
+                          <HpBar hp={oppState.hp} name={oppState.name} rawDetails={oppState.rawDetails || ''} isOpponent={true} />
+                        </div>
+                      ) : <span className="text-xs font-black italic text-white/50 uppercase tracking-widest">Esperando...</span>}
+                    </div>
+
+                    {/* BATTLE SPRITES */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      {/* Enemy (Left, Front) */}
+                      {oppState && (
+                        <div className="absolute left-[15%] top-[35%]">
+                          <img src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
+                               onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
+                               className={`h-28 sm:h-40 drop-shadow-[0_0_15px_rgba(255,50,50,0.6)] ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`}
+                               alt="Opponent" />
+                        </div>
+                      )}
+                      
+                      {/* Player (Right, Back) */}
+                      {myState && (
+                        <div className="absolute right-[10%] bottom-[15%]">
+                          <img src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
+                               onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
+                               className={`h-36 sm:h-56 drop-shadow-[0_0_15px_rgba(50,100,255,0.6)] ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`}
+                               alt="Active" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* RIGHT PANEL: 40% COMMAND MENU */}
+                  <div className="w-[40%] h-full bg-zinc-900 relative flex flex-col justify-center border-l-[8px] border-red-600 z-20" style={{ marginLeft: '-5%' }}>
                     {(!isWait && !isBusy) && (
-                      <div className="absolute bottom-4 left-4 sm:bottom-8 sm:left-12 z-40">
-                        <div className="relative w-40 h-40 sm:w-48 sm:h-48">
-                          
-                          {/* Main Hub */}
-                          <div 
-                            className={`absolute inset-0 z-20 flex flex-col items-center justify-center cursor-pointer select-none transition-transform duration-300 ${menuLevel === 'root' ? 'animate-[p5Pulse_2s_infinite] scale-100' : 'scale-75'}`}
-                            onClick={() => menuLevel !== 'root' && !forceSwitch ? setMenuLevel('root') : null}
-                          >
-                            <div className="absolute inset-0 bg-black rounded-full shadow-[0_0_20px_rgba(0,0,0,0.8)] border-[6px] border-white"></div>
-                            <div className="absolute inset-2 bg-red-600 rounded-full border-4 border-black flex flex-col items-center justify-center transform -rotate-12">
-                              <span className="text-white font-black italic text-3xl sm:text-4xl tracking-tighter leading-none" style={{textShadow: '3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'}}>COMMAND</span>
-                              <div className="flex items-center gap-1 mt-1 bg-white px-2 py-0.5 rounded-full border-2 border-black transform rotate-6">
-                                <span className="text-black font-black text-[10px] sm:text-xs tracking-widest">{forceSwitch ? '⚠ CAMBIO' : '⊗ ACTIVE'}</span>
-                              </div>
-                            </div>
+                      <motion.div 
+                        initial={{ x: 300, opacity: 0 }} 
+                        animate={{ x: 0, opacity: 1 }} 
+                        transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                        className="w-full h-full relative flex items-center"
+                      >
+                        {/* THE COMMAND CIRCLE (Overlapping left panel) */}
+                        <div className="absolute left-[-100px] sm:left-[-140px] top-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 cursor-pointer select-none z-30"
+                             onClick={() => menuLevel !== 'root' && !forceSwitch ? setMenuLevel('root') : null}>
+                          <motion.div 
+                            animate={{ rotate: 360 }} 
+                            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                            className="absolute inset-0 bg-red-600 rounded-full border-[8px] border-black shadow-[0_0_30px_rgba(255,0,0,0.5)] border-dashed" 
+                          />
+                          <div className="absolute inset-2 bg-black rounded-full border-[6px] border-white flex flex-col items-center justify-center transform -rotate-12">
+                            <span className="text-white font-black italic text-3xl sm:text-5xl tracking-tighter leading-none" style={{textShadow: '3px 3px 0 #000'}}>
+                              {forceSwitch ? 'CAMBIO' : 'ATAQUE'}
+                            </span>
+                            <span className="text-red-500 font-black text-xs sm:text-sm tracking-widest mt-1 bg-white px-2 rounded-sm transform rotate-6 border-2 border-black">
+                              {forceSwitch ? 'REQUERIDO' : '(ACTIVO)'}
+                            </span>
                           </div>
+                        </div>
 
-                          {/* Root options */}
-                          {menuLevel === 'root' && !forceSwitch && (
-                            <div className="absolute inset-0 z-10 pointer-events-none">
-                              <button onClick={() => setMenuLevel('moves')}
-                                className="absolute top-2 -right-24 sm:-right-32 w-36 sm:w-48 pointer-events-auto bg-red-600 text-white border-[4px] border-black p5-move-btn px-4 py-2 sm:py-3 animate-[p5RayOut_0.3s_ease-out_both] shadow-[4px_4px_0_rgba(0,0,0,1)]"
-                                style={{ transformOrigin: 'left center', animationDelay: '0.1s', transform: 'rotate(-15deg)' }}>
-                                <span className="font-black italic uppercase text-lg sm:text-2xl drop-shadow-[2px_2px_0_rgba(0,0,0,1)] tracking-widest">ATAQUES</span>
-                              </button>
-                              <button onClick={() => setMenuLevel('pokemon')}
-                                className="absolute top-24 -right-20 sm:-right-28 w-36 sm:w-48 pointer-events-auto bg-blue-600 text-white border-[4px] border-black p5-move-btn px-4 py-2 sm:py-3 animate-[p5RayOut_0.3s_ease-out_both] shadow-[4px_4px_0_rgba(0,0,0,1)]"
-                                style={{ transformOrigin: 'left center', animationDelay: '0.2s', transform: 'rotate(10deg)' }}>
-                                <span className="font-black italic uppercase text-lg sm:text-2xl drop-shadow-[2px_2px_0_rgba(0,0,0,1)] tracking-widest">POKÉMON</span>
-                              </button>
-                            </div>
-                          )}
-
-                          {/* Moves menu */}
-                          {menuLevel === 'moves' && (
-                            <div className="absolute top-1/2 left-[90%] -translate-y-1/2 flex flex-col gap-1 w-56 sm:w-72 z-10">
+                        {/* MOVES LIST (Shooting out to the right) */}
+                        {menuLevel === 'root' && !forceSwitch && (
+                          <div className="absolute left-[80px] sm:left-[100px] top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20 w-[120%]">
+                            <AnimatePresence>
                               {battleRequest?.active?.[0]?.moves.map((move: any, idx: number) => {
                                 const actionName = `move ${idx + 1}`;
                                 const isSelected = selectedAction === actionName;
                                 const isDisabled = move.disabled;
-                                const totalMoves = battleRequest.active[0].moves.length;
-                                const middle = (totalMoves - 1) / 2;
-                                const angle = (idx - middle) * 12;
+                                // 2 reds top, 2 blacks bottom
+                                const isRed = idx < 2;
+                                const bgClass = isRed ? 'bg-red-600' : 'bg-black';
+                                const textClass = isRed ? 'text-white' : 'text-white';
+                                const hoverBgClass = isRed ? 'hover:bg-black hover:text-red-500' : 'hover:bg-red-600 hover:text-black';
+                                
                                 return (
-                                  <button key={idx}
+                                  <motion.button key={idx}
+                                    initial={{ x: -100, opacity: 0, skewX: -15 }}
+                                    animate={{ x: 0, opacity: 1, skewX: -15 }}
+                                    exit={{ x: -100, opacity: 0 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 20, delay: idx * 0.1 }}
+                                    whileHover={{ scale: isDisabled ? 1 : 1.05, x: isDisabled ? 0 : 30 }}
                                     onClick={() => { if(!isDisabled) { handleAction(actionName); setMenuLevel('root'); } }}
                                     disabled={isDisabled}
-                                    className={`relative p-2 pl-4 text-left border-[4px] border-black p5-move-btn origin-left animate-[p5RayOut_0.3s_ease-out_both] ${isDisabled ? 'bg-gray-800 text-gray-500' : isSelected ? 'bg-white text-black ring-4 ring-white' : 'bg-red-600 text-white'}`}
-                                    style={{ animationDelay: `${idx * 0.05}s`, transform: `rotate(${angle}deg) translateX(${Math.abs(angle)}px)`, boxShadow: '4px 4px 0 rgba(0,0,0,1)' }}>
-                                    <div className="flex items-center"><div className="font-black italic uppercase text-sm sm:text-lg truncate drop-shadow-[1px_1px_0_rgba(0,0,0,0.8)] pr-10 flex items-center">{getTypeIcon(move.move)}{move.move}</div></div>
-                                    {!isDisabled && <div className="absolute top-1/2 -translate-y-1/2 right-3 text-[10px] sm:text-xs font-black text-black bg-white/90 px-1.5 py-0.5 rounded border-2 border-black transform rotate-3">{move.pp}/{move.maxpp}</div>}
-                                  </button>
+                                    className={`relative p-3 sm:p-5 text-left border-[4px] border-white ${bgClass} ${textClass} ${!isDisabled && hoverBgClass} ${isDisabled && 'opacity-50 grayscale cursor-not-allowed'} transition-colors shadow-[6px_6px_0_0_rgba(0,0,0,1)] w-full`}
+                                    style={{ clipPath: 'polygon(0 0, 100% 10%, 95% 100%, 5% 90%)' }}>
+                                    <div className="flex items-center">
+                                      {getTypeIcon(move.move)}
+                                      <span className="font-black italic uppercase text-lg sm:text-2xl ml-2 tracking-wide drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)]">{move.move}</span>
+                                    </div>
+                                    {!isDisabled && <div className="absolute top-1/2 -translate-y-1/2 right-4 text-xs font-black bg-white/90 text-black px-2 py-1 transform skew-x-12 border-2 border-black shadow-[2px_2px_0_rgba(0,0,0,1)]">{move.pp}/{move.maxpp}</div>}
+                                  </motion.button>
                                 );
                               })}
-                            </div>
-                          )}
+                            </AnimatePresence>
+                          </div>
+                        )}
 
-                          {/* Pokemon menu */}
+                        {/* BOTTOM BUTTONS (Item, Switch, Mechanic) */}
+                        {menuLevel === 'root' && (
+                          <div className="absolute bottom-6 right-6 flex gap-3 flex-wrap justify-end z-40 max-w-[200px]">
+                            <motion.button whileHover={{ scale: 1.1, rotate: 5 }} onClick={() => null} className="bg-yellow-400 text-black border-[4px] border-black p-3 sm:p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)]" style={{ clipPath: 'polygon(15% 0, 100% 15%, 85% 100%, 0 85%)' }} title="OBJETO">
+                              <Backpack className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
+                            </motion.button>
+                            <motion.button whileHover={{ scale: 1.1, rotate: -5 }} onClick={() => setMenuLevel('pokemon')} className="bg-blue-500 text-white border-[4px] border-black p-3 sm:p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)]" style={{ clipPath: 'polygon(0 15%, 85% 0, 100% 85%, 15% 100%)' }} title="CAMBIAR POKÉMON">
+                              <RefreshCcw className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
+                            </motion.button>
+                            <motion.button whileHover={{ scale: 1.1, rotate: 10 }} onClick={() => null} className="bg-gray-600 text-white border-[4px] border-black p-3 sm:p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)]" style={{ clipPath: 'polygon(10% 10%, 90% 0, 100% 90%, 0 100%)' }} title="MECÁNICA">
+                              <Settings className="w-6 h-6 sm:w-8 sm:h-8" strokeWidth={3} />
+                            </motion.button>
+                          </div>
+                        )}
+
+                        {/* POKEMON MENU (Overlay inside Right Panel) */}
+                        <AnimatePresence>
                           {menuLevel === 'pokemon' && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-4 grid grid-cols-2 sm:grid-cols-3 gap-2 w-72 sm:w-96 z-10">
-                              {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
-                                const pSpecies = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-                                const isFainted = poke.condition === '0 fnt';
-                                const isCurrentActive = poke.active && !isFainted;
-                                const actionName = `switch ${idx + 1}`;
-                                const isSelected = selectedAction === actionName;
-                                return (
-                                  <button key={idx}
-                                    onClick={() => { if(!isCurrentActive && !isFainted) { handleAction(actionName); setMenuLevel('root'); } }}
-                                    disabled={isCurrentActive || isFainted}
-                                    className={`relative p-1 border-[4px] border-black p5-move-btn origin-bottom animate-[p5RayOut_0.3s_ease-out_both] flex flex-col items-center justify-center ${isSelected ? 'bg-white text-black' : isCurrentActive ? 'bg-blue-600/50 text-white' : isFainted ? 'bg-gray-900 text-red-500 opacity-70' : 'bg-red-600 text-white hover:bg-red-500'}`}
-                                    style={{ animationDelay: `${idx * 0.05}s`, boxShadow: '3px 3px 0 rgba(0,0,0,1)' }}>
-                                    <img src={`https://play.pokemonshowdown.com/sprites/dex/${pSpecies}.png`} alt={pSpecies} className={`h-12 -mb-2 drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)] ${isFainted ? 'grayscale' : ''}`} />
-                                    <span className="text-[10px] sm:text-xs font-black italic uppercase leading-tight truncate w-full text-center drop-shadow-[1px_1px_0_rgba(0,0,0,0.5)]">{poke.ident?.substring(4) || '???'}</span>
-                                    <span className={`text-[9px] font-black transform -rotate-3 ${isFainted ? 'text-red-400' : isCurrentActive ? 'text-blue-300' : 'text-green-300'}`}>
-                                      {isCurrentActive ? 'EN CAMPO' : poke.condition}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
+                            <motion.div 
+                              initial={{ opacity: 0, scale: 0.9, skewX: 10 }} 
+                              animate={{ opacity: 1, scale: 1, skewX: 0 }} 
+                              exit={{ opacity: 0, scale: 0.9, skewX: -10 }}
+                              className="absolute inset-0 bg-blue-900/95 z-50 p-6 overflow-y-auto border-l-[8px] border-white backdrop-blur-sm"
+                            >
+                              <div className="flex justify-between items-center mb-6">
+                                <h3 className="text-white font-black italic uppercase text-3xl sm:text-4xl transform -skew-x-12 drop-shadow-[3px_3px_0_rgba(0,0,0,1)]">POKÉMON</h3>
+                                <button onClick={() => !forceSwitch && setMenuLevel('root')} className="text-black bg-white px-3 py-1 font-black transform skew-x-12 hover:bg-red-600 hover:text-white border-4 border-black shadow-[4px_4px_0_rgba(0,0,0,1)] transition-colors text-sm sm:text-base">X CERRAR</button>
+                              </div>
+                              <div className="grid grid-cols-1 gap-4 pr-2">
+                                {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
+                                  const pSpecies = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                                  const isFainted = poke.condition === '0 fnt';
+                                  const isCurrentActive = poke.active && !isFainted;
+                                  const actionName = `switch ${idx + 1}`;
+                                  
+                                  return (
+                                    <motion.button key={idx}
+                                      whileHover={!isCurrentActive && !isFainted ? { scale: 1.05, x: 20 } : {}}
+                                      onClick={() => { if(!isCurrentActive && !isFainted) { handleAction(actionName); setMenuLevel('root'); } }}
+                                      disabled={isCurrentActive || isFainted}
+                                      className={`relative flex items-center p-3 sm:p-4 border-[4px] border-black transform -skew-x-6 ${isCurrentActive ? 'bg-blue-300 text-black opacity-90' : isFainted ? 'bg-gray-800 text-red-500 opacity-60 grayscale cursor-not-allowed' : 'bg-white text-black hover:bg-red-600 hover:text-white hover:border-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]'} transition-colors w-full`}
+                                      style={{ clipPath: 'polygon(0 0, 100% 5%, 95% 100%, 5% 95%)' }}>
+                                      <img src={`https://play.pokemonshowdown.com/sprites/dex/${pSpecies}.png`} alt={pSpecies} className="h-12 sm:h-16 drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)]" />
+                                      <div className="ml-4 text-left flex-1">
+                                        <div className="font-black italic uppercase text-lg sm:text-xl leading-tight">{poke.ident?.substring(4) || '???'}</div>
+                                        <div className="text-xs sm:text-sm font-bold mt-1 bg-black text-white px-2 inline-block transform skew-x-12">{isCurrentActive ? 'EN CAMPO' : poke.condition}</div>
+                                      </div>
+                                    </motion.button>
+                                  );
+                                })}
+                              </div>
+                            </motion.div>
                           )}
-                        </div>
-                      </div>
+                        </AnimatePresence>
+                      </motion.div>
                     )}
-                  </>
-                );
-              })()}
-            </div>
+                  </div>
+                </div>
+              );
+            })()}
           </>
         ) : (
+
           <div className="flex-1 flex items-center justify-center bg-gray-900">
             <span className="text-white/50 italic animate-pulse">Iniciando el encuentro...</span>
           </div>
