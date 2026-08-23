@@ -35,16 +35,29 @@ const p5Styles = `
     100% { transform: translateX(0) skewX(0deg); opacity: 1; }
   }
   @keyframes p5Pulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(220,38,38,0.8); }
-    50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(220,38,38,1); }
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0px rgba(0,0,0,0); }
+    50% { transform: scale(1.02); box-shadow: 0 0 15px rgba(220,38,38,0.5); }
   }
-  @keyframes p5FanOutRight {
-    0% { transform: translateX(-50px) scale(0.5) skewX(-12deg); opacity: 0; }
-    100% { transform: translateX(0) scale(1) skewX(-12deg); opacity: 1; }
+  @keyframes p5RayOut {
+    0% { transform: translateX(-50px) scale(0.5); opacity: 0; }
+    100% { transform: translateX(0) scale(1); opacity: 1; }
   }
-  @keyframes p5FanOutUp {
-    0% { transform: translateY(50px) scale(0.5) skewX(-12deg); opacity: 0; }
-    100% { transform: translateY(0) scale(1) skewX(-12deg); opacity: 1; }
+  .p5-move-btn {
+    clip-path: polygon(0 0, 100% 10%, 95% 100%, 5% 90%);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .p5-move-btn:hover:not(:disabled) {
+    transform: scale(1.1) translateX(10px) !important;
+    filter: brightness(1.2);
+  }
+  .p5-command-hub {
+    clip-path: polygon(0 0, 100% 10%, 90% 100%, 10% 90%);
+  }
+  @keyframes floatAction {
+    0% { transform: translate(-50%, -50%) scale(0.8) skewX(-12deg); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.2) skewX(-12deg); opacity: 1; }
+    80% { transform: translate(-50%, -50%) scale(1) skewX(-12deg); opacity: 1; }
+    100% { transform: translate(-50%, -60%) scale(0.9) skewX(-12deg); opacity: 0; }
   }
 `;
 
@@ -358,103 +371,7 @@ export default function CombatPage() {
               <div className="absolute inset-0 bg-black/30 mix-blend-multiply" />
               
               {/* Busy/Wait overlay */}
-              {(isWait || isBusy) && (
-                <div className="absolute inset-0 bg-black/40 z-30 flex items-center justify-center backdrop-blur-sm pointer-events-none">
-                  <div className="text-red-500 font-black italic uppercase text-3xl sm:text-5xl tracking-widest animate-pulse drop-shadow-[4px_4px_0_rgba(0,0,0,1)] transform -skew-x-12">
-                    {isBusy ? 'Procesando...' : 'Esperando Oponente...'}
-                  </div>
-                </div>
-              )}
-
-              {(() => {
-                const myId = battleRequest.side?.id || 'p1';
-                const oppId = myId === 'p1' ? 'p2' : 'p1';
-                const myState = battleState[myId as 'p1'|'p2'];
-                const oppState = battleState[oppId as 'p1'|'p2'];
-                return (
-                  <>
-                    {/* OPPONENT */}
-                    <div className="absolute top-4 sm:top-8 right-2 sm:right-8 z-10 flex flex-col items-end">
-                      {oppState ? (
-                        <>
-                          <HpBar hp={oppState.hp} name={oppState.name} rawDetails={oppState.rawDetails || ''} isOpponent={true} />
-                          <img src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
-                            onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                            className={`h-24 sm:h-32 drop-shadow-[0_0_15px_rgba(255,50,50,0.6)] mt-4 mr-6 sm:mr-12 transform -scale-x-100 ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, false)}`}
-                            alt="Opponent" />
-                        </>
-                      ) : <span className="text-xs font-black italic text-white/50 uppercase tracking-widest">Esperando...</span>}
-                    </div>
-
-                    {/* Action Log */}
-                    {actionLog && (
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none w-11/12 max-w-lg">
-                        <div className="bg-black/80 border-[3px] border-red-600 p-3 sm:p-4 text-center shadow-[4px_4px_0_0_rgba(220,38,38,0.5)] transform -skew-x-12">
-                          <span className="text-white font-black italic uppercase text-lg sm:text-2xl tracking-wider animate-pulse">{actionLog}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* PLAYER */}
-                    <div className="absolute bottom-32 sm:bottom-40 left-8 sm:left-16 z-10 flex flex-col items-start">
-                      {myState && (
-                        <>
-                          <img src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
-                            onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                            className={`h-32 sm:h-48 drop-shadow-[0_0_15px_rgba(50,100,255,0.6)] mb-4 ml-8 sm:ml-12 ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, true)}`}
-                            alt="Active" />
-                          <HpBar hp={myState.hp} name={myState.name} rawDetails={myState.rawDetails || ''} isOpponent={false} />
-                        </>
-                      )}
-                    </div>
-
-                    {/* P5 RADIAL MENU */}
-                    {(!isWait && !isBusy) && (
-                      <div className="absolute bottom-4 left-4 sm:bottom-8 sm:left-12 z-40">
-                        <div className="relative w-32 h-32 sm:w-40 sm:h-40">
-                          <div className={`absolute inset-0 bg-red-600 rounded-full border-4 sm:border-8 border-black shadow-[0_0_15px_rgba(255,0,0,0.8)] ${menuLevel === 'root' ? 'animate-[p5Pulse_2s_infinite]' : 'scale-90 opacity-90'}`} />
-                          <div className="absolute inset-0 flex flex-col items-center justify-center transform -skew-x-6 -rotate-3 cursor-pointer select-none"
-                            onClick={() => menuLevel !== 'root' && !forceSwitch ? setMenuLevel('root') : null}>
-                            <span className="text-white font-black italic uppercase text-2xl sm:text-3xl tracking-tighter leading-none drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">COMMAND</span>
-                            <span className="text-black font-black italic text-[10px] sm:text-xs mt-1 bg-white px-2 rounded-sm border-2 border-black truncate max-w-full">
-                              {forceSwitch ? '⚠ CAMBIO' : menuLevel === 'root' ? '⊗ ACTIVE' : '⊗ BACK'}
-                            </span>
-                          </div>
-
-                          {/* Root options */}
-                          {menuLevel === 'root' && !forceSwitch && (
-                            <>
-                              <button onClick={() => setMenuLevel('moves')}
-                                className="absolute -top-4 -right-16 sm:-right-24 bg-black text-white border-4 border-red-600 px-4 py-2 transform -skew-x-12 hover:scale-110 transition-transform animate-[p5FanOutRight_0.3s_ease-out_both] shadow-[4px_4px_0_0_rgba(220,38,38,1)] z-10"
-                                style={{ animationDelay: '0.1s' }}>
-                                <span className="font-black italic uppercase text-lg sm:text-xl">ATAQUES</span>
-                              </button>
-                              <button onClick={() => setMenuLevel('pokemon')}
-                                className="absolute top-16 -right-20 sm:-right-32 bg-black text-white border-4 border-red-600 px-4 py-2 transform -skew-x-12 hover:scale-110 transition-transform animate-[p5FanOutRight_0.3s_ease-out_both] shadow-[4px_4px_0_0_rgba(220,38,38,1)] z-10"
-                                style={{ animationDelay: '0.2s' }}>
-                                <span className="font-black italic uppercase text-lg sm:text-xl">POKÉMON</span>
-                              </button>
-                            </>
-                          )}
-
-                          {/* Moves menu */}
-                          {menuLevel === 'moves' && (
-                            <div className="absolute top-1/2 left-full -translate-y-1/2 ml-4 flex flex-col gap-2 w-48 sm:w-64 z-10">
-                              {battleRequest?.active?.[0]?.moves.map((move: any, idx: number) => {
-                                const actionName = `move ${idx + 1}`;
-                                const isSelected = selectedAction === actionName;
-                                const isDisabled = move.disabled;
-                                return (
-                                  <button key={idx}
-                                    onClick={() => { if(!isDisabled) { handleAction(actionName); setMenuLevel('root'); } }}
-                                    disabled={isDisabled}
-                                    className={`relative p-2 pl-4 text-left border-[3px] border-black transform -skew-x-12 transition-all origin-left animate-[p5FanOutRight_0.3s_ease-out_both] ${isDisabled ? 'bg-gray-800 text-gray-500 shadow-none' : isSelected ? 'bg-white text-black scale-105 shadow-[4px_4px_0_0_rgba(220,38,38,1)]' : 'bg-red-600 text-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] hover:-translate-y-1 hover:scale-105'}`}
-                                    style={{ animationDelay: `${idx * 0.05}s` }}>
-                                    <div className="font-black italic uppercase text-sm sm:text-lg truncate">{move.move}</div>
-                                    {!isDisabled && <div className="absolute top-1 right-2 text-[10px] sm:text-xs font-bold text-black/50 bg-white/80 px-1 rounded">{move.pp}/{move.maxpp}</div>}
-                                  </button>
-                                );
-                              })}
+              }
                             </div>
                           )}
 
