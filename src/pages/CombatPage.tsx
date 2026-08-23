@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Music, Backpack, RefreshCcw, Settings } from 'lucide-react';
+import { ArrowLeft, Backpack, RefreshCcw, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LocalBattleEngine } from '@/lib/showdown/LocalBattleEngine';
 import { EN_MOVES } from '@/data/englishNames';

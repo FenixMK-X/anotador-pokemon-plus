@@ -108,8 +108,8 @@ jobs:
 
       - name: Set APK version to 3.9.0
         run: |
-          sed -i 's/versionCode 30900/versionCode 30901/' android/app/build.gradle
-          sed -i 's/versionName "3.9.0"/versionName "3.9.1"/' android/app/build.gradle
+          sed -i 's/versionCode 30901/versionCode 30902/' android/app/build.gradle
+          sed -i 's/versionName "3.9.1"/versionName "3.9.2"/' android/app/build.gradle
 
       - name: Sync Capacitor
         run: npx cap sync android
