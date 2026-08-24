@@ -2,6 +2,30 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Backpack, RefreshCcw, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+import React, { Component } from 'react';
+
+class ArenaErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{position:'absolute', inset:0, zIndex:9999, backgroundColor:'black', color:'red', padding:'2rem', overflow:'auto', fontFamily:'monospace'}}>
+          <h2 style={{fontSize:'1.5rem', fontWeight:'bold', marginBottom:'1rem'}}>CRASH EN BATTLE ARENA</h2>
+          <p style={{marginBottom:'1rem'}}>{this.state.error?.toString()}</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 import { LocalBattleEngine } from '@/lib/showdown/LocalBattleEngine';
 import { EN_MOVES } from '@/data/englishNames';
 import { MOVES } from '@/data/moves';
@@ -437,7 +461,8 @@ export default function CombatPage() {
 
                 /* BATTLE ARENA */
         ) : (battleRequest?.active || battleRequest?.wait || battleRequest?.forceSwitch) ? (
-          <>
+          <ArenaErrorBoundary>
+<>
             {(() => {
               const myId = battleRequest.side?.id || 'p1';
               const oppId = myId === 'p1' ? 'p2' : 'p1';
@@ -714,7 +739,7 @@ export default function CombatPage() {
                                     </div>
                                     <div className="atk-box-large">
                                       <div className="text-unskew">
-                                        <span className="move-text">{isSelected ? 'ESPERANDO...' : move.move.toUpperCase()}</span>
+                                        <span className="move-text">{isSelected ? 'ESPERANDO...' : move.move?.toUpperCase() || '???'}</span>
                                       </div>
                                     </div>
                                   </div>
@@ -759,6 +784,7 @@ export default function CombatPage() {
               );
             })()}
           </>
+</ArenaErrorBoundary>
         ) : (          <div className="flex-1 flex items-center justify-center bg-gray-900">
             <span className="text-white/50 italic animate-pulse">Iniciando el encuentro...</span>
           </div>
