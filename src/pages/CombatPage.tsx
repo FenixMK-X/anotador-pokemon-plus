@@ -582,7 +582,7 @@ export default function CombatPage() {
                         <div className="battle-grid"></div>
 
                         <div className="pad-enemy"></div>
-                        <div class="pad-player"></div>
+                        <div className="pad-player"></div>
                         
                         {/* Sprites */}
                         {oppState && (
@@ -655,7 +655,7 @@ export default function CombatPage() {
                               <div className="half-bg top-half-bg"></div>
                               <div className="half-bg bottom-half-bg"></div>
                               <div className="split-text top-text">ATAQUE</div>
-                              <div class="split-text bottom-text">EQUIPO</div>
+                              <div className="split-text bottom-text">EQUIPO</div>
                               <div className="click-zone click-top" onClick={() => !forceSwitch && setMenuLevel('root')}></div>
                               <div className="click-zone click-bottom" onClick={() => setMenuLevel('pokemon')}></div>
                             </div>
@@ -700,7 +700,7 @@ export default function CombatPage() {
                           {/* MENUS DYNAMIC */}
                           {/* Menu Ataque */}
                           <div className={`ataque-menu ${uiMenu === 'ataque' ? 'active' : ''}`}>
-                            {battleRequest?.active?.[0]?.moves.map((move: any, idx: number) => {
+                            {battleRequest?.active?.[0]?.moves?.map((move: any, idx: number) => {
                               const actionName = `move ${idx + 1}`;
                               const isSelected = selectedAction === actionName;
                               const isDisabled = move.disabled;
