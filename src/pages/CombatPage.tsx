@@ -94,7 +94,7 @@ const p5Styles = `
 `;
 
 
-const BattleArenaView = ({ battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
+const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
   
               const myId = battleRequest.side?.id || 'p1';
               const oppId = myId === 'p1' ? 'p2' : 'p1';
@@ -787,6 +787,7 @@ export default function CombatPage() {
         ) : (battleRequest?.active || battleRequest?.wait || battleRequest?.forceSwitch) ? (
           <ArenaErrorBoundary>
             <BattleArenaView 
+              actionLog={actionLog}
               battleRequest={battleRequest}
               battleState={battleState}
               isWait={isWait}
