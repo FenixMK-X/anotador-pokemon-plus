@@ -209,7 +209,7 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
                           <div className="battle-ui">
                             
                             {/* CÍRCULO CENTRAL */}
-                            <div className="main-circle" id="mainCircle" style={{ transform: uiMenu === 'ataque' ? 'rotate(360deg)' : uiMenu === 'pokemon' ? 'rotate(-360deg)' : uiMenu === 'mecanicas' ? 'rotate(720deg)' : 'rotate(0deg)' }}>
+                            <div id="mainCircle" className={`main-circle rotate-${uiMenu}`}>
                               <div className="view-split" id="viewSplit" style={{ opacity: uiMenu === 'none' ? '1' : '0', pointerEvents: uiMenu === 'none' ? 'auto' : 'none' }}>
                                 <div className="half-bg top-half-bg" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'ataque' ? 'none' : 'root')}></div>
                                 <div className="half-bg bottom-half-bg" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'pokemon' ? 'none' : 'pokemon')}></div>

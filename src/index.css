@@ -434,3 +434,8 @@
 .mecanicas-menu.active .mec-2 { transform: translateY(-25px) rotate(-5deg); opacity: 1; transition-delay: 0.1s; z-index: 3; }
 .mecanicas-menu.active .mec-3 { transform: translateY(25px) rotate(5deg); opacity: 1; transition-delay: 0.2s; z-index: 2; }
 .mecanicas-menu.active .mec-4 { transform: translateY(75px) rotate(10deg); opacity: 1; transition-delay: 0.3s; z-index: 1; }
+
+.rotate-ataque { transform: rotate(360deg) !important; }
+.rotate-pokemon { transform: rotate(-360deg) !important; }
+.rotate-mecanicas { transform: rotate(720deg) !important; }
+.rotate-none { transform: rotate(0deg) !important; }
