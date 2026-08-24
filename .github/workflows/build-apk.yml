@@ -106,10 +106,10 @@ jobs:
           cp public/pwa-512x512.png assets/splash.png
           npx @capacitor/assets generate --android
 
-      - name: Set APK version to 3.9.8
+      - name: Set APK version to 3.9.9
         run: |
-          sed -i 's/versionCode 30907/versionCode 30908/' android/app/build.gradle
-          sed -i 's/versionName "3.9.7"/versionName "3.9.8"/' android/app/build.gradle
+          sed -i 's/versionCode 30908/versionCode 30909/' android/app/build.gradle
+          sed -i 's/versionName "3.9.8"/versionName "3.9.9"/' android/app/build.gradle
 
       - name: Sync Capacitor
         run: npx cap sync android
