@@ -500,7 +500,7 @@ export default function CombatPage() {
         const reqJson = JSON.parse(line.substring(9));
         setBattleRequest(reqJson);
         setSelectedAction(null);
-        setMenuLevel('root');
+        setMenuLevel('none');
       } catch(e) { console.error("Error parsing request JSON:", e); }
     } else {
       const parts = line.split('|');
