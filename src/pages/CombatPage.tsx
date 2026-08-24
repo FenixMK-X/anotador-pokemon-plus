@@ -103,6 +103,8 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
               
               // Map internal menuLevel to the new UI's menu state
               let uiMenu = 'none';
+              const myName = myState?.name || '???';
+              const oppName = oppState?.name || 'ENEMIGO';
               if (!isWait && !isBusy && !selectedAction) {
                 if (menuLevel === 'root') uiMenu = forceSwitch ? 'pokemon' : 'ataque';
                 else if (menuLevel === 'pokemon') uiMenu = 'pokemon';
