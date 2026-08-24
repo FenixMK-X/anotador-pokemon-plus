@@ -315,11 +315,11 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
                               <div className="half-bg bottom-half-bg"></div>
                               <div className="split-text top-text">ATAQUE</div>
                               <div className="split-text bottom-text">EQUIPO</div>
-                              <div className="click-zone click-top" onClick={() => !forceSwitch && setMenuLevel('root')}></div>
-                              <div className="click-zone click-bottom" onClick={() => setMenuLevel('pokemon')}></div>
+                              <div className="click-zone click-top" onClick={() => !forceSwitch && setMenuLevel(menuLevel === 'root' ? 'none' : 'root')}></div>
+                              <div className="click-zone click-bottom" onClick={() => !forceSwitch && setMenuLevel(menuLevel === 'pokemon' ? 'none' : 'pokemon')}></div>
                             </div>
                             
-                            <div className="split-star" onClick={() => setMenuLevel('root')}>
+                            <div className="split-star" onClick={() => !forceSwitch && setMenuLevel('root')}>
                               <svg viewBox="0 0 100 100">
                                 <polygon points="50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40" fill="#111" stroke="#fff" strokeWidth="8" strokeLinejoin="round"/>
                                 <polygon points="50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40" fill="#fff"/>
@@ -328,7 +328,7 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
                             </div>
 
                             {/* Ataque Full View */}
-                            <div className={`view-full ataque-full ${uiMenu === 'ataque' ? 'active' : ''}`} onClick={() => setMenuLevel('root')}>
+                            <div className={`view-full ataque-full ${uiMenu === 'ataque' ? 'active' : ''}`} onClick={() => setMenuLevel('none')}>
                               <svg className="circle-bg-svg" viewBox="0 0 210 210">
                                 <circle cx="105" cy="105" r="85" fill="#df0011" />
                                 <path d="M 30 145 A 85 85 0 1 1 185 135" fill="none" stroke="#000" strokeWidth="14" />
@@ -342,7 +342,7 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
                             </div>
 
                             {/* Pokemon Full View */}
-                            <div className={`view-full pokemon-full ${uiMenu === 'pokemon' ? 'active' : ''}`} onClick={() => !forceSwitch && setMenuLevel('root')}>
+                            <div className={`view-full pokemon-full ${uiMenu === 'pokemon' ? 'active' : ''}`} onClick={() => !forceSwitch && setMenuLevel('none')}>
                               <svg className="circle-bg-svg" viewBox="0 0 210 210">
                                 <circle cx="105" cy="105" r="85" fill="#111" />
                                 <path d="M 30 145 A 85 85 0 1 1 185 135" fill="none" stroke="#df0011" strokeWidth="14" />
@@ -431,7 +431,7 @@ export default function CombatPage() {
   const [logQueue, setLogQueue] = useState<string[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const [spriteAnim, setSpriteAnim] = useState<{ p1: string, p2: string }>({ p1: '', p2: '' });
-  const [menuLevel, setMenuLevel] = useState<'root'|'moves'|'pokemon'>('root');
+  const [menuLevel, setMenuLevel] = useState<'none'|'root'|'moves'|'pokemon'>('none');
   const engineRef = useRef<LocalBattleEngine | null>(null);
 
   const moveTypes = useRef<Record<string, string>>({});
@@ -664,7 +664,7 @@ export default function CombatPage() {
   };
 
   const handleAction = (action: string) => {
-    if (selectedAction === action) { handleSend('cancel'); setSelectedAction(null); setMenuLevel('root'); return; }
+    if (selectedAction === action) { handleSend('cancel'); setSelectedAction(null); setMenuLevel('none'); return; }
     if (selectedAction) handleSend('cancel');
     setSelectedAction(action);
     handleSend(action);
