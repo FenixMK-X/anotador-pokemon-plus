@@ -138,7 +138,8 @@ export function toShowdownFormat(team: ParsedMon[]): string {
   }).join('\n\n');
 }
 
-export function toPackedShowdownFormat(team: ParsedMon[]): string {
+export interface FormatOptions { normalizeLevel?: boolean; normalizeStats?: boolean; }
+export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOptions): string {
   // @pkmn/sim Teams.pack expects PokemonSet objects
   const sets = team.map(mon => {
     let speciesName = pokedex.find(p => p.id === mon.species)?.name || `Unknown (${mon.species})`;
@@ -159,9 +160,9 @@ export function toPackedShowdownFormat(team: ParsedMon[]): string {
       ability: ability,
       moves: moves,
       nature: nature,
-      evs: mon.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-      ivs: mon.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-      level: mon.level || 100,
+      evs: options?.normalizeStats ? { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 } : (mon.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }),
+      ivs: options?.normalizeStats ? { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } : (mon.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }),
+      level: options?.normalizeLevel ? 50 : (mon.level || 100),
       shiny: !!mon.shiny,
       gender: mon.gender || ''
     };

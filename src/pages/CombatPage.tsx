@@ -6,23 +6,23 @@ import { motion, AnimatePresence } from 'framer-motion';
 import React, { Component } from 'react';
 
 class ArenaErrorBoundary extends Component {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = { hasError: false, error: null };
   }
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: any) {
     return { hasError: true, error };
   }
   render() {
-    if (this.state.hasError) {
+    if ((this.state as any).hasError) {
       return (
         <div style={{position:'absolute', inset:0, zIndex:9999, backgroundColor:'black', color:'red', padding:'2rem', overflow:'auto', fontFamily:'monospace'}}>
           <h2 style={{fontSize:'1.5rem', fontWeight:'bold', marginBottom:'1rem'}}>CRASH EN BATTLE ARENA</h2>
-          <p style={{marginBottom:'1rem'}}>{this.state.error?.toString()}</p>
+          <p style={{marginBottom:'1rem'}}>{(this.state as any).error?.toString()}</p>
         </div>
       );
     }
-    return this.props.children;
+    return (this.props as any).children;
   }
 }
 
@@ -34,314 +34,176 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
 
-// CSS para las animaciones Persona 5
-const p5Styles = `
-  @keyframes attackForward {
-    0% { transform: translateX(0) scale(1) rotate(0deg); }
-    40% { transform: translateX(-20px) scale(0.9) rotate(-5deg); }
-    100% { transform: translateX(100px) scale(1.1) rotate(10deg); opacity: 0; }
-  }
-  @keyframes attackBack {
-    0% { transform: translateX(0) scale(1) rotate(0deg); }
-    40% { transform: translateX(20px) scale(0.9) rotate(5deg); }
-    100% { transform: translateX(-100px) scale(1.1) rotate(-10deg); opacity: 0; }
-  }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); filter: brightness(1); }
-    20% { transform: translateX(-15px); filter: brightness(2) sepia(1) hue-rotate(300deg); }
-    40% { transform: translateX(15px); filter: brightness(2) sepia(1) hue-rotate(300deg); }
-    60% { transform: translateX(-15px); filter: brightness(2) sepia(1) hue-rotate(300deg); }
-    80% { transform: translateX(15px); filter: brightness(2) sepia(1) hue-rotate(300deg); }
-  }
-  @keyframes faintDrop {
-    0% { transform: translateY(0) scale(1); opacity: 1; filter: grayscale(0); }
-    100% { transform: translateY(100px) scale(0.5); opacity: 0; filter: grayscale(1); }
-  }
-  @keyframes slideIn {
-    0% { transform: translateX(200px) skewX(20deg); opacity: 0; }
-    100% { transform: translateX(0) skewX(0deg); opacity: 1; }
-  }
-  @keyframes p5Pulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0px rgba(0,0,0,0); }
-    50% { transform: scale(1.02); box-shadow: 0 0 15px rgba(220,38,38,0.5); }
-  }
-  @keyframes p5RayOut {
-    0% { transform: translateX(-50px) scale(0.5); opacity: 0; }
-    100% { transform: translateX(0) scale(1); opacity: 1; }
-  }
-  .p5-move-btn {
-    clip-path: polygon(0 0, 100% 10%, 95% 100%, 5% 90%);
-    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  .p5-move-btn:hover:not(:disabled) {
-    transform: scale(1.1) translateX(10px) !important;
-    filter: brightness(1.2);
-  }
-  @keyframes floatAction {
-    0% { transform: translate(-50%, -50%) scale(0.8) skewX(-12deg); opacity: 0; }
-    20% { transform: translate(-50%, -50%) scale(1.2) skewX(-12deg); opacity: 1; }
-    80% { transform: translate(-50%, -50%) scale(1) skewX(-12deg); opacity: 1; }
-    100% { transform: translate(-50%, -60%) scale(0.9) skewX(-12deg); opacity: 0; }
-  }
-  @keyframes p5FanOutRight {
-    0% { transform: translateX(-50px) scale(0.5) skewX(-12deg); opacity: 0; }
-    100% { transform: translateX(0) scale(1) skewX(-12deg); opacity: 1; }
-  }
-  @keyframes p5FanOutUp {
-    0% { transform: translateY(50px) scale(0.5) skewX(-12deg); opacity: 0; }
-    100% { transform: translateY(0) scale(1) skewX(-12deg); opacity: 1; }
-  }
-`;
 
+const getHpPercent = (hpStr: string) => {
+  if (!hpStr) return 100;
+  if (hpStr.includes('fnt')) return 0;
+  const m = hpStr.match(/^(\d+)\/(\d+)/);
+  if (m) return (parseInt(m[1]) / parseInt(m[2])) * 100;
+  return 100;
+};
+
+const getHpColor = (hpStr: string) => {
+  const p = getHpPercent(hpStr);
+  if (p > 50) return 'bg-green-500';
+  if (p > 20) return 'bg-yellow-400';
+  return 'bg-red-500';
+};
 
 const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
+  const oppId = Object.keys(battleState).find(k => battleState[k].name && battleState[k].name !== battleRequest?.side?.name) || 'p2';
+  const myId = Object.keys(battleState).find(k => battleState[k].name === battleRequest?.side?.name) || 'p1';
   
-              const myId = battleRequest.side?.id || 'p1';
-              const oppId = myId === 'p1' ? 'p2' : 'p1';
-              const myState = battleState[myId as 'p1'|'p2'];
-              const oppState = battleState[oppId as 'p1'|'p2'];
-              
-              // Map internal menuLevel to the new UI's menu state
-              let uiMenu = 'none';
-              const myName = myState?.name || '???';
-              const oppName = oppState?.name || 'ENEMIGO';
-              if (!isWait && !isBusy && !selectedAction) {
-                if (menuLevel === 'root') uiMenu = forceSwitch ? 'pokemon' : 'ataque';
-                else if (menuLevel === 'pokemon') uiMenu = 'pokemon';
-              }
+  const myState = battleState[myId as 'p1'|'p2'];
+  const oppState = battleState[oppId as 'p1'|'p2'];
 
-              return (
-                <div className="w-full h-full relative overflow-hidden bg-[#111] font-['Anton'] select-none">
+  const oppName = oppState?.name || 'Opponent';
+  const myName = myState?.name || 'You';
+
+  return (
+    <div className="w-full h-full flex flex-col bg-gray-900 font-sans select-none relative">
+      {/* 60% Arena */}
+      <div className="flex-[6] relative overflow-hidden border-b-4 border-gray-800 bg-gradient-to-b from-[#87CEEB] to-[#E0F6FF]">
+        <div className="absolute inset-0 opacity-40 bg-[url('https://play.pokemonshowdown.com/sprites/gen5bgs/clearsky.png')] bg-cover bg-center"></div>
+
+        {/* OPPONENT (Top Right) */}
+        {oppState && (
+          <>
+            <div className="absolute top-[10%] right-[10%] bg-black/70 text-white p-2 rounded shadow-lg border border-gray-700 min-w-[200px] z-20 backdrop-blur-sm">
+              <div className="flex justify-between font-bold mb-1">
+                <span className="truncate max-w-[140px]">{oppName} <span className="text-gray-400 text-xs font-normal">Lv{oppState.level||50}</span></span>
+                {oppState.condition && oppState.condition !== '100/100' && !oppState.condition.includes('/') && <span className="text-xs uppercase bg-gray-700 px-1 rounded">{oppState.condition}</span>}
+              </div>
+              <div className="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden border border-black mb-1">
+                <div className={`h-full transition-all duration-300 ${getHpColor(oppState.hp)}`} style={{ width: `${getHpPercent(oppState.hp)}%` }}></div>
+              </div>
+              <div className="text-right text-xs font-mono">{getHpPercent(oppState.hp).toFixed(1)}%</div>
+            </div>
+            
+            <div className="absolute top-[20%] right-[20%] z-10 w-48 h-48 flex justify-center items-end">
+              <img 
+                src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
+                onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
+                className={`max-h-full object-contain filter drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, true)}`}
+                alt="Opponent" />
+            </div>
+          </>
+        )}
+
+        {/* PLAYER (Bottom Left) */}
+        {myState && (
+          <>
+            <div className="absolute bottom-[20%] right-[55%] bg-black/70 text-white p-2 rounded shadow-lg border border-gray-700 min-w-[200px] z-20 backdrop-blur-sm">
+              <div className="flex justify-between font-bold mb-1">
+                <span className="truncate max-w-[140px]">{myName} <span className="text-gray-400 text-xs font-normal">Lv{myState.level||50}</span></span>
+                {myState.condition && myState.condition !== '100/100' && !myState.condition.includes('/') && <span className="text-xs uppercase bg-gray-700 px-1 rounded">{myState.condition}</span>}
+              </div>
+              <div className="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden border border-black mb-1">
+                <div className={`h-full transition-all duration-300 ${getHpColor(myState.hp)}`} style={{ width: `${getHpPercent(myState.hp)}%` }}></div>
+              </div>
+              <div className="text-right text-xs font-mono">{myState.hp?.includes('fnt') ? '0' : (myState.hp?.split('/')[0]||'100')} / {myState.hp?.split('/')[1]||'100'}</div>
+            </div>
+
+            <div className="absolute bottom-[10%] left-[20%] z-20 w-56 h-56 flex justify-center items-end">
+              <img 
+                src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
+                onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
+                className={`max-h-full object-contain filter drop-shadow-[0_15px_15px_rgba(0,0,0,0.6)] ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, false)}`}
+                alt="Active" />
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* 40% Control Panel */}
+      <div className="flex-[4] flex bg-gray-800 text-white relative">
+        {/* Waiting overlay */}
+        {(isWait || isBusy) && !selectedAction && (
+          <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm">
+            <span className="text-xl font-bold animate-pulse text-white drop-shadow-md">Esperando al rival...</span>
+          </div>
+        )}
+
+        {/* Action Log */}
+        <div className="flex-1 border-r border-gray-700 p-4 overflow-y-auto font-mono text-sm leading-relaxed bg-black/40 text-gray-300 shadow-inner" id="actionLogContainer">
+           {actionLog.split('\n').map((l: string, i: number) => <div key={i} className="mb-1">{l}</div>)}
+        </div>
+
+        {/* Action Menus */}
+        <div className="flex-1 p-3 flex flex-col bg-gray-900 shadow-inner">
+          {!forceSwitch && (
+            <div className="flex gap-2 mb-3">
+              <button 
+                className={`flex-1 py-2 rounded font-bold shadow-sm transition-colors ${menuLevel !== 'pokemon' ? 'bg-blue-600 text-white hover:bg-blue-500' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                onClick={() => setMenuLevel('root')}>
+                Atacar
+              </button>
+              <button 
+                className={`flex-1 py-2 rounded font-bold shadow-sm transition-colors ${menuLevel === 'pokemon' ? 'bg-green-600 text-white hover:bg-green-500' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                onClick={() => setMenuLevel('pokemon')}>
+                Pokémon
+              </button>
+            </div>
+          )}
+
+          <div className="flex-1 overflow-y-auto pr-1">
+            {menuLevel !== 'pokemon' && !forceSwitch && (
+              <div className="grid grid-cols-2 gap-2 h-full">
+                {battleRequest?.active?.[0]?.moves?.map((move: any, idx: number) => {
+                  const actionName = `move ${idx + 1}`;
+                  const isSelected = selectedAction === actionName;
+                  const isDisabled = move.disabled;
                   
-                  {/* INJECTED CSS FROM USER */}
-                  
-
-                  {/* ACTION LOG TOAST */}
-                  <AnimatePresence>
-                    {actionLog && (
-                      <motion.div 
-                        initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -50, opacity: 0 }}
-                        className="battle-log-toast"
-                      >
-                        <div className="bg-[#E60012] border-2 border-black p-3 text-center shadow-[4px_4px_0_0_rgba(0,0,0,1)] transform -skew-x-12">
-                          <span className="text-white font-black italic uppercase text-xl tracking-widest drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">{actionLog}</span>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="battle-p5-container">
-                    <div className="screen-container">
-                      
-                      {/* Zona de Combate (70%) */}
-                      <div className="split-left">
-                        <div className="battle-sun"></div>
-                        <div className="battle-ground"></div>
-                        <div className="battle-grid"></div>
-
-                        <div className="pad-enemy"></div>
-                        <div className="pad-player"></div>
-                        
-                        {/* Sprites */}
-                        {oppState && (
-                          <div className="absolute top-[20%] right-[18%] z-10 w-48 h-48 md:w-64 md:h-64 flex justify-center items-end" style={{ transform: 'translateX(20px)' }}>
-                            <img 
-                              src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
-                              onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`; }}
-                              className={`max-h-full object-contain filter drop-shadow-[0_15px_15px_rgba(0,0,0,0.8)] ${oppState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(oppId, true)}`}
-                              alt="Opponent" />
-                          </div>
-                        )}
-
-                        {myState && (
-                          <div className="absolute bottom-[20%] left-[12%] z-20 w-64 h-64 md:w-80 md:h-80 flex justify-center items-end" style={{ transform: 'translateX(20px)' }}>
-                            <img 
-                              src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
-                              onError={(e) => { e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5back/${myState.species}.png`; }}
-                              className={`max-h-full object-contain filter drop-shadow-[0_15px_15px_rgba(0,0,0,0.8)] ${myState.hp?.includes('fnt') ? 'opacity-0' : ''} ${getSpriteAnimClass(myId, false)}`}
-                              alt="Active" />
-                          </div>
-                        )}
-
-                        {/* Enemy HP */}
-                        {oppState && (
-                          <div className="life-bar-container enemy-life-bar">
-                            <div className="life-bar-bg">
-                              <div className="life-bar-content">
-                                <div className="name-lvl">{oppName.toUpperCase()} <span className="lvl">Lv. {oppState.rawDetails?.match(/L(\d+)/)?.[1] || '50'}</span></div>
-                                <div className="hp-track">
-                                  <div className="hp-fill" style={{ width: `${(() => {
-                                    const m = (oppState.hp||'').match(/^(\d+)\/(\d+)/);
-                                    return m ? (parseInt(m[1])/parseInt(m[2]))*100 : (oppState.hp?.includes('fnt') ? 0 : 100);
-                                  })()}%` }}></div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="hp-numbers">{(oppState.hp||'').match(/^(\d+)\/(\d+)/)?.[0] || (oppState.hp?.includes('fnt') ? 'KO' : '???')}</div>
-                          </div>
-                        )}
-
-                        {/* Player HP */}
-                        {myState && (
-                          <div className="life-bar-container user-life-bar">
-                            <div className="life-bar-bg">
-                              <div className="life-bar-content">
-                                <div className="name-lvl">{myName.toUpperCase()} <span className="lvl">Lv. {myState.rawDetails?.match(/L(\d+)/)?.[1] || '50'}</span></div>
-                                <div className="hp-track">
-                                  <div className="hp-fill" style={{ width: `${(() => {
-                                    const m = (myState.hp||'').match(/^(\d+)\/(\d+)/);
-                                    return m ? (parseInt(m[1])/parseInt(m[2]))*100 : (myState.hp?.includes('fnt') ? 0 : 100);
-                                  })()}%` }}></div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="hp-numbers">{(myState.hp||'').match(/^(\d+)\/(\d+)/)?.[0] || (myState.hp?.includes('fnt') ? 'KO' : '???')}</div>
-                          </div>
-                        )}
-                      </div>
-
-                      
-                        {/* Zona de Interfaz (30%) */}
-                        <div className="split-right"></div>
-
-                        {/* UI DEL MENÚ RADIAL */}
-                        <div className="battle-ui-wrapper">
-                          <div className="battle-ui">
-                            
-                            {/* CÍRCULO CENTRAL */}
-                            <div id="mainCircle" className={`main-circle rotate-${uiMenu}`}>
-                              <div className="view-split" id="viewSplit" style={{ opacity: uiMenu === 'none' ? '1' : '0', pointerEvents: uiMenu === 'none' ? 'auto' : 'none' }}>
-                                <div className="half-bg top-half-bg" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'ataque' ? 'none' : 'root')}></div>
-                                <div className="half-bg bottom-half-bg" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'pokemon' ? 'none' : 'pokemon')}></div>
-                                <div className="split-text top-text">ATAQUE</div>
-                                <div className="split-text bottom-text">EQUIPO</div>
-                                <div className="click-zone click-top" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'ataque' ? 'none' : 'root')}></div>
-                                <div className="click-zone click-bottom" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'pokemon' ? 'none' : 'pokemon')}></div>
-                              </div>
-                              
-                              <div className="split-star" id="toggleStar" onClick={() => !forceSwitch && setMenuLevel(uiMenu === 'mecanicas' ? 'none' : 'mecanicas')}>
-                                <svg viewBox="0 0 100 100">
-                                  <polygon points="50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40" fill="#111" stroke="#fff" strokeWidth="8" strokeLinejoin="round"/>
-                                  <polygon points="50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40" fill="#fff"/>
-                                  <polygon points="50,20 55,45 80,50 55,55 50,80 45,55 20,50 45,45" fill="#df0011"/>
-                                </svg>
-                              </div>
-
-                              <div className={`view-full ataque-full ${uiMenu === 'ataque' ? 'active' : ''}`} id="viewAtaqueFull" onClick={() => setMenuLevel('none')}>
-                                <svg className="circle-bg-svg" viewBox="0 0 210 210">
-                                  <circle cx="105" cy="105" r="85" fill="#df0011" />
-                                  <path d="M 30 145 A 85 85 0 1 1 185 135" fill="none" stroke="#000" strokeWidth="14" strokeLinecap="butt" />
-                                  <path d="M 20 155 A 95 95 0 1 1 198 125" fill="none" stroke="#fff" strokeWidth="3" />
-                                  <path d="M 20 135 Q 35 185 90 200 L 80 180 Q 40 165 33 140 Z" fill="#111" stroke="#fff" strokeWidth="2" />
-                                </svg>
-                                <div className="text-wrapper">
-                                  <div className="main-title">ATAQUE</div>
-                                  <div className="sub-title"><span className="btn-icon">✖</span> ACTIVO</div>
-                                </div>
-                              </div>
-
-                              <div className={`view-full pokemon-full ${uiMenu === 'pokemon' ? 'active' : ''}`} id="viewPokemonFull" onClick={() => !forceSwitch && setMenuLevel('none')}>
-                                <svg className="circle-bg-svg" viewBox="0 0 210 210">
-                                  <circle cx="105" cy="105" r="85" fill="#111" />
-                                  <path d="M 30 145 A 85 85 0 1 1 185 135" fill="none" stroke="#df0011" strokeWidth="14" />
-                                  <path d="M 20 155 A 95 95 0 1 1 198 125" fill="none" stroke="#fff" strokeWidth="3" />
-                                  <path d="M 20 135 Q 35 185 90 200 L 80 180 Q 40 165 33 140 Z" fill="#df0011" stroke="#fff" strokeWidth="2" />
-                                </svg>
-                                <div className="text-wrapper">
-                                  <div className="main-title" style={{fontSize: '38px'}}>SELECCIÓN</div>
-                                  <div className="sub-title"><span className="btn-icon">✖</span> EQUIPO</div>
-                                </div>
-                              </div>
-                              
-                              <div className={`view-full mecanicas-full ${uiMenu === 'mecanicas' ? 'active' : ''}`} id="viewMecanicasFull" onClick={() => setMenuLevel('none')}>
-                                <svg className="circle-bg-svg" viewBox="0 0 210 210">
-                                  <circle cx="105" cy="105" r="85" fill="#111" />
-                                  <path d="M 30 145 A 85 85 0 1 1 185 135" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="butt" />
-                                </svg>
-                                <div className="text-wrapper">
-                                  <div className="main-title" style={{fontSize: '36px'}}>MECÁNICAS</div>
-                                  <div className="sub-title"><span className="btn-icon">✖</span> PODER</div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* MENÚS DYNAMIC */}
-                            <div className={`ataque-menu ${uiMenu === 'ataque' ? 'active' : ''}`} id="menuAtaque">
-                              {battleRequest?.active?.[0]?.moves?.map((move: any, idx: number) => {
-                                const actionName = `move ${idx + 1}`;
-                                const isSelected = selectedAction === actionName;
-                                const isDisabled = move.disabled;
-                                
-                                let tIcon = 'icon-normal';
-                                if (move.type === 'Fire') tIcon = 'icon-fire';
-                                else if (move.type === 'Electric') tIcon = 'icon-electric';
-                                else if (move.type === 'Rock') tIcon = 'icon-rock';
-                                else if (move.type === 'Dragon') tIcon = 'icon-dragon';
-
-                                return (
-                                  <div key={actionName} className={`menu-item item-${idx + 1}`}>
-                                    <div className={`attack-wrapper ${isSelected ? 'selected' : ''}`} onClick={() => !isDisabled && handleAction(actionName)}>
-                                      <div className="atk-box-small">
-                                        <div className="icon-unskew"><div className={`type-icon ${tIcon}`}></div></div>
-                                      </div>
-                                      <div className="atk-box-large">
-                                        <div className="text-unskew"><span className="move-text" style={{color: idx === 3 ? '#7ab3ff' : 'white'}}>{isSelected ? 'ESPERANDO...' : move.move?.toUpperCase() || '???'}</span></div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-
-                            <div className={`pokemon-menu ${uiMenu === 'pokemon' ? 'active' : ''}`} id="menuPokemon">
-                              {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
-                                  const actionName = `switch ${idx + 1}`;
-                                  const isSelected = selectedAction === actionName;
-                                  const isCurrentActive = poke.active;
-                                  const isFainted = poke.condition === '0 fnt';
-                                  const pSpecies = (poke.details || '').split(',')[0].toUpperCase();
-                                  
-                                  let hpStr = "HP 100";
-                                  if (poke.condition) {
-                                    const m = poke.condition.match(/^(\d+)\//);
-                                    if (m) hpStr = `HP ${m[1]}`;
-                                    if (isFainted) hpStr = "FAINTED";
-                                  }
-
-                                  return (
-                                    <div key={idx} className={`menu-item poke-${idx+1}`}>
-                                      <div className={`poke-slot ${isSelected ? 'selected' : ''}`} onClick={() => !isCurrentActive && !isFainted && handleAction(actionName)}>
-                                        <div className="poke-num">{idx + 1}</div>
-                                        <div className="poke-info">
-                                          <span>{isSelected ? 'ESPERANDO...' : pSpecies}</span>
-                                          <span style={{fontSize: '16px', opacity: 0.8}}>{hpStr}</span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                              })}
-                            </div>
-                            
-                            <div className={`mecanicas-menu ${uiMenu === 'mecanicas' ? 'active' : ''}`} id="menuMecanicas">
-                              <div className="menu-item mec-1"><div className="mec-wrapper"><div className="mec-box-small"></div><div className="mec-box-large"><div className="mec-text-unskew"><span className="mec-text">MEGA EVOLUCIÓN</span></div></div></div></div>
-                              <div className="menu-item mec-2"><div className="mec-wrapper"><div className="mec-box-small"></div><div className="mec-box-large"><div className="mec-text-unskew"><span className="mec-text">DYNAMAX / GIGAMAX</span></div></div></div></div>
-                              <div className="menu-item mec-3"><div className="mec-wrapper"><div className="mec-box-small"></div><div className="mec-box-large"><div className="mec-text-unskew"><span className="mec-text">TERACRISTALIZACIÓN</span></div></div></div></div>
-                              <div className="menu-item mec-4"><div className="mec-wrapper"><div className="mec-box-small"></div><div className="mec-box-large"><div className="mec-text-unskew"><span className="mec-text">MOVIMIENTO Z</span></div></div></div></div>
-                            </div>
-
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  return (
+                    <button key={idx} 
+                      disabled={isDisabled}
+                      onClick={() => handleAction(actionName)}
+                      className={`relative flex flex-col items-center justify-center p-3 rounded-lg border-2 transition-all ${isSelected ? 'border-yellow-400 bg-gray-700 shadow-lg scale-95' : isDisabled ? 'opacity-50 cursor-not-allowed border-gray-600 bg-gray-800' : 'border-gray-600 hover:border-gray-400 bg-gray-800 shadow hover:shadow-md'}`}>
+                      <span className="font-bold text-lg text-white">{isSelected ? '...' : move.move}</span>
+                    </button>
                   );
-                };
+                })}
+              </div>
+            )}
+
+            {(menuLevel === 'pokemon' || forceSwitch) && (
+              <div className="grid grid-cols-2 gap-2">
+                {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
+                  const actionName = `switch ${idx + 1}`;
+                  const isSelected = selectedAction === actionName;
+                  const isFainted = poke.condition === '0 fnt';
+                  const isCurrentActive = poke.active && !isFainted;
+                  
+                  return (
+                    <button key={idx}
+                      disabled={isCurrentActive || isFainted}
+                      onClick={() => handleAction(actionName)}
+                      className={`flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-all ${isSelected ? 'border-yellow-400 bg-gray-700 shadow-lg scale-95' : isCurrentActive ? 'border-blue-500 bg-blue-900/40 cursor-default' : isFainted ? 'border-red-900/50 opacity-50 bg-red-900/10 cursor-not-allowed' : 'border-gray-600 hover:border-gray-400 bg-gray-800 shadow hover:shadow-md'}`}>
+                      <img src={`https://play.pokemonshowdown.com/sprites/gen5icons/${poke.details?.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '')}.png`} className="w-10 h-10 object-contain" />
+                      <div className="flex-1 overflow-hidden">
+                        <div className="font-bold truncate text-sm text-white">{poke.ident?.substring(4)}</div>
+                        <div className="text-xs text-gray-400 truncate">{poke.condition}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+};
 
 export default function CombatPage() {
   const navigate = useNavigate();
   const { status, error, roomId, isHost, hostGame, joinGame, sendMessage, setOnMessage, disconnect } = useCombatP2P();
   
   const [inputRoom, setInputRoom] = useState('');
+  const [normalizeLevel, setNormalizeLevel] = useState(false);
+  const [normalizeStats, setNormalizeStats] = useState(false);
   const [battleRequest, setBattleRequest] = useState<any>(null);
   const [battleState, setBattleState] = useState<{ p1: any, p2: any }>({ p1: null, p2: null });
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
@@ -534,7 +396,7 @@ export default function CombatPage() {
       const stored = localStorage.getItem('megalocker-team-save');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed && parsed.team) return toPackedShowdownFormat(parsed.team);
+        if (parsed && parsed.team) return toPackedShowdownFormat(parsed.team, { normalizeLevel, normalizeStats });
       }
     } catch(e) { console.error(e); }
     return '';
