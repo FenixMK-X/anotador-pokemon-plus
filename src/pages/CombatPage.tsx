@@ -51,8 +51,8 @@ const getHpColor = (hpStr: string) => {
 };
 
 const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
-  const oppId = Object.keys(battleState).find(k => battleState[k].name && battleState[k].name !== battleRequest?.side?.name) || 'p2';
-  const myId = Object.keys(battleState).find(k => battleState[k].name === battleRequest?.side?.name) || 'p1';
+  const myId = battleRequest?.side?.id || 'p1';
+  const oppId = myId === 'p1' ? 'p2' : 'p1';
   
   const myState = battleState[myId as 'p1'|'p2'];
   const oppState = battleState[oppId as 'p1'|'p2'];
