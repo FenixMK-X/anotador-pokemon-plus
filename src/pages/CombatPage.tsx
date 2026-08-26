@@ -410,12 +410,21 @@ export default function CombatPage() {
       } else if (msg.type === 'TEAM_DATA' && isHost && !engineRef.current) {
         const clientTeam = msg.payload;
         const hostTeam = getMyPackedTeam();
+        if (!hostTeam || !clientTeam) {
+          console.error('Cannot start battle: empty team.', { hostTeam: !!hostTeam, clientTeam: !!clientTeam });
+          sendMessage({ type: 'ERROR', payload: !clientTeam ? 'Tu oponente no tiene equipo armado.' : 'El host no tiene equipo armado.' });
+          return;
+        }
         engineRef.current = new LocalBattleEngine();
         engineRef.current.setCallbacks(
           (chunk) => { handleBattleLog(chunk); },
           (chunk) => { sendMessage({ type: 'BATTLE_LOG', payload: chunk }); }
         );
         engineRef.current.startBattle("Host", "Client", hostTeam, clientTeam);
+      } else if (msg.type === 'ERROR') {
+        setActionLog(msg.payload || 'Error desconocido');
+        alert(msg.payload || 'Error en la conexión de combate');
+        disconnect();
       }
     });
   }, [setOnMessage, isHost, sendMessage]);
@@ -490,7 +499,7 @@ export default function CombatPage() {
           </button>
           <h1 className="text-xl font-bold italic tracking-wider">COMBATE P2P</h1>
         </div>
-        {status === 'connected' && (
+        {(status === 'connected' || status === 'hosting') && (
           <div className="flex gap-4 items-center">
             <span className="text-xs text-gray-400 font-mono">Sala: {roomId} ({isHost ? 'Host' : 'Client'})</span>
             <Button variant="destructive" size="sm" onClick={disconnect}>Salir</Button>
@@ -507,6 +516,12 @@ export default function CombatPage() {
                 <h2 className="text-3xl font-black italic uppercase text-red-500 mb-2 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">SALA DE COMBATE</h2>
                 <p className="text-white/70">Conéctate vía WebRTC para luchar.</p>
               </div>
+              {!getMyPackedTeam() && (
+                <div className="bg-yellow-500/20 border border-yellow-500/50 rounded-lg p-3 text-center">
+                  <p className="text-yellow-400 font-bold text-sm">⚠️ No tenés equipo armado</p>
+                  <p className="text-yellow-400/70 text-xs mt-1">Andá a la pestaña "Equipo" y armá tu equipo antes de combatir.</p>
+                </div>
+              )}
               <Input 
                 placeholder="ID de la Sala (ej: mi-sala-123)"
                 value={inputRoom}
@@ -514,18 +529,37 @@ export default function CombatPage() {
                 className="text-center text-lg h-14 bg-black/60 border-red-500/30 text-white placeholder:text-white/30 font-mono tracking-widest uppercase"
               />
               <div className="flex flex-col gap-3">
-                <Button className="w-full h-14 text-lg font-black italic uppercase bg-red-600 hover:bg-red-500 text-white border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-transform active:translate-y-1 active:shadow-none" 
-                  onClick={() => hostGame(inputRoom || 'SALA-' + Math.floor(Math.random()*10000))}>
+                <Button className="w-full h-14 text-lg font-black italic uppercase bg-red-600 hover:bg-red-500 text-white border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-transform active:translate-y-1 active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed" 
+                  onClick={() => hostGame(inputRoom || 'SALA-' + Math.floor(Math.random()*10000))}
+                  disabled={!getMyPackedTeam()}>
                   Crear Sala
                 </Button>
-                <Button className="w-full h-14 text-lg font-black italic uppercase bg-white text-black border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-transform active:translate-y-1 active:shadow-none hover:bg-gray-200" 
-                  onClick={() => joinGame(inputRoom)} disabled={!inputRoom}>
+                <Button className="w-full h-14 text-lg font-black italic uppercase bg-white text-black border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-transform active:translate-y-1 active:shadow-none hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed" 
+                  onClick={() => joinGame(inputRoom)} disabled={!inputRoom || !getMyPackedTeam()}>
                   Unirse
                 </Button>
               </div>
               {error && <p className="text-red-500 text-sm text-center bg-red-500/10 p-3 rounded font-bold border border-red-500/20">{error}</p>}
             </div>
           </div>
+
+        /* HOSTING - Waiting for opponent */
+        ) : status === 'hosting' ? (
+          <div className="flex-1 flex flex-col items-center justify-center p-4">
+            <div className="w-full max-w-md space-y-6 bg-black/40 p-8 rounded-2xl border border-white/10 shadow-2xl text-center">
+              <div className="w-16 h-16 mx-auto border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
+              <h2 className="text-2xl font-black italic uppercase text-red-500 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">Esperando rival...</h2>
+              <p className="text-white/70 text-sm">Compartí este código con tu oponente:</p>
+              <div className="bg-black/60 border-2 border-red-500/50 rounded-xl p-4">
+                <span className="text-3xl font-mono font-black text-white tracking-[0.3em]">{roomId}</span>
+              </div>
+              <p className="text-white/40 text-xs">Tu rival debe poner este código y tocar "Unirse"</p>
+              <Button variant="destructive" className="w-full h-12 font-bold" onClick={disconnect}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+
         ) : status === 'connecting' ? (
           <div className="flex-1 flex flex-col items-center justify-center">
             <div className="text-red-500 font-black italic uppercase text-2xl animate-pulse">Conectando...</div>
