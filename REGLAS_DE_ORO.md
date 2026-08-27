@@ -32,9 +32,12 @@ Todos los commits deben seguir las directrices estipuladas en [`REGLAS_DE_COMMIT
 2. **Autoría:** Detallar quién hizo el cambio en el mensaje.
 3. **Registro en el chat:** El agente siempre debe informar en el chat el mensaje del commit utilizado y la autoría del mismo.
 
-## 5. Modo Autoavance (Ejecución Autónoma)
+## 5. Modo Autoavance (Ejecución Autónoma sin interrupciones)
 
-Por defecto, el agente presentará un Plan de Implementación y esperará la confirmación del usuario para realizar los cambios. Para agilizar el trabajo cuando el usuario no pueda estar pendiente, se puede usar el **Modo Autoavance**:
+El proyecto mantiene como prioritaria la regla de "SDD obligatorio para cambios no triviales" (Regla 2). El Plan de Implementación (`implementation_plan.md`) **siempre debe presentarse y ser aprobado ("Proceed") por el usuario**. 
 
-- **Activación:** Cuando el usuario diga `"activa el modo de autoavance"` o similar, el agente deberá omitir las solicitudes de confirmación o de revisión de planes. Procederá a ejecutar el código, hacer pruebas, verificar si hay errores y realizar los commits/pushes automáticamente y de corrido.
-- **Desactivación:** Cuando el usuario diga `"desactivar modo autoavance"`, el agente retornará al comportamiento normal donde consulta los cambios, formula un plan de implementación y espera autorización para proceder.
+Sin embargo, para agilizar el trabajo cuando el usuario esté ocupado, existe el **Modo Autoavance**:
+
+- **Activación:** Cuando el usuario diga `"activa el modo de autoavance"` o similar.
+- **Comportamiento:** Una vez que el usuario presione "Proceed" en el plan, el agente ejecutará toda la tarea de principio a fin **sin realizar preguntas intermedias**. El agente automatizará respuestas de consola (como "yes" o "all"), elegirá la mejor opción de diseño/estilo por su cuenta, corregirá los errores que surjan y hará los commits y pushes pertinentes sin detenerse a pedir confirmación para cada paso menor.
+- **Desactivación:** Cuando el usuario diga `"desactivar modo autoavance"`, el agente volverá al comportamiento interactivo normal donde consulta opciones de estilo, preguntas de ejecución y confirmaciones menores durante el proceso.
