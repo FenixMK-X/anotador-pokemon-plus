@@ -31,3 +31,10 @@ Todos los commits deben seguir las directrices estipuladas en [`REGLAS_DE_COMMIT
 1. **Mensajes concisos:** Identificar el módulo o cambio (ej: "Cambio en módulo de Ajustes"), sin listas enormes de detalles técnicos.
 2. **Autoría:** Detallar quién hizo el cambio en el mensaje.
 3. **Registro en el chat:** El agente siempre debe informar en el chat el mensaje del commit utilizado y la autoría del mismo.
+
+## 5. Modo Autoavance (Ejecución Autónoma)
+
+Por defecto, el agente presentará un Plan de Implementación y esperará la confirmación del usuario para realizar los cambios. Para agilizar el trabajo cuando el usuario no pueda estar pendiente, se puede usar el **Modo Autoavance**:
+
+- **Activación:** Cuando el usuario diga `"activa el modo de autoavance"` o similar, el agente deberá omitir las solicitudes de confirmación o de revisión de planes. Procederá a ejecutar el código, hacer pruebas, verificar si hay errores y realizar los commits/pushes automáticamente y de corrido.
+- **Desactivación:** Cuando el usuario diga `"desactivar modo autoavance"`, el agente retornará al comportamiento normal donde consulta los cambios, formula un plan de implementación y espera autorización para proceder.

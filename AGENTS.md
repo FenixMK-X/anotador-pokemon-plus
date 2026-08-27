@@ -8,6 +8,7 @@ Las reglas completas están en [`REGLAS_DE_ORO.md`](REGLAS_DE_ORO.md) y son de c
 2. Todo cambio no trivial exige SDD: planificar antes de ejecutar, delimitar alcance y riesgos, y verificar el resultado.
 3. Cada entrega al usuario debe incrementar `APP_VERSION` en `src/lib/version.ts`.
 4. Los commits deben ser concisos (ej: "Cambio en módulo X"), identificar al autor (ej: Antigravity o Usuario) y ser informados en el chat. (Ver `REGLAS_DE_COMMITS.md`).
+5. **Modo Autoavance:** Si el usuario indica "activa el modo de autoavance", el agente ejecutará los cambios, probará y subirá los commits de forma autónoma sin pedir confirmación. Se desactiva con "desactivar modo autoavance".
 
 ## Versionado (OBLIGATORIO)
 
