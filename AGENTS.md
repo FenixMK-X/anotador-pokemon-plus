@@ -7,6 +7,7 @@ Las reglas completas están en [`REGLAS_DE_ORO.md`](REGLAS_DE_ORO.md) y son de c
 1. Los lectores base de las generaciones 3 a 8, incluidos `gen8.ts` y `gen8a.ts`, son absolutamente intocables; la única excepción es el byte `form`, con su cambio documentado explícitamente.
 2. Todo cambio no trivial exige SDD: planificar antes de ejecutar, delimitar alcance y riesgos, y verificar el resultado.
 3. Cada entrega al usuario debe incrementar `APP_VERSION` en `src/lib/version.ts`.
+4. Los commits deben ser concisos (ej: "Cambio en módulo X"), identificar al autor (ej: Antigravity o Usuario) y ser informados en el chat. (Ver `REGLAS_DE_COMMITS.md`).
 
 ## Versionado (OBLIGATORIO)
 

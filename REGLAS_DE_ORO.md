@@ -24,3 +24,10 @@ Se considera no trivial cualquier modificación que afecte lógica, datos persis
 Cada actualización entregada al usuario debe incrementar `APP_VERSION` en `src/lib/version.ts`.
 
 La versión debe mantenerse centralizada en ese archivo e importarse desde allí; nunca se debe escribir de forma fija en otros archivos. Para cambios menores se incrementa el decimal; para cambios grandes puede incrementarse el número entero.
+
+## 4. Formato y Registro de Commits
+
+Todos los commits deben seguir las directrices estipuladas en [`REGLAS_DE_COMMITS.md`](REGLAS_DE_COMMITS.md):
+1. **Mensajes concisos:** Identificar el módulo o cambio (ej: "Cambio en módulo de Ajustes"), sin listas enormes de detalles técnicos.
+2. **Autoría:** Detallar quién hizo el cambio en el mensaje.
+3. **Registro en el chat:** El agente siempre debe informar en el chat el mensaje del commit utilizado y la autoría del mismo.
