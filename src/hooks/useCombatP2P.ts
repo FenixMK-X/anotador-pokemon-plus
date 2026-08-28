@@ -7,7 +7,7 @@ export type P2PMessageType = 'CHAT' | 'CHOICE' | 'BATTLE_LOG' | 'TEAM_DATA' | 'B
 
 export interface P2PMessage {
   type: P2PMessageType;
-  payload: any;
+  payload: unknown;
 }
 
 export function useCombatP2P() {

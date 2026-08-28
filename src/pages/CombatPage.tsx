@@ -33,6 +33,7 @@ import { useCombatP2P } from '@/hooks/useCombatP2P';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
+import { toast } from 'sonner';
 
 
 const getHpPercent = (hpStr: string) => {
@@ -50,7 +51,20 @@ const getHpColor = (hpStr: string) => {
   return 'bg-red-500';
 };
 
-const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
+const getStatusColor = (status: string) => {
+  switch(status) {
+    case 'brn': return 'bg-red-500 text-white';
+    case 'par': return 'bg-yellow-400 text-black';
+    case 'slp': return 'bg-gray-400 text-white';
+    case 'frz': return 'bg-blue-300 text-black';
+    case 'psn':
+    case 'tox': return 'bg-purple-500 text-white';
+    case 'fnt': return 'bg-red-900 text-white';
+    default: return 'bg-gray-700 text-white';
+  }
+};
+
+const BattleArenaView = ({ actionLog, logRef, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
   const myId = battleRequest?.side?.id || 'p1';
   const oppId = myId === 'p1' ? 'p2' : 'p1';
   
@@ -58,21 +72,21 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
   const oppState = battleState[oppId as 'p1'|'p2'];
 
   const oppName = oppState?.name || 'Opponent';
-  const myName = myState?.name || 'You';
+  const myName = myState?.name || 'Player';
 
   return (
     <div className="w-full h-full flex flex-col bg-gray-900 font-sans select-none relative">
       {/* 60% Arena */}
       <div className="flex-[6] relative overflow-hidden border-b-4 border-gray-800 bg-gradient-to-b from-[#87CEEB] to-[#E0F6FF]">
         <div className="absolute inset-0 opacity-40 bg-[url('https://play.pokemonshowdown.com/sprites/gen5bgs/clearsky.png')] bg-cover bg-center"></div>
-
+        
         {/* OPPONENT (Top Right) */}
         {oppState && (
           <>
             <div className="absolute top-[10%] right-[10%] bg-black/70 text-white p-2 rounded shadow-lg border border-gray-700 min-w-[200px] z-20 backdrop-blur-sm">
-              <div className="flex justify-between font-bold mb-1">
+              <div className="flex justify-between items-center font-bold mb-1">
                 <span className="truncate max-w-[140px]">{oppName} <span className="text-gray-400 text-xs font-normal">Lv{oppState.level||50}</span></span>
-                {oppState.condition && oppState.condition !== '100/100' && !oppState.condition.includes('/') && <span className="text-xs uppercase bg-gray-700 px-1 rounded">{oppState.condition}</span>}
+                {oppState.status && <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-black shadow-sm tracking-wider ${getStatusColor(oppState.status)}`}>{oppState.status}</span>}
               </div>
               <div className="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden border border-black mb-1">
                 <div className={`h-full transition-all duration-300 ${getHpColor(oppState.hp)}`} style={{ width: `${getHpPercent(oppState.hp)}%` }}></div>
@@ -94,9 +108,9 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
         {myState && (
           <>
             <div className="absolute bottom-[20%] right-[55%] bg-black/70 text-white p-2 rounded shadow-lg border border-gray-700 min-w-[200px] z-20 backdrop-blur-sm">
-              <div className="flex justify-between font-bold mb-1">
+              <div className="flex justify-between items-center font-bold mb-1">
                 <span className="truncate max-w-[140px]">{myName} <span className="text-gray-400 text-xs font-normal">Lv{myState.level||50}</span></span>
-                {myState.condition && myState.condition !== '100/100' && !myState.condition.includes('/') && <span className="text-xs uppercase bg-gray-700 px-1 rounded">{myState.condition}</span>}
+                {myState.status && <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-black shadow-sm tracking-wider ${getStatusColor(myState.status)}`}>{myState.status}</span>}
               </div>
               <div className="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden border border-black mb-1">
                 <div className={`h-full transition-all duration-300 ${getHpColor(myState.hp)}`} style={{ width: `${getHpPercent(myState.hp)}%` }}></div>
@@ -125,7 +139,7 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
         )}
 
         {/* Action Log */}
-        <div className="flex-1 border-r border-gray-700 p-4 overflow-y-auto font-mono text-sm leading-relaxed bg-black/40 text-gray-300 shadow-inner" id="actionLogContainer">
+        <div className="flex-1 border-r border-gray-700 p-4 overflow-y-auto font-mono text-sm leading-relaxed bg-black/40 text-gray-300 shadow-inner" id="actionLogContainer" ref={logRef}>
            {actionLog.split('\n').map((l: string, i: number) => <div key={i} className="mb-1">{l}</div>)}
         </div>
 
@@ -160,6 +174,12 @@ const BattleArenaView = ({ actionLog, battleRequest, battleState, isWait, isBusy
                       onClick={() => handleAction(actionName)}
                       className={`relative flex flex-col items-center justify-center p-3 rounded-lg border-2 transition-all ${isSelected ? 'border-yellow-400 bg-gray-700 shadow-lg scale-95' : isDisabled ? 'opacity-50 cursor-not-allowed border-gray-600 bg-gray-800' : 'border-gray-600 hover:border-gray-400 bg-gray-800 shadow hover:shadow-md'}`}>
                       <span className="font-bold text-lg text-white">{isSelected ? '...' : move.move}</span>
+                      <span className="mt-1 flex items-center gap-1">
+                        <span className="text-[10px] uppercase font-bold tracking-wider text-white/80">{getTypeIcon(move.move)}</span>
+                        {typeof move.pp === 'number' && (
+                          <span className="text-[10px] text-gray-400">PP {move.pp}/{move.maxpp ?? move.pp}</span>
+                        )}
+                      </span>
                     </button>
                   );
                 })}
@@ -208,6 +228,17 @@ export default function CombatPage() {
   const [battleState, setBattleState] = useState<{ p1: any, p2: any }>({ p1: null, p2: null });
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [actionLog, setActionLog] = useState<string>('');
+  const pushLog = (line: string) => {
+    setActionLog(prev => {
+      const next = prev ? `${prev}\n${line}` : line;
+      const lines = next.split('\n');
+      return lines.slice(-50).join('\n');
+    });
+  };
+  const logRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+  }, [actionLog]);
   const [logQueue, setLogQueue] = useState<string[]>([]);
   const [isAnimating, setIsAnimating] = useState(false);
   const [spriteAnim, setSpriteAnim] = useState<{ p1: string, p2: string }>({ p1: '', p2: '' });
@@ -273,6 +304,26 @@ export default function CombatPage() {
         setBattleRequest(reqJson);
         setSelectedAction(null);
         setMenuLevel('none');
+        // Poblar el estado de batalla del lado propio desde el request inicial
+        if (reqJson?.side?.id && reqJson?.active?.[0]) {
+          const mySide = reqJson.side.id as 'p1' | 'p2';
+          const active = reqJson.active[0];
+          const activePoke = (reqJson.side.pokemon || []).find((p: any) => p.active);
+          const hpNum = activePoke?.condition?.split(' ')[0] ?? active?.hp ?? '0/0';
+          const status = activePoke?.condition?.split(' ')[1] ?? '';
+          setBattleState(prev => ({
+            ...prev,
+            [mySide]: {
+              ...(prev[mySide] || {}),
+              name: activePoke?.ident?.substring(4) || activePoke?.ident || 'Player',
+              species: activePoke?.details?.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || '',
+              level: parseInt(activePoke?.details?.match(/L(\d+)/)?.[1] || '50'),
+              hp: hpNum,
+              status,
+              rawDetails: activePoke?.details || '',
+            },
+          }));
+        }
       } catch(e) { console.error("Error parsing request JSON:", e); }
     } else {
       const parts = line.split('|');
@@ -292,7 +343,7 @@ export default function CombatPage() {
           // fallback if Dex fails
         }
         
-        setActionLog(`${parts[2]?.substring(5)} usó ${moveName}!`);
+        pushLog(`${parts[2]?.substring(5)} usó ${moveName}!`);
         if (attackerSide === 'p1' || attackerSide === 'p2') {
           setSpriteAnim(prev => ({ ...prev, [attackerSide]: category }));
           setTimeout(() => setSpriteAnim(prev => ({ ...prev, [attackerSide]: '' })), 600);
@@ -300,26 +351,30 @@ export default function CombatPage() {
         delay = 800;
       } else if (action === '-damage' || action === '-heal') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
-        const hp = parts[3] || '';
+        const hpRaw = parts[3] || '';
+        const hp = hpRaw.split(' ')[0];
+        const status = hpRaw.split(' ')[1];
         if (player === 'p1' || player === 'p2') {
           setSpriteAnim(prev => ({ ...prev, [player]: 'hit' }));
           setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 400);
-          setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), hp } }));
+          setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), hp, ...(status !== undefined ? {status} : {}) } }));
         }
-        if (action === '-heal') setActionLog('Se recuperó HP.');
+        if (action === '-heal') pushLog('Se recuperó HP.');
         delay = 1200;
       } else if (action === 'switch' || action === 'drag') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const name = parts[2]?.substring(5) || '';
         const rawDetails = parts[3] || '';
         const species = rawDetails.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
-        const hp = parts[4] || '';
+        const hpRaw = parts[4] || '';
+        const hp = hpRaw.split(' ')[0];
+        const status = hpRaw.split(' ')[1] || '';
         if (player === 'p1' || player === 'p2') {
-          setBattleState(prev => ({ ...prev, [player]: { name, species, hp, rawDetails } }));
+          setBattleState(prev => ({ ...prev, [player]: { name, species, hp, status, rawDetails } }));
           setSpriteAnim(prev => ({ ...prev, [player]: 'enter' }));
           setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 600);
         }
-        setActionLog(`¡${name} entró al campo!`);
+        pushLog(`¡${name} entró al campo!`);
         delay = 900;
       } else if (action === 'faint') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
@@ -327,67 +382,76 @@ export default function CombatPage() {
           setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), hp: '0 fnt' } }));
           setSpriteAnim(prev => ({ ...prev, [player]: 'faint' }));
         }
-        setActionLog(`${parts[2]?.substring(5)} se debilitó...`);
+        pushLog(`${parts[2]?.substring(5)} se debilitó...`);
         delay = 1200;
       } else if (action === '-supereffective') {
-        setActionLog('¡Es súper efectivo!'); delay = 600;
+        pushLog('¡Es súper efectivo!'); delay = 600;
       } else if (action === '-resisted') {
-        setActionLog('No es muy efectivo...'); delay = 600;
+        pushLog('No es muy efectivo...'); delay = 600;
       } else if (action === '-crit') {
-        setActionLog('¡Golpe crítico!'); delay = 500;
+        pushLog('¡Golpe crítico!'); delay = 500;
       } else if (action === '-miss') {
-        setActionLog('¡El ataque falló!'); delay = 800;
+        pushLog('¡El ataque falló!'); delay = 800;
       } else if (action === '-immune') {
         const pokeName = parts[2] ? parts[2].substring(5) : 'el objetivo';
-        setActionLog(`¡No afecta a ${pokeName}!`); delay = 1000;
+        pushLog(`¡No afecta a ${pokeName}!`); delay = 1000;
       } else if (action === '-fail') {
-        setActionLog('¡Pero falló!'); delay = 800;
+        pushLog('¡Pero falló!'); delay = 800;
       } else if (action === '-block') {
-        setActionLog('¡El ataque fue bloqueado!'); delay = 800;
+        pushLog('¡El ataque fue bloqueado!'); delay = 800;
       } else if (action === '-prepare') {
         const pokeName = parts[2] ? parts[2].substring(5) : '';
         const moveName = parts[3] || '';
-        setActionLog(`¡${pokeName} se está preparando para ${moveName}!`); delay = 1000;
+        pushLog(`¡${pokeName} se está preparando para ${moveName}!`); delay = 1000;
       } else if (action === '-mustrecharge') {
         const pokeName = parts[2] ? parts[2].substring(5) : '';
-        setActionLog(`¡${pokeName} debe recargar energía!`); delay = 1000;
+        pushLog(`¡${pokeName} debe recargar energía!`); delay = 1000;
       } else if (action === '-weather') {
         const weather = parts[2] || '';
         if (weather && weather !== 'none') {
-          setActionLog(`El clima cambió a ${weather}`); delay = 1000;
+          pushLog(`El clima cambió a ${weather}`); delay = 1000;
         } else if (weather === 'none') {
-          setActionLog('El clima se despejó'); delay = 1000;
+          pushLog('El clima se despejó'); delay = 1000;
         }
       } else if (action === '-fieldstart') {
         const field = parts[2] || '';
-        setActionLog(`Se activó ${field}`); delay = 1000;
+        pushLog(`Se activó ${field}`); delay = 1000;
       } else if (action === '-fieldend') {
         const field = parts[2] || '';
-        setActionLog(`${field} terminó`); delay = 1000;
+        pushLog(`${field} terminó`); delay = 1000;
       } else if (action === '-sidestart') {
         const side = parts[2] || '';
         const effect = parts[3] || '';
-        setActionLog(`${effect} afecta al equipo ${side}`); delay = 1000;
+        pushLog(`${effect} afecta al equipo ${side}`); delay = 1000;
       } else if (action === '-sideend') {
         const side = parts[2] || '';
         const effect = parts[3] || '';
-        setActionLog(`${effect} desapareció del equipo ${side}`); delay = 1000;
+        pushLog(`${effect} desapareció del equipo ${side}`); delay = 1000;
       } else if (action === '-boost') {
         const pokeName = parts[2] ? parts[2].substring(5) : '';
-        setActionLog(`¡Estadísticas de ${pokeName} subieron!`); delay = 800;
+        pushLog(`¡Estadísticas de ${pokeName} subieron!`); delay = 800;
       } else if (action === '-unboost') {
         const pokeName = parts[2] ? parts[2].substring(5) : '';
-        setActionLog(`¡Estadísticas de ${pokeName} bajaron!`); delay = 800;
+        pushLog(`¡Estadísticas de ${pokeName} bajaron!`); delay = 800;
       } else if (action === '-status') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const pokeName = parts[2] ? parts[2].substring(5) : '';
-        setActionLog(`¡${pokeName} sufre un problema de estado!`); delay = 800;
+        const status = parts[3] || '';
+        if (player === 'p1' || player === 'p2') {
+          setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), status } }));
+        }
+        pushLog(`¡${pokeName} sufre un problema de estado!`); delay = 800;
       } else if (action === '-curestatus') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const pokeName = parts[2] ? parts[2].substring(5) : '';
-        setActionLog(`¡${pokeName} se ha curado!`); delay = 800;
+        if (player === 'p1' || player === 'p2') {
+          setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), status: '' } }));
+        }
+        pushLog(`¡${pokeName} se ha curado!`); delay = 800;
       } else if (action === 'turn') {
-        setActionLog(`--- Turno ${parts[2]} ---`); delay = 400;
+        pushLog(`--- Turno ${parts[2]} ---`); delay = 400;
       } else if (action === 'start') {
-        setActionLog('¡Comienza la batalla!'); delay = 600;
+        pushLog('¡Comienza la batalla!'); delay = 600;
       }
     }
 
@@ -415,11 +479,11 @@ export default function CombatPage() {
   useEffect(() => {
     setOnMessage((msg) => {
       if (msg.type === 'BATTLE_LOG') {
-        handleBattleLog(msg.payload);
+        handleBattleLog(String(msg.payload ?? ''));
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
-        engineRef.current.sendP2Choice(msg.payload);
+        engineRef.current.sendP2Choice(String(msg.payload ?? ''));
       } else if (msg.type === 'TEAM_DATA' && isHost && !engineRef.current) {
-        const clientTeam = msg.payload;
+        const clientTeam = String(msg.payload ?? '');
         const hostTeam = getMyPackedTeam();
         if (!hostTeam || !clientTeam) {
           console.error('Cannot start battle: empty team.', { hostTeam: !!hostTeam, clientTeam: !!clientTeam });
@@ -433,8 +497,9 @@ export default function CombatPage() {
         );
         engineRef.current.startBattle("Host", "Client", hostTeam, clientTeam);
       } else if (msg.type === 'ERROR') {
-        setActionLog(msg.payload || 'Error desconocido');
-        alert(msg.payload || 'Error en la conexión de combate');
+        const errorMsg = String(msg.payload || 'Error en la conexión de combate');
+        pushLog(errorMsg);
+        toast.error(errorMsg, { duration: 4000 });
         disconnect();
       }
     });
@@ -502,7 +567,13 @@ export default function CombatPage() {
   const isBusy = isAnimating || logQueue.length > 0;
   const isWait = battleRequest?.wait;
   const forceSwitch = battleRequest?.forceSwitch;
-  if (forceSwitch && menuLevel !== 'pokemon') setMenuLevel('pokemon');
+
+  useEffect(() => {
+    if (forceSwitch && menuLevel !== 'pokemon') {
+      setMenuLevel('pokemon');
+      if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [forceSwitch, menuLevel]);
 
   return (
     <div className="h-[100svh] flex flex-col bg-gray-900 text-white font-sans overflow-hidden">
@@ -611,6 +682,7 @@ export default function CombatPage() {
           <ArenaErrorBoundary>
             <BattleArenaView 
               actionLog={actionLog}
+              logRef={logRef}
               battleRequest={battleRequest}
               battleState={battleState}
               isWait={isWait}
