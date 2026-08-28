@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Backpack, RefreshCcw, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
+import { Dex } from '@pkmn/dex';
 import React, { Component } from 'react';
 
 class ArenaErrorBoundary extends Component {
@@ -278,13 +278,24 @@ export default function CombatPage() {
       const parts = line.split('|');
       const action = parts[1];
 
-            if (action === 'move') {
+      if (action === 'move') {
         const attackerSide = (parts[2]?.substring(0, 2) || '') as 'p1'|'p2';
         const moveName = parts[3] || '';
+        
+        let category = 'physical';
+        try {
+          const moveData = Dex.moves.get(moveName);
+          if (moveData && moveData.category) {
+            category = moveData.category.toLowerCase(); // 'physical', 'special', or 'status'
+          }
+        } catch (e) {
+          // fallback if Dex fails
+        }
+        
         setActionLog(`${parts[2]?.substring(5)} usó ${moveName}!`);
         if (attackerSide === 'p1' || attackerSide === 'p2') {
-          setSpriteAnim(prev => ({ ...prev, [attackerSide]: 'attack' }));
-          setTimeout(() => setSpriteAnim(prev => ({ ...prev, [attackerSide]: '' })), 500);
+          setSpriteAnim(prev => ({ ...prev, [attackerSide]: category }));
+          setTimeout(() => setSpriteAnim(prev => ({ ...prev, [attackerSide]: '' })), 600);
         }
         delay = 800;
       } else if (action === '-damage' || action === '-heal') {
@@ -437,10 +448,14 @@ export default function CombatPage() {
 
   const getSpriteAnimClass = (side: string, isBack: boolean) => {
     const anim = spriteAnim[side as 'p1' | 'p2'];
-    if (anim === 'attack') return isBack ? 'animate-[attackForward_0.4s_ease-out]' : 'animate-[attackBack_0.4s_ease-out]';
-    if (anim === 'hit') return 'animate-[shake_0.3s_ease-in-out]';
-    if (anim === 'faint') return 'animate-[faintDrop_0.8s_ease-in_forwards]';
-    if (anim === 'enter') return 'animate-[slideIn_0.5s_ease-out]';
+    // In our rendering, isBack=false is the Player (bottom-left), isBack=true is the Opponent (top-right)
+    const suffix = isBack ? 'p2' : 'p1';
+    if (anim === 'physical') return `anim-physical-${suffix}`;
+    if (anim === 'special') return `anim-special-${suffix}`;
+    if (anim === 'status') return `anim-status-${suffix}`;
+    if (anim === 'hit') return `anim-hit-${suffix}`;
+    if (anim === 'faint') return `anim-faint-${suffix}`;
+    if (anim === 'enter') return `anim-enter-${suffix}`;
     return '';
   };
 

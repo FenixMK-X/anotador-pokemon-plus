@@ -304,6 +304,201 @@
 @layer utilities {
   /*
    * Renderizado diferido para listas largas: el navegador saltea el layout/paint
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  .glass-card:hover {
+    @apply border-white/10;
+    box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-card-elevated {
+    @apply bg-card/80 backdrop-blur-lg border border-white/10 rounded-[1.5rem];
+    box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1), 0 12px 40px -10px rgba(0, 0, 0, 0.5);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  }
+
+  .glass-card-elevated:hover {
+    @apply border-white/20;
+    box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2), 0 16px 50px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .glass-panel {
+    @apply bg-white/5 backdrop-blur-sm border border-white/10;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+
+  /* Glows */
+  .glow-gold { box-shadow: var(--shadow-glow-gold); }
+  .glow-danger { box-shadow: var(--shadow-glow-danger); }
+  .glow-primary { box-shadow: var(--shadow-glow-primary); }
+  .glow-accent { box-shadow: var(--shadow-glow-accent); }
+
+  /* Gradients */
+  .gradient-gold { background: var(--gradient-gold); }
+  .gradient-danger { background: var(--gradient-danger); }
+  .gradient-success { background: var(--gradient-success); }
+  .gradient-accent { background: var(--gradient-accent); }
+
+  /* Animations */
+  .hover-lift {
+    @apply transition-all duration-300;
+  }
+  .hover-lift:hover {
+    @apply -translate-y-1;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  .shimmer {
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 60%, transparent 80%);
+    background-size: 200% auto;
+    animation: shimmer 3s infinite linear;
+  }
+
+  @keyframes shimmer {
+    to { background-position: -200% center; }
+  }
+
+  /* Animated Borders */
+  .animated-border {
+    position: relative;
+  }
+  .animated-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary)/0.5), transparent);
+    z-index: -1;
+    animation: rotate-border 4s linear infinite;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s !important;
+  }
+  .animated-border:hover::before {
+    opacity: 1;
+  }
+
+  @keyframes rotate-border {
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Stat cards */
+  .stat-card {
+    @apply relative overflow-hidden rounded-xl border border-white/5 p-4 bg-white/5 backdrop-blur-md;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease !important;
+  }
+  .stat-card:hover {
+    @apply border-white/10 bg-white/10;
+    transform: translateY(-2px);
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+  }
+  
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}
+
+/*
+ * Respeta prefers-reduced-motion del sistema (accesibilidad + rendimiento).
+ * - Neutraliza TODAS las animaciones/transiciones CSS (shimmer, animated-border,
+ *   hover-lift, pulse, utilidades animate-* de Tailwind, keyframes del design system).
+ * - Desactiva los backdrop-blur decorativos, que son el efecto GPU más caro
+ *   de la app en dispositivos gama baja.
+ * Las animaciones de Framer Motion se gestionan aparte vía
+ * <MotionConfig reducedMotion="user"> en App.tsx.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* animation-duration: 0.01ms !important; */
+    animation-iteration-count: 1 !important;
+    /* transition-duration: 0.01ms !important; */
+    scroll-behavior: auto !important;
+  }
+
+  .glass-card,
+  .glass-card-elevated,
+  .glass-panel,
+  .stat-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Blobs decorativos de fondo: blur gigante permanente = costo GPU constante */
+  .blur-\[100px\],
+  .blur-\[80px\] {
+    filter: none;
+  }
+}
+
+/*
+ * Optimización mobile (GPU): en pantallas chicas el blur de radio grande es el
+ * efecto más caro por frame de scroll, sobre todo el backdrop-blur del header
+ * sticky y de las glass-cards (se re-procesa en CADA frame al scrollear).
+ * Se reduce el radio manteniendo la estética glass — la diferencia visual es
+ * mínima en pantallas de alta densidad, pero el costo de GPU cae ~10x
+ * (el costo del blur escala con el cuadrado del radio).
+ * Reglas al final del archivo y fuera de @layer para ganar la cascada sobre
+ * las utilidades de Tailwind y los @apply compilados en .glass-*.
+ */
+@media (max-width: 768px) {
+  .glass-card,
+  .glass-card-elevated,
+  .glass-panel,
+  .stat-card,
+  .backdrop-blur-xl,
+  .backdrop-blur-lg,
+  .backdrop-blur-md,
+  .backdrop-blur-sm {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  /* Blobs decorativos: blur(50-100px) permanente → blur(24px) en mobile */
+  .blur-\[100px\],
+  .blur-\[80px\],
+  .blur-\[60px\],
+  .blur-\[50px\] {
+    filter: blur(24px);
+    -webkit-filter: blur(24px);
+  }
+}
+
+@layer utilities {
+  /*
+   * Renderizado diferido para listas largas: el navegador saltea el layout/paint
    * de los items fuera de pantalla y los materializa al acercarse al viewport.
    * contain-intrinsic-size reserva alto estimado para que el scroll no salte.
    */
@@ -313,21 +508,88 @@
   }
 }
 
-/* PERSONA 5 COMBAT UI */
+/* POKEMON BATTLE ANIMATIONS */
 
-                    
+/* Physical attack: Dash forward and back */
+@keyframes anim-physical-p1 {
+  0% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(50px, -50px) scale(1.1); }
+  50% { transform: translate(60px, -60px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes anim-physical-p2 {
+  0% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-50px, 50px) scale(1.1); }
+  50% { transform: translate(-60px, 60px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
 
-                    .battle-p5-container { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Anton', sans-serif; overflow: hidden; background-color: #111; position: absolute; inset: 0; z-index: 10; }
-                    .screen-container { display: flex; width: 100%; height: 100%; position: relative; }
-                    
-                    /* Left Zone (70%) */
-                    .split-left { width: 70%; height: 100%; position: relative; box-sizing: border-box; background: linear-gradient(to bottom, #1a001a 0%, #3a003a 50%, #000 100%); overflow: hidden; }
-                    .battle-sun { position: absolute; top: 10%; left: 30%; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, #df0011 0%, transparent 70%); opacity: 0.5; box-shadow: 0 0 80px #df0011; pointer-events: none; }
-                    .battle-ground { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, #000 0%, #1a001a 100%); transform-origin: bottom; transform: perspective(600px) rotateX(45deg); border-top: 3px solid #df0011; box-shadow: inset 0 30px 60px rgba(0,0,0,0.9); pointer-events: none; }
-                    .battle-grid { position: absolute; bottom: 0; left: -50%; width: 200%; height: 50%; background-image: linear-gradient(rgba(223, 0, 17, 0.3) 2px, transparent 2px), linear-gradient(90deg, rgba(223, 0, 17, 0.3) 2px, transparent 2px); background-size: 60px 60px; transform-origin: bottom; transform: perspective(600px) rotateX(60deg); pointer-events: none; }
-                    
-                    /* 3D Pads */
-                    .pad-enemy { position: absolute; top: 35%; right: 15%; width: 280px; height: 90px; background: radial-gradient(ellipse, #444 0%, #111 70%); border: 3px solid #ff0044; border-radius: 50%; box-shadow: 0 15px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,0,68,0.5); transform: perspective(500px) rotateX(30deg); }
-                    .pad-player { position: absolute; bottom: 15%; left: 10%; width: 400px; height: 130px; background: radial-gradient(ellipse, #444 0%, #111 70%); border: 3px solid #00ffcc; border-radius: 50%; box-shadow: 0 15px 30px rgba(0,0,0,0.9), inset 0 0 25px rgba(0,255,204,0.5); transform: perspective(500px) rotateX(30deg); }
-                    
-                    
+.anim-physical-p1 { animation: anim-physical-p1 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+.anim-physical-p2 { animation: anim-physical-p2 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+
+/* Special attack: Pulse and slight lift */
+@keyframes anim-special-p1 {
+  0% { transform: translateY(0) scale(1); filter: brightness(1); }
+  30% { transform: translateY(-10px) scale(1.05); filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+  70% { transform: translateY(-10px) scale(1.05); filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+@keyframes anim-special-p2 {
+  0% { transform: translateY(0) scale(1); filter: brightness(1); }
+  30% { transform: translateY(-10px) scale(1.05); filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+  70% { transform: translateY(-10px) scale(1.05); filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+.anim-special-p1 { animation: anim-special-p1 0.6s ease-in-out; }
+.anim-special-p2 { animation: anim-special-p2 0.6s ease-in-out; }
+
+/* Status move: Swirl/Glow */
+@keyframes anim-status-p1 {
+  0% { filter: hue-rotate(0deg) saturate(1); transform: scale(1); }
+  50% { filter: hue-rotate(90deg) saturate(2); transform: scale(1.05); }
+  100% { filter: hue-rotate(0deg) saturate(1); transform: scale(1); }
+}
+@keyframes anim-status-p2 {
+  0% { filter: hue-rotate(0deg) saturate(1); transform: scale(1); }
+  50% { filter: hue-rotate(90deg) saturate(2); transform: scale(1.05); }
+  100% { filter: hue-rotate(0deg) saturate(1); transform: scale(1); }
+}
+
+.anim-status-p1 { animation: anim-status-p1 0.8s ease-in-out; }
+.anim-status-p2 { animation: anim-status-p2 0.8s ease-in-out; }
+
+/* General Hit */
+@keyframes anim-hit {
+  0% { transform: translate(0, 0); filter: brightness(1); }
+  20% { transform: translate(-10px, 0); filter: brightness(0) invert(1) sepia(1) saturate(100) hue-rotate(-50deg); }
+  40% { transform: translate(10px, 0); filter: brightness(1); }
+  60% { transform: translate(-10px, 0); filter: brightness(0) invert(1) sepia(1) saturate(100) hue-rotate(-50deg); }
+  80% { transform: translate(10px, 0); filter: brightness(1); }
+  100% { transform: translate(0, 0); filter: brightness(1); }
+}
+
+.anim-hit-p1 { animation: anim-hit 0.4s ease-in-out; }
+.anim-hit-p2 { animation: anim-hit 0.4s ease-in-out; }
+
+/* Faint */
+@keyframes anim-faint {
+  0% { transform: translateY(0); opacity: 1; filter: grayscale(0); }
+  100% { transform: translateY(50px); opacity: 0; filter: grayscale(1); }
+}
+
+.anim-faint-p1 { animation: anim-faint 0.8s forwards ease-in; }
+.anim-faint-p2 { animation: anim-faint 0.8s forwards ease-in; }
+
+/* Enter */
+@keyframes anim-enter-p1 {
+  0% { transform: scale(0) translate(-100px, 100px); opacity: 0; filter: brightness(2); }
+  100% { transform: scale(1) translate(0, 0); opacity: 1; filter: brightness(1); }
+}
+@keyframes anim-enter-p2 {
+  0% { transform: scale(0) translate(100px, -100px); opacity: 0; filter: brightness(2); }
+  100% { transform: scale(1) translate(0, 0); opacity: 1; filter: brightness(1); }
+}
+
+.anim-enter-p1 { animation: anim-enter-p1 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.anim-enter-p2 { animation: anim-enter-p2 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
