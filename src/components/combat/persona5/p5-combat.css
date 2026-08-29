@@ -1,0 +1,884 @@
+/* ==========================================================================
+   PERSONA 5 ROYAL - MASTER STYLES FOR COMBAT INTERFACE
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Kanit:ital,wght@0,700;0,900;1,700;1,900&family=Luckiest+Guy&family=Montserrat:ital,wght@0,700;0,900;1,900&display=swap');
+
+:root {
+  --p5-red: #df0011;
+  --p5-dark-red: #8a000a;
+  --p5-black: #0d0d0d;
+  --p5-cyan: #00ffcc;
+  --p5-yellow: #ffe600;
+  --p5-white: #ffffff;
+  --p5-font-main: 'Kanit', 'Anton', sans-serif;
+  --p5-font-display: 'Bebas Neue', 'Anton', sans-serif;
+  --p5-font-sub: 'Montserrat', sans-serif;
+}
+
+/* ==========================================================================
+   1. BANNER DE NOTIFICACIÓN DE MECÁNICA
+   ========================================================================== */
+.p5-mechanic-banner {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px) scale(0.9);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.p5-mechanic-banner.active {
+  transform: translateX(-50%) translateY(0) scale(1);
+  opacity: 1;
+}
+
+.p5-mechanic-banner .banner-cutout {
+  background: var(--p5-black);
+  border: 4px solid #fff;
+  padding: 10px 24px;
+  transform: skewX(-15deg);
+  box-shadow: 6px 6px 0 var(--p5-red), 0 0 20px rgba(223, 0, 17, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.p5-mechanic-banner .banner-icon {
+  font-size: 24px;
+  color: var(--p5-yellow);
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.p5-mechanic-banner .banner-text {
+  font-family: var(--p5-font-display);
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: 2px;
+  font-style: italic;
+}
+
+/* ==========================================================================
+   2. CONTENEDOR PRINCIPAL Y SPLIT 70/30
+   ========================================================================== */
+.p5-screen-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--p5-black);
+  font-family: var(--p5-font-main);
+  user-select: none;
+}
+
+.p5-split-left {
+  width: 65%;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+  background: linear-gradient(to bottom, #100018 0%, #300030 50%, #050505 100%);
+  overflow: hidden;
+  transition: transform 0.1s ease;
+}
+
+@media (max-width: 900px) {
+  .p5-screen-container {
+    flex-direction: column;
+  }
+  .p5-split-left {
+    width: 100%;
+    height: 55%;
+  }
+  .p5-split-right {
+    width: 100% !important;
+    height: 45% !important;
+  }
+}
+
+/* SCREEN SHAKES */
+.p5-split-left.shake-screen {
+  animation: p5Shake 0.45s ease-in-out;
+}
+
+@keyframes p5Shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-14px, 10px) rotate(-1.5deg); }
+  30% { transform: translate(16px, -8px) rotate(2deg); }
+  45% { transform: translate(-10px, 7px) rotate(-1deg); }
+  60% { transform: translate(8px, -5px) rotate(0.8deg); }
+  75% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+}
+
+.p5-split-left.shake-critical {
+  animation: p5ShakeCrit 0.6s ease-in-out;
+}
+
+@keyframes p5ShakeCrit {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-20px, 14px) rotate(-2.5deg); }
+  20% { transform: translate(22px, -12px) rotate(3deg); }
+  30% { transform: translate(-16px, 10px) rotate(-2deg); }
+  40% { transform: translate(14px, -8px) rotate(1.5deg); }
+  50% { transform: translate(-10px, 6px) rotate(-1deg); }
+  60% { transform: translate(8px, -4px) rotate(0.8deg); }
+  70% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+}
+
+/* HALFTONE TEXTURE & MANGA SPEED LINES */
+.p5-halftone-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-radial-gradient(circle at 50% 50%, rgba(223, 0, 17, 0.1) 0 2px, transparent 2px 8px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.p5-speed-lines {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.03) 0deg 3deg, transparent 3deg 12deg);
+  animation: p5SpeedLinesRotate 60s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes p5SpeedLinesRotate {
+  to { transform: rotate(360deg); }
+}
+
+.p5-battle-sun {
+  position: absolute;
+  top: 10%;
+  left: 30%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--p5-red) 0%, transparent 75%);
+  opacity: 0.65;
+  box-shadow: 0 0 120px var(--p5-red);
+  pointer-events: none;
+}
+
+.p5-sun-rays {
+  position: absolute;
+  top: -50px;
+  left: 15%;
+  width: 500px;
+  height: 500px;
+  background: repeating-conic-gradient(from 0deg, rgba(223, 0, 17, 0.14) 0deg 15deg, transparent 15deg 30deg);
+  border-radius: 50%;
+  animation: p5SpinRays 35s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes p5SpinRays {
+  to { transform: rotate(360deg); }
+}
+
+.p5-battle-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 45%;
+  background: linear-gradient(to bottom, transparent 0%, #150000 30%, #000 100%);
+  z-index: 3;
+}
+
+.p5-battle-grid {
+  position: absolute;
+  bottom: 0;
+  left: -20%;
+  width: 140%;
+  height: 50%;
+  background-image: 
+    linear-gradient(to right, rgba(223, 0, 17, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(223, 0, 17, 0.15) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 3D PADS */
+.p5-pad-enemy {
+  position: absolute;
+  top: 36%;
+  right: 18%;
+  width: 180px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #220000 0%, #000 80%);
+  border: 3px solid var(--p5-red);
+  box-shadow: 0 0 25px rgba(223, 0, 17, 0.6);
+  transform: rotate(-5deg);
+  z-index: 5;
+}
+
+.p5-pad-player {
+  position: absolute;
+  bottom: 12%;
+  left: 14%;
+  width: 240px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #001a1a 0%, #000 80%);
+  border: 3px solid var(--p5-cyan);
+  box-shadow: 0 0 35px rgba(0, 255, 204, 0.4);
+  transform: rotate(3deg);
+  z-index: 5;
+}
+
+.p5-pad-inner-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+}
+
+.p5-pad-aura {
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 255, 204, 0.3) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.p5-pad-aura.active {
+  opacity: 1;
+  animation: p5PulseAura 1.5s infinite alternate;
+}
+
+@keyframes p5PulseAura {
+  0% { transform: scale(0.95); opacity: 0.4; }
+  100% { transform: scale(1.1); opacity: 0.9; }
+}
+
+/* SPRITES & SILHOUETTES */
+.p5-char-enemy {
+  position: absolute;
+  top: 18%;
+  right: 16%;
+  width: 170px;
+  height: 170px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transition: transform 0.2s ease;
+}
+
+.p5-char-player {
+  position: absolute;
+  bottom: 10%;
+  left: 12%;
+  width: 220px;
+  height: 220px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transition: transform 0.2s ease;
+}
+
+.p5-sprite-img {
+  max-height: 100%;
+  max-width: 100%;
+  object-contain: contain;
+  filter: drop-shadow(0 15px 15px rgba(0, 0, 0, 0.7));
+}
+
+/* ==========================================================================
+   3. BARRAS DE VIDA HIPER-ESTILIZADAS PERSONA 5 (HUD)
+   ========================================================================== */
+.p5-life-bar-container {
+  position: absolute;
+  width: 320px;
+  z-index: 50;
+  transition: transform 0.2s ease;
+}
+
+.p5-enemy-life-bar {
+  top: 24px;
+  right: 24px;
+}
+
+.p5-user-life-bar {
+  bottom: 30px;
+  left: 24px;
+}
+
+@media (max-width: 640px) {
+  .p5-life-bar-container {
+    width: 260px;
+  }
+  .p5-enemy-life-bar { top: 10px; right: 10px; }
+  .p5-user-life-bar { bottom: 10px; left: 10px; }
+}
+
+.p5-life-bar-frame {
+  filter: drop-shadow(10px 10px 0 rgba(0,0,0,0.9));
+  position: relative;
+}
+
+.p5-life-bar-bg {
+  background-color: var(--p5-black);
+  padding: 12px 20px 18px 22px;
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  position: relative;
+  z-index: 2;
+}
+
+.p5-life-bar-frame::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  background-color: var(--p5-white);
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  z-index: 1;
+}
+
+.p5-user-life-bar .p5-life-bar-frame::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  background-color: var(--p5-cyan);
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  z-index: 0;
+  filter: blur(8px);
+  animation: p5HpBorderGlow 1.5s infinite alternate ease-in-out;
+}
+
+.p5-enemy-life-bar .p5-life-bar-frame::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  background-color: var(--p5-red);
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  z-index: 0;
+  filter: blur(8px);
+  animation: p5HpBorderGlow 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes p5HpBorderGlow {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.8; }
+}
+
+.p5-life-bar-content {
+  transform: skewX(15deg);
+}
+
+.p5-name-lvl {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.p5-char-name-txt {
+  color: var(--p5-white);
+  font-family: 'Anton', sans-serif;
+  font-size: 26px;
+  font-style: italic;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+  text-transform: uppercase;
+  max-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p5-lvl-star {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.p5-lvl-star svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.p5-lvl-star span {
+  position: relative;
+  z-index: 2;
+  font-family: 'Luckiest Guy', cursive;
+  font-size: 16px;
+  color: #000;
+  padding-top: 2px;
+}
+
+.p5-hp-track-wrapper {
+  background: #222;
+  border: 3px solid #000;
+  transform: skewX(-20deg);
+  overflow: hidden;
+  height: 16px;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.p5-hp-track {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.p5-hp-fill {
+  height: 100%;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s;
+}
+
+.p5-hp-user-fill {
+  background: linear-gradient(to right, #00ffcc, #00b386);
+}
+
+.p5-hp-enemy-fill {
+  background: linear-gradient(to right, #ff3333, #df0011);
+}
+
+.p5-hp-numbers {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: #fff;
+  text-align: right;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* ==========================================================================
+   4. CRITICAL & DAMAGE POPUPS
+   ========================================================================== */
+.p5-critical-flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 230, 0, 0.4);
+  z-index: 800;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.p5-critical-flash-overlay.active {
+  animation: p5FlashCrit 0.4s ease-out;
+}
+
+@keyframes p5FlashCrit {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.p5-critical-text-overlay {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5) rotate(-10deg);
+  z-index: 850;
+  opacity: 0;
+  pointer-events: none;
+  font-family: 'Luckiest Guy', cursive;
+  font-size: 56px;
+  color: var(--p5-yellow);
+  text-shadow: 6px 6px 0 #000, -3px -3px 0 #000;
+  -webkit-text-stroke: 3px #000;
+}
+
+.p5-critical-text-overlay.active {
+  animation: p5CritTextPop 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes p5CritTextPop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(-15deg); }
+  40% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(-8deg); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4) rotate(-5deg); }
+}
+
+.p5-damage-popup {
+  position: absolute;
+  top: 35%;
+  right: 25%;
+  font-family: 'Anton', sans-serif;
+  font-size: 32px;
+  color: var(--p5-yellow);
+  text-shadow: 4px 4px 0 #000;
+  z-index: 900;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0) scale(0.8);
+}
+
+.p5-damage-popup.show {
+  animation: p5DmgPop 0.8s ease-out forwards;
+}
+
+@keyframes p5DmgPop {
+  0% { opacity: 1; transform: translateY(0) scale(1.2); }
+  50% { opacity: 1; transform: translateY(-30px) scale(1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(0.9); }
+}
+
+/* ==========================================================================
+   5. ZONA DERECHA & MENÚ RADIAL PERSONA 5 (35%)
+   ========================================================================== */
+.p5-split-right {
+  width: 35%;
+  height: 100%;
+  position: relative;
+  background: #000;
+  border-left: 4px solid var(--p5-red);
+  box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.p5-pattern-background {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #0d0d0d,
+    #0d0d0d 15px,
+    #150000 15px,
+    #150000 30px
+  );
+  opacity: 0.9;
+}
+
+.p5-right-banner {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  transform: rotate(-5deg);
+  background: var(--p5-red);
+  padding: 4px 16px;
+  border: 3px solid #fff;
+  box-shadow: 4px 4px 0 #000;
+  z-index: 5;
+}
+
+.p5-phantom-text {
+  font-family: var(--p5-font-display);
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+/* RADIAL MENU WRAPPER */
+.p5-radial-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 30;
+}
+
+.p5-main-circle {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  z-index: 100;
+  clip-path: circle(50% at 50% 50%);
+  transition: clip-path 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 0 16px rgba(255,255,255,0.95)) drop-shadow(0 10px 24px rgba(0,0,0,0.9));
+}
+
+.p5-main-circle.spiky-ataque {
+  clip-path: polygon(50% 0%, 63% 26%, 98% 12%, 77% 43%, 100% 70%, 70% 76%, 78% 100%, 50% 82%, 22% 100%, 30% 76%, 0% 70%, 23% 43%, 2% 12%, 37% 26%);
+}
+
+.p5-main-circle.shape-pokemon {
+  clip-path: polygon(50% 0%, 100% 32%, 82% 100%, 18% 100%, 0% 32%);
+}
+
+.p5-main-circle.shape-mecanicas {
+  clip-path: polygon(50% 0%, 85% 15%, 100% 50%, 85% 85%, 50% 100%, 15% 85%, 0% 50%, 15% 15%);
+}
+
+.p5-view-split {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.9), 0 0 20px rgba(223,0,17,0.6);
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.p5-half-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: filter 0.2s;
+  cursor: pointer;
+}
+
+.p5-top-half-bg {
+  background: repeating-linear-gradient(-45deg, var(--p5-red), var(--p5-red) 8px, var(--p5-dark-red) 8px, var(--p5-dark-red) 16px);
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 65%);
+}
+
+.p5-bottom-half-bg {
+  background: repeating-linear-gradient(-45deg, #1a1a1a, #1a1a1a 8px, #000 8px, #000 16px);
+  clip-path: polygon(0 65%, 100% 35%, 100% 100%, 0 100%);
+}
+
+.p5-split-text {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  font-family: var(--p5-font-display);
+  font-size: 32px;
+  color: white;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 #000, -1px -1px 0 #000;
+  pointer-events: none;
+  z-index: 20;
+  font-style: italic;
+}
+
+.p5-top-text { top: 16px; margin-left: 8px; }
+.p5-bottom-text { bottom: 16px; margin-left: -8px; }
+
+.p5-split-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 55px;
+  height: 55px;
+  z-index: 30;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 6px #000);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.p5-split-star:hover {
+  transform: translate(-50%, -50%) scale(1.2) rotate(15deg);
+}
+
+/* PLACAS FULL (BADGES ACTIVAS) */
+.p5-view-full {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  cursor: pointer;
+}
+
+.p5-view-full.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.p5-ataque-full { background: var(--p5-red); }
+.p5-pokemon-full { background: #00838f; }
+.p5-mecanicas-full { background: #ffb300; }
+
+.p5-cutout-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-10deg);
+}
+
+.p5-cutout-box {
+  font-family: var(--p5-font-display);
+  font-size: 26px;
+  color: #fff;
+  padding: 2px 10px;
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  text-transform: uppercase;
+}
+
+.p5-box-black { background: #000; color: #fff; }
+.p5-box-red { background: var(--p5-red); font-size: 16px; margin-top: -6px; }
+.p5-box-cyan { background: var(--p5-cyan); color: #000; font-size: 16px; margin-top: -6px; }
+.p5-box-gold { background: var(--p5-yellow); color: #000; font-size: 16px; margin-top: -6px; }
+
+/* SUBMENÚS DESPLEGABLES */
+.p5-sub-menu {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 150;
+  max-height: 90%;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.p5-menu-item {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+}
+
+.p5-menu-item:hover {
+  transform: scale(1.06) translateX(-6px);
+}
+
+.p5-atk-box-small, .p5-atk-box-large {
+  background-color: #1a1a1a;
+  border: 3px solid #000;
+  transform: skewX(-20deg);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.8);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+.p5-atk-box-small {
+  width: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.p5-atk-box-large {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 12px;
+}
+
+.p5-menu-item:hover .p5-atk-box-small,
+.p5-menu-item:hover .p5-atk-box-large {
+  background-color: var(--p5-red);
+  border-color: #fff;
+}
+
+.p5-move-txt {
+  font-family: var(--p5-font-main);
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transform: skewX(20deg);
+}
+
+.p5-move-sub {
+  font-family: var(--p5-font-sub);
+  font-size: 9px;
+  font-weight: 700;
+  color: #ccc;
+  transform: skewX(20deg);
+}
+
+/* DIALOGUE FRAME HIGHLIGHT */
+.p5-dialogue-frame {
+  position: absolute;
+  inset: -4px -6px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #000, 0 0 15px #fff;
+  transform: skewX(-20deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 1;
+}
+
+.p5-menu-item:hover .p5-dialogue-frame {
+  opacity: 1;
+  animation: p5Jitter 0.25s infinite alternate ease-in-out;
+}
+
+@keyframes p5Jitter {
+  0% { transform: skewX(-20deg) translate(-1px, -1px); }
+  50% { transform: skewX(-22deg) translate(2px, 1px); }
+  100% { transform: skewX(-19deg) translate(-1px, 2px); }
+}
+
+/* ==========================================================================
+   6. TOOLTIP "TAKE YOUR TIME"
+   ========================================================================== */
+.p5-move-tooltip {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  background: var(--p5-black);
+  border: 3px solid #fff;
+  box-shadow: 8px 8px 0 var(--p5-red), 0 0 20px rgba(0,0,0,0.9);
+  padding: 10px 16px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.p5-tt-watermark {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-family: var(--p5-font-display);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.2);
+  letter-spacing: 1px;
+}
+
+.p5-tt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--p5-red);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.p5-tt-title {
+  font-family: var(--p5-font-main);
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.p5-tt-type {
+  font-family: var(--p5-font-display);
+  font-size: 13px;
+  color: var(--p5-yellow);
+  letter-spacing: 1px;
+}
+
+.p5-tt-body {
+  font-family: var(--p5-font-sub);
+  font-size: 11px;
+  color: #ddd;
+}
+
+.p5-tt-highlight {
+  color: var(--p5-cyan);
+  font-weight: 900;
+}
