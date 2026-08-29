@@ -546,12 +546,8 @@ export function useMegalockerStorage() {
   }, [db]);
 
   // Randomizer Log Management (Desacoplado de GlobalState)
-  const loadRandomizerLog = useCallback(async (wildEncounters: number[]) => {
+  const loadRandomizerLog = useCallback(async (data: RandomizerData) => {
     if (!db) return;
-    const data: RandomizerData = {
-      wildEncounters,
-      active: true,
-    };
     await db.put('randomizerData', data, 'main');
     setRandomizerData(data);
   }, [db]);

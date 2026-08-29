@@ -39,7 +39,7 @@ interface MegalockerContextType {
   importData: (jsonString: string) => Promise<boolean>;
   toggleCombat: (enabled: boolean) => Promise<void>;
   randomizerData: RandomizerData | null;
-  loadRandomizerLog: (wildEncounters: number[]) => Promise<void>;
+  loadRandomizerLog: (data: RandomizerData) => Promise<void>;
   toggleRandomizerActive: (active: boolean) => Promise<void>;
   clearRandomizerLog: () => Promise<void>;
 }
