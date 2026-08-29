@@ -64,7 +64,7 @@ const getStatusColor = (status: string) => {
   }
 };
 
-const BattleArenaView = ({ actionLog, logRef, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass }: any) => {
+const BattleArenaView = ({ actionLog, logRef, battleRequest, battleState, isWait, isBusy, selectedAction, menuLevel, forceSwitch, setMenuLevel, handleAction, getSpriteAnimClass, getTypeIcon }: any) => {
   const myId = battleRequest?.side?.id || 'p1';
   const oppId = myId === 'p1' ? 'p2' : 'p1';
   
@@ -693,6 +693,7 @@ export default function CombatPage() {
               setMenuLevel={setMenuLevel}
               handleAction={handleAction}
               getSpriteAnimClass={getSpriteAnimClass}
+              getTypeIcon={getTypeIcon}
             />
           </ArenaErrorBoundary>
         ) : (          <div className="flex-1 flex items-center justify-center bg-gray-900">
