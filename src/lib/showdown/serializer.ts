@@ -153,9 +153,12 @@ export function toShowdownFormat(team: ParsedMon[], randomizerData?: RandomizerD
 
 export interface FormatOptions { normalizeLevel?: boolean; normalizeStats?: boolean; }
 export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOptions): string {
-  // @pkmn/sim Teams.pack expects PokemonSet objects
+  const shouldNormalizeLevel = options?.normalizeLevel !== false; // Default true: Level 50
+  const shouldNormalizeStats = options?.normalizeStats !== false; // Default true: 31 IVs, 85 EVs
+
   const sets = team.map(mon => {
-    let speciesName = pokedex.find(p => p.id === mon.species)?.name || `Unknown (${mon.species})`;
+    const dexEntry = pokedex.find(p => p.id === mon.species);
+    let speciesName = dexEntry?.name || `Unknown (${mon.species})`;
     if (mon.form && FORMS[mon.species]?.[mon.form]) {
       const suffix = FORMS[mon.species][mon.form].suffix;
       speciesName += '-' + formatSuffix(suffix);
@@ -165,6 +168,7 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
     const ability = mon.ability ? ABILITY_ES_TO_EN[mon.ability]?.split('-').map(capitalize).join('') : '';
     const moves = (mon.moves || []).map(m => EN_MOVES[m]?.split('-').map(capitalize).join('') || '');
     const nature = mon.nature ? NATURES.find(n => n.name === mon.nature)?.nameEn || '' : '';
+    const primaryType = dexEntry?.types?.[0] ? capitalize(dexEntry.types[0]) : 'Normal';
 
     return {
       name: mon.nickname || '',
@@ -173,26 +177,26 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       ability: ability,
       moves: moves,
       nature: nature,
-      evs: options?.normalizeStats ? { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 } : (mon.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }),
-      ivs: options?.normalizeStats ? { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } : (mon.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }),
-      level: options?.normalizeLevel ? 50 : (mon.level || 100),
+      evs: shouldNormalizeStats ? { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 } : (mon.evs || { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }),
+      ivs: shouldNormalizeStats ? { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } : (mon.ivs || { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }),
+      level: shouldNormalizeLevel ? 50 : (mon.level || 100),
       shiny: !!mon.shiny,
-      gender: mon.gender || ''
+      gender: mon.gender || '',
+      teraType: primaryType,
     };
   });
 
-  // Re-implementar la lgica de Teams.pack localmente porque @pkmn/sim
-  // a veces choca en el navegador si requiere @pkmn/sets.
-  // Formato: name|species|item|ability|moves|nature|evs|gender|ivs|shiny|level|happiness,hpType,pokeball,gigantamax,teraType
+  // Formato Showdown Packed:
+  // name|species|item|ability|moves|nature|evs|gender|ivs|shiny|level|happiness,hpType,pokeball,gigantamax,teraType
   return sets.map(set => {
     let evs = '';
     if (set.evs) {
-      evs = [set.evs.hp||'', set.evs.atk||'', set.evs.def||'', set.evs.spa||'', set.evs.spd||'', set.evs.spe||''].join(',');
+      evs = [set.evs.hp || '', set.evs.atk || '', set.evs.def || '', set.evs.spa || '', set.evs.spd || '', set.evs.spe || ''].join(',');
       if (evs === ',,,,,') evs = '';
     }
     let ivs = '';
     if (set.ivs) {
-      ivs = [set.ivs.hp===31?'':set.ivs.hp, set.ivs.atk===31?'':set.ivs.atk, set.ivs.def===31?'':set.ivs.def, set.ivs.spa===31?'':set.ivs.spa, set.ivs.spd===31?'':set.ivs.spd, set.ivs.spe===31?'':set.ivs.spe].join(',');
+      ivs = [set.ivs.hp === 31 ? '' : set.ivs.hp, set.ivs.atk === 31 ? '' : set.ivs.atk, set.ivs.def === 31 ? '' : set.ivs.def, set.ivs.spa === 31 ? '' : set.ivs.spa, set.ivs.spd === 31 ? '' : set.ivs.spd, set.ivs.spe === 31 ? '' : set.ivs.spe].join(',');
       if (ivs === ',,,,,') ivs = '';
     }
 
@@ -211,7 +215,7 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       ivs,
       set.shiny ? 'S' : '',
       set.level === 100 ? '' : set.level,
-      '' // happiness
+      `,,,${set.teraType || ''}` // happiness,hpType,pokeball,gigantamax,teraType
     ];
     return p.join('|');
   }).join(']');

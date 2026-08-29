@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Settings } from 'lucide-react';
+import { ArrowLeft, Sparkles, Swords } from 'lucide-react';
 import { Dex } from '@pkmn/dex';
 import React, { Component } from 'react';
 
@@ -36,6 +36,8 @@ import { toast } from 'sonner';
 import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
 import { P5ArenaView } from '@/components/combat/persona5/P5ArenaView';
 import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/CombatThemeModal';
+import { BattleEndModal } from '@/components/combat/BattleEndModal';
+import { CombatMechanicType } from '@/components/combat/persona5/P5RadialMenu';
 
 const DEFAULT_THEME_CONFIG: CombatThemeConfig = {
   arenaTheme: 'persona5',
@@ -48,12 +50,32 @@ export default function CombatPage() {
   const { status, error, roomId, isHost, hostGame, joinGame, sendMessage, setOnMessage, disconnect } = useCombatP2P();
 
   const [inputRoom, setInputRoom] = useState('');
-  const [normalizeLevel] = useState(false);
-  const [normalizeStats] = useState(false);
   const [battleRequest, setBattleRequest] = useState<any>(null);
   const [battleState, setBattleState] = useState<{ p1: any; p2: any }>({ p1: null, p2: null });
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [actionLog, setActionLog] = useState<string>('');
+  const [isLocalPractice, setIsLocalPractice] = useState(false);
+
+  // Mechanics tracking (1 per battle per trainer, 1 per active mon)
+  const [armedMechanic, setArmedMechanic] = useState<CombatMechanicType | null>(null);
+  const [usedMechanics, setUsedMechanics] = useState<{
+    p1: Record<CombatMechanicType, boolean>;
+    p2: Record<CombatMechanicType, boolean>;
+  }>({
+    p1: { mega: false, terastallize: false, zmove: false, dynamax: false },
+    p2: { mega: false, terastallize: false, zmove: false, dynamax: false },
+  });
+  const [activeMonMechanic, setActiveMonMechanic] = useState<{ p1: string | null; p2: string | null }>({
+    p1: null,
+    p2: null,
+  });
+
+  // End of Battle State
+  const [battleResult, setBattleResult] = useState<{ open: boolean; winner: string | null; isWinner: boolean }>({
+    open: false,
+    winner: null,
+    isWinner: false,
+  });
 
   const [themeConfig, setThemeConfig] = useState<CombatThemeConfig>(() => {
     try {
@@ -98,103 +120,82 @@ export default function CombatPage() {
     if (Object.keys(moveTypes.current).length === 0) {
       const map: Record<string, string> = {};
       for (const [id, enName] of Object.entries(EN_MOVES)) {
-        const type = MOVES[Number(id)]?.type;
-        if (type) map[enName.toLowerCase().replace(/[^a-z0-9]/g, '')] = type;
+        const moveData = MOVES[Number(id)];
+        if (moveData) {
+          map[enName.toLowerCase().replace(/[^a-z0-9]/g, '')] = moveData.type;
+        }
       }
       moveTypes.current = map;
     }
   }, []);
 
-  const TYPE_COLORS_MAP: Record<string, string> = {
-    fire: '#f08030', water: '#6890f0', grass: '#78c850', electric: '#f8d030',
-    ice: '#98d8d8', fighting: '#c03028', poison: '#a040a0', ground: '#e0c068',
-    flying: '#a890f0', psychic: '#f85888', bug: '#a8b820', rock: '#b8a038',
-    ghost: '#705898', dragon: '#7038f8', dark: '#705848', steel: '#b8b8d0', fairy: '#ee99ac', normal: '#a8a878'
-  };
-  const TYPE_ICONS: Record<string, string> = {
-    fire: '🔥', water: '💧', grass: '🌿', electric: '⚡', ice: '❄️', fighting: '👊', poison: '☠️', ground: '🌍',
-    flying: '🌪️', psychic: '👁️', bug: '🐛', rock: '🪨', ghost: '👻', dragon: '🐉', dark: '🌙', steel: '⚙️', fairy: '✨', normal: '⭐'
-  };
   const getTypeIcon = (moveNameRaw: string) => {
-    if (!moveNameRaw) return null;
-    const moveId = moveNameRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const type = moveTypes.current[moveId] || 'normal';
+    const key = moveNameRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const type = moveTypes.current[key] || 'Normal';
+    const typeColors: Record<string, string> = {
+      Normal: 'bg-gray-400 text-black',
+      Fuego: 'bg-red-500 text-white',
+      Agua: 'bg-blue-500 text-white',
+      Planta: 'bg-green-500 text-white',
+      Eléctrico: 'bg-yellow-400 text-black',
+      Hielo: 'bg-blue-300 text-black',
+      Lucha: 'bg-red-700 text-white',
+      Veneno: 'bg-purple-500 text-white',
+      Tierra: 'bg-amber-600 text-white',
+      Volador: 'bg-indigo-300 text-black',
+      Psíquico: 'bg-pink-500 text-white',
+      Bicho: 'bg-lime-500 text-black',
+      Roca: 'bg-yellow-700 text-white',
+      Fantasma: 'bg-purple-800 text-white',
+      Dragón: 'bg-indigo-700 text-white',
+      Siniestro: 'bg-neutral-800 text-white',
+      Acero: 'bg-slate-400 text-black',
+      Hada: 'bg-pink-300 text-black',
+    };
     return (
-      <span
-        className="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-black mr-1 text-[11px]"
-        style={{ backgroundColor: TYPE_COLORS_MAP[type] || TYPE_COLORS_MAP.normal }}
-      >
-        {TYPE_ICONS[type] || TYPE_ICONS.normal}
+      <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${typeColors[type] || 'bg-gray-500 text-white'}`}>
+        {type}
       </span>
     );
   };
 
   const handleBattleLog = (chunk: string) => {
-    const lines = chunk.split('\n').filter(l => l.trim());
-    setLogQueue(prev => [...prev, ...lines]);
+    const lines = chunk.split('\n');
+    for (const line of lines) {
+      if (line.startsWith('|request|')) {
+        try {
+          const req = JSON.parse(line.substring(9));
+          setBattleRequest(req);
+          setSelectedAction(null);
+          setArmedMechanic(null);
+        } catch (e) {
+          console.error('Error parseando request:', e);
+        }
+      } else if (line.startsWith('|error|')) {
+        toast.error(line.substring(7));
+        setSelectedAction(null);
+      } else {
+        setLogQueue(prev => [...prev, line]);
+      }
+    }
   };
 
-  useEffect(() => {
-    if (status === 'idle' || status === 'error') {
-      if (engineRef.current) { engineRef.current.destroy(); engineRef.current = null; }
-      setLogQueue([]);
-      setBattleState({ p1: null, p2: null });
-      setBattleRequest(null);
-    }
-  }, [status]);
-
-  useEffect(() => {
-    return () => { if (engineRef.current) { engineRef.current.destroy(); engineRef.current = null; } };
-  }, []);
-
-  // Queue animation processor
+  // Queue animations
   useEffect(() => {
     if (logQueue.length === 0 || isAnimating) return;
-    setIsAnimating(true);
-    const line = logQueue[0];
-    let delay = 30;
+    const currentLine = logQueue[0];
+    const parts = currentLine.split('|');
+    const action = parts[1];
+    let delay = 300;
 
-    if (line.startsWith('|request|')) {
-      try {
-        const reqJson = JSON.parse(line.substring(9));
-        setBattleRequest(reqJson);
-        setSelectedAction(null);
-        setMenuLevel('none');
-        if (reqJson?.side?.id && reqJson?.active?.[0]) {
-          const mySide = reqJson.side.id as 'p1' | 'p2';
-          const active = reqJson.active[0];
-          const activePoke = (reqJson.side.pokemon || []).find((p: any) => p.active);
-          const hpNum = activePoke?.condition?.split(' ')[0] ?? active?.hp ?? '0/0';
-          const status = activePoke?.condition?.split(' ')[1] ?? '';
-          setBattleState(prev => ({
-            ...prev,
-            [mySide]: {
-              ...(prev[mySide] || {}),
-              name: activePoke?.ident?.substring(4) || activePoke?.ident || 'Player',
-              species: activePoke?.details?.split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '') || '',
-              level: parseInt(activePoke?.details?.match(/L(\d+)/)?.[1] || '50'),
-              hp: hpNum,
-              status,
-              rawDetails: activePoke?.details || '',
-            },
-          }));
-        }
-      } catch (e) { console.error("Error parsing request JSON:", e); }
-    } else {
-      const parts = line.split('|');
-      const action = parts[1];
-
+    if (action) {
+      setIsAnimating(true);
       if (action === 'move') {
         const attackerSide = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const moveName = parts[3] || '';
-
-        let category = 'physical';
-        try {
-          const moveData = Dex.moves.get(moveName);
-          if (moveData && moveData.category) {
-            category = moveData.category.toLowerCase();
-          }
-        } catch (e) {}
+        const rawKey = moveName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const dexMove = Dex.moves.get(rawKey);
+        const category = dexMove?.category === 'Physical' ? 'physical' : dexMove?.category === 'Special' ? 'special' : 'status';
 
         pushLog(`${parts[2]?.substring(5)} usó ${moveName}!`);
         if (attackerSide === 'p1' || attackerSide === 'p2') {
@@ -225,6 +226,7 @@ export default function CombatPage() {
         if (player === 'p1' || player === 'p2') {
           setBattleState(prev => ({ ...prev, [player]: { name, species, hp, status, rawDetails } }));
           setSpriteAnim(prev => ({ ...prev, [player]: 'enter' }));
+          setActiveMonMechanic(prev => ({ ...prev, [player]: null }));
           setTimeout(() => setSpriteAnim(prev => ({ ...prev, [player]: '' })), 600);
         }
         pushLog(`¡${name} entró al campo!`);
@@ -234,9 +236,56 @@ export default function CombatPage() {
         if (player === 'p1' || player === 'p2') {
           setBattleState(prev => ({ ...prev, [player]: { ...(prev[player] || {}), hp: '0 fnt' } }));
           setSpriteAnim(prev => ({ ...prev, [player]: 'faint' }));
+          setActiveMonMechanic(prev => ({ ...prev, [player]: null }));
         }
         pushLog(`${parts[2]?.substring(5)} se debilitó...`);
         delay = 1200;
+      } else if (action === '-mega') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
+        const pokeName = parts[2]?.substring(5) || 'Pokémon';
+        if (player === 'p1' || player === 'p2') {
+          setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], mega: true } }));
+          setActiveMonMechanic(prev => ({ ...prev, [player]: 'mega' }));
+        }
+        pushLog(`¡${pokeName} ha mega-evolucionado!`);
+        delay = 1000;
+      } else if (action === '-terastallize') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
+        const pokeName = parts[2]?.substring(5) || 'Pokémon';
+        const type = parts[3] || 'Desconocido';
+        if (player === 'p1' || player === 'p2') {
+          setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], terastallize: true } }));
+          setActiveMonMechanic(prev => ({ ...prev, [player]: 'terastallize' }));
+        }
+        pushLog(`¡${pokeName} se ha teracristalizado al tipo ${type}!`);
+        delay = 1000;
+      } else if (action === '-zpower' || action === '-zbroken') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
+        if (player === 'p1' || player === 'p2') {
+          setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], zmove: true } }));
+        }
+        pushLog(`¡${parts[2]?.substring(5)} libera su poder Z!`);
+        delay = 800;
+      } else if (action === '-start' && parts[3] === 'Dynamax') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
+        const pokeName = parts[2]?.substring(5) || 'Pokémon';
+        if (player === 'p1' || player === 'p2') {
+          setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], dynamax: true } }));
+          setActiveMonMechanic(prev => ({ ...prev, [player]: 'dynamax' }));
+        }
+        pushLog(`¡${pokeName} se ha dinamaxizado!`);
+        delay = 1000;
+      } else if (action === 'win') {
+        const winnerName = parts[2] || 'Entrenador';
+        const mySideId = battleRequest?.side?.id || 'p1';
+        const isMe = mySideId === 'p1' ? winnerName === 'Host' || winnerName === 'Jugador 1' : winnerName === 'Client' || winnerName === 'Jugador 2';
+        setBattleResult({ open: true, winner: winnerName, isWinner: isMe });
+        pushLog(`¡${winnerName} ha ganado la batalla!`);
+        delay = 1000;
+      } else if (action === 'tie') {
+        setBattleResult({ open: true, winner: 'Empate', isWinner: false });
+        pushLog('¡La batalla terminó en empate!');
+        delay = 1000;
       } else if (action === '-supereffective') {
         pushLog('¡Es súper efectivo!'); delay = 600;
       } else if (action === '-resisted') {
@@ -252,40 +301,6 @@ export default function CombatPage() {
         pushLog('¡Pero falló!'); delay = 800;
       } else if (action === '-block') {
         pushLog('¡El ataque fue bloqueado!'); delay = 800;
-      } else if (action === '-prepare') {
-        const pokeName = parts[2] ? parts[2].substring(5) : '';
-        const moveName = parts[3] || '';
-        pushLog(`¡${pokeName} se está preparando para ${moveName}!`); delay = 1000;
-      } else if (action === '-mustrecharge') {
-        const pokeName = parts[2] ? parts[2].substring(5) : '';
-        pushLog(`¡${pokeName} debe recargar energía!`); delay = 1000;
-      } else if (action === '-weather') {
-        const weather = parts[2] || '';
-        if (weather && weather !== 'none') {
-          pushLog(`El clima cambió a ${weather}`); delay = 1000;
-        } else if (weather === 'none') {
-          pushLog('El clima se despejó'); delay = 1000;
-        }
-      } else if (action === '-fieldstart') {
-        const field = parts[2] || '';
-        pushLog(`Se activó ${field}`); delay = 1000;
-      } else if (action === '-fieldend') {
-        const field = parts[2] || '';
-        pushLog(`${field} terminó`); delay = 1000;
-      } else if (action === '-sidestart') {
-        const side = parts[2] || '';
-        const effect = parts[3] || '';
-        pushLog(`${effect} afecta al equipo ${side}`); delay = 1000;
-      } else if (action === '-sideend') {
-        const side = parts[2] || '';
-        const effect = parts[3] || '';
-        pushLog(`${effect} desapareció del equipo ${side}`); delay = 1000;
-      } else if (action === '-boost') {
-        const pokeName = parts[2] ? parts[2].substring(5) : '';
-        pushLog(`¡Estadísticas de ${pokeName} subieron!`); delay = 800;
-      } else if (action === '-unboost') {
-        const pokeName = parts[2] ? parts[2].substring(5) : '';
-        pushLog(`¡Estadísticas de ${pokeName} bajaron!`); delay = 800;
       } else if (action === '-status') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const pokeName = parts[2] ? parts[2].substring(5) : '';
@@ -309,14 +324,14 @@ export default function CombatPage() {
     }
 
     setTimeout(() => { setLogQueue(prev => prev.slice(1)); setIsAnimating(false); }, delay);
-  }, [logQueue, isAnimating]);
+  }, [logQueue, isAnimating, battleRequest]);
 
   const getMyPackedTeam = () => {
     try {
       const stored = localStorage.getItem('megalocker-team-save');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed && parsed.team) return toPackedShowdownFormat(parsed.team, { normalizeLevel, normalizeStats });
+        if (parsed && parsed.team) return toPackedShowdownFormat(parsed.team);
       }
     } catch (e) { console.error(e); }
     return '';
@@ -339,7 +354,6 @@ export default function CombatPage() {
         const clientTeam = String(msg.payload ?? '');
         const hostTeam = getMyPackedTeam();
         if (!hostTeam || !clientTeam) {
-          console.error('Cannot start battle: empty team.', { hostTeam: !!hostTeam, clientTeam: !!clientTeam });
           sendMessage({ type: 'ERROR', payload: !clientTeam ? 'Tu oponente no tiene equipo armado.' : 'El host no tiene equipo armado.' });
           return;
         }
@@ -376,11 +390,29 @@ export default function CombatPage() {
     return '';
   };
 
+  const handleToggleArmedMechanic = (mechanic: CombatMechanicType) => {
+    setArmedMechanic(prev => (prev === mechanic ? null : mechanic));
+  };
+
   const handleAction = (action: string) => {
-    if (selectedAction === action) { handleSend('cancel'); setSelectedAction(null); setMenuLevel('none'); return; }
+    if (selectedAction === action) {
+      handleSend('cancel');
+      setSelectedAction(null);
+      setMenuLevel('none');
+      return;
+    }
     if (selectedAction) handleSend('cancel');
-    setSelectedAction(action);
-    handleSend(action);
+
+    // If move action and armed mechanic, send composed command
+    if (action.startsWith('move ') && armedMechanic) {
+      const finalAction = `${action} ${armedMechanic}`;
+      setSelectedAction(action);
+      setArmedMechanic(null);
+      handleSend(finalAction);
+    } else {
+      setSelectedAction(action);
+      handleSend(action);
+    }
   };
 
   const isBusy = isAnimating || logQueue.length > 0;
@@ -394,6 +426,48 @@ export default function CombatPage() {
     }
   }, [forceSwitch, menuLevel]);
 
+  const myId = battleRequest?.side?.id || 'p1';
+  const myUsedMechanics = usedMechanics[myId as 'p1' | 'p2'] || { mega: false, terastallize: false, zmove: false, dynamax: false };
+  const currentMonHasMechanic = !!activeMonMechanic[myId as 'p1' | 'p2'];
+
+  const handleStartPracticeBattle = () => {
+    const hostTeam = getMyPackedTeam();
+    if (!hostTeam) {
+      toast.error('Necesitás tener un equipo armado en el anotador para combatir.');
+      return;
+    }
+
+    setIsLocalPractice(true);
+    // Standard balanced bot team (Level 50)
+    const botTeam = `Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Fire]Blastoise||blastoisinite|torrent|hydropump,icebeam,aurasphere,darkpulse|modest|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Water]Venusaur||venusaurite|overgrow|gigadrain,sludgebomb,leechseed,sleeppowder|calm|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Grass`;
+
+    const engine = new LocalBattleEngine();
+    engineRef.current = engine;
+
+    engine.setCallbacks(
+      (chunk) => { handleBattleLog(chunk); },
+      (chunk) => {
+        // Bot auto AI: pick move 1 or switch
+        if (chunk.includes('|request|')) {
+          setTimeout(() => {
+            try {
+              const req = JSON.parse(chunk.substring(chunk.indexOf('|request|') + 9).split('\n')[0]);
+              if (req.forceSwitch) {
+                engine.sendP2Choice('switch 2');
+              } else if (!req.wait) {
+                engine.sendP2Choice('move 1');
+              }
+            } catch (e) {
+              engine.sendP2Choice('move 1');
+            }
+          }, 600);
+        }
+      }
+    );
+
+    engine.startBattle("Jugador 1", "Bot IA", hostTeam, botTeam);
+  };
+
   return (
     <div className="h-[100svh] flex flex-col bg-gray-900 text-white font-sans overflow-hidden min-h-0">
       {/* Header */}
@@ -404,7 +478,7 @@ export default function CombatPage() {
           </button>
           <div>
             <h1 className="text-lg sm:text-xl font-black italic tracking-wider leading-tight text-red-500">
-              COMBATE P2P
+              COMBATE {isLocalPractice ? 'PRÁCTICA (BOT)' : 'P2P'}
             </h1>
             <span className="text-[10px] text-gray-400 font-medium">
               Tema: {themeConfig.arenaTheme === 'persona5' ? 'Persona 5 Royal' : 'Clásica Showdown'}
@@ -424,12 +498,24 @@ export default function CombatPage() {
             Interfaz
           </Button>
 
-          {(status === 'connected' || status === 'hosting') && (
+          {(status === 'connected' || status === 'hosting' || isLocalPractice) && (
             <div className="flex gap-2 sm:gap-4 items-center">
-              <span className="hidden sm:inline text-xs text-gray-400 font-mono">
-                Sala: {roomId} ({isHost ? 'Host' : 'Client'})
-              </span>
-              <Button variant="destructive" size="sm" className="h-8 px-3" onClick={disconnect}>
+              {!isLocalPractice && (
+                <span className="hidden sm:inline text-xs text-gray-400 font-mono">
+                  Sala: {roomId} ({isHost ? 'Host' : 'Client'})
+                </span>
+              )}
+              <Button
+                variant="destructive"
+                size="sm"
+                className="h-8 px-3"
+                onClick={() => {
+                  disconnect();
+                  setIsLocalPractice(false);
+                  setBattleRequest(null);
+                  if (engineRef.current) engineRef.current.destroy();
+                }}
+              >
                 Salir
               </Button>
             </div>
@@ -445,166 +531,152 @@ export default function CombatPage() {
         onChangeConfig={handleUpdateThemeConfig}
       />
 
+      {/* Battle End Modal */}
+      <BattleEndModal
+        open={battleResult.open}
+        winner={battleResult.winner}
+        isWinner={battleResult.isWinner}
+        onClose={() => {
+          setBattleResult({ open: false, winner: null, isWinner: false });
+          disconnect();
+          setIsLocalPractice(false);
+          setBattleRequest(null);
+        }}
+      />
+
       <div className="flex-1 flex flex-col w-full relative min-h-0 overflow-hidden">
         {/* LOBBY - Create/Join Room */}
-        {status === 'idle' || status === 'error' ? (
+        {!isLocalPractice && (status === 'idle' || status === 'error') ? (
           <div className="flex-1 flex flex-col items-center justify-center p-4 overflow-y-auto min-h-0">
             <div className="w-full max-w-md space-y-6 bg-black/50 p-6 sm:p-8 rounded-2xl border border-red-500/30 shadow-2xl backdrop-blur-md">
               <div className="text-center">
                 <h2 className="text-3xl font-black italic uppercase text-red-500 mb-2 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">
                   SALA DE COMBATE
                 </h2>
-                <p className="text-white/70 text-sm">Conéctate vía WebRTC para luchar.</p>
+                <p className="text-white/70 text-sm">Nivel 50 Competitivo Flat • Mega • Tera • Z • Dynamax</p>
               </div>
 
               {!getMyPackedTeam() && (
-                <div className="bg-yellow-500/20 border border-yellow-500/50 rounded-lg p-3 text-center">
-                  <p className="text-yellow-400 font-bold text-sm">⚠️ No tenés equipo armado</p>
-                  <p className="text-yellow-400/70 text-xs mt-1">Andá a la pestaña "Equipo" y armá tu equipo antes de combatir.</p>
+                <div className="p-3 bg-red-950/60 border border-red-500/50 rounded-lg text-xs text-red-200 text-center">
+                  ⚠️ No tenés un equipo armado en el Anotador. Creá o cargá un equipo para poder luchar.
                 </div>
               )}
 
-              <Input
-                placeholder="ID de la Sala (ej: mi-sala-123)"
-                value={inputRoom}
-                onChange={(e) => setInputRoom(e.target.value)}
-                className="text-center text-lg h-14 bg-black/60 border-red-500/30 text-white placeholder:text-white/30 font-mono tracking-widest uppercase"
-              />
+              {error && (
+                <div className="p-3 bg-red-900/40 border border-red-500 rounded text-red-200 text-xs font-mono text-center">
+                  {error}
+                </div>
+              )}
 
-              <div className="flex flex-col gap-3">
-                <Button
-                  className="w-full h-14 text-lg font-black italic uppercase bg-red-600 hover:bg-red-500 text-white border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-transform active:translate-y-1 active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed"
-                  onClick={() => hostGame(inputRoom || 'SALA-' + Math.floor(Math.random() * 10000))}
-                  disabled={!getMyPackedTeam()}
-                >
-                  Crear Sala
-                </Button>
-                <Button
-                  className="w-full h-14 text-lg font-black italic uppercase bg-white text-black border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] transition-transform active:translate-y-1 active:shadow-none hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
-                  onClick={() => joinGame(inputRoom)}
-                  disabled={!inputRoom || !getMyPackedTeam()}
-                >
-                  Unirse
-                </Button>
+              <div className="space-y-4">
+                {/* HOST */}
+                <div className="p-4 bg-gray-900/80 rounded-xl border border-gray-700">
+                  <h3 className="font-bold text-sm text-gray-300 mb-2">Crear Partida (Host)</h3>
+                  <Button
+                    className="w-full h-11 bg-red-600 hover:bg-red-500 text-white font-bold"
+                    onClick={() => hostGame(`megalocker-${Math.floor(1000 + Math.random() * 9000)}`)}
+                  >
+                    Crear Nueva Sala
+                  </Button>
+                </div>
+
+                {/* JOIN */}
+                <div className="p-4 bg-gray-900/80 rounded-xl border border-gray-700 space-y-3">
+                  <h3 className="font-bold text-sm text-gray-300">Unirse a Sala</h3>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Código de Sala (ej: megalocker-1234)"
+                      value={inputRoom}
+                      onChange={(e) => setInputRoom(e.target.value)}
+                      className="bg-black/60 border-gray-700 text-white text-sm"
+                    />
+                    <Button
+                      variant="secondary"
+                      className="shrink-0 font-bold"
+                      onClick={() => inputRoom.trim() && joinGame(inputRoom.trim())}
+                    >
+                      Unirse
+                    </Button>
+                  </div>
+                </div>
+
+                {/* SINGLE PLAYER PRACTICE */}
+                <div className="pt-2">
+                  <Button
+                    variant="outline"
+                    className="w-full h-12 border-2 border-amber-500/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-sm uppercase tracking-wider"
+                    onClick={handleStartPracticeBattle}
+                  >
+                    <Swords className="w-4 h-4 mr-2" />
+                    Combate de Práctica (Vs Bot)
+                  </Button>
+                </div>
               </div>
-
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => setThemeModalOpen(true)}
-                  className="text-xs text-amber-400/80 hover:text-amber-300 font-bold uppercase tracking-wider flex items-center justify-center gap-1 mx-auto"
-                >
-                  <Settings className="w-3.5 h-3.5" />
-                  Elegir tema de interfaz: <span className="underline">{themeConfig.arenaTheme === 'persona5' ? 'Persona 5' : 'Clásica'}</span>
-                </button>
-              </div>
-
-              {error && <p className="text-red-500 text-sm text-center bg-red-500/10 p-3 rounded font-bold border border-red-500/20">{error}</p>}
             </div>
           </div>
-
-        /* HOSTING - Waiting for opponent */
-        ) : status === 'hosting' ? (
+        ) : !isLocalPractice && (status === 'hosting' || status === 'connecting') ? (
           <div className="flex-1 flex flex-col items-center justify-center p-4">
-            <div className="w-full max-w-md space-y-6 bg-black/40 p-8 rounded-2xl border border-white/10 shadow-2xl text-center">
-              <div className="w-16 h-16 mx-auto border-4 border-red-500 border-t-transparent rounded-full animate-spin" />
-              <h2 className="text-2xl font-black italic uppercase text-red-500 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">Esperando rival...</h2>
-              <p className="text-white/70 text-sm">Compartí este código con tu oponente:</p>
-              <div className="bg-black/60 border-2 border-red-500/50 rounded-xl p-4">
-                <span className="text-3xl font-mono font-black text-white tracking-[0.3em]">{roomId}</span>
-              </div>
-              <p className="text-white/40 text-xs">Tu rival debe poner este código y tocar "Unirse"</p>
-              <Button variant="destructive" className="w-full h-12 font-bold" onClick={disconnect}>
+            <div className="w-full max-w-sm space-y-4 bg-black/60 p-6 rounded-2xl border border-red-500/30 text-center shadow-xl">
+              <div className="w-12 h-12 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto" />
+              <h3 className="text-xl font-black italic text-white">
+                {status === 'hosting' ? 'ESPERANDO AL RIVAL' : 'CONECTANDO...'}
+              </h3>
+              {status === 'hosting' && (
+                <div className="p-3 bg-red-950/40 rounded border border-red-500/30">
+                  <span className="text-xs text-gray-400 block mb-1">Pasale este código a tu rival:</span>
+                  <span className="text-lg font-mono font-bold text-amber-400 select-all">{roomId}</span>
+                </div>
+              )}
+              <Button variant="ghost" size="sm" onClick={disconnect} className="text-gray-400 hover:text-white">
                 Cancelar
               </Button>
             </div>
           </div>
-
-        ) : status === 'connecting' ? (
-          <div className="flex-1 flex flex-col items-center justify-center">
-            <div className="text-red-500 font-black italic uppercase text-2xl animate-pulse">Conectando...</div>
-          </div>
-
-        /* TEAM PREVIEW */
-        ) : battleRequest?.teamPreview ? (
-          <div className="flex-1 flex flex-col p-4 bg-gradient-to-br from-red-900 to-black relative overflow-y-auto min-h-0">
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-black italic uppercase text-red-500 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">¡Elige tu líder!</h2>
-              <p className="text-sm text-white/70">Selecciona el Pokémon con el que vas a empezar.</p>
-            </div>
-            <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto w-full flex-1 content-start">
-              {battleRequest.side?.pokemon?.map((poke: any, idx: number) => {
-                const species = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '');
-                const actionName = `team ${idx + 1}`;
-                const isSelected = selectedAction === actionName;
-                return (
-                  <button
-                    key={idx}
-                    className={`relative flex flex-col items-center justify-center p-4 rounded-xl border-4 transition-all transform -skew-x-6 ${
-                      isSelected
-                        ? 'bg-red-600 border-black shadow-[6px_6px_0_0_rgba(0,0,0,1)] scale-105'
-                        : 'bg-black border-red-600 shadow-[4px_4px_0_0_rgba(220,38,38,0.5)] hover:bg-gray-900 hover:scale-105'
-                    }`}
-                    onClick={() => handleAction(actionName)}
-                  >
-                    <div className="h-20 w-20 flex items-center justify-center mb-2 drop-shadow-[2px_2px_2px_rgba(0,0,0,0.8)]">
-                      <img
-                        src={`https://play.pokemonshowdown.com/sprites/ani/${species}.gif`}
-                        onError={(e) => {
-                          e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${species}.png`;
-                        }}
-                        alt={species}
-                        className="max-h-full max-w-full"
-                      />
-                    </div>
-                    <span className="text-sm font-black italic uppercase tracking-wider">
-                      {poke.ident?.substring(4) || '???'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-        /* BATTLE ARENA */
-        ) : battleRequest?.active || battleRequest?.wait || battleRequest?.forceSwitch ? (
-          <ArenaErrorBoundary>
-            {themeConfig.arenaTheme === 'persona5' ? (
-              <P5ArenaView
-                actionLog={actionLog}
-                logRef={logRef}
-                battleRequest={battleRequest}
-                battleState={battleState}
-                isWait={isWait}
-                isBusy={isBusy}
-                selectedAction={selectedAction}
-                forceSwitch={forceSwitch}
-                handleAction={handleAction}
-                getSpriteAnimClass={getSpriteAnimClass}
-              />
-            ) : (
-              <ClassicArenaView
-                actionLog={actionLog}
-                logRef={logRef}
-                battleRequest={battleRequest}
-                battleState={battleState}
-                isWait={isWait}
-                isBusy={isBusy}
-                selectedAction={selectedAction}
-                menuLevel={menuLevel}
-                forceSwitch={forceSwitch}
-                setMenuLevel={setMenuLevel}
-                handleAction={handleAction}
-                getSpriteAnimClass={getSpriteAnimClass}
-                getTypeIcon={getTypeIcon}
-                themePlayerA={themeConfig.playerATheme}
-                themePlayerB={themeConfig.playerBTheme}
-              />
-            )}
-          </ArenaErrorBoundary>
         ) : (
-          <div className="flex-1 flex items-center justify-center bg-gray-900">
-            <span className="text-white/50 italic animate-pulse">Iniciando el encuentro...</span>
+          /* ACTIVE BATTLE ARENA */
+          <div className="w-full h-full flex flex-col relative min-h-0 overflow-hidden">
+            <ArenaErrorBoundary>
+              {themeConfig.arenaTheme === 'persona5' ? (
+                <P5ArenaView
+                  actionLog={actionLog}
+                  logRef={logRef}
+                  battleRequest={battleRequest}
+                  battleState={battleState}
+                  isWait={isWait}
+                  isBusy={isBusy}
+                  selectedAction={selectedAction}
+                  forceSwitch={forceSwitch}
+                  handleAction={handleAction}
+                  getSpriteAnimClass={getSpriteAnimClass}
+                  armedMechanic={armedMechanic}
+                  usedMechanics={myUsedMechanics}
+                  activeMonHasMechanic={currentMonHasMechanic}
+                  onToggleArmedMechanic={handleToggleArmedMechanic}
+                />
+              ) : (
+                <ClassicArenaView
+                  actionLog={actionLog}
+                  logRef={logRef}
+                  battleRequest={battleRequest}
+                  battleState={battleState}
+                  isWait={isWait}
+                  isBusy={isBusy}
+                  selectedAction={selectedAction}
+                  menuLevel={menuLevel}
+                  forceSwitch={forceSwitch}
+                  setMenuLevel={setMenuLevel}
+                  handleAction={handleAction}
+                  getSpriteAnimClass={getSpriteAnimClass}
+                  getTypeIcon={getTypeIcon}
+                  themePlayerA={themeConfig.playerATheme}
+                  themePlayerB={themeConfig.playerBTheme}
+                  armedMechanic={armedMechanic}
+                  usedMechanics={myUsedMechanics}
+                  activeMonHasMechanic={currentMonHasMechanic}
+                  onToggleArmedMechanic={handleToggleArmedMechanic}
+                />
+              )}
+            </ArenaErrorBoundary>
           </div>
         )}
       </div>

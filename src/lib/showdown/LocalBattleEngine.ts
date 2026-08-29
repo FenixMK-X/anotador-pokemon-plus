@@ -47,9 +47,9 @@ export class LocalBattleEngine {
   }
 
   public startBattle(p1Name: string = "Jugador 1", p2Name: string = "Jugador 2", p1Team?: string, p2Team?: string) {
-    // Iniciamos la batalla
+    // Iniciamos la batalla en formato Gen 9 Custom Game (Megas, Z-Moves, Dynamax y Teracristalización)
     try {
-      this.stream.write('>start {"formatid":"gen8customgame"}');
+      this.stream.write('>start {"formatid":"gen9customgame"}');
       this.stream.write(`>player p1 {"name":"${p1Name}"${p1Team ? `, "team":${JSON.stringify(p1Team)}` : ''}}`);
       this.stream.write(`>player p2 {"name":"${p2Name}"${p2Team ? `, "team":${JSON.stringify(p2Team)}` : ''}}`);
     } catch (e) {

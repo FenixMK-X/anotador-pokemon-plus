@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { P5LifeBar } from '../persona5/P5LifeBar';
+import { CombatMechanicType } from '../persona5/P5RadialMenu';
 
 interface ClassicArenaViewProps {
   actionLog: string;
@@ -17,6 +18,10 @@ interface ClassicArenaViewProps {
   getTypeIcon: (moveNameRaw: string) => React.ReactNode;
   themePlayerA?: 'classic' | 'persona5';
   themePlayerB?: 'classic' | 'persona5';
+  armedMechanic?: CombatMechanicType | null;
+  usedMechanics?: Record<CombatMechanicType, boolean>;
+  activeMonHasMechanic?: boolean;
+  onToggleArmedMechanic?: (mechanic: CombatMechanicType) => void;
 }
 
 const getHpPercent = (hpStr: string) => {
@@ -47,6 +52,13 @@ const getStatusColor = (status: string) => {
   }
 };
 
+const MECHANICS_CONFIG: { key: CombatMechanicType; label: string; icon: string }[] = [
+  { key: 'mega', label: 'Mega', icon: '★' },
+  { key: 'terastallize', label: 'Tera', icon: '✦' },
+  { key: 'zmove', label: 'Z-Move', icon: '⚡' },
+  { key: 'dynamax', label: 'D-Max', icon: '♦' },
+];
+
 export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   actionLog,
   logRef,
@@ -63,6 +75,10 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   getTypeIcon,
   themePlayerA = 'classic',
   themePlayerB = 'classic',
+  armedMechanic = null,
+  usedMechanics = { mega: false, terastallize: false, zmove: false, dynamax: false },
+  activeMonHasMechanic = false,
+  onToggleArmedMechanic,
 }) => {
   const [mobileTab, setMobileTab] = useState<'actions' | 'log'>('actions');
 
@@ -234,27 +250,60 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
           }`}
         >
           {!forceSwitch && (
-            <div className="flex gap-2 mb-2 sm:mb-3 shrink-0">
-              <button
-                className={`flex-1 py-2 sm:py-2.5 rounded-lg font-bold text-xs sm:text-sm shadow-sm transition-colors ${
-                  menuLevel !== 'pokemon'
-                    ? 'bg-blue-600 text-white hover:bg-blue-500'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                }`}
-                onClick={() => setMenuLevel('root')}
-              >
-                Atacar
-              </button>
-              <button
-                className={`flex-1 py-2 sm:py-2.5 rounded-lg font-bold text-xs sm:text-sm shadow-sm transition-colors ${
-                  menuLevel === 'pokemon'
-                    ? 'bg-green-600 text-white hover:bg-green-500'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                }`}
-                onClick={() => setMenuLevel('pokemon')}
-              >
-                Pokémon
-              </button>
+            <div className="space-y-2 mb-2 sm:mb-3 shrink-0">
+              {/* Primary Action Buttons */}
+              <div className="flex gap-2">
+                <button
+                  className={`flex-1 py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm shadow-sm transition-colors ${
+                    menuLevel !== 'pokemon'
+                      ? 'bg-blue-600 text-white hover:bg-blue-500'
+                      : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                  }`}
+                  onClick={() => setMenuLevel('root')}
+                >
+                  Atacar
+                </button>
+                <button
+                  className={`flex-1 py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm shadow-sm transition-colors ${
+                    menuLevel === 'pokemon'
+                      ? 'bg-green-600 text-white hover:bg-green-500'
+                      : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                  }`}
+                  onClick={() => setMenuLevel('pokemon')}
+                >
+                  Pokémon
+                </button>
+              </div>
+
+              {/* Mechanics Toolbar (Mega, Tera, Z-Move, Dynamax) */}
+              {menuLevel !== 'pokemon' && (
+                <div className="flex gap-1.5 p-1 bg-black/50 rounded-lg border border-gray-700">
+                  {MECHANICS_CONFIG.map((mec) => {
+                    const isUsed = usedMechanics[mec.key];
+                    const isArmed = armedMechanic === mec.key;
+                    const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+
+                    return (
+                      <button
+                        key={mec.key}
+                        disabled={isDisabled}
+                        onClick={() => onToggleArmedMechanic && onToggleArmedMechanic(mec.key)}
+                        className={`flex-1 py-1 px-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 ${
+                          isArmed
+                            ? 'bg-amber-400 text-black shadow-md font-black scale-105 ring-2 ring-white'
+                            : isDisabled
+                            ? 'opacity-30 bg-gray-800 text-gray-500 cursor-not-allowed'
+                            : 'bg-gray-800 text-gray-200 hover:bg-gray-700 hover:text-white'
+                        }`}
+                        title={isUsed ? 'Mecánica ya usada en esta partida' : activeMonHasMechanic && !isArmed ? 'El Pokémon ya tiene una mecánica activa' : `Armar ${mec.label}`}
+                      >
+                        <span>{mec.icon}</span>
+                        <span>{mec.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -289,6 +338,11 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
                         {typeof move.pp === 'number' && (
                           <span className="text-[9px] sm:text-[10px] text-gray-400">
                             PP {move.pp}/{move.maxpp ?? move.pp}
+                          </span>
+                        )}
+                        {armedMechanic && (
+                          <span className="text-[9px] font-black text-amber-400 bg-black/60 px-1 rounded">
+                            +{armedMechanic.toUpperCase().slice(0, 4)}
                           </span>
                         )}
                       </span>

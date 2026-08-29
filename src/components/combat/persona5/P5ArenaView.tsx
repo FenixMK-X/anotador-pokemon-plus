@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import './p5-combat.css';
 import { P5Battlefield } from './P5Battlefield';
 import { P5LifeBar } from './P5LifeBar';
-import { P5RadialMenu } from './P5RadialMenu';
+import { P5RadialMenu, CombatMechanicType } from './P5RadialMenu';
 import { P5MoveTooltip } from './P5MoveTooltip';
 import { MOVES } from '@/data/moves';
 import { EN_MOVES } from '@/data/englishNames';
@@ -18,6 +18,10 @@ interface P5ArenaViewProps {
   forceSwitch: boolean;
   handleAction: (action: string) => void;
   getSpriteAnimClass: (side: string, isBack: boolean) => string;
+  armedMechanic?: CombatMechanicType | null;
+  usedMechanics?: Record<CombatMechanicType, boolean>;
+  activeMonHasMechanic?: boolean;
+  onToggleArmedMechanic?: (mechanic: CombatMechanicType) => void;
 }
 
 export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
@@ -31,6 +35,10 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
   forceSwitch,
   handleAction,
   getSpriteAnimClass,
+  armedMechanic = null,
+  usedMechanics = { mega: false, terastallize: false, zmove: false, dynamax: false },
+  activeMonHasMechanic = false,
+  onToggleArmedMechanic,
 }) => {
   const [tooltipData, setTooltipData] = useState<{
     visible: boolean;
@@ -48,12 +56,23 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
   const [activeMechanicBanner, setActiveMechanicBanner] = useState<string | null>(null);
   const bannerTimeoutRef = useRef<any>(null);
 
-  const handleActivateMechanic = (mechanicName: string) => {
+  const handleActivateMechanicBanner = (mechanicName: string) => {
     setActiveMechanicBanner(mechanicName);
     if (bannerTimeoutRef.current) clearTimeout(bannerTimeoutRef.current);
     bannerTimeoutRef.current = setTimeout(() => {
       setActiveMechanicBanner(null);
     }, 2800);
+  };
+
+  const handleToggleMechanic = (mechanic: CombatMechanicType) => {
+    if (onToggleArmedMechanic) onToggleArmedMechanic(mechanic);
+    const labelMap: Record<CombatMechanicType, string> = {
+      mega: 'MEGA EVOLUCIÓN',
+      terastallize: 'TERACRISTALIZACIÓN',
+      zmove: 'MOVIMIENTO Z',
+      dynamax: 'DYNAMAX',
+    };
+    handleActivateMechanicBanner(`${labelMap[mechanic]} ARMADA`);
   };
 
   const myId = battleRequest?.side?.id || 'p1';
@@ -95,7 +114,7 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
       <div className={`p5-mechanic-banner ${activeMechanicBanner ? 'active' : ''}`}>
         <div className="p5-banner-cutout">
           <span className="p5-banner-icon">★</span>
-          <span className="p5-banner-text">{activeMechanicBanner} ACTIVA!</span>
+          <span className="p5-banner-text">{activeMechanicBanner}!</span>
         </div>
       </div>
 
@@ -162,8 +181,13 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
 
         {/* Mini Log at Bottom of Right Panel */}
         <div className="mt-auto z-30 p-2">
-          <div className="text-[10px] uppercase font-bold text-red-500 tracking-wider mb-1">
-            Registro de Batalla
+          <div className="text-[10px] uppercase font-bold text-red-500 tracking-wider mb-1 flex justify-between items-center">
+            <span>Registro de Batalla</span>
+            {armedMechanic && (
+              <span className="text-amber-400 font-black animate-pulse">
+                ★ {armedMechanic.toUpperCase()}
+              </span>
+            )}
           </div>
           <div
             ref={logRef}
@@ -188,7 +212,10 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
           handleAction={handleAction}
           onHoverMove={handleHoverMove}
           onLeaveMove={handleLeaveMove}
-          onActivateMechanic={handleActivateMechanic}
+          armedMechanic={armedMechanic}
+          usedMechanics={usedMechanics}
+          activeMonHasMechanic={activeMonHasMechanic}
+          onToggleArmedMechanic={handleToggleMechanic}
         />
       </div>
     </div>

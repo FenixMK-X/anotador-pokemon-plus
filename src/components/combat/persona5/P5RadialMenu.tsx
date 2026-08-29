@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { playMenuBlip, playSelectSound, playAttackSound } from './p5Audio';
 
+export type CombatMechanicType = 'mega' | 'terastallize' | 'zmove' | 'dynamax';
+
 interface P5RadialMenuProps {
   battleRequest: any;
   selectedAction: string | null;
@@ -8,7 +10,10 @@ interface P5RadialMenuProps {
   handleAction: (action: string) => void;
   onHoverMove?: (moveName: string) => void;
   onLeaveMove?: () => void;
-  onActivateMechanic?: (mechanicName: string) => void;
+  armedMechanic?: CombatMechanicType | null;
+  usedMechanics?: Record<CombatMechanicType, boolean>;
+  activeMonHasMechanic?: boolean;
+  onToggleArmedMechanic?: (mechanic: CombatMechanicType) => void;
 }
 
 const BTN_CONFIG = [
@@ -18,6 +23,13 @@ const BTN_CONFIG = [
   { icon: '●', cls: 'p5-ctrl-circle' },
 ];
 
+const MECHANICS_CONFIG: { key: CombatMechanicType; name: string; icon: string }[] = [
+  { key: 'mega', name: 'MEGA EVOLUCIÓN', icon: '★' },
+  { key: 'dynamax', name: 'DYNAMAX / GIGAMAX', icon: '♦' },
+  { key: 'terastallize', name: 'TERACRISTALIZACIÓN', icon: '✦' },
+  { key: 'zmove', name: 'MOVIMIENTO Z', icon: '⚡' },
+];
+
 export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
   battleRequest,
   selectedAction,
@@ -25,7 +37,10 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
   handleAction,
   onHoverMove,
   onLeaveMove,
-  onActivateMechanic,
+  armedMechanic = null,
+  usedMechanics = { mega: false, terastallize: false, zmove: false, dynamax: false },
+  activeMonHasMechanic = false,
+  onToggleArmedMechanic,
 }) => {
   const [currentMenu, setCurrentMenu] = useState<'none' | 'ataque' | 'pokemon' | 'mecanicas'>(
     forceSwitch ? 'pokemon' : 'none'
@@ -52,10 +67,12 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
     handleAction(actionName);
   };
 
-  const handleMecSelect = (mecName: string) => {
+  const handleMecSelect = (mecKey: CombatMechanicType) => {
+    if (usedMechanics[mecKey] || activeMonHasMechanic) return;
     playSelectSound();
-    if (onActivateMechanic) onActivateMechanic(mecName);
-    setCurrentMenu('none');
+    if (onToggleArmedMechanic) onToggleArmedMechanic(mecKey);
+    // Switch to ataque menu automatically to pick the move!
+    setCurrentMenu('ataque');
   };
 
   const moves = battleRequest?.active?.[0]?.moves || [];
@@ -104,22 +121,22 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
         {/* ESTRELLA CENTRAL DE MECÁNICAS */}
         {!forceSwitch && (
           <div
-            className="p5-split-star"
+            className={`p5-split-star ${armedMechanic ? 'animate-pulse scale-110' : ''}`}
             onClick={() => toggleMenu('mecanicas')}
-            title="Ver Mecánicas"
+            title={armedMechanic ? `Mecánica armada: ${armedMechanic.toUpperCase()}` : "Ver Mecánicas"}
           >
             <svg viewBox="0 0 100 100">
               <polygon
                 points="50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40"
                 fill="#111"
-                stroke="#fff"
+                stroke={armedMechanic ? "var(--p5-yellow)" : "#fff"}
                 strokeWidth="8"
                 strokeLinejoin="round"
               />
               <polygon points="50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40" fill="#fff" />
               <polygon
                 points="50,20 55,45 80,50 55,55 50,80 45,55 20,50 45,45"
-                fill="var(--p5-red)"
+                fill={armedMechanic ? "var(--p5-yellow)" : "var(--p5-red)"}
               />
             </svg>
           </div>
@@ -132,7 +149,9 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
         >
           <div className="p5-cutout-title">
             <span className="p5-cutout-box p5-box-black">ATAQUE</span>
-            <span className="p5-cutout-box p5-box-red">ACTIVO</span>
+            <span className="p5-cutout-box p5-box-red">
+              {armedMechanic ? armedMechanic.toUpperCase() : 'ACTIVO'}
+            </span>
           </div>
         </div>
 
@@ -191,7 +210,7 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
                   <div className="p5-text-unskew">
                     <span className="p5-move-text truncate">{move.move}</span>
                     <span className="p5-move-subtext">
-                      PP {move.pp ?? '--'}/{move.maxpp ?? move.pp ?? '--'}
+                      {armedMechanic ? `+ ${armedMechanic.toUpperCase()}` : `PP ${move.pp ?? '--'}/${move.maxpp ?? move.pp ?? '--'}`}
                     </span>
                   </div>
                 </div>
@@ -235,27 +254,31 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
 
       {/* SUBMENÚ DE MECÁNICAS (FANNED) */}
       <div className={`p5-mecanicas-menu ${currentMenu === 'mecanicas' ? 'active' : ''}`}>
-        {[
-          { name: 'MEGA EVOLUCIÓN', icon: '★' },
-          { name: 'DYNAMAX / GIGAMAX', icon: '♦' },
-          { name: 'TERACRISTALIZACIÓN', icon: '✦' },
-          { name: 'MOVIMIENTO Z', icon: '⚡' },
-        ].map((mec, idx) => {
+        {MECHANICS_CONFIG.map((mec, idx) => {
           const itemCls = `p5-mec-${idx + 1}`;
+          const isUsed = usedMechanics[mec.key];
+          const isArmed = armedMechanic === mec.key;
+          const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+
           return (
             <div
               key={idx}
-              className={`p5-menu-item-fanned ${itemCls}`}
-              onClick={() => handleMecSelect(mec.name)}
+              className={`p5-menu-item-fanned ${itemCls} ${isDisabled ? 'opacity-35 cursor-not-allowed' : ''}`}
+              onClick={() => !isDisabled && handleMecSelect(mec.key)}
             >
-              <div className="p5-mec-wrapper">
+              <div className={`p5-mec-wrapper ${isArmed ? 'scale-110' : ''}`}>
                 <div className="p5-dialogue-frame" />
-                <div className="p5-mec-box-small">
-                  <span className="p5-ctrl-badge text-amber-400">{mec.icon}</span>
+                <div className={`p5-mec-box-small ${isArmed ? '!bg-amber-400 !border-white text-black' : ''}`}>
+                  <span className={`p5-ctrl-badge ${isArmed ? 'text-black bg-amber-400' : 'text-amber-400'}`}>
+                    {mec.icon}
+                  </span>
                 </div>
-                <div className="p5-mec-box-large">
+                <div className={`p5-mec-box-large ${isArmed ? '!bg-amber-400 !border-white text-black' : ''}`}>
                   <div className="p5-mec-text-unskew">
-                    <span className="p5-mec-text">{mec.name}</span>
+                    <span className={`p5-mec-text ${isArmed ? '!text-black' : ''}`}>{mec.name}</span>
+                    {isUsed && <span className="text-[10px] text-red-400 font-bold block">(AGOTADA)</span>}
+                    {activeMonHasMechanic && !isArmed && <span className="text-[10px] text-gray-400 font-bold block">(MECÁNICA EN CURSO)</span>}
+                    {isArmed && <span className="text-[10px] text-black font-black block">¡ARMADA! SELECCIONÁ ATAQUE</span>}
                   </div>
                 </div>
               </div>
