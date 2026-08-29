@@ -199,7 +199,7 @@ const BattleArenaView = ({ actionLog, logRef, battleRequest, battleState, isWait
                       disabled={isCurrentActive || isFainted}
                       onClick={() => handleAction(actionName)}
                       className={`flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-all ${isSelected ? 'border-yellow-400 bg-gray-700 shadow-lg scale-95' : isCurrentActive ? 'border-blue-500 bg-blue-900/40 cursor-default' : isFainted ? 'border-red-900/50 opacity-50 bg-red-900/10 cursor-not-allowed' : 'border-gray-600 hover:border-gray-400 bg-gray-800 shadow hover:shadow-md'}`}>
-                      <img src={`https://play.pokemonshowdown.com/sprites/gen5icons/${poke.details?.split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '')}.png`} className="w-10 h-10 object-contain" />
+                      <img src={`https://play.pokemonshowdown.com/sprites/dex/${poke.details?.split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '')}.png`} onError={(e) => { (e.currentTarget as HTMLImageElement).hidden = true; }} className="w-10 h-10 object-contain" />
                       <div className="flex-1 overflow-hidden">
                         <div className="font-bold truncate text-sm text-white">{poke.ident?.substring(4)}</div>
                         <div className="text-xs text-gray-400 truncate">{poke.condition}</div>
@@ -363,7 +363,7 @@ export default function CombatPage() {
         delay = 1200;
       } else if (action === 'switch' || action === 'drag') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
-        const name = parts[2]?.substring(5) || '';
+        const name = (parts[2]?.substring(5) || '').trim();
         const rawDetails = parts[3] || '';
         const species = rawDetails.split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '');
         const hpRaw = parts[4] || '';
