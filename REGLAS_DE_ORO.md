@@ -41,3 +41,7 @@ Sin embargo, para agilizar el trabajo cuando el usuario esté ocupado, existe el
 - **Activación:** Cuando el usuario diga `"activa el modo de autoavance"` o similar.
 - **Comportamiento:** Una vez que el usuario presione "Proceed" en el plan, el agente ejecutará toda la tarea de principio a fin **sin realizar preguntas intermedias**. El agente automatizará respuestas de consola (como "yes" o "all"), elegirá la mejor opción de diseño/estilo por su cuenta, corregirá los errores que surjan y hará los commits y pushes pertinentes sin detenerse a pedir confirmación para cada paso menor.
 - **Desactivación:** Cuando el usuario diga `"desactivar modo autoavance"`, el agente volverá al comportamiento interactivo normal donde consulta opciones de estilo, preguntas de ejecución y confirmaciones menores durante el proceso.
+
+## 6. Compilación de APK y EXE solo bajo orden explícita
+
+El agente **no debe** compilar, generar ni disparar builds de APK (Android) ni EXE (Tauri/PC) de forma automática ni como parte de ningún flujo de trabajo. La compilación de estos artefactos solo se realizará cuando el usuario lo solicite explícitamente (ej: "compilá la APK", "generá el EXE", etc.).

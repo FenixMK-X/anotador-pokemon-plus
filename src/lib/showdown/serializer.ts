@@ -4,6 +4,9 @@ import { FORMS } from '../../data/forms';
 import { NATURES } from '../saveParser/natures';
 import { EN_MOVES, EN_ITEMS, EN_ABILITIES } from '../../data/englishNames';
 import { ABILITY_BY_ID } from '../saveParser/abilities';
+import { getEffectiveMonAbility } from '../pokemonAbilities';
+import { ABILITIES } from '../../data/abilities';
+import type { RandomizerData } from '../../types/randomizer';
 
 const ABILITY_ES_TO_EN = Object.fromEntries(
   Object.entries(ABILITY_BY_ID).map(([id, es]) => [es, EN_ABILITIES[Number(id)]])
@@ -18,7 +21,7 @@ function formatSuffix(suffix: string): string {
   return suffix.split('-').map(capitalize).join('-');
 }
 
-export function toShowdownFormat(team: ParsedMon[]): string {
+export function toShowdownFormat(team: ParsedMon[], randomizerData?: RandomizerData | null): string {
   return team.map(mon => {
     let lines = [];
     
@@ -49,10 +52,20 @@ export function toShowdownFormat(team: ParsedMon[]): string {
     lines.push(titleLine);
     
     // 2. Ability
-    if (mon.ability) {
-      const enAbility = ABILITY_ES_TO_EN[mon.ability];
+    const effectiveAbility = getEffectiveMonAbility(mon, randomizerData);
+    const abilityNameToUse = effectiveAbility.name !== 'Unknown' ? effectiveAbility.name : mon.ability;
+    if (abilityNameToUse) {
+      let enAbility = ABILITY_ES_TO_EN[abilityNameToUse];
+      if (!enAbility) {
+        const found = ABILITIES.find(
+          a => a.nameEs.toLowerCase() === abilityNameToUse.toLowerCase() || a.name.toLowerCase() === abilityNameToUse.toLowerCase()
+        );
+        if (found) enAbility = found.id;
+      }
       if (enAbility) {
         lines.push(`Ability: ${enAbility.split('-').map(capitalize).join(' ')}`);
+      } else {
+        lines.push(`Ability: ${abilityNameToUse.split(/[\s-]+/).map(capitalize).join(' ')}`);
       }
     }
     

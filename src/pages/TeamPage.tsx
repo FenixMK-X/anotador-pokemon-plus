@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
 import { toShowdownFormat } from '@/lib/showdown/serializer';
+import { getEffectiveMonAbility } from '@/lib/pokemonAbilities';
 import { FORMS } from '@/data/forms';
 import { ITEMS } from '@/data/items';
 import { MOVES } from '@/data/moves';
@@ -54,7 +55,7 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon, graveyard, globalState, getRegion, regions, battles: allBattles, loseLife } = useMegalocker();
+  const { addFallenPokemon, graveyard, globalState, getRegion, regions, battles: allBattles, loseLife, randomizerData } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -212,7 +213,7 @@ export default function TeamPage() {
                 variant="ghost" 
                 size="sm" 
                 onClick={() => {
-                  const text = toShowdownFormat(save.team);
+                  const text = toShowdownFormat(save.team, randomizerData);
                   navigator.clipboard.writeText(text);
                   toast.success('Equipo copiado al portapapeles');
                 }} 
@@ -284,10 +285,24 @@ export default function TeamPage() {
                           />
                         </div>
                         <div className="text-center w-full">
-                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80 mb-0.5">Habilidad</p>
-                          <p className="text-xs font-bold text-white/90 capitalize leading-tight mb-2">
-                            {selectedMon.ability || 'Unknown'}
-                          </p>
+                          {(() => {
+                            const effectiveAbility = getEffectiveMonAbility(selectedMon, randomizerData);
+                            return (
+                              <>
+                                <div className="flex items-center justify-center gap-1 mb-0.5">
+                                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground/80">Habilidad</p>
+                                  {effectiveAbility.isRandomized && (
+                                    <span className="text-[9px] font-bold text-amber-400 bg-amber-500/15 border border-amber-500/30 px-1 rounded leading-tight" title="Randomizada por Log">
+                                      Log
+                                    </span>
+                                  )}
+                                </div>
+                                <p className={`text-xs font-bold capitalize leading-tight mb-2 ${effectiveAbility.isRandomized ? 'text-amber-300' : 'text-white/90'}`}>
+                                  {effectiveAbility.name}
+                                </p>
+                              </>
+                            );
+                          })()}
                           
                           {selectedMon.heldItemId !== undefined ? (
                             <>
