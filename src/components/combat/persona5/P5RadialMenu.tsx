@@ -8,9 +8,15 @@ interface P5RadialMenuProps {
   handleAction: (action: string) => void;
   onHoverMove?: (moveName: string) => void;
   onLeaveMove?: () => void;
+  onActivateMechanic?: (mechanicName: string) => void;
 }
 
-const BUTTON_ICONS = ['✖', '▲', '■', '●'];
+const BTN_CONFIG = [
+  { icon: '✖', cls: 'p5-ctrl-cross' },
+  { icon: '▲', cls: 'p5-ctrl-triangle' },
+  { icon: '■', cls: 'p5-ctrl-square' },
+  { icon: '●', cls: 'p5-ctrl-circle' },
+];
 
 export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
   battleRequest,
@@ -19,6 +25,7 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
   handleAction,
   onHoverMove,
   onLeaveMove,
+  onActivateMechanic,
 }) => {
   const [currentMenu, setCurrentMenu] = useState<'none' | 'ataque' | 'pokemon' | 'mecanicas'>(
     forceSwitch ? 'pokemon' : 'none'
@@ -45,12 +52,18 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
     handleAction(actionName);
   };
 
+  const handleMecSelect = (mecName: string) => {
+    playSelectSound();
+    if (onActivateMechanic) onActivateMechanic(mecName);
+    setCurrentMenu('none');
+  };
+
   const moves = battleRequest?.active?.[0]?.moves || [];
   const party = battleRequest?.side?.pokemon || [];
 
   return (
-    <div className="p5-radial-wrapper">
-      {/* CÍRCULO CENTRAL METAMÓRFICO */}
+    <div className="p5-battle-ui">
+      {/* CÍRCULO CENTRAL DE MORFOSIS */}
       <div
         className={`p5-main-circle ${
           currentMenu === 'ataque'
@@ -72,7 +85,7 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
               : 'rotate(0deg)',
         }}
       >
-        {/* VISTA NEUTRA */}
+        {/* VISTA NEUTRA ESTÁNDAR */}
         <div
           className="p5-view-split"
           style={{
@@ -80,10 +93,12 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
             pointerEvents: currentMenu === 'none' && !forceSwitch ? 'auto' : 'none',
           }}
         >
-          <div className="p5-half-bg p5-top-half-bg" onClick={() => toggleMenu('ataque')} />
-          <div className="p5-half-bg p5-bottom-half-bg" onClick={() => toggleMenu('pokemon')} />
+          <div className="p5-half-bg p5-top-half-bg" />
+          <div className="p5-half-bg p5-bottom-half-bg" />
           <div className="p5-split-text p5-top-text">ATAQUE</div>
-          <div className="p5-split-text p5-bottom-text">EQUIPO</div>
+          <div className="p5-split-text p5-bottom-text">POKÉMON</div>
+          <div className="p5-click-zone p5-click-top" onClick={() => toggleMenu('ataque')} />
+          <div className="p5-click-zone p5-click-bottom" onClick={() => toggleMenu('pokemon')} />
         </div>
 
         {/* ESTRELLA CENTRAL DE MECÁNICAS */}
@@ -91,7 +106,7 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
           <div
             className="p5-split-star"
             onClick={() => toggleMenu('mecanicas')}
-            title="Mecánicas Especiales"
+            title="Ver Mecánicas"
           >
             <svg viewBox="0 0 100 100">
               <polygon
@@ -110,7 +125,7 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
           </div>
         )}
 
-        {/* BADGES ACTIVAS */}
+        {/* PLACA BADGE ACTIVA: ATAQUE */}
         <div
           className={`p5-view-full p5-ataque-full ${currentMenu === 'ataque' ? 'active' : ''}`}
           onClick={() => toggleMenu('ataque')}
@@ -121,6 +136,7 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
           </div>
         </div>
 
+        {/* PLACA BADGE ACTIVA: POKÉMON */}
         <div
           className={`p5-view-full p5-pokemon-full ${currentMenu === 'pokemon' ? 'active' : ''}`}
           onClick={() => !forceSwitch && toggleMenu('pokemon')}
@@ -131,122 +147,122 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
           </div>
         </div>
 
+        {/* PLACA BADGE ACTIVA: MECÁNICAS */}
         <div
           className={`p5-view-full p5-mecanicas-full ${currentMenu === 'mecanicas' ? 'active' : ''}`}
           onClick={() => toggleMenu('mecanicas')}
         >
           <div className="p5-cutout-title">
-            <span className="p5-cutout-box p5-box-black">PODER</span>
-            <span className="p5-cutout-box p5-box-gold">SPECIAL</span>
+            <span className="p5-cutout-box p5-box-black">MECÁNICAS</span>
+            <span className="p5-cutout-box p5-box-gold">PODER</span>
           </div>
         </div>
       </div>
 
-      {/* SUBMENÚ DE ATAQUES */}
-      {currentMenu === 'ataque' && !forceSwitch && (
-        <div className="p5-sub-menu">
-          {moves.map((move: any, idx: number) => {
-            const actionName = `move ${idx + 1}`;
-            const isSelected = selectedAction === actionName;
-            const isDisabled = move.disabled;
+      {/* SUBMENÚ DE ATAQUES (FANNED ROTATION) */}
+      <div className={`p5-ataque-menu ${currentMenu === 'ataque' && !forceSwitch ? 'active' : ''}`}>
+        {moves.map((move: any, idx: number) => {
+          const actionName = `move ${idx + 1}`;
+          const isSelected = selectedAction === actionName;
+          const isDisabled = move.disabled;
+          const btn = BTN_CONFIG[idx % BTN_CONFIG.length];
+          const itemCls = `p5-item-${idx + 1}`;
 
-            return (
-              <div
-                key={idx}
-                className={`p5-menu-item ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
-                onClick={() => !isDisabled && handleMoveSelect(actionName)}
-                onMouseEnter={() => onHoverMove && onHoverMove(move.move)}
-                onMouseLeave={() => onLeaveMove && onLeaveMove()}
-              >
+          return (
+            <div
+              key={idx}
+              className={`p5-menu-item-fanned ${itemCls} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+              onClick={() => !isDisabled && handleMoveSelect(actionName)}
+              onMouseEnter={() => onHoverMove && onHoverMove(move.move)}
+              onMouseLeave={() => onLeaveMove && onLeaveMove()}
+            >
+              <div className="p5-attack-wrapper">
                 <div className="p5-dialogue-frame" />
                 <div className="p5-atk-box-small">
-                  <span className="font-black text-white text-base">
-                    {BUTTON_ICONS[idx % BUTTON_ICONS.length]}
-                  </span>
+                  <div className="p5-icon-unskew">
+                    <span className={`p5-ctrl-badge ${btn.cls}`}>{btn.icon}</span>
+                  </div>
                 </div>
                 <div
                   className={`p5-atk-box-large ${
                     isSelected ? '!bg-amber-400 !border-white text-black' : ''
                   }`}
                 >
-                  <span className="p5-move-txt truncate">{move.move}</span>
-                  <span className="p5-move-sub">
-                    PP {move.pp ?? '--'}/{move.maxpp ?? move.pp ?? '--'}
-                  </span>
+                  <div className="p5-text-unskew">
+                    <span className="p5-move-text truncate">{move.move}</span>
+                    <span className="p5-move-subtext">
+                      PP {move.pp ?? '--'}/{move.maxpp ?? move.pp ?? '--'}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* SUBMENÚ DE POKÉMON */}
-      {currentMenu === 'pokemon' && (
-        <div className="p5-sub-menu">
-          {party.map((poke: any, idx: number) => {
-            const actionName = `switch ${idx + 1}`;
-            const isSelected = selectedAction === actionName;
-            const isFainted = poke.condition === '0 fnt';
-            const isCurrentActive = poke.active && !isFainted;
-            const species = (poke.details || '').split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '');
-
-            return (
-              <div
-                key={idx}
-                className={`p5-menu-item ${
-                  isCurrentActive || isFainted ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-                onClick={() => !isCurrentActive && !isFainted && handlePokeSelect(actionName)}
-              >
-                <div className="p5-dialogue-frame" />
-                <div className="p5-atk-box-small">
-                  <img
-                    src={`https://play.pokemonshowdown.com/sprites/dex/${species}.png`}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).style.display = 'none';
-                    }}
-                    alt={species}
-                    className="w-7 h-7 object-contain"
-                  />
-                </div>
-                <div
-                  className={`p5-atk-box-large ${
-                    isSelected ? '!bg-amber-400 text-black' : ''
-                  }`}
-                >
-                  <span className="p5-move-txt truncate">{poke.ident?.substring(4) || poke.name}</span>
-                  <span className="p5-move-sub">{poke.condition}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* SUBMENÚ DE MECÁNICAS */}
-      {currentMenu === 'mecanicas' && (
-        <div className="p5-sub-menu">
-          {['MEGA EVOLUCIÓN', 'DYNAMAX', 'TERACRISTALIZACIÓN', 'MOVIMIENTO Z'].map((mec, idx) => (
-            <div
-              key={idx}
-              className="p5-menu-item"
-              onClick={() => {
-                playSelectSound();
-                toggleMenu('mecanicas');
-              }}
-            >
-              <div className="p5-dialogue-frame" />
-              <div className="p5-atk-box-small">
-                <span className="text-amber-400 font-bold">★</span>
-              </div>
-              <div className="p5-atk-box-large">
-                <span className="p5-move-txt">{mec}</span>
-                <span className="p5-move-sub">POTENCIADOR</span>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </div>
+
+      {/* SUBMENÚ DE POKÉMON BANCA (FANNED & HOVER EXPANSION) */}
+      <div className={`p5-pokemon-menu ${currentMenu === 'pokemon' ? 'active' : ''}`}>
+        {party.map((poke: any, idx: number) => {
+          const actionName = `switch ${idx + 1}`;
+          const isSelected = selectedAction === actionName;
+          const isFainted = poke.condition === '0 fnt';
+          const isCurrentActive = poke.active && !isFainted;
+          const itemCls = `p5-poke-${idx + 1}`;
+          const pokeName = poke.ident?.substring(4) || poke.name || `P${idx + 1}`;
+          const pokeHp = poke.condition || '100/100';
+
+          return (
+            <div
+              key={idx}
+              className={`p5-menu-item-fanned ${itemCls} ${
+                isCurrentActive || isFainted ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
+              onClick={() => !isCurrentActive && !isFainted && handlePokeSelect(actionName)}
+            >
+              <div className={`p5-poke-slot ${isSelected ? '!bg-amber-400 !border-white' : ''}`}>
+                <div className="p5-dialogue-frame" />
+                <div className="p5-poke-num">{idx + 1}</div>
+                <div className="p5-poke-info">
+                  <span className="truncate max-w-[130px]">{pokeName}</span>
+                  <span className="p5-poke-hp">{pokeHp}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* SUBMENÚ DE MECÁNICAS (FANNED) */}
+      <div className={`p5-mecanicas-menu ${currentMenu === 'mecanicas' ? 'active' : ''}`}>
+        {[
+          { name: 'MEGA EVOLUCIÓN', icon: '★' },
+          { name: 'DYNAMAX / GIGAMAX', icon: '♦' },
+          { name: 'TERACRISTALIZACIÓN', icon: '✦' },
+          { name: 'MOVIMIENTO Z', icon: '⚡' },
+        ].map((mec, idx) => {
+          const itemCls = `p5-mec-${idx + 1}`;
+          return (
+            <div
+              key={idx}
+              className={`p5-menu-item-fanned ${itemCls}`}
+              onClick={() => handleMecSelect(mec.name)}
+            >
+              <div className="p5-mec-wrapper">
+                <div className="p5-dialogue-frame" />
+                <div className="p5-mec-box-small">
+                  <span className="p5-ctrl-badge text-amber-400">{mec.icon}</span>
+                </div>
+                <div className="p5-mec-box-large">
+                  <div className="p5-mec-text-unskew">
+                    <span className="p5-mec-text">{mec.name}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

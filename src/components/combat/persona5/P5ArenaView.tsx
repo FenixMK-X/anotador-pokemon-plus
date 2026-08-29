@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import './p5-combat.css';
 import { P5Battlefield } from './P5Battlefield';
 import { P5LifeBar } from './P5LifeBar';
@@ -45,6 +45,17 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
     type: '',
   });
 
+  const [activeMechanicBanner, setActiveMechanicBanner] = useState<string | null>(null);
+  const bannerTimeoutRef = useRef<any>(null);
+
+  const handleActivateMechanic = (mechanicName: string) => {
+    setActiveMechanicBanner(mechanicName);
+    if (bannerTimeoutRef.current) clearTimeout(bannerTimeoutRef.current);
+    bannerTimeoutRef.current = setTimeout(() => {
+      setActiveMechanicBanner(null);
+    }, 2800);
+  };
+
   const myId = battleRequest?.side?.id || 'p1';
   const oppId = myId === 'p1' ? 'p2' : 'p1';
 
@@ -79,17 +90,25 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
   };
 
   return (
-    <div className="p5-screen-container relative min-h-0 flex-1">
+    <div className="p5-screen-container relative min-h-0 flex-1 overflow-hidden">
+      {/* Banner de Notificación de Mecánica Activa */}
+      <div className={`p5-mechanic-banner ${activeMechanicBanner ? 'active' : ''}`}>
+        <div className="p5-banner-cutout">
+          <span className="p5-banner-icon">★</span>
+          <span className="p5-banner-text">{activeMechanicBanner} ACTIVA!</span>
+        </div>
+      </div>
+
       {/* Waiting overlay */}
       {(isWait || isBusy) && !selectedAction && (
         <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm">
-          <span className="text-2xl font-black italic tracking-widest animate-pulse text-amber-400 drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)]">
+          <span className="text-2xl sm:text-3xl font-black italic tracking-widest animate-pulse text-amber-400 drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)]">
             TAKE YOUR TIME...
           </span>
         </div>
       )}
 
-      {/* 65% STAGE & BATTLEFIELD */}
+      {/* 70% ESCENARIO & CAMPO DE BATALLA 3D */}
       <div className="p5-split-left min-h-0">
         <P5Battlefield
           myState={myState}
@@ -99,7 +118,7 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
           getSpriteAnimClass={getSpriteAnimClass}
         />
 
-        {/* Rival HUD */}
+        {/* HUD Rival */}
         {oppState && (
           <P5LifeBar
             name={oppName}
@@ -110,7 +129,7 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
           />
         )}
 
-        {/* Player HUD */}
+        {/* HUD Jugador */}
         {myState && (
           <P5LifeBar
             name={myName}
@@ -132,39 +151,45 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
         />
       </div>
 
-      {/* 35% RADIAL & ACTION PANEL */}
+      {/* 30% ZONA DERECHA & PHANTOM PANEL */}
       <div className="p5-split-right min-h-0">
         <div className="p5-pattern-background" />
 
         {/* Phantom Banner */}
         <div className="p5-right-banner">
-          <span className="p5-phantom-text">PHANTOM ARENA</span>
-        </div>
-
-        {/* Radial Action Menu */}
-        <div className="flex-1 flex items-center justify-center relative min-h-0">
-          <P5RadialMenu
-            battleRequest={battleRequest}
-            selectedAction={selectedAction}
-            forceSwitch={forceSwitch}
-            handleAction={handleAction}
-            onHoverMove={handleHoverMove}
-            onLeaveMove={handleLeaveMove}
-          />
+          <span className="p5-phantom-text">PHANTOM THIEVES</span>
         </div>
 
         {/* Mini Log at Bottom of Right Panel */}
-        <div
-          ref={logRef}
-          className="h-28 border-t-2 border-red-700/60 bg-black/80 p-2 overflow-y-auto font-mono text-xs text-gray-300 z-30 shadow-inner"
-          style={{ overscrollBehavior: 'contain' }}
-        >
-          {actionLog.split('\n').slice(-15).map((l: string, i: number) => (
-            <div key={i} className="leading-tight mb-1 truncate text-[11px]">
-              {l}
-            </div>
-          ))}
+        <div className="mt-auto z-30 p-2">
+          <div className="text-[10px] uppercase font-bold text-red-500 tracking-wider mb-1">
+            Registro de Batalla
+          </div>
+          <div
+            ref={logRef}
+            className="h-28 sm:h-32 border-2 border-red-700/60 bg-black/85 p-2 overflow-y-auto font-mono text-xs text-gray-300 shadow-inner rounded"
+            style={{ overscrollBehavior: 'contain' }}
+          >
+            {actionLog.split('\n').slice(-20).map((l: string, i: number) => (
+              <div key={i} className="leading-tight mb-1 truncate text-[11px]">
+                {l}
+              </div>
+            ))}
+          </div>
         </div>
+      </div>
+
+      {/* MENÚ RADIAL EN LA COSTURA 70/30 (ABSOLUTE 1:1 POSITIONING) */}
+      <div className="p5-battle-ui-wrapper">
+        <P5RadialMenu
+          battleRequest={battleRequest}
+          selectedAction={selectedAction}
+          forceSwitch={forceSwitch}
+          handleAction={handleAction}
+          onHoverMove={handleHoverMove}
+          onLeaveMove={handleLeaveMove}
+          onActivateMechanic={handleActivateMechanic}
+        />
       </div>
     </div>
   );
