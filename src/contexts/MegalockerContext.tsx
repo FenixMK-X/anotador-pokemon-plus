@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
 import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult, FallenPokemon } from '@/types/megalocker';
+import { RandomizerData } from '@/types/randomizer';
 import { App as CapacitorApp } from '@capacitor/app';
 import { bubble } from '@/lib/floatingBubble';
 import { isNativePlatform } from '@/lib/nativeSaveManager';
@@ -37,6 +38,10 @@ interface MegalockerContextType {
   exportData: () => Promise<string | null>;
   importData: (jsonString: string) => Promise<boolean>;
   toggleCombat: (enabled: boolean) => Promise<void>;
+  randomizerData: RandomizerData | null;
+  loadRandomizerLog: (wildEncounters: number[]) => Promise<void>;
+  toggleRandomizerActive: (active: boolean) => Promise<void>;
+  clearRandomizerLog: () => Promise<void>;
 }
 
 const MegalockerContext = createContext<MegalockerContextType | null>(null);
@@ -57,6 +62,7 @@ export function MegalockerProvider({ children }: { children: ReactNode }) {
     storage.prizeHistory,
     storage.rouletteStats,
     storage.graveyard,
+    storage.randomizerData,
     storage.isLoading,
   ]);
 

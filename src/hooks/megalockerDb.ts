@@ -9,6 +9,7 @@ import {
   PrizeHistoryEntry,
   FallenPokemon
 } from '@/types/megalocker';
+import { RandomizerData } from '@/types/randomizer';
 
 export interface MegalockerDB extends DBSchema {
   globalState: {
@@ -49,10 +50,14 @@ export interface MegalockerDB extends DBSchema {
     key: string;
     value: FallenPokemon[];
   };
+  randomizerData: {
+    key: string;
+    value: RandomizerData;
+  };
 }
 
 export const DB_NAME = 'megalocker-db';
-export const DB_VERSION = 6;
+export const DB_VERSION = 7;
 
 export const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
@@ -87,6 +92,9 @@ export async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
       }
       if (!db.objectStoreNames.contains('graveyard')) {
         db.createObjectStore('graveyard');
+      }
+      if (!db.objectStoreNames.contains('randomizerData')) {
+        db.createObjectStore('randomizerData');
       }
     },
   });

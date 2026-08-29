@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw, Sword } from 'lucide-react';
+import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw, Sword, Dice5, Trash2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import {
@@ -31,7 +32,7 @@ import {
 import { SaveListModal } from '@/components/SaveListModal';
 
 export default function SettingsPage() {
-  const { globalState, regions, battles, resetAll, isLoading, exportData, importData, toggleCombat } = useMegalocker();
+  const { globalState, regions, battles, resetAll, isLoading, exportData, importData, toggleCombat, randomizerData, toggleRandomizerActive, clearRandomizerLog } = useMegalocker();
   const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -210,6 +211,55 @@ export default function SettingsPage() {
             <p className="text-sm text-muted-foreground">
               Habilita la pestaña de Combate para conectarte al servidor de Showdown (requiere internet).
             </p>
+          </motion.div>
+        )}
+
+        {/* Randomizer Log Settings */}
+        {randomizerData && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="glass-card p-4 space-y-4 border-amber-500/20"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Dice5 size={18} className="text-amber-400" />
+                <h2 className="font-display font-semibold text-lg">Filtro Randomizer</h2>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input 
+                  type="checkbox" 
+                  className="sr-only peer" 
+                  checked={randomizerData.active ?? false}
+                  onChange={(e) => toggleRandomizerActive(e.target.checked)}
+                />
+                <div className="w-11 h-6 bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500 border border-white/10"></div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between bg-amber-500/10 p-3 rounded-xl border border-amber-500/20">
+              <div className="text-sm">
+                <span className="font-medium text-amber-200 block">Log cargado en Pokédex</span>
+                <span className="text-xs text-muted-foreground">Filtrando encuentros salvajes</span>
+              </div>
+              <Badge variant="outline" className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs font-bold px-2.5 py-1">
+                {randomizerData.wildEncounters.length} Pokémon
+              </Badge>
+            </div>
+
+            <Button
+              variant="destructive"
+              size="sm"
+              className="w-full bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30"
+              onClick={async () => {
+                await clearRandomizerLog();
+                toast.success('Log del Randomizer eliminado. La Pokédex volvió a su estado normal.', { icon: '🗑️' });
+              }}
+            >
+              <Trash2 size={14} className="mr-2" />
+              Eliminar Log del Randomizer
+            </Button>
           </motion.div>
         )}
 

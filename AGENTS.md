@@ -56,3 +56,8 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 
 - App 100% offline: **no** reinstalar ni re-agregar Supabase ni ninguna base de datos remota. El usuario lo rechazó explícitamente.
 - Datos persistidos localmente (IndexedDB vía `src/hooks/megalockerDb.ts`).
+
+## Modo gstack (GTK)
+
+Cuando el usuario diga **"GTK"**, **"gstack"**, o **"modo gstack"**, activar el modo gstack siguiendo las instrucciones en [`GSTACK_MODE.md`](GSTACK_MODE.md). Las instrucciones detalladas de cada skill están en `C:\Users\Mrhux\OneDrive\Documentos\GitHub\gstack` (leer el `SKILL.md` de la carpeta del skill específico al activarlo).
+

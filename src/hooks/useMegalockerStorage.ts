@@ -15,6 +15,7 @@ import {
   FallenPokemon,
   UNILOCKER_REGION_LIVES
 } from '@/types/megalocker';
+import { RandomizerData } from '@/types/randomizer';
 import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
 import { 
   MegalockerDB, 
@@ -46,6 +47,7 @@ export function useMegalockerStorage() {
   const [prizeHistory, setPrizeHistory] = useState<PrizeHistoryEntry[]>([]);
   const [rouletteStats, setRouletteStats] = useState<RouletteStats>(INITIAL_ROULETTE_STATS);
   const [graveyard, setGraveyard] = useState<FallenPokemon[]>([]);
+  const [randomizerData, setRandomizerData] = useState<RandomizerData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const inventory = useInventory({ db, setTickets, setBuffs, setStarterQueue });
@@ -136,6 +138,7 @@ export function useMegalockerStorage() {
       const loadedPrizeHistory = await database.get('prizeHistory', 'main');
       const loadedRouletteStats = await database.get('rouletteStats', 'main');
       const loadedGraveyard = await database.get('graveyard', 'main');
+      const loadedRandomizerData = await database.get('randomizerData', 'main');
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
@@ -146,6 +149,11 @@ export function useMegalockerStorage() {
       if (loadedPrizeHistory) setPrizeHistory(loadedPrizeHistory);
       if (loadedRouletteStats) setRouletteStats(loadedRouletteStats);
       if (loadedGraveyard) setGraveyard(loadedGraveyard);
+      if (loadedRandomizerData && Array.isArray(loadedRandomizerData.wildEncounters)) {
+        setRandomizerData(loadedRandomizerData);
+      } else {
+        setRandomizerData(null);
+      }
       setIsLoading(false);
     });
   }, []);
@@ -537,6 +545,35 @@ export function useMegalockerStorage() {
     setGlobalState(newGlobalState);
   }, [db]);
 
+  // Randomizer Log Management (Desacoplado de GlobalState)
+  const loadRandomizerLog = useCallback(async (wildEncounters: number[]) => {
+    if (!db) return;
+    const data: RandomizerData = {
+      wildEncounters,
+      active: true,
+    };
+    await db.put('randomizerData', data, 'main');
+    setRandomizerData(data);
+  }, [db]);
+
+  const toggleRandomizerActive = useCallback(async (active: boolean) => {
+    if (!db) return;
+    const current = await db.get('randomizerData', 'main');
+    if (!current) return;
+    const updated: RandomizerData = {
+      ...current,
+      active,
+    };
+    await db.put('randomizerData', updated, 'main');
+    setRandomizerData(updated);
+  }, [db]);
+
+  const clearRandomizerLog = useCallback(async () => {
+    if (!db) return;
+    await db.delete('randomizerData', 'main');
+    setRandomizerData(null);
+  }, [db]);
+
   return {
     globalState,
     regions,
@@ -546,6 +583,7 @@ export function useMegalockerStorage() {
     starterQueue,
     prizeHistory,
     rouletteStats,
+    randomizerData,
     isLoading,
     loseLife,
     toggleBattleComplete,
@@ -560,5 +598,8 @@ export function useMegalockerStorage() {
     exportData,
     importData,
     toggleCombat,
+    loadRandomizerLog,
+    toggleRandomizerActive,
+    clearRandomizerLog,
   };
 }

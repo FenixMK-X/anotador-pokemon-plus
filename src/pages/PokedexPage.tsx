@@ -1,10 +1,14 @@
-import { useState, useMemo, useDeferredValue, memo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useDeferredValue, memo, useCallback, useEffect, useRef } from 'react';
 import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Search, Sparkles, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Upload, Dice5 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import { useMegalocker } from '@/contexts/MegalockerContext';
+import { parseRandomizerLog } from '@/lib/randomizerParser';
 import type { PokemonFullData } from '@/data/pokedex.types';
 
 const genColors: Record<number, string> = {
@@ -178,6 +182,37 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(50);
 
+  const { randomizerData, loadRandomizerLog } = useMegalocker();
+  const logFileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLogImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const content = event.target?.result as string;
+      if (content) {
+        try {
+          const ids = parseRandomizerLog(content);
+          await loadRandomizerLog(ids);
+          toast.success(`Log del Randomizer cargado: ${ids.length} Pokémon detectados`, { icon: '🎲' });
+        } catch (err: any) {
+          toast.error(err.message || 'Error al procesar el archivo de log');
+        }
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const randomizerIds = useMemo(() => {
+    if (randomizerData?.active && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0) {
+      return new Set(randomizerData.wildEncounters);
+    }
+    return null;
+  }, [randomizerData]);
+
   const deferredSearch = useDeferredValue(searchTerm);
 
   const filteredPokemon = useMemo(() => {
@@ -186,13 +221,14 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     const result: PokemonFullData[] = [];
     for (let i = 0; i < pokedex.length; i++) {
       const p = pokedex[i];
+      if (randomizerIds !== null && !randomizerIds.has(p.id)) continue;
       if (selectedGen !== null && p.generation !== selectedGen) continue;
       if (selectedType !== null && !p.types.includes(selectedType)) continue;
       if (search && !searchIndex[i].includes(search)) continue;
       result.push(p);
     }
     return result;
-  }, [deferredSearch, selectedGen, selectedType, pokedex, searchIndex, isDataLoading]);
+  }, [deferredSearch, selectedGen, selectedType, pokedex, searchIndex, isDataLoading, randomizerIds]);
 
   const groupedPokemon = useMemo(() => {
     const groups: Record<number, PokemonFullData[]> = {};
@@ -252,6 +288,12 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               <Badge className="bg-primary/20 text-primary border border-primary/30 text-xs px-3 py-1 font-semibold backdrop-blur-md">
                 {filteredPokemon.length} Resultados
               </Badge>
+              {randomizerData?.active && randomizerData.wildEncounters?.length > 0 && (
+                <Badge variant="outline" className="text-xs text-amber-400 border-amber-500/30 bg-amber-500/10 font-semibold">
+                  <Dice5 className="h-3 w-3 mr-1" />
+                  Randomizer ({randomizerData.wildEncounters.length})
+                </Badge>
+              )}
               <Badge variant="outline" className="text-xs text-muted-foreground border-white/10 bg-white/5">v4.0</Badge>
             </div>
           </div>
@@ -272,9 +314,34 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
 
       <div className="px-4 mb-4">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md">
-          <div className="flex items-center gap-2 mb-3">
-            <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Filtros</span>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Filtros</span>
+            </div>
+
+            <input 
+              type="file" 
+              accept=".log,.txt" 
+              className="hidden" 
+              ref={logFileInputRef} 
+              onChange={handleLogImport}
+            />
+
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                "h-7 text-xs border border-white/10 bg-white/5 hover:bg-white/10 transition-colors",
+                randomizerData?.active && randomizerData.wildEncounters?.length > 0 && "border-amber-500/40 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20"
+              )}
+              onClick={() => logFileInputRef.current?.click()}
+            >
+              <Upload className="h-3 w-3 mr-1.5" />
+              {randomizerData?.active && randomizerData.wildEncounters?.length > 0
+                ? `Log (${randomizerData.wildEncounters.length})` 
+                : 'Cargar Log'}
+            </Button>
           </div>
 
           <div className="space-y-3">
