@@ -268,6 +268,7 @@ export default function CombatPage() {
     flying: '🌪️', psychic: '👁️', bug: '🐛', rock: '🪨', ghost: '👻', dragon: '🐉', dark: '🌙', steel: '⚙️', fairy: '✨', normal: '⭐'
   };
   const getTypeIcon = (moveNameRaw: string) => {
+    if (!moveNameRaw) return null;
     const moveId = moveNameRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
     const type = moveTypes.current[moveId] || 'normal';
     return <span className="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-black mr-1 text-[11px]" style={{backgroundColor: TYPE_COLORS_MAP[type] || TYPE_COLORS_MAP.normal}}>{TYPE_ICONS[type] || TYPE_ICONS.normal}</span>;
