@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Zap, Shield, Flame, Check, X } from 'lucide-react';
+import { Sparkles, Zap, Shield, Flame, Check, X, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pokedex } from '@/data/pokedex';
 import { ParsedMon } from '@/lib/saveParser';
@@ -8,11 +8,14 @@ import {
   TeamMechanicsConfig,
   TERA_TYPES,
   TERA_TYPE_MAP,
+  Z_CRYSTAL_MAP,
   getAvailableMegaStones,
   getDefaultZCrystal,
+  isGigantamaxSpecies,
   loadTeamMechanicsConfig,
   saveTeamMechanicsConfig,
 } from '@/lib/showdown/mechanicsHelper';
+import { TERA_ICONS } from './themes/huds/UniversalLifeBar';
 
 interface TeamMechanicsModalProps {
   open: boolean;
@@ -61,7 +64,7 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
         return next;
       }
 
-      // If another slot already had this mechanic, remove it from that slot (max 1 per team)
+      // If another slot already had this mechanic, reassign it (max 1 per team)
       if (assignedMechanics[mechanic] !== undefined && assignedMechanics[mechanic] !== slot) {
         delete next[assignedMechanics[mechanic]];
       }
@@ -103,6 +106,17 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
     }));
   };
 
+  const handleChangeZCrystal = (slot: number, zCrystal: string) => {
+    setConfig((prev) => ({
+      ...prev,
+      [slot]: {
+        ...prev[slot],
+        mechanic: 'zmove',
+        zCrystal,
+      },
+    }));
+  };
+
   const handleSave = () => {
     saveTeamMechanicsConfig(config);
     if (onSave) onSave(config);
@@ -111,13 +125,13 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-gray-900 border-2 border-red-500/50 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-white">
+      <div className="bg-gray-900 border-2 border-red-500/50 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-white">
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b border-gray-800 bg-black/60 shrink-0">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-400" />
             <h2 className="text-lg sm:text-xl font-black italic tracking-wide text-red-500">
-              ASIGNAR MECÁNICAS DEL EQUIPO
+              ASIGNAR MECÁNICAS DEL EQUIPO (TEAM PREVIEW)
             </h2>
           </div>
           <button
@@ -128,9 +142,23 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
           </button>
         </div>
 
-        {/* Description Banner */}
-        <div className="bg-red-950/40 px-4 py-2 border-b border-red-500/20 text-xs text-red-200 shrink-0">
-          📌 Cada Pokémon puede portar <strong>como máximo 1 mecánica</strong> (Mega, Cristal Z, Tera o Dynamax), y en todo el equipo solo podés llevar 1 de cada una.
+        {/* Budget Bar */}
+        <div className="bg-black/60 px-4 py-2.5 border-b border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <span className="text-gray-400 font-bold">Cupo del Equipo (1 de cada una máx):</span>
+          <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span className={`px-2 py-0.5 rounded border font-bold ${assignedMechanics['mega'] !== undefined ? 'bg-red-900/60 border-red-500 text-red-200' : 'bg-gray-800/40 border-gray-700 text-gray-500'}`}>
+              ★ Mega: {assignedMechanics['mega'] !== undefined ? '1/1' : '0/1'}
+            </span>
+            <span className={`px-2 py-0.5 rounded border font-bold ${assignedMechanics['terastallize'] !== undefined ? 'bg-purple-900/60 border-purple-500 text-purple-200' : 'bg-gray-800/40 border-gray-700 text-gray-500'}`}>
+              ✦ Tera: {assignedMechanics['terastallize'] !== undefined ? '1/1' : '0/1'}
+            </span>
+            <span className={`px-2 py-0.5 rounded border font-bold ${assignedMechanics['zmove'] !== undefined ? 'bg-amber-900/60 border-amber-500 text-amber-200' : 'bg-gray-800/40 border-gray-700 text-gray-500'}`}>
+              ⚡ Mov.Z: {assignedMechanics['zmove'] !== undefined ? '1/1' : '0/1'}
+            </span>
+            <span className={`px-2 py-0.5 rounded border font-bold ${assignedMechanics['dynamax'] !== undefined ? 'bg-rose-900/60 border-rose-500 text-rose-200' : 'bg-gray-800/40 border-gray-700 text-gray-500'}`}>
+              ♦ D-Max: {assignedMechanics['dynamax'] !== undefined ? '1/1' : '0/1'}
+            </span>
+          </div>
         </div>
 
         {/* Team List */}
@@ -145,11 +173,16 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
               const monName = mon.nickname || dexEntry?.name || `Pokémon #${mon.species}`;
               const currentMech = config[slot]?.mechanic || 'none';
               const availableMegas = getAvailableMegaStones(mon.species);
+              const hasGmaxCapability = isGigantamaxSpecies(dexEntry?.name || '');
 
               return (
                 <div
                   key={slot}
-                  className="bg-black/40 border border-gray-800 rounded-xl p-3 sm:p-4 flex flex-col gap-3 hover:border-gray-700 transition-colors"
+                  className={`border rounded-xl p-3 sm:p-4 flex flex-col gap-2.5 transition-all ${
+                    currentMech !== 'none'
+                      ? 'bg-black/60 border-amber-500/40 shadow-md'
+                      : 'bg-black/30 border-gray-800 hover:border-gray-700'
+                  }`}
                 >
                   {/* Pokémon Header */}
                   <div className="flex items-center justify-between">
@@ -182,11 +215,11 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
 
                     {/* Status Badge */}
                     {currentMech !== 'none' && (
-                      <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-black shadow-sm">
-                        {currentMech === 'mega' && '★ Mega'}
-                        {currentMech === 'zmove' && '⚡ Mov. Z'}
+                      <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-black shadow-sm flex items-center gap-1">
+                        {currentMech === 'mega' && `★ Mega (${config[slot]?.megaStone?.replace('ite', '') || ''})`}
+                        {currentMech === 'zmove' && `⚡ Z (${config[slot]?.zCrystal?.replace('ium Z', '') || ''})`}
                         {currentMech === 'terastallize' && `✦ Tera ${config[slot]?.teraType || ''}`}
-                        {currentMech === 'dynamax' && '♦ Dynamax'}
+                        {currentMech === 'dynamax' && (hasGmaxCapability ? '♦ Gigamax' : '♦ Dynamax')}
                       </span>
                     )}
                   </div>
@@ -211,11 +244,9 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                       className={`py-1.5 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                         currentMech === 'mega'
                           ? 'bg-red-600 text-white shadow-md font-black border border-white'
-                          : assignedMechanics['mega'] !== undefined && assignedMechanics['mega'] !== slot
-                          ? 'bg-black/20 text-gray-600 opacity-40 hover:opacity-100'
                           : 'bg-black/40 text-gray-300 hover:text-white hover:bg-gray-800'
                       }`}
-                      title={availableMegas ? `Mega Piedra: ${availableMegas[0].name}` : 'Mega Evolución'}
+                      title={availableMegas ? `Mega Piedra disponible: ${availableMegas[0].name}` : 'Mega Evolución'}
                     >
                       <span>★</span>
                       <span className="truncate">Mega</span>
@@ -227,8 +258,6 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                       className={`py-1.5 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                         currentMech === 'zmove'
                           ? 'bg-yellow-500 text-black shadow-md font-black border border-white'
-                          : assignedMechanics['zmove'] !== undefined && assignedMechanics['zmove'] !== slot
-                          ? 'bg-black/20 text-gray-600 opacity-40 hover:opacity-100'
                           : 'bg-black/40 text-gray-300 hover:text-white hover:bg-gray-800'
                       }`}
                     >
@@ -242,8 +271,6 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                       className={`py-1.5 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                         currentMech === 'terastallize'
                           ? 'bg-cyan-500 text-black shadow-md font-black border border-white'
-                          : assignedMechanics['terastallize'] !== undefined && assignedMechanics['terastallize'] !== slot
-                          ? 'bg-black/20 text-gray-600 opacity-40 hover:opacity-100'
                           : 'bg-black/40 text-gray-300 hover:text-white hover:bg-gray-800'
                       }`}
                     >
@@ -256,29 +283,27 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                       onClick={() => handleSelectMechanic(slot, 'dynamax', mon)}
                       className={`py-1.5 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                         currentMech === 'dynamax'
-                          ? 'bg-purple-600 text-white shadow-md font-black border border-white'
-                          : assignedMechanics['dynamax'] !== undefined && assignedMechanics['dynamax'] !== slot
-                          ? 'bg-black/20 text-gray-600 opacity-40 hover:opacity-100'
+                          ? 'bg-rose-600 text-white shadow-md font-black border border-white'
                           : 'bg-black/40 text-gray-300 hover:text-white hover:bg-gray-800'
                       }`}
                     >
                       <span>♦</span>
-                      <span className="truncate">D-Max</span>
+                      <span className="truncate">{hasGmaxCapability ? 'Gigamax' : 'D-Max'}</span>
                     </button>
                   </div>
 
-                  {/* Mega Stone Sub-selector (if species has multiple megas like Charizard / Mewtwo) */}
+                  {/* Mega Stone Sub-selector (e.g. Charizardita X vs Y, Mewtwonita X vs Y) */}
                   {currentMech === 'mega' && availableMegas && availableMegas.length > 1 && (
-                    <div className="flex items-center gap-2 pt-1 border-t border-gray-800">
-                      <span className="text-[11px] text-gray-400">Variante Mega:</span>
+                    <div className="flex items-center gap-2 pt-2 border-t border-gray-800">
+                      <span className="text-[11px] font-bold text-red-300">Variante Mega:</span>
                       <div className="flex gap-2">
                         {availableMegas.map((mega) => (
                           <button
                             key={mega.itemShowdown}
                             onClick={() => handleChangeMegaStone(slot, mega.itemShowdown)}
-                            className={`text-xs px-2 py-1 rounded font-bold transition-colors ${
+                            className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
                               (config[slot]?.megaStone || availableMegas[0].itemShowdown) === mega.itemShowdown
-                                ? 'bg-red-600 text-white'
+                                ? 'bg-red-600 text-white shadow-md ring-1 ring-white'
                                 : 'bg-gray-800 text-gray-400 hover:text-white'
                             }`}
                           >
@@ -289,18 +314,36 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                     </div>
                   )}
 
-                  {/* Tera Type Sub-selector */}
+                  {/* Tera Type Sub-selector with all 18 types */}
                   {currentMech === 'terastallize' && (
-                    <div className="flex items-center gap-2 pt-1 border-t border-gray-800">
-                      <span className="text-[11px] text-gray-400">Tipo Tera:</span>
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-800">
+                      <span className="text-[11px] font-bold text-cyan-300">Tipo Teracristal:</span>
                       <select
                         value={config[slot]?.teraType || dexEntry?.types?.[0] || 'Normal'}
                         onChange={(e) => handleChangeTeraType(slot, e.target.value)}
-                        className="bg-black border border-gray-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-cyan-400"
+                        className="bg-black border border-cyan-500/40 rounded-lg px-2 py-1 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400 font-bold"
                       >
                         {TERA_TYPES.map((t) => (
                           <option key={t} value={t}>
-                            {t}
+                            {t} {TERA_TYPE_MAP[t] ? `(${TERA_TYPE_MAP[t]})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Z-Crystal Custom Selector */}
+                  {currentMech === 'zmove' && (
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-800">
+                      <span className="text-[11px] font-bold text-amber-300">Cristal Z Equipado:</span>
+                      <select
+                        value={config[slot]?.zCrystal || getDefaultZCrystal(dexEntry?.types?.[0] || 'Normal')}
+                        onChange={(e) => handleChangeZCrystal(slot, e.target.value)}
+                        className="bg-black border border-amber-500/40 rounded-lg px-2 py-1 text-xs text-amber-200 focus:outline-none focus:border-amber-400 font-bold"
+                      >
+                        {Object.entries(Z_CRYSTAL_MAP).map(([typeName, crystalName]) => (
+                          <option key={crystalName} value={crystalName}>
+                            {crystalName} (Tipo {typeName})
                           </option>
                         ))}
                       </select>
@@ -322,7 +365,7 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
             className="bg-red-600 hover:bg-red-500 text-white font-bold px-6 shadow-lg"
           >
             <Check className="w-4 h-4 mr-2" />
-            Guardar Mecánicas
+            Guardar Mecánicas del Equipo
           </Button>
         </div>
       </div>
