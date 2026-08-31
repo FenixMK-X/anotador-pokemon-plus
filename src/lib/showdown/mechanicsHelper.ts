@@ -117,6 +117,56 @@ export const Z_CRYSTAL_MAP: Record<string, string> = {
   Hada: 'Fairium Z',
 };
 
+export const Z_MOVE_NAMES: Record<string, string> = {
+  Normal: 'Carrera Arrolladora',
+  Fuego: 'Hecatombe Pírica',
+  Agua: 'Hidrovórtice Abisal',
+  Planta: 'Megatón Floral',
+  Eléctrico: 'Gigavoltio Destructor',
+  Hielo: 'Ciclón Polar',
+  Lucha: 'Ráfaga Demoledora',
+  Veneno: 'Diluvio Corrosivo',
+  Tierra: 'Barrena Telúrica',
+  Volador: 'Picado Supersónico',
+  Psíquico: 'Disrupción Psíquica',
+  Bicho: 'Guadaña Sedosa',
+  Roca: 'Aplastamiento Gigalítico',
+  Fantasma: 'Presa Espectral',
+  Dragón: 'Dracoaliento Devastador',
+  Siniestro: 'Agujero Negro Desolador',
+  Acero: 'Disparo Metálico',
+  Hada: 'Arrumaco Sideral',
+};
+
+export const MAX_MOVE_NAMES: Record<string, string> = {
+  Normal: 'Maxiatac',
+  Fuego: 'Maxignición',
+  Agua: 'Maxichorro',
+  Planta: 'Maxiflora',
+  Eléctrico: 'Maxitormenta',
+  Hielo: 'Maxihelada',
+  Lucha: 'Maxipúgil',
+  Veneno: 'Maxiácido',
+  Tierra: 'Maxitemblor',
+  Volador: 'Maxiciclón',
+  Psíquico: 'Maxionda',
+  Bicho: 'Maxinsecto',
+  Roca: 'Maxilito',
+  Fantasma: 'Maxiespectro',
+  Dragón: 'Maxidraco',
+  Siniestro: 'Maxisombra',
+  Acero: 'Maximetal',
+  Hada: 'Maxiestela',
+};
+
+export function getZMoveName(typeOrMoveType: string): string {
+  return Z_MOVE_NAMES[typeOrMoveType] || 'Movimiento Z';
+}
+
+export function getMaxMoveName(typeOrMoveType: string): string {
+  return MAX_MOVE_NAMES[typeOrMoveType] || 'Maxi-Movimiento';
+}
+
 export function getAvailableMegaStones(speciesId: number) {
   return MEGA_STONE_MAP[speciesId] || null;
 }

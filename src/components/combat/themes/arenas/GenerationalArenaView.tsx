@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { CombatThemeId } from '../themeRegistry';
 import { UniversalLifeBar } from '../huds/UniversalLifeBar';
 import { CombatMechanicType } from '../../persona5/P5RadialMenu';
+import { MOVES } from '@/data/moves';
+import { getZMoveName, getMaxMoveName } from '@/lib/showdown/mechanicsHelper';
 
 interface GenerationalArenaViewProps {
   actionLog: string;
@@ -299,6 +301,25 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                   const isSelected = selectedAction === actionName;
                   const isDisabled = move.disabled;
 
+                  // Find move type for Z-Move and Max-Move conversion
+                  const moveData = MOVES.find(
+                    (m) =>
+                      m.name.toLowerCase() === move.move.toLowerCase() ||
+                      m.nameEn?.toLowerCase() === move.move.toLowerCase()
+                  );
+                  const moveType = moveData?.type || 'Normal';
+
+                  let displayName = move.move;
+                  if (armedMechanic === 'zmove') {
+                    displayName = `⚡ ${getZMoveName(moveType)}`;
+                  } else if (armedMechanic === 'dynamax') {
+                    displayName = `♦ ${getMaxMoveName(moveType)}`;
+                  } else if (armedMechanic === 'mega') {
+                    displayName = `★ ${move.move}`;
+                  } else if (armedMechanic === 'terastallize') {
+                    displayName = `✦ ${move.move}`;
+                  }
+
                   return (
                     <button
                       key={idx}
@@ -312,8 +333,8 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                           : 'border-gray-700 hover:border-gray-500 bg-gray-900 shadow hover:shadow-md'
                       }`}
                     >
-                      <span className="font-bold text-sm sm:text-base text-white truncate max-w-full">
-                        {isSelected ? '...' : move.move}
+                      <span className={`font-bold text-xs sm:text-sm truncate max-w-full ${armedMechanic ? 'text-amber-300 font-black' : 'text-white'}`}>
+                        {isSelected ? '...' : displayName}
                       </span>
                       <span className="mt-0.5 sm:mt-1 flex items-center gap-1">
                         <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-white/80">
@@ -326,7 +347,7 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                         )}
                         {armedMechanic && (
                           <span className="text-[9px] font-black text-amber-400 bg-black/60 px-1 rounded">
-                            +{armedMechanic.toUpperCase().slice(0, 4)}
+                            {armedMechanic.toUpperCase().slice(0, 4)}
                           </span>
                         )}
                       </span>

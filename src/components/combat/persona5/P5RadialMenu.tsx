@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { p5Audio } from '@/lib/audio/p5Audio';
+import { MOVES } from '@/data/moves';
+import { getZMoveName, getMaxMoveName } from '@/lib/showdown/mechanicsHelper';
 import { playMenuBlip, playSelectSound, playAttackSound } from './p5Audio';
 
 export type CombatMechanicType = 'mega' | 'terastallize' | 'zmove' | 'dynamax';
@@ -208,10 +211,30 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
                   }`}
                 >
                   <div className="p5-text-unskew">
-                    <span className="p5-move-text truncate">{move.move}</span>
-                    <span className="p5-move-subtext">
-                      {armedMechanic ? `+ ${armedMechanic.toUpperCase()}` : `PP ${move.pp ?? '--'}/${move.maxpp ?? move.pp ?? '--'}`}
-                    </span>
+                    {(() => {
+                      const moveData = MOVES.find(
+                        (m) =>
+                          m.name.toLowerCase() === move.move.toLowerCase() ||
+                          m.nameEn?.toLowerCase() === move.move.toLowerCase()
+                      );
+                      const moveType = moveData?.type || 'Normal';
+                      let displayName = move.move;
+                      if (armedMechanic === 'zmove') displayName = `⚡ ${getZMoveName(moveType)}`;
+                      else if (armedMechanic === 'dynamax') displayName = `♦ ${getMaxMoveName(moveType)}`;
+                      else if (armedMechanic === 'mega') displayName = `★ ${move.move}`;
+                      else if (armedMechanic === 'terastallize') displayName = `✦ ${move.move}`;
+
+                      return (
+                        <>
+                          <span className={`p5-move-text truncate ${armedMechanic ? 'text-amber-300 font-black' : ''}`}>
+                            {displayName}
+                          </span>
+                          <span className="p5-move-subtext">
+                            {armedMechanic ? `+ ${armedMechanic.toUpperCase()}` : `PP ${move.pp ?? '--'}/${move.maxpp ?? move.pp ?? '--'}`}
+                          </span>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
