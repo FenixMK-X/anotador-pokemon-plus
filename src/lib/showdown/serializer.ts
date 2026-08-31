@@ -151,12 +151,24 @@ export function toShowdownFormat(team: ParsedMon[], randomizerData?: RandomizerD
   }).join('\n\n');
 }
 
-export interface FormatOptions { normalizeLevel?: boolean; normalizeStats?: boolean; }
+import {
+  loadTeamMechanicsConfig,
+  TeamMechanicsConfig,
+  TERA_TYPE_MAP,
+} from './mechanicsHelper';
+
+export interface FormatOptions {
+  normalizeLevel?: boolean;
+  normalizeStats?: boolean;
+  mechanicsConfig?: TeamMechanicsConfig;
+}
+
 export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOptions): string {
   const shouldNormalizeLevel = options?.normalizeLevel !== false; // Default true: Level 50
   const shouldNormalizeStats = options?.normalizeStats !== false; // Default true: 31 IVs, 85 EVs
+  const mechanics = options?.mechanicsConfig || loadTeamMechanicsConfig();
 
-  const sets = team.map(mon => {
+  const sets = team.map((mon, slotIdx) => {
     const dexEntry = pokedex.find(p => p.id === mon.species);
     let speciesName = dexEntry?.name || `Unknown (${mon.species})`;
     if (mon.form && FORMS[mon.species]?.[mon.form]) {
@@ -164,11 +176,28 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       speciesName += '-' + formatSuffix(suffix);
     }
 
-    const item = mon.heldItemId ? EN_ITEMS[mon.heldItemId]?.split('-').map(capitalize).join('') : '';
+    let item = mon.heldItemId ? EN_ITEMS[mon.heldItemId]?.split('-').map(capitalize).join('') : '';
     const ability = mon.ability ? ABILITY_ES_TO_EN[mon.ability]?.split('-').map(capitalize).join('') : '';
     const moves = (mon.moves || []).map(m => EN_MOVES[m]?.split('-').map(capitalize).join('') || '');
     const nature = mon.nature ? NATURES.find(n => n.name === mon.nature)?.nameEn || '' : '';
     const primaryType = dexEntry?.types?.[0] ? capitalize(dexEntry.types[0]) : 'Normal';
+
+    // Inject assigned special mechanic
+    const assignedMech = mechanics[slotIdx];
+    let gigantamax = '';
+    let teraType = primaryType;
+
+    if (assignedMech) {
+      if (assignedMech.mechanic === 'mega' && assignedMech.megaStone) {
+        item = assignedMech.megaStone;
+      } else if (assignedMech.mechanic === 'zmove' && assignedMech.zCrystal) {
+        item = assignedMech.zCrystal;
+      } else if (assignedMech.mechanic === 'terastallize' && assignedMech.teraType) {
+        teraType = TERA_TYPE_MAP[assignedMech.teraType] || assignedMech.teraType;
+      } else if (assignedMech.mechanic === 'dynamax') {
+        gigantamax = 'G';
+      }
+    }
 
     return {
       name: mon.nickname || '',
@@ -182,7 +211,8 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       level: shouldNormalizeLevel ? 50 : (mon.level || 100),
       shiny: !!mon.shiny,
       gender: mon.gender || '',
-      teraType: primaryType,
+      gigantamax: gigantamax,
+      teraType: teraType,
     };
   });
 
@@ -215,7 +245,7 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       ivs,
       set.shiny ? 'S' : '',
       set.level === 100 ? '' : set.level,
-      `,,,${set.teraType || ''}` // happiness,hpType,pokeball,gigantamax,teraType
+      `null,null,null,${set.gigantamax || ''},${set.teraType || ''}` // happiness,hpType,pokeball,gigantamax,teraType
     ];
     return p.join('|');
   }).join(']');

@@ -1,0 +1,144 @@
+// Helper para resolución y configuración de mecánicas especiales (Mega, Z-Move, Tera, Dynamax)
+
+export type MonSpecialMechanic = 'none' | 'mega' | 'zmove' | 'terastallize' | 'dynamax';
+
+export interface MonMechanicConfig {
+  mechanic: MonSpecialMechanic;
+  megaStone?: string;
+  zCrystal?: string;
+  teraType?: string;
+}
+
+export type TeamMechanicsConfig = Record<number, MonMechanicConfig>; // index 0..5
+
+export const TERA_TYPES = [
+  'Normal', 'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Hielo', 'Lucha', 'Veneno',
+  'Tierra', 'Volador', 'Psíquico', 'Bicho', 'Roca', 'Fantasma', 'Dragón',
+  'Siniestro', 'Acero', 'Hada', 'Estelar'
+] as const;
+
+export const TERA_TYPE_MAP: Record<string, string> = {
+  Normal: 'Normal',
+  Fuego: 'Fire',
+  Agua: 'Water',
+  Planta: 'Grass',
+  Eléctrico: 'Electric',
+  Hielo: 'Ice',
+  Lucha: 'Fighting',
+  Veneno: 'Poison',
+  Tierra: 'Ground',
+  Volador: 'Flying',
+  Psíquico: 'Psychic',
+  Bicho: 'Bug',
+  Roca: 'Rock',
+  Fantasma: 'Ghost',
+  Dragón: 'Dragon',
+  Siniestro: 'Dark',
+  Acero: 'Steel',
+  Hada: 'Fairy',
+  Estelar: 'Stellar',
+};
+
+// Mega Stones por Dex ID / Especie
+export const MEGA_STONE_MAP: Record<number, { name: string; itemShowdown: string }[]> = {
+  3: [{ name: 'Venusaurita', itemShowdown: 'Venusaurite' }],
+  6: [
+    { name: 'Charizardita X', itemShowdown: 'Charizardite X' },
+    { name: 'Charizardita Y', itemShowdown: 'Charizardite Y' },
+  ],
+  9: [{ name: 'Blastoisita', itemShowdown: 'Blastoisinite' }],
+  15: [{ name: 'Beedrillita', itemShowdown: 'Beedrillite' }],
+  18: [{ name: 'Pidgeotita', itemShowdown: 'Pidgeotite' }],
+  65: [{ name: 'Alakazamita', itemShowdown: 'Alakazite' }],
+  80: [{ name: 'Slowbronita', itemShowdown: 'Slowbronite' }],
+  94: [{ name: 'Gengarita', itemShowdown: 'Gengarite' }],
+  115: [{ name: 'Kangaskhanita', itemShowdown: 'Kangaskhanite' }],
+  127: [{ name: 'Pinsirita', itemShowdown: 'Pinsirite' }],
+  130: [{ name: 'Gyaradosita', itemShowdown: 'Gyaradosite' }],
+  142: [{ name: 'Aerodactylita', itemShowdown: 'Aerodactylite' }],
+  150: [
+    { name: 'Mewtwonita X', itemShowdown: 'Mewtwonite X' },
+    { name: 'Mewtwonita Y', itemShowdown: 'Mewtwonite Y' },
+  ],
+  181: [{ name: 'Ampharosita', itemShowdown: 'Ampharosite' }],
+  208: [{ name: 'Steelixita', itemShowdown: 'Steelixite' }],
+  212: [{ name: 'Scizorita', itemShowdown: 'Scizorite' }],
+  214: [{ name: 'Heracrossita', itemShowdown: 'Heracronite' }],
+  229: [{ name: 'Houndoomita', itemShowdown: 'Houndoominite' }],
+  248: [{ name: 'Tyranitarita', itemShowdown: 'Tyranitarite' }],
+  254: [{ name: 'Sceptilita', itemShowdown: 'Sceptilite' }],
+  257: [{ name: 'Blazikenita', itemShowdown: 'Blazikenite' }],
+  260: [{ name: 'Swampertita', itemShowdown: 'Swampertite' }],
+  282: [{ name: 'Gardevoirita', itemShowdown: 'Gardevoirite' }],
+  302: [{ name: 'Sablenita', itemShowdown: 'Sablenite' }],
+  303: [{ name: 'Mawilita', itemShowdown: 'Mawilite' }],
+  306: [{ name: 'Aggronita', itemShowdown: 'Aggronite' }],
+  308: [{ name: 'Medichamita', itemShowdown: 'Medichamite' }],
+  310: [{ name: 'Manectricita', itemShowdown: 'Manectite' }],
+  319: [{ name: 'Sharpedonita', itemShowdown: 'Sharpedonite' }],
+  323: [{ name: 'Cameruptita', itemShowdown: 'Cameruptite' }],
+  334: [{ name: 'Altarianita', itemShowdown: 'Altarianite' }],
+  354: [{ name: 'Banettita', itemShowdown: 'Banettite' }],
+  359: [{ name: 'Absolita', itemShowdown: 'Absolite' }],
+  362: [{ name: 'Glalitita', itemShowdown: 'Glalitite' }],
+  373: [{ name: 'Salamencita', itemShowdown: 'Salamencite' }],
+  376: [{ name: 'Metagrossita', itemShowdown: 'Metagrossite' }],
+  380: [{ name: 'Latiasita', itemShowdown: 'Latiasite' }],
+  381: [{ name: 'Latiosita', itemShowdown: 'Latiosite' }],
+  384: [{ name: 'Poder Dragón (Rayquaza)', itemShowdown: '' }], // Dragon Ascent move
+  428: [{ name: 'Lopunnita', itemShowdown: 'Lopunnite' }],
+  445: [{ name: 'Garchompita', itemShowdown: 'Garchompite' }],
+  448: [{ name: 'Lucarionita', itemShowdown: 'Lucarionite' }],
+  460: [{ name: 'Abomasnowita', itemShowdown: 'Abomasite' }],
+  475: [{ name: 'Galladita', itemShowdown: 'Galladite' }],
+  531: [{ name: 'Audinita', itemShowdown: 'Audinite' }],
+  719: [{ name: 'Diancita', itemShowdown: 'Diancite' }],
+};
+
+// Cristales Z elementales
+export const Z_CRYSTAL_MAP: Record<string, string> = {
+  Normal: 'Normalium Z',
+  Fuego: 'Firium Z',
+  Agua: 'Waterium Z',
+  Planta: 'Grassium Z',
+  Eléctrico: 'Electrium Z',
+  Hielo: 'Icium Z',
+  Lucha: 'Fightinium Z',
+  Veneno: 'Poisonium Z',
+  Tierra: 'Groundium Z',
+  Volador: 'Flyinium Z',
+  Psíquico: 'Psychium Z',
+  Bicho: 'Buginium Z',
+  Roca: 'Rockium Z',
+  Fantasma: 'Ghostium Z',
+  Dragón: 'Dragonium Z',
+  Siniestro: 'Darkinium Z',
+  Acero: 'Steelium Z',
+  Hada: 'Fairium Z',
+};
+
+export function getAvailableMegaStones(speciesId: number) {
+  return MEGA_STONE_MAP[speciesId] || null;
+}
+
+export function getDefaultZCrystal(type: string) {
+  return Z_CRYSTAL_MAP[type] || 'Normalium Z';
+}
+
+export function loadTeamMechanicsConfig(): TeamMechanicsConfig {
+  try {
+    const saved = localStorage.getItem('megalocker-team-mechanics');
+    if (saved) return JSON.parse(saved);
+  } catch (e) {
+    console.error('Error loading team mechanics:', e);
+  }
+  return {};
+}
+
+export function saveTeamMechanicsConfig(config: TeamMechanicsConfig) {
+  try {
+    localStorage.setItem('megalocker-team-mechanics', JSON.stringify(config));
+  } catch (e) {
+    console.error('Error saving team mechanics:', e);
+  }
+}

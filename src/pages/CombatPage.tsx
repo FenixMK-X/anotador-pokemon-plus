@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Swords } from 'lucide-react';
+import { ArrowLeft, Sparkles, Swords, Zap } from 'lucide-react';
 import { Dex } from '@pkmn/dex';
 import React, { Component } from 'react';
 
@@ -37,7 +37,9 @@ import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
 import { P5ArenaView } from '@/components/combat/persona5/P5ArenaView';
 import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/CombatThemeModal';
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
+import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
 import { CombatMechanicType } from '@/components/combat/persona5/P5RadialMenu';
+import { ParsedMon } from '@/lib/saveParser';
 
 const DEFAULT_THEME_CONFIG: CombatThemeConfig = {
   arenaTheme: 'persona5',
@@ -86,6 +88,20 @@ export default function CombatPage() {
     }
   });
   const [themeModalOpen, setThemeModalOpen] = useState(false);
+  const [teamMechanicsModalOpen, setTeamMechanicsModalOpen] = useState(false);
+
+  const getRawTeam = (): ParsedMon[] => {
+    try {
+      const stored = localStorage.getItem('megalocker-team-save');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.team) return parsed.team;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return [];
+  };
 
   const handleUpdateThemeConfig = (newConfig: CombatThemeConfig) => {
     setThemeConfig(newConfig);
@@ -544,6 +560,16 @@ export default function CombatPage() {
         }}
       />
 
+      {/* Team Special Mechanics Modal */}
+      <TeamMechanicsModal
+        open={teamMechanicsModalOpen}
+        onClose={() => setTeamMechanicsModalOpen(false)}
+        team={getRawTeam()}
+        onSave={() => {
+          toast.success('Mecánicas especiales guardadas para el combate');
+        }}
+      />
+
       <div className="flex-1 flex flex-col w-full relative min-h-0 overflow-hidden">
         {/* LOBBY - Create/Join Room */}
         {!isLocalPractice && (status === 'idle' || status === 'error') ? (
@@ -566,6 +592,18 @@ export default function CombatPage() {
                 <div className="p-3 bg-red-900/40 border border-red-500 rounded text-red-200 text-xs font-mono text-center">
                   {error}
                 </div>
+              )}
+
+              {/* ASIGNAR MECÁNICAS PRE-COMBATE */}
+              {getRawTeam().length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={() => setTeamMechanicsModalOpen(true)}
+                  className="w-full h-12 border-2 border-amber-400/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-xl shadow-lg"
+                >
+                  <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
+                  Asignar Mecánicas del Equipo (Mega, Z, Tera, D-Max)
+                </Button>
               )}
 
               <div className="space-y-4">
