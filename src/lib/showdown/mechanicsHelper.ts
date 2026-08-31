@@ -163,7 +163,41 @@ export function getZMoveName(typeOrMoveType: string): string {
   return Z_MOVE_NAMES[typeOrMoveType] || 'Movimiento Z';
 }
 
-export function getMaxMoveName(typeOrMoveType: string): string {
+export const GMAX_SIGNATURE_MOVES: Record<string, { type: string; moveName: string }> = {
+  charizard: { type: 'Fuego', moveName: 'Gigallamarada' },
+  blastoise: { type: 'Agua', moveName: 'Gigaespuma' },
+  venusaur: { type: 'Planta', moveName: 'Gigalianas' },
+  gengar: { type: 'Fantasma', moveName: 'Gigaaparición' },
+  pikachu: { type: 'Eléctrico', moveName: 'Gigatrueno' },
+  lapras: { type: 'Hielo', moveName: 'Gigamelodía' },
+  snorlax: { type: 'Normal', moveName: 'Gigarreciclaje' },
+  machamp: { type: 'Lucha', moveName: 'Gigapuñición' },
+  cinderace: { type: 'Fuego', moveName: 'Gigaesfera Ígnea' },
+  rillaboom: { type: 'Planta', moveName: 'Gigarritmo Percutor' },
+  inteleon: { type: 'Agua', moveName: 'Gigadisparo Incesante' },
+  corviknight: { type: 'Volador', moveName: 'Gigahuracán' },
+  toxtricity: { type: 'Eléctrico', moveName: 'Gigadescarga' },
+  grimmsnarl: { type: 'Siniestro', moveName: 'Gigacastigo' },
+  hatterene: { type: 'Hada', moveName: 'Gigacastigo Hada' },
+  alcremie: { type: 'Hada', moveName: 'Gigacolofón' },
+  duraludon: { type: 'Dragón', moveName: 'Gigadesgaste' },
+  coalossal: { type: 'Roca', moveName: 'Gigarroca Ígnea' },
+};
+
+export function getGMaxMoveName(species: string, moveType: string): string | null {
+  const clean = species.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const gmaxData = GMAX_SIGNATURE_MOVES[clean];
+  if (gmaxData && (gmaxData.type.toLowerCase() === moveType.toLowerCase() || moveType === 'Normal')) {
+    return gmaxData.moveName;
+  }
+  return null;
+}
+
+export function getMaxMoveName(typeOrMoveType: string, species?: string): string {
+  if (species) {
+    const gmaxMove = getGMaxMoveName(species, typeOrMoveType);
+    if (gmaxMove) return `★ ${gmaxMove}`;
+  }
   return MAX_MOVE_NAMES[typeOrMoveType] || 'Maxi-Movimiento';
 }
 
@@ -183,6 +217,16 @@ export function loadTeamMechanicsConfig(): TeamMechanicsConfig {
     console.error('Error loading team mechanics:', e);
   }
   return {};
+}
+
+export function getActiveMonMechanic(slotIdx: number, config?: TeamMechanicsConfig): MonMechanicConfig | null {
+  const currentConfig = config || loadTeamMechanicsConfig();
+  return currentConfig[slotIdx] || null;
+}
+
+export function isGigantamaxSpecies(species: string): boolean {
+  const clean = species.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return !!GMAX_SIGNATURE_MOVES[clean];
 }
 
 export function saveTeamMechanicsConfig(config: TeamMechanicsConfig) {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { p5Audio } from '@/lib/audio/p5Audio';
 import { MOVES } from '@/data/moves';
-import { getZMoveName, getMaxMoveName } from '@/lib/showdown/mechanicsHelper';
+import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
 import { playMenuBlip, playSelectSound, playAttackSound } from './p5Audio';
 
 export type CombatMechanicType = 'mega' | 'terastallize' | 'zmove' | 'dynamax';
@@ -277,37 +277,60 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
 
       {/* SUBMENÚ DE MECÁNICAS (FANNED) */}
       <div className={`p5-mecanicas-menu ${currentMenu === 'mecanicas' ? 'active' : ''}`}>
-        {MECHANICS_CONFIG.map((mec, idx) => {
-          const itemCls = `p5-mec-${idx + 1}`;
-          const isUsed = usedMechanics[mec.key];
-          const isArmed = armedMechanic === mec.key;
-          const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+        {(() => {
+          const activeSlotIdx = party.findIndex((p: any) => p.active) ?? 0;
+          const teamMechanics = loadTeamMechanicsConfig();
+          const currentMonMech = teamMechanics[activeSlotIdx];
 
-          return (
-            <div
-              key={idx}
-              className={`p5-menu-item-fanned ${itemCls} ${isDisabled ? 'opacity-35 cursor-not-allowed' : ''}`}
-              onClick={() => !isDisabled && handleMecSelect(mec.key)}
-            >
-              <div className={`p5-mec-wrapper ${isArmed ? 'scale-110' : ''}`}>
-                <div className="p5-dialogue-frame" />
-                <div className={`p5-mec-box-small ${isArmed ? '!bg-amber-400 !border-white text-black' : ''}`}>
-                  <span className={`p5-ctrl-badge ${isArmed ? 'text-black bg-amber-400' : 'text-amber-400'}`}>
-                    {mec.icon}
-                  </span>
-                </div>
-                <div className={`p5-mec-box-large ${isArmed ? '!bg-amber-400 !border-white text-black' : ''}`}>
-                  <div className="p5-mec-text-unskew">
-                    <span className={`p5-mec-text ${isArmed ? '!text-black' : ''}`}>{mec.name}</span>
-                    {isUsed && <span className="text-[10px] text-red-400 font-bold block">(AGOTADA)</span>}
-                    {activeMonHasMechanic && !isArmed && <span className="text-[10px] text-gray-400 font-bold block">(MECÁNICA EN CURSO)</span>}
-                    {isArmed && <span className="text-[10px] text-black font-black block">¡ARMADA! SELECCIONÁ ATAQUE</span>}
+          const filteredMecs = currentMonMech && currentMonMech.mechanic !== 'none'
+            ? MECHANICS_CONFIG.filter((m) => m.key === currentMonMech.mechanic)
+            : [];
+
+          if (filteredMecs.length === 0) {
+            return (
+              <div className="p5-menu-item-fanned p5-mec-1 opacity-70">
+                <div className="p5-mec-wrapper">
+                  <div className="p5-dialogue-frame" />
+                  <div className="p5-mec-box-large bg-black/80 text-gray-400 p-2">
+                    <span className="p5-mec-text text-xs">Sin mecánica especial asignada</span>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          }
+
+          return filteredMecs.map((mec, idx) => {
+            const itemCls = `p5-mec-${idx + 1}`;
+            const isUsed = usedMechanics[mec.key];
+            const isArmed = armedMechanic === mec.key;
+            const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+
+            return (
+              <div
+                key={idx}
+                className={`p5-menu-item-fanned ${itemCls} ${isDisabled ? 'opacity-35 cursor-not-allowed' : ''}`}
+                onClick={() => !isDisabled && handleMecSelect(mec.key)}
+              >
+                <div className={`p5-mec-wrapper ${isArmed ? 'scale-110' : ''}`}>
+                  <div className="p5-dialogue-frame" />
+                  <div className={`p5-mec-box-small ${isArmed ? '!bg-amber-400 !border-white text-black' : ''}`}>
+                    <span className={`p5-ctrl-badge ${isArmed ? 'text-black bg-amber-400' : 'text-amber-400'}`}>
+                      {mec.icon}
+                    </span>
+                  </div>
+                  <div className={`p5-mec-box-large ${isArmed ? '!bg-amber-400 !border-white text-black' : ''}`}>
+                    <div className="p5-mec-text-unskew">
+                      <span className={`p5-mec-text ${isArmed ? '!text-black' : ''}`}>{mec.name}</span>
+                      {isUsed && <span className="text-[10px] text-red-400 font-bold block">(AGOTADA)</span>}
+                      {activeMonHasMechanic && !isArmed && <span className="text-[10px] text-gray-400 font-bold block">(MECÁNICA EN CURSO)</span>}
+                      {isArmed && <span className="text-[10px] text-black font-black block">¡ARMADA! SELECCIONÁ ATAQUE</span>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          });
+        })()}
       </div>
     </div>
   );

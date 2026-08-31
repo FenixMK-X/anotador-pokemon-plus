@@ -3,7 +3,7 @@ import { CombatThemeId } from '../themeRegistry';
 import { UniversalLifeBar } from '../huds/UniversalLifeBar';
 import { CombatMechanicType } from '../../persona5/P5RadialMenu';
 import { MOVES } from '@/data/moves';
-import { getZMoveName, getMaxMoveName } from '@/lib/showdown/mechanicsHelper';
+import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig, isGigantamaxSpecies } from '@/lib/showdown/mechanicsHelper';
 
 interface GenerationalArenaViewProps {
   actionLog: string;
@@ -130,6 +130,9 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
               hp={oppState.hp || '100/100'}
               status={oppState.status}
               isOpponent={true}
+              teraType={oppState.teraType}
+              isMega={oppState.species?.toLowerCase().includes('-mega')}
+              isGmax={oppState.species?.toLowerCase().includes('-gmax')}
             />
 
             {/* Pad Rival */}
@@ -160,6 +163,9 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
               hp={myState.hp || '100/100'}
               status={myState.status}
               isOpponent={false}
+              teraType={myState.teraType}
+              isMega={myState.species?.toLowerCase().includes('-mega')}
+              isGmax={myState.species?.toLowerCase().includes('-gmax')}
             />
 
             {/* Pad Player */}
@@ -260,35 +266,63 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                 </button>
               </div>
 
-              {/* Mechanics Toolbar */}
-              {menuLevel !== 'pokemon' && (
-                <div className="flex gap-1.5 p-1 bg-black/60 rounded-lg border border-gray-800">
-                  {MECHANICS_CONFIG.map((mec) => {
-                    const isUsed = usedMechanics[mec.key];
-                    const isArmed = armedMechanic === mec.key;
-                    const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+              {/* Mechanics Toolbar (Only shows the active mon's assigned mechanic) */}
+              {menuLevel !== 'pokemon' && (() => {
+                const activeSlotIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active) ?? 0;
+                const teamMechanics = loadTeamMechanicsConfig();
+                const currentMonMech = teamMechanics[activeSlotIdx];
 
-                    return (
-                      <button
-                        key={mec.key}
-                        disabled={isDisabled}
-                        onClick={() => onToggleArmedMechanic && onToggleArmedMechanic(mec.key)}
-                        className={`flex-1 py-1 px-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                          isArmed
-                            ? 'bg-amber-400 text-black shadow-md font-black scale-105 ring-2 ring-white'
-                            : isDisabled
-                            ? 'opacity-30 bg-gray-800 text-gray-500 cursor-not-allowed'
-                            : 'bg-gray-800 text-gray-200 hover:bg-gray-700 hover:text-white'
-                        }`}
-                        title={isUsed ? 'Mecánica ya usada' : activeMonHasMechanic && !isArmed ? 'El Pokémon ya tiene una mecánica activa' : `Armar ${mec.label}`}
-                      >
-                        <span>{mec.icon}</span>
-                        <span>{mec.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                if (!currentMonMech || currentMonMech.mechanic === 'none') {
+                  return null;
+                }
+
+                const mecKey = currentMonMech.mechanic as CombatMechanicType;
+                const isUsed = usedMechanics[mecKey];
+                const isArmed = armedMechanic === mecKey;
+                const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+                const isGmax = isGigantamaxSpecies(myState?.species || '');
+
+                let label = 'Activar Mecánica';
+                let icon = '★';
+                let colorCls = 'bg-red-950/60 border-red-500/50 text-red-200';
+
+                if (mecKey === 'mega') {
+                  label = `Mega Evolución (${currentMonMech.megaStone || 'Mega Piedra'})`;
+                  icon = '★';
+                  colorCls = 'bg-red-950/60 border-red-500/50 text-red-200';
+                } else if (mecKey === 'terastallize') {
+                  label = `Teracristalizar: Tipo ${currentMonMech.teraType || 'Estándar'}`;
+                  icon = '✦';
+                  colorCls = 'bg-purple-950/60 border-purple-500/50 text-purple-200';
+                } else if (mecKey === 'zmove') {
+                  label = `Poder Z: ${currentMonMech.zCrystal || 'Cristal Z'}`;
+                  icon = '⚡';
+                  colorCls = 'bg-amber-950/60 border-amber-500/50 text-amber-200';
+                } else if (mecKey === 'dynamax') {
+                  label = isGmax ? 'Forma Gigamax (3 Turnos)' : 'Forma Dynamax (3 Turnos)';
+                  icon = '♦';
+                  colorCls = 'bg-rose-950/60 border-rose-500/50 text-rose-200';
+                }
+
+                return (
+                  <div className="p-1 bg-black/60 rounded-lg border border-gray-800">
+                    <button
+                      disabled={isDisabled}
+                      onClick={() => onToggleArmedMechanic && onToggleArmedMechanic(mecKey)}
+                      className={`w-full py-1.5 px-2 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-2 border ${
+                        isArmed
+                          ? 'bg-amber-400 text-black border-white shadow-lg scale-[1.01] ring-2 ring-white animate-pulse'
+                          : isDisabled
+                          ? 'opacity-40 bg-gray-900 border-gray-800 text-gray-500 cursor-not-allowed'
+                          : `${colorCls} hover:brightness-125`
+                      }`}
+                    >
+                      <span className="text-base">{icon}</span>
+                      <span>{isArmed ? `¡${label.toUpperCase()} ARMADO!` : label}</span>
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
