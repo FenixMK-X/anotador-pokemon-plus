@@ -35,6 +35,7 @@ import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
 import { toast } from 'sonner';
 import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
 import { P5ArenaView } from '@/components/combat/persona5/P5ArenaView';
+import { GenerationalArenaView } from '@/components/combat/themes/arenas/GenerationalArenaView';
 import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/CombatThemeModal';
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
@@ -692,7 +693,7 @@ export default function CombatPage() {
                   onToggleArmedMechanic={handleToggleArmedMechanic}
                 />
               ) : (
-                <ClassicArenaView
+                <GenerationalArenaView
                   actionLog={actionLog}
                   logRef={logRef}
                   battleRequest={battleRequest}
@@ -706,6 +707,7 @@ export default function CombatPage() {
                   handleAction={handleAction}
                   getSpriteAnimClass={getSpriteAnimClass}
                   getTypeIcon={getTypeIcon}
+                  themeArena={themeConfig.arenaTheme}
                   themePlayerA={themeConfig.playerATheme}
                   themePlayerB={themeConfig.playerBTheme}
                   armedMechanic={armedMechanic}
