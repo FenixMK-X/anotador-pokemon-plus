@@ -257,12 +257,31 @@ export default function CombatPage() {
         }
         pushLog(`${parts[2]?.substring(5)} se debilitó...`);
         delay = 1200;
+      } else if (action === '-detailschange' || action === '-formechange') {
+        const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
+        const rawDetails = parts[3] || '';
+        const species = rawDetails.split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (player === 'p1' || player === 'p2') {
+          setBattleState(prev => ({
+            ...prev,
+            [player]: { ...(prev[player] || {}), species, rawDetails }
+          }));
+        }
+        delay = 800;
       } else if (action === '-mega') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const pokeName = parts[2]?.substring(5) || 'Pokémon';
+        const rawSpecies = parts[3] || '';
+        const megaSpecies = rawSpecies ? `${rawSpecies.toLowerCase().replace(/[^a-z0-9-]/g, '')}-mega` : '';
         if (player === 'p1' || player === 'p2') {
           setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], mega: true } }));
           setActiveMonMechanic(prev => ({ ...prev, [player]: 'mega' }));
+          if (megaSpecies) {
+            setBattleState(prev => ({
+              ...prev,
+              [player]: { ...(prev[player] || {}), species: megaSpecies }
+            }));
+          }
         }
         pushLog(`¡${pokeName} ha mega-evolucionado!`);
         delay = 1000;
@@ -273,6 +292,10 @@ export default function CombatPage() {
         if (player === 'p1' || player === 'p2') {
           setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], terastallize: true } }));
           setActiveMonMechanic(prev => ({ ...prev, [player]: 'terastallize' }));
+          setBattleState(prev => ({
+            ...prev,
+            [player]: { ...(prev[player] || {}), teraType: type }
+          }));
         }
         pushLog(`¡${pokeName} se ha teracristalizado al tipo ${type}!`);
         delay = 1000;
