@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Dex } from '@pkmn/dex';
 import { p5Audio } from '@/lib/audio/p5Audio';
 import { MOVES } from '@/data/moves';
 import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
@@ -212,12 +213,8 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
                 >
                   <div className="p5-text-unskew">
                     {(() => {
-                      const moveData = MOVES.find(
-                        (m) =>
-                          m.name.toLowerCase() === move.move.toLowerCase() ||
-                          m.nameEn?.toLowerCase() === move.move.toLowerCase()
-                      );
-                      const moveType = moveData?.type || 'Normal';
+                      const dexMove = Dex.moves.get(move.move || '');
+                      const moveType = dexMove?.type || Object.values(MOVES).find((m) => m.name.toLowerCase() === (move.move || '').toLowerCase())?.type || 'Normal';
                       let displayName = move.move;
                       if (armedMechanic === 'zmove') displayName = `⚡ ${getZMoveName(moveType)}`;
                       else if (armedMechanic === 'dynamax') displayName = `♦ ${getMaxMoveName(moveType)}`;

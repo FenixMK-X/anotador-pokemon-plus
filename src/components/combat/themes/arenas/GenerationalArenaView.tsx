@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Dex } from '@pkmn/dex';
 import { CombatThemeId } from '../themeRegistry';
 import { UniversalLifeBar } from '../huds/UniversalLifeBar';
 import { CombatMechanicType } from '../../persona5/P5RadialMenu';
@@ -336,12 +337,8 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                   const isDisabled = move.disabled;
 
                   // Find move type for Z-Move and Max-Move conversion
-                  const moveData = MOVES.find(
-                    (m) =>
-                      m.name.toLowerCase() === move.move.toLowerCase() ||
-                      m.nameEn?.toLowerCase() === move.move.toLowerCase()
-                  );
-                  const moveType = moveData?.type || 'Normal';
+                  const dexMove = Dex.moves.get(move.move || '');
+                  const moveType = dexMove?.type || Object.values(MOVES).find((m) => m.name.toLowerCase() === (move.move || '').toLowerCase())?.type || 'Normal';
 
                   let displayName = move.move;
                   if (armedMechanic === 'zmove') {
