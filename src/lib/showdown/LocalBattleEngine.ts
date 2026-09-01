@@ -20,6 +20,9 @@ export class LocalBattleEngine {
     (async () => {
       try {
         for await (const chunk of this.streams.p1) {
+          if (chunk.includes('"teamPreview":true')) {
+            this.streams.p1.write('team 1');
+          }
           if (this.onP1Message) this.onP1Message(chunk);
         }
       } catch (e) {
@@ -32,6 +35,9 @@ export class LocalBattleEngine {
     (async () => {
       try {
         for await (const chunk of this.streams.p2) {
+          if (chunk.includes('"teamPreview":true')) {
+            this.streams.p2.write('team 1');
+          }
           if (this.onP2Message) this.onP2Message(chunk);
         }
       } catch (e) {

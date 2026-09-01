@@ -217,20 +217,22 @@ export default function CombatPage() {
   const handleBattleLog = (chunk: string) => {
     const lines = chunk.split('\n');
     for (const line of lines) {
-      if (line.startsWith('|request|')) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (trimmed.startsWith('|request|')) {
         try {
-          const req = JSON.parse(line.substring(9));
+          const req = JSON.parse(trimmed.substring(9));
           setBattleRequest(req);
           setSelectedAction(null);
           setArmedMechanic(null);
         } catch (e) {
           console.error('Error parseando request:', e);
         }
-      } else if (line.startsWith('|error|')) {
-        toast.error(line.substring(7));
+      } else if (trimmed.startsWith('|error|')) {
+        toast.error(trimmed.substring(7));
         setSelectedAction(null);
       } else {
-        setLogQueue(prev => [...prev, line]);
+        setLogQueue(prev => [...prev, trimmed]);
       }
     }
   };
@@ -241,7 +243,7 @@ export default function CombatPage() {
     const currentLine = logQueue[0];
     const parts = currentLine.split('|');
     const action = parts[1];
-    let delay = 300;
+    let delay = 10;
 
     if (action) {
       setIsAnimating(true);
@@ -566,7 +568,7 @@ export default function CombatPage() {
 
   const startPracticeBattleWithTeam = (finalTeam: ParsedMon[], config: any) => {
     const hostTeam = toPackedShowdownFormat(finalTeam, { mechanicsConfig: config });
-    const botTeam = `Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Fire]Blastoise||blastoisinite|torrent|hydropump,icebeam,aurasphere,darkpulse|modest|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Water]Venusaur||venusaurite|overgrow|gigadrain,sludgebomb,leechseed,sleeppowder|calm|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Grass`;
+    const botTeam = 'Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||||50|,,,Fire]Blastoise||blastoisinite|torrent|hydropump,icebeam,aurasphere,darkpulse|modest|85,85,85,85,85,85||||50|,,,Water]Venusaur||venusaurite|overgrow|gigadrain,sludgebomb,leechseed,sleeppowder|calm|85,85,85,85,85,85||||50|,,,Grass';
 
     const engine = new LocalBattleEngine();
     engineRef.current = engine;
@@ -728,64 +730,21 @@ export default function CombatPage() {
                 <p className="text-white/70 text-xs">Nivel 50 Competitivo Flat • Mega • Tera • Z • Dynamax</p>
               </div>
 
-              {/* TEAM PREVIEW CARDS IN LOBBY */}
+              {/* LOADED SAVE STATUS OR IMPORT BUTTON */}
               {teamData.length > 0 ? (
-                <div className="p-3.5 bg-black/70 border border-gray-800 rounded-xl space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-gray-300 flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-cyan-400" />
-                      Tu Equipo para Combate ({teamData.length} Pokémon)
+                <div className="p-3 bg-black/60 border border-gray-800 rounded-xl flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-xs font-bold text-gray-200">
+                      Equipo Cargado ({teamData.length} Pokémon)
                     </span>
-                    <button
-                      onClick={() => fileInputRef.current?.click()}
-                      className="text-[11px] text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1 hover:underline"
-                    >
-                      <Upload className="w-3 h-3" /> Cargar otra partida
-                    </button>
                   </div>
-
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                    {teamData.map((mon, idx) => {
-                      const dex = pokedex.find(p => p.id === mon.species);
-                      const isLead = idx === 0;
-                      return (
-                        <div
-                          key={idx}
-                          className={`p-1.5 rounded-lg border flex flex-col items-center text-center transition-all ${
-                            isLead
-                              ? 'bg-amber-950/40 border-amber-400/80 shadow-md ring-1 ring-amber-400/50'
-                              : 'bg-gray-900/80 border-gray-800'
-                          }`}
-                        >
-                          <img
-                            src={`https://play.pokemonshowdown.com/sprites/dex/${dex?.name?.toLowerCase().replace(/[^a-z0-9-]/g, '') || 'pikachu'}.png`}
-                            onError={(e) => { (e.currentTarget as HTMLImageElement).hidden = true; }}
-                            className="w-9 h-9 object-contain"
-                            alt={mon.nickname || dex?.name}
-                          />
-                          <span className="text-[11px] font-bold text-white truncate w-full">
-                            {mon.nickname || dex?.name || 'Mon'}
-                          </span>
-                          {isLead ? (
-                            <span className="text-[8px] bg-amber-400 text-black font-black px-1 rounded mt-0.5 flex items-center gap-0.5">
-                              <Crown className="w-2.5 h-2.5 fill-black" /> LÍDER
-                            </span>
-                          ) : (
-                            <span className="text-[8px] text-gray-500 font-mono mt-0.5">Slot {idx + 1}</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    onClick={() => setTeamMechanicsModalOpen(true)}
-                    className="w-full h-10 border border-amber-400/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-xl shadow"
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-xs text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1 hover:underline"
                   >
-                    <Crown className="w-4 h-4 text-amber-400" />
-                    Asignar Mecánicas & Elegir Líder (Team Preview)
-                  </Button>
+                    <Upload className="w-3.5 h-3.5" /> Cambiar partida
+                  </button>
                 </div>
               ) : (
                 <div className="p-4 bg-gray-900/90 border border-amber-500/40 rounded-xl space-y-3 text-center">
