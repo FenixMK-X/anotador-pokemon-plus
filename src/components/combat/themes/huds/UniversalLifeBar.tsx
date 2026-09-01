@@ -76,6 +76,9 @@ export const UniversalLifeBar: React.FC<UniversalLifeBarProps> = ({
   hp,
   status,
   isOpponent = false,
+  teraType,
+  isMega,
+  isGmax,
 }) => {
   if (theme === 'persona5') {
     return (
