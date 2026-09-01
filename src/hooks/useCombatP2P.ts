@@ -3,7 +3,7 @@ import { Peer, DataConnection } from 'peerjs';
 
 export type ConnectionStatus = 'idle' | 'hosting' | 'connecting' | 'connected' | 'error';
 
-export type P2PMessageType = 'CHAT' | 'CHOICE' | 'BATTLE_LOG' | 'TEAM_DATA' | 'BATTLE_START' | 'ERROR';
+export type P2PMessageType = 'CHAT' | 'CHOICE' | 'BATTLE_LOG' | 'TEAM_DATA' | 'BATTLE_START' | 'ERROR' | 'PREVIEW_TEAM' | 'READY_TEAM';
 
 export interface P2PMessage {
   type: P2PMessageType;

@@ -38,6 +38,7 @@ import { toast } from 'sonner';
 import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
 import { P5ArenaView } from '@/components/combat/persona5/P5ArenaView';
 import { GenerationalArenaView } from '@/components/combat/themes/arenas/GenerationalArenaView';
+import { CombatTeamPreviewView } from '@/components/combat/CombatTeamPreviewView';
 import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/CombatThemeModal';
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
@@ -403,6 +404,13 @@ export default function CombatPage() {
     setTimeout(() => { setLogQueue(prev => prev.slice(1)); setIsAnimating(false); }, delay);
   }, [logQueue, isAnimating, battleRequest]);
 
+  const [phase, setPhase] = useState<'lobby' | 'waiting' | 'team_preview' | 'battle'>('lobby');
+  const [isMyReady, setIsMyReady] = useState(false);
+  const [isOpponentReady, setIsOpponentReady] = useState(false);
+  const [opponentPreviewTeam, setOpponentPreviewTeam] = useState<Array<{ species: string; name?: string }>>([]);
+  const clientPackedTeamRef = useRef<string | null>(null);
+  const hostPackedTeamRef = useRef<string | null>(null);
+
   const getMyPackedTeam = () => {
     try {
       if (teamData && teamData.length > 0) {
@@ -420,36 +428,64 @@ export default function CombatPage() {
   };
 
   useEffect(() => {
-    if (status === 'connected' && !isHost) {
-      const myTeam = getMyPackedTeam();
-      sendMessage({ type: 'TEAM_DATA', payload: myTeam });
+    if (status === 'connected') {
+      setPhase('team_preview');
+      setIsMyReady(false);
+      setIsOpponentReady(false);
+      const previewList = teamData.map(m => {
+        const dex = pokedex.find(p => p.id === m.species);
+        return { species: dex?.name || 'Pikachu', name: m.nickname || dex?.name };
+      });
+      sendMessage({ type: 'PREVIEW_TEAM', payload: previewList });
+    } else if (status === 'hosting' || status === 'connecting') {
+      setPhase('waiting');
+    } else if (status === 'idle' || status === 'error') {
+      if (!isLocalPractice) {
+        setPhase('lobby');
+        setIsMyReady(false);
+        setIsOpponentReady(false);
+      }
     }
-  }, [status, isHost, sendMessage]);
+  }, [status, isLocalPractice, teamData, sendMessage]);
+
+  const startShowdownBattle = (hostTeam: string, clientTeam: string) => {
+    if (!hostTeam || !clientTeam) {
+      sendMessage({ type: 'ERROR', payload: !clientTeam ? 'Tu oponente no tiene equipo armado.' : 'El host no tiene equipo armado.' });
+      return;
+    }
+    engineRef.current = new LocalBattleEngine();
+    engineRef.current.setCallbacks(
+      (chunk) => { handleBattleLog(chunk); },
+      (chunk) => { sendMessage({ type: 'BATTLE_LOG', payload: chunk }); }
+    );
+    engineRef.current.startBattle("Host", "Client", hostTeam, clientTeam);
+    setPhase('battle');
+  };
 
   useEffect(() => {
     setOnMessage((msg) => {
       if (msg.type === 'BATTLE_LOG') {
         handleBattleLog(String(msg.payload ?? ''));
+        setPhase('battle');
       } else if (msg.type === 'CHOICE' && isHost && engineRef.current) {
         engineRef.current.sendP2Choice(String(msg.payload ?? ''));
-      } else if (msg.type === 'TEAM_DATA' && isHost && !engineRef.current) {
-        const clientTeam = String(msg.payload ?? '');
-        const hostTeam = getMyPackedTeam();
-        if (!hostTeam || !clientTeam) {
-          sendMessage({ type: 'ERROR', payload: !clientTeam ? 'Tu oponente no tiene equipo armado.' : 'El host no tiene equipo armado.' });
-          return;
+      } else if (msg.type === 'PREVIEW_TEAM') {
+        if (Array.isArray(msg.payload)) {
+          setOpponentPreviewTeam(msg.payload);
         }
-        engineRef.current = new LocalBattleEngine();
-        engineRef.current.setCallbacks(
-          (chunk) => { handleBattleLog(chunk); },
-          (chunk) => { sendMessage({ type: 'BATTLE_LOG', payload: chunk }); }
-        );
-        engineRef.current.startBattle("Host", "Client", hostTeam, clientTeam);
+      } else if (msg.type === 'READY_TEAM') {
+        setIsOpponentReady(true);
+        const clientTeam = String(msg.payload ?? '');
+        clientPackedTeamRef.current = clientTeam;
+        if (isHost && hostPackedTeamRef.current) {
+          startShowdownBattle(hostPackedTeamRef.current, clientTeam);
+        }
       } else if (msg.type === 'ERROR') {
         const errorMsg = String(msg.payload || 'Error en la conexión de combate');
         pushLog(errorMsg);
         toast.error(errorMsg, { duration: 4000 });
         disconnect();
+        setPhase('lobby');
       }
     });
   }, [setOnMessage, isHost, sendMessage]);
@@ -512,24 +548,35 @@ export default function CombatPage() {
   const myUsedMechanics = usedMechanics[myId as 'p1' | 'p2'] || { mega: false, terastallize: false, zmove: false, dynamax: false };
   const currentMonHasMechanic = !!activeMonMechanic[myId as 'p1' | 'p2'];
 
-  const handleStartPracticeBattle = () => {
-    const hostTeam = getMyPackedTeam();
-    if (!hostTeam) {
+  const handleOpenPracticePreview = () => {
+    if (teamData.length === 0) {
       toast.error('Necesitás tener un equipo armado en el anotador para combatir.');
       return;
     }
-
     setIsLocalPractice(true);
-    // Standard balanced bot team (Level 50)
+    setOpponentPreviewTeam([
+      { species: 'charizard', name: 'Charizard' },
+      { species: 'blastoise', name: 'Blastoise' },
+      { species: 'venusaur', name: 'Venusaur' }
+    ]);
+    setIsMyReady(false);
+    setIsOpponentReady(true);
+    setPhase('team_preview');
+  };
+
+  const startPracticeBattleWithTeam = (finalTeam: ParsedMon[], config: any) => {
+    const hostTeam = toPackedShowdownFormat(finalTeam, { mechanicsConfig: config });
     const botTeam = `Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Fire]Blastoise||blastoisinite|torrent|hydropump,icebeam,aurasphere,darkpulse|modest|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Water]Venusaur||venusaurite|overgrow|gigadrain,sludgebomb,leechseed,sleeppowder|calm|85,85,85,85,85,85||31,31,31,31,31,31||50|,,,Grass`;
 
     const engine = new LocalBattleEngine();
     engineRef.current = engine;
 
     engine.setCallbacks(
-      (chunk) => { handleBattleLog(chunk); },
       (chunk) => {
-        // Bot auto AI: pick move 1 or switch
+        handleBattleLog(chunk);
+        setPhase('battle');
+      },
+      (chunk) => {
         if (chunk.includes('|request|')) {
           setTimeout(() => {
             try {
@@ -548,6 +595,26 @@ export default function CombatPage() {
     );
 
     engine.startBattle("Jugador 1", "Bot IA", hostTeam, botTeam);
+    setPhase('battle');
+  };
+
+  const handleConfirmReady = (finalTeam: ParsedMon[], config: any) => {
+    setTeamData(finalTeam);
+    setIsMyReady(true);
+
+    if (isLocalPractice) {
+      startPracticeBattleWithTeam(finalTeam, config);
+    } else {
+      const myPacked = toPackedShowdownFormat(finalTeam, { mechanicsConfig: config });
+      sendMessage({ type: 'READY_TEAM', payload: myPacked });
+
+      if (isHost) {
+        hostPackedTeamRef.current = myPacked;
+        if (clientPackedTeamRef.current) {
+          startShowdownBattle(myPacked, clientPackedTeamRef.current);
+        }
+      }
+    }
   };
 
   return (
@@ -650,8 +717,8 @@ export default function CombatPage() {
       />
 
       <div className="flex-1 flex flex-col w-full relative min-h-0 overflow-hidden">
-        {/* LOBBY - Create/Join Room */}
-        {!isLocalPractice && (status === 'idle' || status === 'error') ? (
+        {/* 1. LOBBY */}
+        {phase === 'lobby' && (
           <div className="flex-1 flex flex-col items-center justify-center p-4 overflow-y-auto min-h-0">
             <div className="w-full max-w-lg space-y-5 bg-black/50 p-5 sm:p-7 rounded-2xl border border-red-500/30 shadow-2xl backdrop-blur-md">
               <div className="text-center">
@@ -789,7 +856,7 @@ export default function CombatPage() {
                     disabled={teamData.length === 0}
                     variant="outline"
                     className="w-full h-12 border-2 border-amber-500/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-sm uppercase tracking-wider disabled:opacity-50"
-                    onClick={handleStartPracticeBattle}
+                    onClick={handleOpenPracticePreview}
                   >
                     <Swords className="w-4 h-4 mr-2" />
                     Combate de Práctica (Vs Bot)
@@ -798,9 +865,12 @@ export default function CombatPage() {
               </div>
             </div>
           </div>
-        ) : !isLocalPractice && (status === 'hosting' || status === 'connecting') ? (
+        )}
+
+        {/* 2. WAITING ROOM */}
+        {phase === 'waiting' && (
           <div className="flex-1 flex flex-col items-center justify-center p-4">
-            <div className="w-full max-w-sm space-y-4 bg-black/60 p-6 rounded-2xl border border-red-500/30 text-center shadow-xl">
+            <div className="w-full max-w-sm space-y-4 bg-black/60 p-6 rounded-2xl border border-red-500/30 text-center shadow-xl backdrop-blur-md">
               <div className="w-12 h-12 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto" />
               <h3 className="text-xl font-black italic text-white">
                 {status === 'hosting' ? 'ESPERANDO AL RIVAL' : 'CONECTANDO...'}
@@ -811,13 +881,41 @@ export default function CombatPage() {
                   <span className="text-lg font-mono font-bold text-amber-400 select-all">{roomId}</span>
                 </div>
               )}
-              <Button variant="ghost" size="sm" onClick={disconnect} className="text-gray-400 hover:text-white">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  disconnect();
+                  setPhase('lobby');
+                }}
+                className="text-gray-400 hover:text-white"
+              >
                 Cancelar
               </Button>
             </div>
           </div>
-        ) : (
-          /* ACTIVE BATTLE ARENA */
+        )}
+
+        {/* 3. TEAM PREVIEW PRE-COMBATE */}
+        {phase === 'team_preview' && (
+          <CombatTeamPreviewView
+            myTeam={teamData}
+            opponentTeam={opponentPreviewTeam}
+            isHost={isHost}
+            isPractice={isLocalPractice}
+            isReady={isMyReady}
+            opponentReady={isOpponentReady}
+            onConfirmReady={handleConfirmReady}
+            onCancel={() => {
+              disconnect();
+              setIsLocalPractice(false);
+              setPhase('lobby');
+            }}
+          />
+        )}
+
+        {/* 4. ACTIVE BATTLE ARENA */}
+        {phase === 'battle' && (
           <div className="w-full h-full flex flex-col relative min-h-0 overflow-hidden">
             <ArenaErrorBoundary>
               {themeConfig.arenaTheme === 'persona5' ? (
