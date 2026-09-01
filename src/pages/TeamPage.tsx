@@ -48,7 +48,11 @@ const getPokeballName = (id?: number) => id ? (POKEBALL_NAMES[id] || 'poke-ball'
 function loadStoredTeam(): ParsedSave | null {
   try {
     const raw = localStorage.getItem(TEAM_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as ParsedSave) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.team || !Array.isArray(parsed.team)) return null;
+    if (!parsed.formatLabel) parsed.formatLabel = 'Partida Guardada (Personalizada)';
+    return parsed as ParsedSave;
   } catch {
     return null;
   }
@@ -197,11 +201,11 @@ export default function TeamPage() {
               </h2>
               <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
                 <Gamepad2 size={12} className="opacity-70" />
-                {save.formatLabel.split(' (')[0]}
+                {save.formatLabel?.split(' (')[0] || 'Partida Guardada'}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
                 <MonitorPlay size={12} className="opacity-70" />
-                {save.formatLabel.includes('(') ? save.formatLabel.split('(')[1].replace(')', '') : 'Desconocida'}
+                {save.formatLabel?.includes('(') ? save.formatLabel.split('(')[1].replace(')', '') : (save.formatLabel || 'Desconocida')}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
                 <Users size={12} className="opacity-70" />

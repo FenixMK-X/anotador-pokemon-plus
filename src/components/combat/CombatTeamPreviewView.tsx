@@ -133,7 +133,13 @@ export const CombatTeamPreviewView: React.FC<CombatTeamPreviewViewProps> = ({
   const handleReadyClick = () => {
     saveTeamMechanicsConfig(config);
     try {
-      localStorage.setItem('megalocker-team-save', JSON.stringify({ team }));
+      const stored = localStorage.getItem('megalocker-team-save');
+      const existing = stored ? JSON.parse(stored) : {};
+      localStorage.setItem('megalocker-team-save', JSON.stringify({
+        ...existing,
+        team,
+        formatLabel: existing.formatLabel || 'Partida Guardada (Personalizada)'
+      }));
     } catch (e) {
       console.error(e);
     }
