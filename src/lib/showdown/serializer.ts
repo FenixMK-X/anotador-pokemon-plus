@@ -177,8 +177,26 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
     }
 
     let item = mon.heldItemId ? EN_ITEMS[mon.heldItemId]?.split('-').map(capitalize).join('') : '';
-    const ability = mon.ability ? ABILITY_ES_TO_EN[mon.ability]?.split('-').map(capitalize).join('') : '';
-    const moves = (mon.moves || []).map(m => EN_MOVES[m]?.split('-').map(capitalize).join('') || '');
+    
+    // Resolve Ability safely without illegal characters
+    let ability = '';
+    if (mon.ability) {
+      ability = ABILITY_ES_TO_EN[mon.ability] || '';
+      if (!ability) {
+        const found = ABILITIES.find(
+          a => a.nameEs.toLowerCase() === mon.ability?.toLowerCase() || a.name.toLowerCase() === mon.ability?.toLowerCase()
+        );
+        if (found) ability = found.id;
+      }
+      if (ability) ability = ability.split('-').map(capitalize).join('');
+    }
+
+    // Filter valid moves (remove 0, null, empty)
+    const moves = (mon.moves || [])
+      .map(m => (m && EN_MOVES[m]) ? EN_MOVES[m].split('-').map(capitalize).join('') : '')
+      .filter(Boolean);
+    if (moves.length === 0) moves.push('Tackle');
+
     const nature = mon.nature ? NATURES.find(n => n.name === mon.nature)?.nameEn || '' : '';
     const primaryType = dexEntry?.types?.[0] ? capitalize(dexEntry.types[0]) : 'Normal';
 
@@ -237,7 +255,7 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       set.name || set.species,
       namePacked === speciesPacked ? '' : speciesPacked,
       set.item || '',
-      set.ability || '-',
+      set.ability || '',
       set.moves.join(','),
       set.nature || '',
       evs,
@@ -245,7 +263,7 @@ export function toPackedShowdownFormat(team: ParsedMon[], options?: FormatOption
       ivs,
       set.shiny ? 'S' : '',
       set.level === 100 ? '' : set.level,
-      `null,null,null,${set.gigantamax || ''},${set.teraType || ''}` // happiness,hpType,pokeball,gigantamax,teraType
+      `,,,${set.gigantamax || ''},${set.teraType || ''}` // happiness,hpType,pokeball,gigantamax,teraType
     ];
     return p.join('|');
   }).join(']');

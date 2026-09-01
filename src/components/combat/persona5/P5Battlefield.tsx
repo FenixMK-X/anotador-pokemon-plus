@@ -23,7 +23,7 @@ export const P5Battlefield: React.FC<P5BattlefieldProps> = ({
 }) => {
   return (
     <div
-      className={`p5-split-left ${
+      className={`w-full h-full absolute inset-0 overflow-hidden ${
         shakeType === 'critical'
           ? 'shake-critical'
           : shakeType === 'screen'

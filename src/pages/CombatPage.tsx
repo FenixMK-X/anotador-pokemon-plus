@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Swords, Zap } from 'lucide-react';
+import { ArrowLeft, Sparkles, Swords, Zap, Upload, Crown, Users, RefreshCw } from 'lucide-react';
 import { Dex } from '@pkmn/dex';
 import React, { Component } from 'react';
 
@@ -28,10 +28,12 @@ class ArenaErrorBoundary extends Component {
 import { LocalBattleEngine } from '@/lib/showdown/LocalBattleEngine';
 import { EN_MOVES } from '@/data/englishNames';
 import { MOVES } from '@/data/moves';
+import { pokedex } from '@/data/pokedex';
 import { useCombatP2P } from '@/hooks/useCombatP2P';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
+import { parseSaveFile, ParsedMon } from '@/lib/saveParser';
 import { toast } from 'sonner';
 import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
 import { P5ArenaView } from '@/components/combat/persona5/P5ArenaView';
@@ -40,7 +42,6 @@ import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/Co
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
 import { CombatMechanicType } from '@/components/combat/persona5/P5RadialMenu';
-import { ParsedMon } from '@/lib/saveParser';
 
 const DEFAULT_THEME_CONFIG: CombatThemeConfig = {
   arenaTheme: 'persona5',
@@ -91,17 +92,53 @@ export default function CombatPage() {
   const [themeModalOpen, setThemeModalOpen] = useState(false);
   const [teamMechanicsModalOpen, setTeamMechanicsModalOpen] = useState(false);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const getRawTeam = (): ParsedMon[] => {
     try {
       const stored = localStorage.getItem('megalocker-team-save');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed && parsed.team) return parsed.team;
+        if (parsed && parsed.team && parsed.team.length > 0) return parsed.team;
       }
     } catch (e) {
       console.error(e);
     }
     return [];
+  };
+
+  const [teamData, setTeamData] = useState<ParsedMon[]>(() => getRawTeam());
+
+  const handleSaveFileUpload = async (file: File) => {
+    try {
+      const buffer = await file.arrayBuffer();
+      const parsed = parseSaveFile(buffer);
+      if (!parsed || !parsed.team || parsed.team.length === 0) {
+        toast.error('No se pudo leer el equipo de ese archivo de guardado', {
+          description: 'Formatos soportados: .sav / .dsv (Gen 3-5) y .main (Gen 6-8).',
+        });
+        return;
+      }
+      localStorage.setItem('megalocker-team-save', JSON.stringify(parsed));
+      setTeamData(parsed.team);
+      toast.success(`¡Equipo cargado con éxito (${parsed.formatLabel})!`, { icon: '⚔️' });
+    } catch (e) {
+      toast.error('Error al leer el archivo de guardado');
+    }
+  };
+
+  const handleLoadDefaultTeam = () => {
+    const defaultTeam: ParsedMon[] = [
+      { species: 448, nickname: 'Lucario', level: 50, ability: 'Fuerza Mental', moves: [237, 370, 430, 98], nature: 'Alegre', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { species: 6, nickname: 'Charizard', level: 50, ability: 'Mar Llamas', moves: [126, 337, 89, 349], nature: 'Firme', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { species: 713, nickname: 'Avalugg', level: 50, ability: 'Cuerpo Puro', moves: [157, 423, 362, 105], nature: 'Cauta', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { species: 94, nickname: 'Gengar', level: 50, ability: 'Cuerpo Maldito', moves: [247, 188, 585, 109], nature: 'Miedosa', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { species: 248, nickname: 'Tyranitar', level: 50, ability: 'Chorro Arena', moves: [444, 242, 89, 334], nature: 'Firme', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { species: 9, nickname: 'Blastoise', level: 50, ability: 'Torrente', moves: [430, 57, 399, 240], nature: 'Modesta', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' }
+    ];
+    localStorage.setItem('megalocker-team-save', JSON.stringify({ team: defaultTeam, formatLabel: 'Equipo Predeterminado' }));
+    setTeamData(defaultTeam);
+    toast.success('¡Equipo competitivo predeterminado cargado!');
   };
 
   const handleUpdateThemeConfig = (newConfig: CombatThemeConfig) => {
@@ -368,10 +405,15 @@ export default function CombatPage() {
 
   const getMyPackedTeam = () => {
     try {
+      if (teamData && teamData.length > 0) {
+        return toPackedShowdownFormat(teamData);
+      }
       const stored = localStorage.getItem('megalocker-team-save');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed && parsed.team) return toPackedShowdownFormat(parsed.team);
+        if (parsed && parsed.team && parsed.team.length > 0) {
+          return toPackedShowdownFormat(parsed.team);
+        }
       }
     } catch (e) { console.error(e); }
     return '';
@@ -584,13 +626,26 @@ export default function CombatPage() {
         }}
       />
 
-      {/* Team Special Mechanics Modal */}
+      {/* Team Special Mechanics & Leader Modal */}
       <TeamMechanicsModal
         open={teamMechanicsModalOpen}
         onClose={() => setTeamMechanicsModalOpen(false)}
-        team={getRawTeam()}
-        onSave={() => {
-          toast.success('Mecánicas especiales guardadas para el combate');
+        team={teamData}
+        onSave={(_config, newTeam) => {
+          setTeamData(newTeam);
+          toast.success('Equipo y mecánicas guardados para el combate');
+        }}
+      />
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".sav,.dsv,.dat,.main,application/octet-stream"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) handleSaveFileUpload(file);
+          e.target.value = '';
         }}
       />
 
@@ -598,17 +653,93 @@ export default function CombatPage() {
         {/* LOBBY - Create/Join Room */}
         {!isLocalPractice && (status === 'idle' || status === 'error') ? (
           <div className="flex-1 flex flex-col items-center justify-center p-4 overflow-y-auto min-h-0">
-            <div className="w-full max-w-md space-y-6 bg-black/50 p-6 sm:p-8 rounded-2xl border border-red-500/30 shadow-2xl backdrop-blur-md">
+            <div className="w-full max-w-lg space-y-5 bg-black/50 p-5 sm:p-7 rounded-2xl border border-red-500/30 shadow-2xl backdrop-blur-md">
               <div className="text-center">
-                <h2 className="text-3xl font-black italic uppercase text-red-500 mb-2 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">
+                <h2 className="text-3xl font-black italic uppercase text-red-500 mb-1 drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">
                   SALA DE COMBATE
                 </h2>
-                <p className="text-white/70 text-sm">Nivel 50 Competitivo Flat • Mega • Tera • Z • Dynamax</p>
+                <p className="text-white/70 text-xs">Nivel 50 Competitivo Flat • Mega • Tera • Z • Dynamax</p>
               </div>
 
-              {!getMyPackedTeam() && (
-                <div className="p-3 bg-red-950/60 border border-red-500/50 rounded-lg text-xs text-red-200 text-center">
-                  ⚠️ No tenés un equipo armado en el Anotador. Creá o cargá un equipo para poder luchar.
+              {/* TEAM PREVIEW CARDS IN LOBBY */}
+              {teamData.length > 0 ? (
+                <div className="p-3.5 bg-black/70 border border-gray-800 rounded-xl space-y-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-gray-300 flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-cyan-400" />
+                      Tu Equipo para Combate ({teamData.length} Pokémon)
+                    </span>
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="text-[11px] text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1 hover:underline"
+                    >
+                      <Upload className="w-3 h-3" /> Cargar otra partida
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    {teamData.map((mon, idx) => {
+                      const dex = pokedex.find(p => p.id === mon.species);
+                      const isLead = idx === 0;
+                      return (
+                        <div
+                          key={idx}
+                          className={`p-1.5 rounded-lg border flex flex-col items-center text-center transition-all ${
+                            isLead
+                              ? 'bg-amber-950/40 border-amber-400/80 shadow-md ring-1 ring-amber-400/50'
+                              : 'bg-gray-900/80 border-gray-800'
+                          }`}
+                        >
+                          <img
+                            src={`https://play.pokemonshowdown.com/sprites/dex/${dex?.name?.toLowerCase().replace(/[^a-z0-9-]/g, '') || 'pikachu'}.png`}
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).hidden = true; }}
+                            className="w-9 h-9 object-contain"
+                            alt={mon.nickname || dex?.name}
+                          />
+                          <span className="text-[11px] font-bold text-white truncate w-full">
+                            {mon.nickname || dex?.name || 'Mon'}
+                          </span>
+                          {isLead ? (
+                            <span className="text-[8px] bg-amber-400 text-black font-black px-1 rounded mt-0.5 flex items-center gap-0.5">
+                              <Crown className="w-2.5 h-2.5 fill-black" /> LÍDER
+                            </span>
+                          ) : (
+                            <span className="text-[8px] text-gray-500 font-mono mt-0.5">Slot {idx + 1}</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    onClick={() => setTeamMechanicsModalOpen(true)}
+                    className="w-full h-10 border border-amber-400/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-xl shadow"
+                  >
+                    <Crown className="w-4 h-4 text-amber-400" />
+                    Asignar Mecánicas & Elegir Líder (Team Preview)
+                  </Button>
+                </div>
+              ) : (
+                <div className="p-4 bg-gray-900/90 border border-amber-500/40 rounded-xl space-y-3 text-center">
+                  <p className="text-xs text-gray-300">
+                    No tenés ningún equipo cargado. Podés importar tu archivo de guardado o usar un equipo competitivo de prueba.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-10 flex items-center justify-center gap-1.5"
+                    >
+                      <Upload className="w-4 h-4" /> Cargar Partida (.sav / .dsv / .main)
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleLoadDefaultTeam}
+                      className="flex-1 border-gray-700 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold text-xs h-10 flex items-center justify-center gap-1.5"
+                    >
+                      <RefreshCw className="w-4 h-4 text-amber-400" /> Usar Equipo Predeterminado
+                    </Button>
+                  </div>
                 </div>
               )}
 
@@ -618,24 +749,13 @@ export default function CombatPage() {
                 </div>
               )}
 
-              {/* ASIGNAR MECÁNICAS PRE-COMBATE */}
-              {getRawTeam().length > 0 && (
-                <Button
-                  variant="outline"
-                  onClick={() => setTeamMechanicsModalOpen(true)}
-                  className="w-full h-12 border-2 border-amber-400/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-xl shadow-lg"
-                >
-                  <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
-                  Asignar Mecánicas del Equipo (Mega, Z, Tera, D-Max)
-                </Button>
-              )}
-
               <div className="space-y-4">
                 {/* HOST */}
                 <div className="p-4 bg-gray-900/80 rounded-xl border border-gray-700">
                   <h3 className="font-bold text-sm text-gray-300 mb-2">Crear Partida (Host)</h3>
                   <Button
-                    className="w-full h-11 bg-red-600 hover:bg-red-500 text-white font-bold"
+                    disabled={teamData.length === 0}
+                    className="w-full h-11 bg-red-600 hover:bg-red-500 text-white font-bold disabled:opacity-50"
                     onClick={() => hostGame(`megalocker-${Math.floor(1000 + Math.random() * 9000)}`)}
                   >
                     Crear Nueva Sala
@@ -653,8 +773,9 @@ export default function CombatPage() {
                       className="bg-black/60 border-gray-700 text-white text-sm"
                     />
                     <Button
+                      disabled={teamData.length === 0}
                       variant="secondary"
-                      className="shrink-0 font-bold"
+                      className="shrink-0 font-bold disabled:opacity-50"
                       onClick={() => inputRoom.trim() && joinGame(inputRoom.trim())}
                     >
                       Unirse
@@ -665,8 +786,9 @@ export default function CombatPage() {
                 {/* SINGLE PLAYER PRACTICE */}
                 <div className="pt-2">
                   <Button
+                    disabled={teamData.length === 0}
                     variant="outline"
-                    className="w-full h-12 border-2 border-amber-500/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-sm uppercase tracking-wider"
+                    className="w-full h-12 border-2 border-amber-500/60 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 font-black text-sm uppercase tracking-wider disabled:opacity-50"
                     onClick={handleStartPracticeBattle}
                   >
                     <Swords className="w-4 h-4 mr-2" />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Zap, Shield, Flame, Check, X, Info } from 'lucide-react';
+import { Sparkles, Zap, Shield, Flame, Check, X, Info, Crown, ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pokedex } from '@/data/pokedex';
 import { ParsedMon } from '@/lib/saveParser';
@@ -21,7 +21,7 @@ interface TeamMechanicsModalProps {
   open: boolean;
   onClose: () => void;
   team: ParsedMon[];
-  onSave?: (config: TeamMechanicsConfig) => void;
+  onSave?: (config: TeamMechanicsConfig, team: ParsedMon[]) => void;
 }
 
 export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
@@ -31,13 +31,15 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
   onSave,
 }) => {
   const [config, setConfig] = useState<TeamMechanicsConfig>({});
+  const [currentTeam, setCurrentTeam] = useState<ParsedMon[]>(team);
 
   useEffect(() => {
     if (open) {
       const loaded = loadTeamMechanicsConfig();
       setConfig(loaded);
+      setCurrentTeam(team);
     }
-  }, [open]);
+  }, [open, team]);
 
   if (!open) return null;
 
@@ -52,6 +54,31 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
     },
     {} as Record<MonSpecialMechanic, number>
   );
+
+  const handleSetLead = (slot: number) => {
+    if (slot === 0 || slot >= currentTeam.length) return;
+
+    // Move slot to position 0 (Lead)
+    const newTeam = [...currentTeam];
+    const [selectedMon] = newTeam.splice(slot, 1);
+    newTeam.unshift(selectedMon);
+
+    // Remap mechanics config accordingly
+    const newConfig: TeamMechanicsConfig = {};
+    const oldConfig = { ...config };
+
+    if (oldConfig[slot]) newConfig[0] = oldConfig[slot];
+
+    let newIdx = 1;
+    for (let i = 0; i < currentTeam.length; i++) {
+      if (i === slot) continue;
+      if (oldConfig[i]) newConfig[newIdx] = oldConfig[i];
+      newIdx++;
+    }
+
+    setCurrentTeam(newTeam);
+    setConfig(newConfig);
+  };
 
   const handleSelectMechanic = (slot: number, mechanic: MonSpecialMechanic, mon: ParsedMon) => {
     setConfig((prev) => {
@@ -119,7 +146,12 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
 
   const handleSave = () => {
     saveTeamMechanicsConfig(config);
-    if (onSave) onSave(config);
+    try {
+      localStorage.setItem('megalocker-team-save', JSON.stringify({ team: currentTeam }));
+    } catch (e) {
+      console.error(e);
+    }
+    if (onSave) onSave(config, currentTeam);
     onClose();
   };
 
@@ -131,7 +163,7 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-400" />
             <h2 className="text-lg sm:text-xl font-black italic tracking-wide text-red-500">
-              ASIGNAR MECÁNICAS DEL EQUIPO (TEAM PREVIEW)
+              ASIGNAR MECÁNICAS & ELEGIR LÍDER (TEAM PREVIEW)
             </h2>
           </div>
           <button
@@ -142,9 +174,12 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
           </button>
         </div>
 
-        {/* Budget Bar */}
+        {/* Budget & Lead instructions Bar */}
         <div className="bg-black/60 px-4 py-2.5 border-b border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-          <span className="text-gray-400 font-bold">Cupo del Equipo (1 de cada una máx):</span>
+          <div className="flex items-center gap-1.5 text-amber-300 font-bold">
+            <Crown className="w-4 h-4 text-amber-400 fill-amber-400" />
+            <span>El Pokémon en Slot 1 (LÍDER) empieza la batalla en el Turno 1.</span>
+          </div>
           <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
             <span className={`px-2 py-0.5 rounded border font-bold ${assignedMechanics['mega'] !== undefined ? 'bg-red-900/60 border-red-500 text-red-200' : 'bg-gray-800/40 border-gray-700 text-gray-500'}`}>
               ★ Mega: {assignedMechanics['mega'] !== undefined ? '1/1' : '0/1'}
@@ -163,28 +198,31 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
 
         {/* Team List */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 min-h-0">
-          {team.length === 0 ? (
+          {currentTeam.length === 0 ? (
             <div className="text-center py-8 text-gray-400 text-sm">
-              No hay Pokémon en el equipo para configurar mecánicas.
+              No hay Pokémon en el equipo para configurar.
             </div>
           ) : (
-            team.map((mon, slot) => {
+            currentTeam.map((mon, slot) => {
               const dexEntry = pokedex.find((p) => p.id === mon.species);
               const monName = mon.nickname || dexEntry?.name || `Pokémon #${mon.species}`;
               const currentMech = config[slot]?.mechanic || 'none';
               const availableMegas = getAvailableMegaStones(mon.species);
               const hasGmaxCapability = isGigantamaxSpecies(dexEntry?.name || '');
+              const isLead = slot === 0;
 
               return (
                 <div
                   key={slot}
                   className={`border rounded-xl p-3 sm:p-4 flex flex-col gap-2.5 transition-all ${
-                    currentMech !== 'none'
+                    isLead
+                      ? 'bg-amber-950/20 border-amber-400/70 shadow-lg'
+                      : currentMech !== 'none'
                       ? 'bg-black/60 border-amber-500/40 shadow-md'
                       : 'bg-black/30 border-gray-800 hover:border-gray-700'
                   }`}
                 >
-                  {/* Pokémon Header */}
+                  {/* Pokémon Header & Lead Selector */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <img
@@ -199,6 +237,12 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                         <div className="font-bold text-sm sm:text-base text-white flex items-center gap-2">
                           <span>{monName}</span>
                           <span className="text-xs text-gray-400 font-mono">Lv.50</span>
+                          {isLead && (
+                            <span className="px-2 py-0.5 bg-amber-400 text-black text-[10px] font-black rounded-md flex items-center gap-1 shadow">
+                              <Crown className="w-3 h-3 fill-black" />
+                              LÍDER (EMPIEZA 1º)
+                            </span>
+                          )}
                         </div>
                         <div className="flex gap-1 mt-0.5">
                           {dexEntry?.types?.map((t, idx) => (
@@ -213,15 +257,28 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
                       </div>
                     </div>
 
-                    {/* Status Badge */}
-                    {currentMech !== 'none' && (
-                      <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-black shadow-sm flex items-center gap-1">
-                        {currentMech === 'mega' && `★ Mega (${config[slot]?.megaStone?.replace('ite', '') || ''})`}
-                        {currentMech === 'zmove' && `⚡ Z (${config[slot]?.zCrystal?.replace('ium Z', '') || ''})`}
-                        {currentMech === 'terastallize' && `✦ Tera ${config[slot]?.teraType || ''}`}
-                        {currentMech === 'dynamax' && (hasGmaxCapability ? '♦ Gigamax' : '♦ Dynamax')}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {!isLead && (
+                        <button
+                          onClick={() => handleSetLead(slot)}
+                          className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-bold text-xs flex items-center gap-1 transition-all"
+                          title="Hacer que este Pokémon sea el primero en salir al combate"
+                        >
+                          <Crown className="w-3.5 h-3.5" />
+                          <span>Hacer Líder</span>
+                        </button>
+                      )}
+
+                      {/* Status Badge */}
+                      {currentMech !== 'none' && (
+                        <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-black shadow-sm flex items-center gap-1">
+                          {currentMech === 'mega' && `★ Mega (${config[slot]?.megaStone?.replace('ite', '') || ''})`}
+                          {currentMech === 'zmove' && `⚡ Z (${config[slot]?.zCrystal?.replace('ium Z', '') || ''})`}
+                          {currentMech === 'terastallize' && `✦ Tera ${config[slot]?.teraType || ''}`}
+                          {currentMech === 'dynamax' && (hasGmaxCapability ? '♦ Gigamax' : '♦ Dynamax')}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Mechanic Selector Buttons */}
@@ -365,7 +422,7 @@ export const TeamMechanicsModal: React.FC<TeamMechanicsModalProps> = ({
             className="bg-red-600 hover:bg-red-500 text-white font-bold px-6 shadow-lg"
           >
             <Check className="w-4 h-4 mr-2" />
-            Guardar Mecánicas del Equipo
+            Guardar Equipo & Mecánicas
           </Button>
         </div>
       </div>
