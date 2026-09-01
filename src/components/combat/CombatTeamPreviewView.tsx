@@ -95,9 +95,13 @@ export const CombatTeamPreviewView: React.FC<CombatTeamPreviewViewProps> = ({
       const primaryType = dexEntry?.types?.[0] || 'Normal';
       const availableMegas = getAvailableMegaStones(mon.species);
 
+      if (mechanic === 'mega' && (!availableMegas || availableMegas.length === 0)) {
+        return prev;
+      }
+
       next[slot] = {
         mechanic,
-        megaStone: availableMegas?.[0]?.itemShowdown || (mechanic === 'mega' ? 'Mega Stone' : undefined),
+        megaStone: availableMegas?.[0]?.itemShowdown,
         zCrystal: mechanic === 'zmove' ? getDefaultZCrystal(primaryType) : undefined,
         teraType: mechanic === 'terastallize' ? (next[slot]?.teraType || primaryType) : undefined,
       };
@@ -340,12 +344,15 @@ export const CombatTeamPreviewView: React.FC<CombatTeamPreviewViewProps> = ({
 
                     <button
                       onClick={() => handleSelectMechanic(slot, 'mega', mon)}
-                      disabled={isReady}
-                      className={`py-1.5 rounded-lg font-bold transition-all flex items-center justify-center gap-0.5 disabled:opacity-50 ${
-                        currentMech === 'mega'
+                      disabled={isReady || !availableMegas || availableMegas.length === 0}
+                      className={`py-1.5 rounded-lg font-bold transition-all flex items-center justify-center gap-0.5 ${
+                        !availableMegas || availableMegas.length === 0
+                          ? 'bg-black/30 text-gray-600 opacity-40 cursor-not-allowed'
+                          : currentMech === 'mega'
                           ? 'bg-red-600 text-white font-black shadow border border-white'
                           : 'bg-black/50 text-gray-300 hover:text-white'
                       }`}
+                      title={!availableMegas || availableMegas.length === 0 ? 'Esta especie no posee Mega Evolución' : 'Asignar Mega Piedra'}
                     >
                       <span>★</span>
                       <span className="truncate">Mega</span>

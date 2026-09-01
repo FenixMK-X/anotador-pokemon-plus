@@ -275,13 +275,21 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
       {/* SUBMENÚ DE MECÁNICAS (FANNED) */}
       <div className={`p5-mecanicas-menu ${currentMenu === 'mecanicas' ? 'active' : ''}`}>
         {(() => {
-          const activeSlotIdx = party.findIndex((p: any) => p.active) ?? 0;
+          const activeReq = battleRequest?.active?.[0];
+          const rawIdx = party.findIndex((p: any) => p.active);
+          const activeSlotIdx = rawIdx >= 0 ? rawIdx : 0;
           const teamMechanics = loadTeamMechanicsConfig();
           const currentMonMech = teamMechanics[activeSlotIdx];
 
-          const filteredMecs = currentMonMech && currentMonMech.mechanic !== 'none'
-            ? MECHANICS_CONFIG.filter((m) => m.key === currentMonMech.mechanic)
-            : [];
+          // Determinar qué mecánicas están habilitadas para el Pokémon activo
+          const availableKeys = new Set<CombatMechanicType>();
+          if (activeReq?.canMegaEvo || currentMonMech?.mechanic === 'mega') availableKeys.add('mega');
+          if (activeReq?.canTerastallize || currentMonMech?.mechanic === 'terastallize') availableKeys.add('terastallize');
+          if (activeReq?.canZMove || currentMonMech?.mechanic === 'zmove') availableKeys.add('zmove');
+          if (activeReq?.canDynamax || currentMonMech?.mechanic === 'dynamax') availableKeys.add('dynamax');
+          if (currentMonMech && currentMonMech.mechanic !== 'none') availableKeys.add(currentMonMech.mechanic);
+
+          const filteredMecs = MECHANICS_CONFIG.filter((m) => availableKeys.has(m.key));
 
           if (filteredMecs.length === 0) {
             return (

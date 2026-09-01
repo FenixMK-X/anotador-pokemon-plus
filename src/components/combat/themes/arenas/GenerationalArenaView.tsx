@@ -269,15 +269,24 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
 
               {/* Mechanics Toolbar (Only shows the active mon's assigned mechanic) */}
               {menuLevel !== 'pokemon' && (() => {
-                const activeSlotIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active) ?? 0;
+                const activeReq = battleRequest?.active?.[0];
+                const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
+                const activeSlotIdx = (rawIdx !== undefined && rawIdx >= 0) ? rawIdx : 0;
                 const teamMechanics = loadTeamMechanicsConfig();
                 const currentMonMech = teamMechanics[activeSlotIdx];
 
-                if (!currentMonMech || currentMonMech.mechanic === 'none') {
+                // Determinar qué mecánica tiene disponible el Pokémon activo
+                let mecKey: CombatMechanicType | null = null;
+                if (activeReq?.canMegaEvo || currentMonMech?.mechanic === 'mega') mecKey = 'mega';
+                else if (activeReq?.canTerastallize || currentMonMech?.mechanic === 'terastallize') mecKey = 'terastallize';
+                else if (activeReq?.canZMove || currentMonMech?.mechanic === 'zmove') mecKey = 'zmove';
+                else if (activeReq?.canDynamax || currentMonMech?.mechanic === 'dynamax') mecKey = 'dynamax';
+                else if (currentMonMech && currentMonMech.mechanic !== 'none') mecKey = currentMonMech.mechanic as CombatMechanicType;
+
+                if (!mecKey) {
                   return null;
                 }
 
-                const mecKey = currentMonMech.mechanic as CombatMechanicType;
                 const isUsed = usedMechanics[mecKey];
                 const isArmed = armedMechanic === mecKey;
                 const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
@@ -288,15 +297,16 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                 let colorCls = 'bg-red-950/60 border-red-500/50 text-red-200';
 
                 if (mecKey === 'mega') {
-                  label = `Mega Evolución (${currentMonMech.megaStone || 'Mega Piedra'})`;
+                  label = `Mega Evolución (${currentMonMech?.megaStone || 'Mega Piedra'})`;
                   icon = '★';
                   colorCls = 'bg-red-950/60 border-red-500/50 text-red-200';
                 } else if (mecKey === 'terastallize') {
-                  label = `Teracristalizar: Tipo ${currentMonMech.teraType || 'Estándar'}`;
+                  const tType = activeReq?.canTerastallize || currentMonMech?.teraType || 'Estándar';
+                  label = `Teracristalizar: Tipo ${tType}`;
                   icon = '✦';
                   colorCls = 'bg-purple-950/60 border-purple-500/50 text-purple-200';
                 } else if (mecKey === 'zmove') {
-                  label = `Poder Z: ${currentMonMech.zCrystal || 'Cristal Z'}`;
+                  label = `Poder Z: ${currentMonMech?.zCrystal || 'Cristal Z'}`;
                   icon = '⚡';
                   colorCls = 'bg-amber-950/60 border-amber-500/50 text-amber-200';
                 } else if (mecKey === 'dynamax') {
