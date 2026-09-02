@@ -229,6 +229,54 @@ export function isGigantamaxSpecies(species: string): boolean {
   return !!GMAX_SIGNATURE_MOVES[clean];
 }
 
+export function getZCrystalType(zCrystal?: string): string | null {
+  if (!zCrystal) return null;
+  for (const [typeEs, crystal] of Object.entries(Z_CRYSTAL_MAP)) {
+    if (crystal.toLowerCase() === zCrystal.toLowerCase() || crystal.toLowerCase().replace(/\s+/g, '') === zCrystal.toLowerCase().replace(/\s+/g, '')) {
+      return typeEs;
+    }
+  }
+  return null;
+}
+
+export const TYPE_TRANSLATIONS: Record<string, string> = {
+  normal: 'normal', fuego: 'fire', fire: 'fire', agua: 'water', water: 'water',
+  planta: 'grass', grass: 'grass', electrico: 'electric', eléctrico: 'electric', electric: 'electric',
+  hielo: 'ice', ice: 'ice', lucha: 'fighting', fighting: 'fighting', veneno: 'poison', poison: 'poison',
+  tierra: 'ground', ground: 'ground', volador: 'flying', flying: 'flying', psiquico: 'psychic',
+  psíquico: 'psychic', psychic: 'psychic', bicho: 'bug', bug: 'bug', roca: 'rock', rock: 'rock',
+  fantasma: 'ghost', ghost: 'ghost', dragon: 'dragon', dragón: 'dragon', siniestro: 'dark', dark: 'dark',
+  acero: 'steel', steel: 'steel', hada: 'fairy', fairy: 'fairy', estelar: 'stellar', stellar: 'stellar'
+};
+
+export function isMoveCompatibleWithZCrystal(moveType: string, zCrystal?: string, canZMoveList?: any[]): boolean {
+  if (!zCrystal && (!canZMoveList || canZMoveList.length === 0)) return true;
+  const crystalTypeEs = getZCrystalType(zCrystal);
+  if (!crystalTypeEs) return true;
+  const normMove = TYPE_TRANSLATIONS[moveType.toLowerCase()] || moveType.toLowerCase();
+  const normCrystal = TYPE_TRANSLATIONS[crystalTypeEs.toLowerCase()] || crystalTypeEs.toLowerCase();
+  return normMove === normCrystal;
+}
+
+export function isMoveMatchingTeraType(moveType: string, teraType?: string): boolean {
+  if (!teraType) return false;
+  const normMove = TYPE_TRANSLATIONS[moveType.toLowerCase()] || moveType.toLowerCase();
+  const normTera = TYPE_TRANSLATIONS[teraType.toLowerCase()] || teraType.toLowerCase();
+  return normMove === normTera;
+}
+
+export function normalizeShowdownSpriteSpecies(rawSpecies: string): string {
+  if (!rawSpecies) return '';
+  let clean = rawSpecies.toLowerCase().trim();
+  clean = clean.split(',')[0].trim();
+  clean = clean.replace(/[^a-z0-9-]/g, '');
+  
+  // Normalizar Mega X/Y
+  clean = clean.replace(/-mega-x$/, '-megax').replace(/-megax$/, '-megax');
+  clean = clean.replace(/-mega-y$/, '-megay').replace(/-megay$/, '-megay');
+  return clean;
+}
+
 export function saveTeamMechanicsConfig(config: TeamMechanicsConfig) {
   try {
     localStorage.setItem('megalocker-team-mechanics', JSON.stringify(config));
@@ -236,3 +284,4 @@ export function saveTeamMechanicsConfig(config: TeamMechanicsConfig) {
     console.error('Error saving team mechanics:', e);
   }
 }
+

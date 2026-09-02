@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Dex } from '@pkmn/dex';
 import { p5Audio } from '@/lib/audio/p5Audio';
 import { MOVES } from '@/data/moves';
-import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
+import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig, isMoveCompatibleWithZCrystal, isMoveMatchingTeraType } from '@/lib/showdown/mechanicsHelper';
 import { playMenuBlip, playSelectSound, playAttackSound } from './p5Audio';
 
 export type CombatMechanicType = 'mega' | 'terastallize' | 'zmove' | 'dynamax';
@@ -49,6 +49,12 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
   const [currentMenu, setCurrentMenu] = useState<'none' | 'ataque' | 'pokemon' | 'mecanicas'>(
     forceSwitch ? 'pokemon' : 'none'
   );
+
+  useEffect(() => {
+    if (forceSwitch) {
+      setCurrentMenu('pokemon');
+    }
+  }, [forceSwitch]);
 
   const toggleMenu = (menu: 'ataque' | 'pokemon' | 'mecanicas') => {
     playMenuBlip();
@@ -215,19 +221,51 @@ export const P5RadialMenu: React.FC<P5RadialMenuProps> = ({
                     {(() => {
                       const dexMove = Dex.moves.get(move.move || '');
                       const moveType = dexMove?.type || Object.values(MOVES).find((m) => m.name.toLowerCase() === (move.move || '').toLowerCase())?.type || 'Normal';
+                      
+                      const rawIdx = party.findIndex((p: any) => p.active);
+                      const activeSlotIdx = rawIdx >= 0 ? rawIdx : 0;
+                      const teamMechanics = loadTeamMechanicsConfig();
+                      const currentMonMech = teamMechanics[activeSlotIdx];
+                      const activeReq = battleRequest?.active?.[0];
+                      const zCrystal = currentMonMech?.zCrystal;
+                      const teraType = activeReq?.canTerastallize || currentMonMech?.teraType;
+                      const isZCompatible = isMoveCompatibleWithZCrystal(moveType, zCrystal, activeReq?.canZMove);
+                      const isTeraMatch = isMoveMatchingTeraType(moveType, teraType);
+
                       let displayName = move.move;
-                      if (armedMechanic === 'zmove') displayName = `⚡ ${getZMoveName(moveType)}`;
-                      else if (armedMechanic === 'dynamax') displayName = `♦ ${getMaxMoveName(moveType)}`;
-                      else if (armedMechanic === 'mega') displayName = `★ ${move.move}`;
-                      else if (armedMechanic === 'terastallize') displayName = `✦ ${move.move}`;
+                      let subtext = `PP ${move.pp ?? '--'}/${move.maxpp ?? move.pp ?? '--'}`;
+                      let isHighlighted = false;
+
+                      if (armedMechanic === 'zmove') {
+                        if (isZCompatible) {
+                          displayName = `⚡ ${getZMoveName(moveType)}`;
+                          subtext = '+ PODER Z';
+                          isHighlighted = true;
+                        } else {
+                          displayName = move.move;
+                          subtext = `(Requiere tipo ${getZCrystalType(zCrystal) || 'compatible'})`;
+                        }
+                      } else if (armedMechanic === 'dynamax') {
+                        displayName = `♦ ${getMaxMoveName(moveType)}`;
+                        subtext = '+ MAXI-MOVIMIENTO';
+                        isHighlighted = true;
+                      } else if (armedMechanic === 'mega') {
+                        displayName = `★ ${move.move}`;
+                        subtext = '+ MEGA EVOLUCIÓN';
+                        isHighlighted = true;
+                      } else if (armedMechanic === 'terastallize') {
+                        displayName = isTeraMatch ? `✦ ${move.move} (TERA)` : `✦ ${move.move}`;
+                        subtext = isTeraMatch ? `+ BOOST TERA (${teraType})` : `+ TERACRISTALIZAR`;
+                        isHighlighted = true;
+                      }
 
                       return (
                         <>
-                          <span className={`p5-move-text truncate ${armedMechanic ? 'text-amber-300 font-black' : ''}`}>
+                          <span className={`p5-move-text truncate ${isHighlighted ? 'text-amber-300 font-black' : ''}`}>
                             {displayName}
                           </span>
                           <span className="p5-move-subtext">
-                            {armedMechanic ? `+ ${armedMechanic.toUpperCase()}` : `PP ${move.pp ?? '--'}/${move.maxpp ?? move.pp ?? '--'}`}
+                            {subtext}
                           </span>
                         </>
                       );

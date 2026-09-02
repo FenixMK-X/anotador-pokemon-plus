@@ -43,6 +43,7 @@ import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/Co
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
 import { CombatMechanicType } from '@/components/combat/persona5/P5RadialMenu';
+import { normalizeShowdownSpriteSpecies, isMoveCompatibleWithZCrystal, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
 
 const DEFAULT_THEME_CONFIG: CombatThemeConfig = {
   arenaTheme: 'persona5',
@@ -297,10 +298,10 @@ export default function CombatPage() {
         }
         pushLog(`${parts[2]?.substring(5)} se debilitó...`);
         delay = 1200;
-      } else if (action === '-detailschange' || action === '-formechange') {
+      } else if (action === 'detailschange' || action === '-detailschange' || action === '-formechange') {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const rawDetails = parts[3] || '';
-        const species = rawDetails.split(',')[0].toLowerCase().replace(/[^a-z0-9-]/g, '');
+        const species = normalizeShowdownSpriteSpecies(rawDetails);
         if (player === 'p1' || player === 'p2') {
           setBattleState(prev => ({
             ...prev,
@@ -312,7 +313,15 @@ export default function CombatPage() {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const pokeName = parts[2]?.substring(5) || 'Pokémon';
         const rawSpecies = parts[3] || '';
-        const megaSpecies = rawSpecies ? `${rawSpecies.toLowerCase().replace(/[^a-z0-9-]/g, '')}-mega` : '';
+        const itemOrStone = (parts[4] || '').toLowerCase();
+        let megaSpecies = '';
+        if (itemOrStone.includes(' x')) {
+          megaSpecies = `${rawSpecies.toLowerCase().replace(/[^a-z0-9-]/g, '')}-megax`;
+        } else if (itemOrStone.includes(' y')) {
+          megaSpecies = `${rawSpecies.toLowerCase().replace(/[^a-z0-9-]/g, '')}-megay`;
+        } else if (rawSpecies) {
+          megaSpecies = `${rawSpecies.toLowerCase().replace(/[^a-z0-9-]/g, '')}-mega`;
+        }
         if (player === 'p1' || player === 'p2') {
           setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], mega: true } }));
           setActiveMonMechanic(prev => ({ ...prev, [player]: 'mega' }));
@@ -346,12 +355,23 @@ export default function CombatPage() {
         }
         pushLog(`¡${parts[2]?.substring(5)} libera su poder Z!`);
         delay = 800;
-      } else if (action === '-start' && parts[3] === 'Dynamax') {
+      } else if (action === '-start' && (parts[3]?.includes('Dynamax') || parts[3] === 'Dynamax')) {
         const player = (parts[2]?.substring(0, 2) || '') as 'p1' | 'p2';
         const pokeName = parts[2]?.substring(5) || 'Pokémon';
+        const isGmax = parts[3]?.includes('Gmax') || parts[4]?.includes('Gmax');
         if (player === 'p1' || player === 'p2') {
           setUsedMechanics(prev => ({ ...prev, [player]: { ...prev[player], dynamax: true } }));
           setActiveMonMechanic(prev => ({ ...prev, [player]: 'dynamax' }));
+          if (isGmax) {
+            setBattleState(prev => {
+              const currentSpecies = prev[player]?.species || '';
+              const gmaxSpecies = `${currentSpecies.replace(/-gmax$/, '')}-gmax`;
+              return {
+                ...prev,
+                [player]: { ...(prev[player] || {}), species: gmaxSpecies }
+              };
+            });
+          }
         }
         pushLog(`¡${pokeName} se ha dinamaxizado!`);
         delay = 1000;
@@ -584,7 +604,11 @@ export default function CombatPage() {
             try {
               const req = JSON.parse(chunk.substring(chunk.indexOf('|request|') + 9).split('\n')[0]);
               if (req.forceSwitch) {
-                engine.sendP2Choice('switch 2');
+                const pokemonList = req.side?.pokemon || [];
+                const nextIdx = pokemonList.findIndex((p: any) => !p.condition?.includes('fnt') && !p.active);
+                if (nextIdx !== -1) {
+                  engine.sendP2Choice(`switch ${nextIdx + 1}`);
+                }
               } else if (!req.wait) {
                 engine.sendP2Choice('move 1');
               }

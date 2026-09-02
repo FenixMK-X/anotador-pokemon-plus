@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { P5LifeBar } from '../persona5/P5LifeBar';
 import { CombatMechanicType } from '../persona5/P5RadialMenu';
 
@@ -81,6 +81,12 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   onToggleArmedMechanic,
 }) => {
   const [mobileTab, setMobileTab] = useState<'actions' | 'log'>('actions');
+
+  useEffect(() => {
+    if (forceSwitch) {
+      setMobileTab('actions');
+    }
+  }, [forceSwitch]);
 
   const myId = battleRequest?.side?.id || 'p1';
   const oppId = myId === 'p1' ? 'p2' : 'p1';

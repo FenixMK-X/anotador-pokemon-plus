@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dex } from '@pkmn/dex';
 import { CombatThemeId } from '../themeRegistry';
 import { UniversalLifeBar } from '../huds/UniversalLifeBar';
 import { CombatMechanicType } from '../../persona5/P5RadialMenu';
 import { MOVES } from '@/data/moves';
-import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig, isGigantamaxSpecies } from '@/lib/showdown/mechanicsHelper';
+import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig, isGigantamaxSpecies, isMoveCompatibleWithZCrystal, isMoveMatchingTeraType, getZCrystalType } from '@/lib/showdown/mechanicsHelper';
 
 interface GenerationalArenaViewProps {
   actionLog: string;
@@ -59,6 +59,12 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
   onToggleArmedMechanic,
 }) => {
   const [mobileTab, setMobileTab] = useState<'actions' | 'log'>('actions');
+
+  useEffect(() => {
+    if (forceSwitch) {
+      setMobileTab('actions');
+    }
+  }, [forceSwitch]);
 
   const myId = battleRequest?.side?.id || 'p1';
   const oppId = myId === 'p1' ? 'p2' : 'p1';
@@ -350,15 +356,35 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                   const dexMove = Dex.moves.get(move.move || '');
                   const moveType = dexMove?.type || Object.values(MOVES).find((m) => m.name.toLowerCase() === (move.move || '').toLowerCase())?.type || 'Normal';
 
+                  const activeReq = battleRequest?.active?.[0];
+                  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
+                  const activeSlotIdx = (rawIdx !== undefined && rawIdx >= 0) ? rawIdx : 0;
+                  const teamMechanics = loadTeamMechanicsConfig();
+                  const currentMonMech = teamMechanics[activeSlotIdx];
+                  const zCrystal = currentMonMech?.zCrystal;
+                  const teraType = activeReq?.canTerastallize || currentMonMech?.teraType;
+                  const isZCompatible = isMoveCompatibleWithZCrystal(moveType, zCrystal, activeReq?.canZMove);
+                  const isTeraMatch = isMoveMatchingTeraType(moveType, teraType);
+
                   let displayName = move.move;
+                  let badgeText = armedMechanic ? armedMechanic.toUpperCase().slice(0, 4) : '';
                   if (armedMechanic === 'zmove') {
-                    displayName = `⚡ ${getZMoveName(moveType)}`;
+                    if (isZCompatible) {
+                      displayName = `⚡ ${getZMoveName(moveType)}`;
+                      badgeText = 'PODER Z';
+                    } else {
+                      displayName = move.move;
+                      badgeText = `NO ${getZCrystalType(zCrystal) || 'Z'}`;
+                    }
                   } else if (armedMechanic === 'dynamax') {
                     displayName = `♦ ${getMaxMoveName(moveType)}`;
+                    badgeText = 'D-MAX';
                   } else if (armedMechanic === 'mega') {
                     displayName = `★ ${move.move}`;
+                    badgeText = 'MEGA';
                   } else if (armedMechanic === 'terastallize') {
-                    displayName = `✦ ${move.move}`;
+                    displayName = isTeraMatch ? `✦ ${move.move} (TERA)` : `✦ ${move.move}`;
+                    badgeText = isTeraMatch ? 'BOOST' : 'TERA';
                   }
 
                   return (
@@ -388,7 +414,7 @@ export const GenerationalArenaView: React.FC<GenerationalArenaViewProps> = ({
                         )}
                         {armedMechanic && (
                           <span className="text-[9px] font-black text-amber-400 bg-black/60 px-1 rounded">
-                            {armedMechanic.toUpperCase().slice(0, 4)}
+                            {badgeText}
                           </span>
                         )}
                       </span>
