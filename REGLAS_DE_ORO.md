@@ -45,3 +45,11 @@ Sin embargo, para agilizar el trabajo cuando el usuario esté ocupado, existe el
 ## 6. Compilación de APK y EXE solo bajo orden explícita
 
 El agente **no debe** compilar, generar ni disparar builds de APK (Android) ni EXE (Tauri/PC) de forma automática ni como parte de ningún flujo de trabajo. La compilación de estos artefactos solo se realizará cuando el usuario lo solicite explícitamente (ej: "compilá la APK", "generá el EXE", etc.).
+
+## 7. Memoria Central y Aprendizaje de Errores (Bóveda Obsidian `pokemon brain/`)
+
+El proyecto dispone de una base de conocimiento viva en formato Obsidian en la carpeta `pokemon brain/`.
+
+1. **Consulta Previa Obligatoria:** Antes de iniciar cualquier cambio, el agente debe verificar las notas de la bóveda (especialmente `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md`) para asegurar que no se cometan errores o regresiones ya solucionados.
+2. **Registro de Aprendizajes:** Tras solucionar un problema o descubrir una restricción técnica no documentada, el agente debe agregar el caso a `04 - Bitacora de Errores y Aprendizajes.md` interconectándolo con los nodos de la bóveda.
+

@@ -1,0 +1,55 @@
+﻿# 📜 Reglas de Oro y Directivas del Proyecto
+
+#reglas-de-oro #directivas #inmutabilidad #versionado
+
+Este nodo contiene las normas inviolables de ingeniería para el desarrollo en **Megalocker Tracker**. Cualquier agente de IA debe adherirse estrictamente a estas pautas.
+
+---
+
+## 🔒 Regla de Oro N° 1: Inmutabilidad de Lectores Base
+> **Los lectores base de las generaciones 3 a 8, incluidos `gen8.ts` y `gen8a.ts`, son absolutamente intocables.**
+> La única excepción histórica permitida fue el byte `form`, debidamente documentado.
+
+- **Ubicación:** `src/lib/saveParser/parsers/`
+- **Estado:** Congelados desde el 21 de agosto de 2026.
+- **Vínculo relacionado:** [[03 - Lectores de Partidas (Save Parsers)]]
+
+---
+
+## 📋 Regla de Oro N° 2: SDD Obligatorio
+> **Todo cambio no trivial exige Software Design Document (SDD): planificar antes de ejecutar, delimitar alcance y riesgos, y verificar el resultado.**
+- Detallar causas raíz y archivos afectados antes de modificar código.
+
+---
+
+## 🏷️ Regla de Oro N° 3: Versionado Único y Centralizado
+> **Cada entrega al usuario debe incrementar `APP_VERSION` en `src/lib/version.ts`.**
+- La versión vive en **un solo lugar**: `src/lib/version.ts`.
+- Se muestra en Ajustes (`SettingsPage.tsx`) importando la constante.
+- Nunca hardcodear la versión en otros archivos.
+
+---
+
+## 📝 Regla de Oro N° 4: Formato de Commits
+> **Los commits deben ser concisos, identificar al autor (ej. `Antigravity (IA)`) y ser informados en el chat.**
+- Formato: `<Mensaje conciso del cambio>` + salto de línea + `Autor: Antigravity (IA)` (Ver `REGLAS_DE_COMMITS.md`).
+
+---
+
+## 🤖 Regla de Oro N° 5: Modo Autoavance
+- Se activa con la frase *"activa el modo de autoavance"*.
+- Tras aprobar el plan inicial (SDD), la IA ejecuta todas las tareas, corrige errores y resuelve dudas sin interrupciones hasta completar la entrega.
+
+---
+
+## 🚫 Regla de Oro N° 6: Restricción de APK y Tauri
+> **NO tocar workflows de APK (`.github/workflows/build-apk.yml`) ni Tauri (`src-tauri/tauri.conf.json`) salvo que el usuario lo ordene explícitamente en el prompt.**
+- Solo cuando el usuario diga *"actualiza el apk"* o *"sube la versión de tauri/exe"*, se procederá a sincronizar esas versiones.
+
+---
+
+## 🌐 Directiva 100% Offline
+- La aplicación funciona **100% offline**.
+- No se debe instalar Supabase, Firebase ni ninguna base de datos remota.
+- Toda la persistencia es local en IndexedDB y `localStorage`.
+- **Vínculo relacionado:** [[05 - Arquitectura y Persistencia]]

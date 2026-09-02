@@ -57,6 +57,13 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 - App 100% offline: **no** reinstalar ni re-agregar Supabase ni ninguna base de datos remota. El usuario lo rechazó explícitamente.
 - Datos persistidos localmente (IndexedDB vía `src/hooks/megalockerDb.ts`).
 
+## Memoria Central y Aprendizaje (Obsidian: `pokemon brain/`)
+
+El proyecto cuenta con una bóveda de Obsidian en la raíz: `pokemon brain/`.
+
+1. **Consulta Obligatoria:** Antes de ejecutar cualquier tarea o plan, el agente debe consultar la bóveda (especialmente `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md` y `pokemon brain/01 - Reglas de Oro y Directivas.md`) para evitar regresiones y no repetir errores pasados.
+2. **Aprendizaje Continuo:** Cada vez que se resuelva un bug, se descubra una particularidad del sistema o se aprenda una nueva lección, el agente debe actualizar `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md` vinculándolo con los nodos correspondientes.
+
 ## Modo gstack (GTK)
 
 Cuando el usuario diga **"GTK"**, **"gstack"**, o **"modo gstack"**, activar el modo gstack siguiendo las instrucciones en [`GSTACK_MODE.md`](GSTACK_MODE.md). Las instrucciones detalladas de cada skill están en `C:\Users\Mrhux\OneDrive\Documentos\GitHub\gstack` (leer el `SKILL.md` de la carpeta del skill específico al activarlo).
