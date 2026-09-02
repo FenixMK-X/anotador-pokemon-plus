@@ -1,22 +1,55 @@
-{
-  "collapse-filter": true,
+﻿{
+  "collapse-filter": false,
   "search": "",
-  "showTags": false,
+  "showTags": true,
   "showAttachments": false,
   "hideUnresolved": false,
   "showOrphans": true,
-  "collapse-color-groups": true,
-  "colorGroups": [],
-  "collapse-display": true,
-  "showArrow": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "tag:#reglas-de-oro",
+      "color": { "a": 1, "rgb": 15682852 }
+    },
+    {
+      "query": "tag:#errores-aprendidos",
+      "color": { "a": 1, "rgb": 16097035 }
+    },
+    {
+      "query": "tag:#combate",
+      "color": { "a": 1, "rgb": 9133302 }
+    },
+    {
+      "query": "tag:#save-parser",
+      "color": { "a": 1, "rgb": 3900150 }
+    },
+    {
+      "query": "tag:#mecanicas",
+      "color": { "a": 1, "rgb": 15485081 }
+    },
+    {
+      "query": "tag:#arquitectura",
+      "color": { "a": 1, "rgb": 1096065 }
+    },
+    {
+      "query": "tag:#audio",
+      "color": { "a": 1, "rgb": 440020 }
+    },
+    {
+      "query": "tag:#checklist",
+      "color": { "a": 1, "rgb": 15381256 }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
   "textFadeMultiplier": 0,
-  "nodeSizeMultiplier": 1,
-  "lineSizeMultiplier": 1,
-  "collapse-forces": true,
-  "centerStrength": 0.518713248970312,
-  "repelStrength": 10,
+  "nodeSizeMultiplier": 1.25,
+  "lineSizeMultiplier": 1.2,
+  "collapse-forces": false,
+  "centerStrength": 0.52,
+  "repelStrength": 12,
   "linkStrength": 1,
-  "linkDistance": 250,
+  "linkDistance": 220,
   "scale": 1,
-  "close": true
+  "close": false
 }
