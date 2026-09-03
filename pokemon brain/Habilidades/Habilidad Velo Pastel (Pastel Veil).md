@@ -1,0 +1,26 @@
+---
+title: Habilidad Velo Pastel (Pastel Veil)
+tags:
+  - habilidad
+  - pastel-veil
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Velo Pastel (Pastel Veil)
+
+#habilidad #pastel-veil #combate
+
+- **ID Showdown:** `pastel-veil`
+- **Nombre en Inglés:** `Pastel Veil`
+- **Nombre en Español:** **Velo Pastel**
+
+## 📖 Descripción Oficial
+> Protege al equipo de envenenamiento.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

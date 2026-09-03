@@ -1,0 +1,26 @@
+---
+title: Habilidad Fuga (Run Away)
+tags:
+  - habilidad
+  - run-away
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Fuga (Run Away)
+
+#habilidad #run-away #combate
+
+- **ID Showdown:** `run-away`
+- **Nombre en Inglés:** `Run Away`
+- **Nombre en Español:** **Fuga**
+
+## 📖 Descripción Oficial
+> Garantiza huir de combates salvajes.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

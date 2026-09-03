@@ -1,0 +1,26 @@
+---
+title: Habilidad Sacapecho (Big Pecks)
+tags:
+  - habilidad
+  - big-pecks
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Sacapecho (Big Pecks)
+
+#habilidad #big-pecks #combate
+
+- **ID Showdown:** `big-pecks`
+- **Nombre en Inglés:** `Big Pecks`
+- **Nombre en Español:** **Sacapecho**
+
+## 📖 Descripción Oficial
+> Impide que le bajen la Defensa.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

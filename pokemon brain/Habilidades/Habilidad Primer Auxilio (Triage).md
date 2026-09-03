@@ -1,0 +1,26 @@
+---
+title: Habilidad Primer Auxilio (Triage)
+tags:
+  - habilidad
+  - triage
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Primer Auxilio (Triage)
+
+#habilidad #triage #combate
+
+- **ID Showdown:** `triage`
+- **Nombre en Inglés:** `Triage`
+- **Nombre en Español:** **Primer Auxilio**
+
+## 📖 Descripción Oficial
+> Da prioridad +3 a movimientos curativos.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

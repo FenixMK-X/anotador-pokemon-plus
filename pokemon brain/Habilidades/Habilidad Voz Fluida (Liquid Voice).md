@@ -1,0 +1,26 @@
+---
+title: Habilidad Voz Fluida (Liquid Voice)
+tags:
+  - habilidad
+  - liquid-voice
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Voz Fluida (Liquid Voice)
+
+#habilidad #liquid-voice #combate
+
+- **ID Showdown:** `liquid-voice`
+- **Nombre en Inglés:** `Liquid Voice`
+- **Nombre en Español:** **Voz Fluida**
+
+## 📖 Descripción Oficial
+> Convierte movimientos de sonido a tipo Agua.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

@@ -1,0 +1,26 @@
+---
+title: Habilidad Gélido (Ice Body)
+tags:
+  - habilidad
+  - ice-body
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Gélido (Ice Body)
+
+#habilidad #ice-body #combate
+
+- **ID Showdown:** `ice-body`
+- **Nombre en Inglés:** `Ice Body`
+- **Nombre en Español:** **Gélido**
+
+## 📖 Descripción Oficial
+> Recupera PS con granizo.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

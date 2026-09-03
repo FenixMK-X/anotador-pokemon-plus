@@ -1,0 +1,26 @@
+---
+title: Habilidad Cuerpo Llama (Flame Body)
+tags:
+  - habilidad
+  - flame-body
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Cuerpo Llama (Flame Body)
+
+#habilidad #flame-body #combate
+
+- **ID Showdown:** `flame-body`
+- **Nombre en Inglés:** `Flame Body`
+- **Nombre en Español:** **Cuerpo Llama**
+
+## 📖 Descripción Oficial
+> Puede quemar al contacto.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

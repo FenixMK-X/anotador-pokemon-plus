@@ -1,0 +1,26 @@
+---
+title: Habilidad Quitanieves (Slush Rush)
+tags:
+  - habilidad
+  - slush-rush
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Quitanieves (Slush Rush)
+
+#habilidad #slush-rush #combate
+
+- **ID Showdown:** `slush-rush`
+- **Nombre en Inglés:** `Slush Rush`
+- **Nombre en Español:** **Quitanieves**
+
+## 📖 Descripción Oficial
+> Duplica Velocidad con granizo.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

@@ -1,0 +1,26 @@
+---
+title: Habilidad Ventosas (Suction Cups)
+tags:
+  - habilidad
+  - suction-cups
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Ventosas (Suction Cups)
+
+#habilidad #suction-cups #combate
+
+- **ID Showdown:** `suction-cups`
+- **Nombre en Inglés:** `Suction Cups`
+- **Nombre en Español:** **Ventosas**
+
+## 📖 Descripción Oficial
+> Evita ser forzado a salir del combate.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

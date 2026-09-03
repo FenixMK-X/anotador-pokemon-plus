@@ -1,0 +1,26 @@
+---
+title: Habilidad Impulso (Speed Boost)
+tags:
+  - habilidad
+  - speed-boost
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Impulso (Speed Boost)
+
+#habilidad #speed-boost #combate
+
+- **ID Showdown:** `speed-boost`
+- **Nombre en Inglés:** `Speed Boost`
+- **Nombre en Español:** **Impulso**
+
+## 📖 Descripción Oficial
+> Sube la Velocidad cada turno.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

@@ -1,0 +1,26 @@
+---
+title: Habilidad Momia (Mummy)
+tags:
+  - habilidad
+  - mummy
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Momia (Mummy)
+
+#habilidad #mummy #combate
+
+- **ID Showdown:** `mummy`
+- **Nombre en Inglés:** `Mummy`
+- **Nombre en Español:** **Momia**
+
+## 📖 Descripción Oficial
+> Cambia la habilidad del atacante a Momia.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

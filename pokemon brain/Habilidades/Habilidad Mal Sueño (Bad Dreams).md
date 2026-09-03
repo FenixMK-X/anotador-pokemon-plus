@@ -1,0 +1,26 @@
+---
+title: Habilidad Mal Sueño (Bad Dreams)
+tags:
+  - habilidad
+  - bad-dreams
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Mal Sueño (Bad Dreams)
+
+#habilidad #bad-dreams #combate
+
+- **ID Showdown:** `bad-dreams`
+- **Nombre en Inglés:** `Bad Dreams`
+- **Nombre en Español:** **Mal Sueño**
+
+## 📖 Descripción Oficial
+> Daña a rivales dormidos cada turno.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

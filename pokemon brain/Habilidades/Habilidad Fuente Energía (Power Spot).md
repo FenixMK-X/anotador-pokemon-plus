@@ -1,0 +1,26 @@
+---
+title: Habilidad Fuente Energía (Power Spot)
+tags:
+  - habilidad
+  - power-spot
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Fuente Energía (Power Spot)
+
+#habilidad #power-spot #combate
+
+- **ID Showdown:** `power-spot`
+- **Nombre en Inglés:** `Power Spot`
+- **Nombre en Español:** **Fuente Energía**
+
+## 📖 Descripción Oficial
+> Potencia los movimientos de los aliados.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

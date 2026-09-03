@@ -1,0 +1,26 @@
+---
+title: Habilidad Piel Celeste (Aerilate)
+tags:
+  - habilidad
+  - aerilate
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Piel Celeste (Aerilate)
+
+#habilidad #aerilate #combate
+
+- **ID Showdown:** `aerilate`
+- **Nombre en Inglés:** `Aerilate`
+- **Nombre en Español:** **Piel Celeste**
+
+## 📖 Descripción Oficial
+> Convierte movimientos Normal a Volador y los potencia.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

@@ -1,0 +1,29 @@
+---
+title: Arcanine (#0059)
+tags:
+  - pokemon
+  - gen1
+  - bst-555
+  - fire
+type: pokemon-doc
+updated: 2026-09-03
+status: active
+---
+
+# 🐾 #0059 - Arcanine
+
+#pokemon #gen1 #fire
+
+- **Número Nacional:** #0059
+- **Generación:** Gen 1
+- **Tipos:** `fire`
+- **Estadísticas Base Totales (BST):** **555**
+
+| PS | Ataque | Defensa | Sp. Atk | Sp. Def | Velocidad |
+| :-: | :---: | :---: | :---: | :---: | :---: |
+| **90** | **110** | **80** | **100** | **80** | **95** |
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies)]]
+- [[Paginas y Vistas/03 - Vista de Pokedex Interactiva (PokedexPage)]]

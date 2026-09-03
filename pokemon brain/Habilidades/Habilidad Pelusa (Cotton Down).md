@@ -1,0 +1,26 @@
+---
+title: Habilidad Pelusa (Cotton Down)
+tags:
+  - habilidad
+  - cotton-down
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Pelusa (Cotton Down)
+
+#habilidad #cotton-down #combate
+
+- **ID Showdown:** `cotton-down`
+- **Nombre en Inglés:** `Cotton Down`
+- **Nombre en Español:** **Pelusa**
+
+## 📖 Descripción Oficial
+> Baja Velocidad de todos al ser golpeado.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

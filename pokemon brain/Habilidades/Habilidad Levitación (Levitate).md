@@ -1,0 +1,26 @@
+---
+title: Habilidad Levitación (Levitate)
+tags:
+  - habilidad
+  - levitate
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Levitación (Levitate)
+
+#habilidad #levitate #combate
+
+- **ID Showdown:** `levitate`
+- **Nombre en Inglés:** `Levitate`
+- **Nombre en Español:** **Levitación**
+
+## 📖 Descripción Oficial
+> Inmune a movimientos de tipo Tierra.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

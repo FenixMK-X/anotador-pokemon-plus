@@ -1,0 +1,26 @@
+---
+title: Habilidad Superguarda (Wonder Guard)
+tags:
+  - habilidad
+  - wonder-guard
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Superguarda (Wonder Guard)
+
+#habilidad #wonder-guard #combate
+
+- **ID Showdown:** `wonder-guard`
+- **Nombre en Inglés:** `Wonder Guard`
+- **Nombre en Español:** **Superguarda**
+
+## 📖 Descripción Oficial
+> Solo recibe daño de movimientos supereficaces.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

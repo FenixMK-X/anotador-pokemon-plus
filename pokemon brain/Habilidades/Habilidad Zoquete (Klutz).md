@@ -1,0 +1,26 @@
+---
+title: Habilidad Zoquete (Klutz)
+tags:
+  - habilidad
+  - klutz
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Zoquete (Klutz)
+
+#habilidad #klutz #combate
+
+- **ID Showdown:** `klutz`
+- **Nombre en Inglés:** `Klutz`
+- **Nombre en Español:** **Zoquete**
+
+## 📖 Descripción Oficial
+> No puede usar objetos equipados.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

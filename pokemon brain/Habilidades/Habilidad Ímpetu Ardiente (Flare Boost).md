@@ -1,0 +1,26 @@
+---
+title: Habilidad Ímpetu Ardiente (Flare Boost)
+tags:
+  - habilidad
+  - flare-boost
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Ímpetu Ardiente (Flare Boost)
+
+#habilidad #flare-boost #combate
+
+- **ID Showdown:** `flare-boost`
+- **Nombre en Inglés:** `Flare Boost`
+- **Nombre en Español:** **Ímpetu Ardiente**
+
+## 📖 Descripción Oficial
+> Aumenta Ataque Esp. un 50% al estar quemado.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]

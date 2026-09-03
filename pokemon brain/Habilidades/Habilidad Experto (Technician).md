@@ -1,0 +1,26 @@
+---
+title: Habilidad Experto (Technician)
+tags:
+  - habilidad
+  - technician
+  - combate
+type: ability-doc
+updated: 2026-09-03
+status: active
+---
+
+# ⚡ Habilidad: Experto (Technician)
+
+#habilidad #technician #combate
+
+- **ID Showdown:** `technician`
+- **Nombre en Inglés:** `Technician`
+- **Nombre en Español:** **Experto**
+
+## 📖 Descripción Oficial
+> Potencia movimientos de 60 de potencia o menos un 50%.
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]
