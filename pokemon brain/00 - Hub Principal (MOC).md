@@ -7,18 +7,18 @@ tags:
   - moc
   - grafo
   - canvas
-  - millennium-vault
+  - cosmos-vault
 type: index
 updated: 2026-09-03
 status: active
 ---
 
-# 🧠 Pokémon Brain — Hub Principal del Milenio (MOC)
+# 🧠 Pokémon Brain — Bóveda Cósmica de Conocimiento (MOC)
 
-#megalocker #brain #hub #moc #grafo #canvas #millennium-vault
+#megalocker #brain #hub #moc #grafo #canvas #cosmos-vault
 
-Bienvenido a la **Bóveda del Milenio (Millennium Pokémon Brain)** de **Megalocker Tracker**.
-Esta base de conocimientos universal cuenta con **más de 1,070 nodos técnicos hiperconectados**, **0 nodos huérfanos**, 6 lienzos Canvas interactivos y 9 Centros de Mando Jerárquicos especializados.
+Bienvenido a la **Bóveda Cósmica (Cosmos Pokémon Brain)** de **Megalocker Tracker**.
+Esta base de conocimientos universal cuenta con **más de 2,790 nodos técnicos hiperconectados**, **0 nodos huérfanos**, 6 lienzos Canvas interactivos y 10 Centros de Mando Jerárquicos especializados.
 
 ---
 
@@ -32,11 +32,12 @@ Esta base de conocimientos universal cuenta con **más de 1,070 nodos técnicos 
 
 ---
 
-## 🏛️ Los 9 Centros de Mando Jerárquicos (Sub-Hubs)
-- 🐾 **[[Pokedex/00 - Centro de Mando Pokedex (Pokedex Hub)]]**: *600 especies con estadísticas, tipos y regiones.*
-- ⚡ **[[Habilidades/00 - Centro de Mando de Habilidades (Abilities Hub)]]**: *261 habilidades con descripciones y efectos.*
-- ⚔️ **[[Movimientos/00 - Centro de Mando de Movimientos (Moves Hub)]]**: *Catálogo de movimientos competitivos con BP y PP.*
-- 🎒 **[[Objetos/00 - Centro de Mando de Objetos y Bayas (Items Hub)]]**: *Catálogo de objetos competitivos, bayas y objetos evolutivos.*
+## 🏛️ Los 10 Centros de Mando Jerárquicos (Sub-Hubs)
+- 🐾 **[[Pokedex/00 - Centro de Mando Pokedex (Pokedex Hub)]]**: *898+ especies con estadísticas, tipos y regiones.*
+- ⚔️ **[[Movimientos/00 - Centro de Mando de Movimientos (Moves Hub)]]**: *920 movimientos oficiales clasificados por tipo.*
+- 🎒 **[[Objetos/00 - Centro de Mando de Objetos y Bayas (Items Hub)]]**: *400 objetos equipables, bayas y objetos evolutivos.*
+- ⚡ **[[Habilidades/00 - Centro de Mando de Habilidades (Abilities Hub)]]**: *261 habilidades con descripciones canónicas y efectos.*
+- 🏆 **[[Combates y Lideres/00 - Centro de Mando de Combates y Lideres (Battles Hub)]]**: *108 combates de gimnasio, Alto Mando y level caps.*
 - 🛡️ **[[Tipos Elementales/00 - Centro de Mando de Tipos Elementales (Types Hub)]]**: *Los 18 tipos elementales y matrices de efectividad.*
 - 🎭 **[[Naturalezas/00 - Centro de Mando de Naturalezas (Natures Hub)]]**: *Las 25 naturalezas y modificadores de stats.*
 - 💾 **[[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]**: *Ingeniería inversa de Gen 3 a 8a.*
@@ -45,33 +46,37 @@ Esta base de conocimientos universal cuenta con **más de 1,070 nodos técnicos 
 
 ---
 
-## 📚 Índice Maestro Universal por Dominios
+## 📚 Macro-Índice Universal por Dominios (2,790+ Nodos)
 
-### 🐾 1. Pokédex Nacional (`Pokedex/` - 600 Nodos)
-- Fichas individuales con stats base, BST, tipos y región natal desde Bulbasaur (#0001) hasta Chesnaught (#0652).
+### 🐾 1. Pokédex Nacional (`Pokedex/` - 898+ Nodos)
+- Fichas individuales con stats base, BST, tipos y región natal desde Bulbasaur (#0001) hasta Calyrex / Pecharunt.
 - [[Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies)]] | [[Paginas y Vistas/03 - Vista de Pokedex Interactiva (PokedexPage)]]
 
-### ⚡ 2. Catálogo de Habilidades (`Habilidades/` - 261 Nodos)
-- Diccionario completo de habilidades oficiales con ID Showdown y nombres en español/inglés.
-- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]] | [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]
-
-### ⚔️ 3. Movimientos y Ataques (`Movimientos/`)
-- Fichas técnicas de movimientos ofensivos y de estado (Terremoto, Lanzallamas, Danza Espada, Trampa Rocas).
+### ⚔️ 2. Catálogo Oficial de Movimientos (`Movimientos/` - 920 Nodos)
+- Todos los movimientos oficiales del universo Pokémon clasificados por tipo elemental, categoría física/especial/estado y enlaces a las fórmulas de combate.
 - [[Datos y Catalogos/02 - Base de Datos de Movimientos (Moves DB y Learnsets)]] | [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 
-### 🎒 4. Objetos y Bayas (`Objetos/`)
-- Objetos competitivos (Vidasfera, Banda Focus, Restos, Objetos Elección, Bayas).
+### 🎒 3. Catálogo Oficial de Objetos (`Objetos/` - 400 Nodos)
+- Poké Balls, objetos competitivos, bayas, objetos de evolución, piedras elementales, Megapiedras y Cristales Z.
 - [[Datos y Catalogos/04 - Catalogo de Objetos y Objetos Equipables (Items DB)]]
 
-### 🛡️ 5. Tipos Elementales (`Tipos Elementales/` - 18 Nodos)
-- Las 18 fichas de tipos elementales: Acero, Agua, Bicho, Dragón, Eléctrico, Fantasma, Fuego, Hada, Hielo, Lucha, Normal, Planta, Psíquico, Roca, Siniestro, Tierra, Veneno, Volador.
+### 🏆 4. Gimnasios, Jefes y Level Caps (`Combates y Lideres/` - 108 Nodos)
+- Registro de todos los combates de gimnasio, líderes, Alto Mando y Campeones con sus *Level Caps* verificados para cada región del Megalocker.
+- [[11 - Modos de Juego y Reglas del Megalocker]]
+
+### ⚡ 5. Enciclopedia de Habilidades (`Habilidades/` - 261 Nodos)
+- Fichas individuales de cada habilidad con efectos dentro y fuera de combate.
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]] | [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]
+
+### 🛡️ 6. Tipos Elementales (`Tipos Elementales/` - 18 Nodos)
+- Las 18 fichas de tipos: Acero, Agua, Bicho, Dragón, Eléctrico, Fantasma, Fuego, Hada, Hielo, Lucha, Normal, Planta, Psíquico, Roca, Siniestro, Tierra, Veneno, Volador.
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
 
-### 🎭 6. Naturalezas Pokémon (`Naturalezas/` - 25 Nodos)
-- Las 25 naturalezas con sus modificadores porcentuales de estadísticas.
+### 🎭 7. Naturalezas Pokémon (`Naturalezas/` - 25 Nodos)
+- Las 25 naturalezas con sus modificadores porcentuales $\pm10\%$.
 - [[Paginas y Vistas/05 - Vista de Tabla de Naturalezas y Crecimiento (NaturesPage)]]
 
-### 💾 7. Lectores de Guardado y Desencriptación (`Lectores/`)
+### 💾 8. Lectores de Guardado y Desencriptación (`Lectores/`)
 - [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]
 - [[Lectores/Lector Gen 3 (GBA - Ruby, Sapphire, Emerald, FRLG)]] | [[Lectores/Lector Gen 4 (NDS - Diamond, Pearl, Platinum, HGSS)]]
 - [[Lectores/Lector Gen 5 (NDS - Black, White, B2W2)]] | [[Lectores/Lector Gen 6 (3DS - XY, ORAS)]]
@@ -79,7 +84,7 @@ Esta base de conocimientos universal cuenta con **más de 1,070 nodos técnicos 
 - [[Lectores/Lector Gen 8a (Switch - BDSP, Legends Arceus)]]
 - [[03 - Lectores de Partidas (Save Parsers)]]
 
-### ⚡ 8. Mecánicas Especiales de Combate (`Mecanicas/`)
+### ⚡ 9. Mecánicas Especiales de Combate (`Mecanicas/`)
 - [[Mecanicas/00 - Centro de Mando de Mecanicas Especiales (Mechanics Hub)]]
 - [[Mecanicas/01 - Mecanica Mega Evolucion (Mega Stones y Formas)]]
 - [[Mecanicas/02 - Mecanica Movimientos Z (Cristales y Reglas Elementales)]]
@@ -89,7 +94,7 @@ Esta base de conocimientos universal cuenta con **más de 1,070 nodos técnicos 
 - [[Mecanicas/06 - Mecanica Ultra Explosion y Formas Especiales (Ultra Necrozma, Ash-Greninja)]]
 - [[06 - Mecanicas Especiales y Tablas de Referencia]]
 
-### 🗺️ 9. Guías Regionales y Encuentros (`Regiones/`)
+### 🗺️ 10. Guías Regionales y Encuentros (`Regiones/`)
 - [[Regiones/00 - Centro de Mando de Regiones y Rutas (Regions Hub)]]
 - [[Regiones/01 - Region Kanto (Gen 1, 3, 7)]] | [[Regiones/02 - Region Johto (Gen 2, 4)]]
 - [[Regiones/03 - Region Hoenn (Gen 3, 6)]] | [[Regiones/04 - Region Sinnoh (Gen 4, 8)]]
@@ -98,15 +103,15 @@ Esta base de conocimientos universal cuenta con **más de 1,070 nodos técnicos 
 - [[Regiones/09 - Region Paldea (Gen 9)]]
 - [[14 - Catalogo de Regiones, Rutas y Encuentros]]
 
-### 🖥️ 10. Páginas, Vistas y Componentes UI
+### 🖥️ 11. Páginas, Vistas y Componentes UI
 - [[Paginas y Vistas/01 - Vista Dashboard (Resumen del Megalocker)]] | [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Componentes/01 - Componente Header y Navegacion]] | [[Componentes/07 - Componente UniversalLifeBar y Badges de Estado]]
 
-### ⚔️ 11. Motor de Combate y Simulación Showdown
+### ⚔️ 12. Motor de Combate y Simulación Showdown
 - [[02 - Sistema de Combate y Showdown]] | [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 - [[Combate Avanzado/01 - Protocolo Showdown Completo (Mensajes de Entrada y Salida)]]
 - [[Combate Avanzado/02 - Sistema de Estados Alterados y Volatiles (Status Conditions)]]
 - [[Combate Avanzado/03 - Modificadores de Stats (Stages -6 a +6 y Formulas)]]
 
-### 🏛️ 12. Gobernanza, Memoria y Directivas
+### 🏛️ 13. Gobernanza, Memoria y Directivas
 - [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]

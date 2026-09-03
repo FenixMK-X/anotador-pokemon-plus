@@ -13,7 +13,7 @@ status: active
 
 #items-hub #objetos #bayas
 
-Índice central de objetos equipables competitivos, bayas y objetos de evolución.
+Índice central de objetos equipables, bayas y objetos evolutivos.
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]

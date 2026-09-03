@@ -13,7 +13,7 @@ status: active
 
 #pokedex-hub #especies #stats
 
-Índice central de especies de la Pokédex Nacional hiperconectadas con sus tipos y regiones.
+Índice central de las 1025 especies de la Pokédex Nacional hiperconectadas con sus tipos y regiones.
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]

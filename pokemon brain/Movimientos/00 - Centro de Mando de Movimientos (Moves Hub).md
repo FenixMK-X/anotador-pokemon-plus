@@ -13,7 +13,7 @@ status: active
 
 #moves-hub #movimientos #ataques
 
-Índice de los movimientos más icónicos y competitivos del sistema.
+Índice exhaustivo de los 920 movimientos y ataques oficiales.
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
