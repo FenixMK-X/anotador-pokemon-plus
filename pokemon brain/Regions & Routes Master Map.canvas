@@ -1,6 +1,6 @@
 ﻿{
   "nodes": [
-    { "id": "node-reg-hub", "type": "file", "file": "14 - Catalogo de Regiones, Rutas y Encuentros.md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "2" },
+    { "id": "node-reg-hub", "type": "file", "file": "Regiones/00 - Centro de Mando de Regiones y Rutas (Regions Hub).md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "2" },
     { "id": "node-kanto", "type": "file", "file": "Regiones/01 - Region Kanto (Gen 1, 3, 7).md", "x": -600, "y": -400, "width": 440, "height": 320, "color": "2" },
     { "id": "node-johto", "type": "file", "file": "Regiones/02 - Region Johto (Gen 2, 4).md", "x": -600, "y": 0, "width": 440, "height": 320, "color": "2" },
     { "id": "node-hoenn", "type": "file", "file": "Regiones/03 - Region Hoenn (Gen 3, 6).md", "x": -600, "y": 400, "width": 440, "height": 320, "color": "2" },

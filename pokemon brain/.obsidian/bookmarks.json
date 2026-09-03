@@ -7,7 +7,17 @@
     },
     {
       "type": "file",
-      "title": "💾 Centro de Lectores de Guardado",
+      "title": "⚡ Hub de Mecánicas Especiales",
+      "path": "Mecanicas/00 - Centro de Mando de Mecanicas Especiales (Mechanics Hub).md"
+    },
+    {
+      "type": "file",
+      "title": "🗺️ Hub de Regiones y Rutas",
+      "path": "Regiones/00 - Centro de Mando de Regiones y Rutas (Regions Hub).md"
+    },
+    {
+      "type": "file",
+      "title": "💾 Hub de Lectores de Guardado",
       "path": "Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub).md"
     },
     {
@@ -27,6 +37,16 @@
     },
     {
       "type": "file",
+      "title": "⚡ Mechanics Flow Canvas",
+      "path": "Mechanics Master Flow.canvas"
+    },
+    {
+      "type": "file",
+      "title": "🗺️ Regions & Routes Canvas",
+      "path": "Regions & Routes Master Map.canvas"
+    },
+    {
+      "type": "file",
       "title": "💾 Save Readers Canvas",
       "path": "Save Readers Architecture.canvas"
     },
@@ -37,8 +57,8 @@
     },
     {
       "type": "file",
-      "title": "🤖 Árbol de Decisiones IA",
-      "path": "19 - Arbol de Decisiones del Agente IA y Troubleshooting.md"
+      "title": "🖥️ System & UI Canvas",
+      "path": "Full System & UI Architecture.canvas"
     }
   ]
 }

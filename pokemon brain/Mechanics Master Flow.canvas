@@ -1,0 +1,19 @@
+﻿{
+  "nodes": [
+    { "id": "node-mec-hub", "type": "file", "file": "Mecanicas/00 - Centro de Mando de Mecanicas Especiales (Mechanics Hub).md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "4" },
+    { "id": "node-mega", "type": "file", "file": "Mecanicas/01 - Mecanica Mega Evolucion (Mega Stones y Formas).md", "x": -600, "y": -350, "width": 440, "height": 320, "color": "4" },
+    { "id": "node-z", "type": "file", "file": "Mecanicas/02 - Mecanica Movimientos Z (Cristales y Reglas Elementales).md", "x": -600, "y": 50, "width": 440, "height": 320, "color": "4" },
+    { "id": "node-tera", "type": "file", "file": "Mecanicas/03 - Mecanica Teracristalizacion (Teratipos y STAB Boost).md", "x": -600, "y": 450, "width": 440, "height": 320, "color": "4" },
+    { "id": "node-dmax", "type": "file", "file": "Mecanicas/04 - Mecanica Dinamax y Gigamax (G-Max Signature Moves).md", "x": 600, "y": -350, "width": 440, "height": 320, "color": "4" },
+    { "id": "node-primal", "type": "file", "file": "Mecanicas/05 - Mecanica Formas Primigenias y Regresion (Groudon, Kyogre, Rayquaza).md", "x": 600, "y": 50, "width": 440, "height": 320, "color": "4" },
+    { "id": "node-ultra", "type": "file", "file": "Mecanicas/06 - Mecanica Ultra Explosion y Formas Especiales (Ultra Necrozma, Ash-Greninja).md", "x": 600, "y": 450, "width": 440, "height": 320, "color": "4" }
+  ],
+  "edges": [
+    { "id": "edge-m1", "fromNode": "node-mec-hub", "fromSide": "left", "toNode": "node-mega", "toSide": "right" },
+    { "id": "edge-m2", "fromNode": "node-mec-hub", "fromSide": "left", "toNode": "node-z", "toSide": "right" },
+    { "id": "edge-m3", "fromNode": "node-mec-hub", "fromSide": "left", "toNode": "node-tera", "toSide": "right" },
+    { "id": "edge-m4", "fromNode": "node-mec-hub", "fromSide": "right", "toNode": "node-dmax", "toSide": "left" },
+    { "id": "edge-m5", "fromNode": "node-mec-hub", "fromSide": "right", "toNode": "node-primal", "toSide": "left" },
+    { "id": "edge-m6", "fromNode": "node-mec-hub", "fromSide": "right", "toNode": "node-ultra", "toSide": "left" }
+  ]
+}
