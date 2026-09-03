@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/components/combat/persona5/P5MoveDetails.tsx`
 - **Responsabilidad:** Panel flotante sesgado estilo Persona 5 que muestra Potencia (BP), Precisión (Acc), Categoría (Físico, Especial, Estado) y descripción del ataque al pasar el cursor.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

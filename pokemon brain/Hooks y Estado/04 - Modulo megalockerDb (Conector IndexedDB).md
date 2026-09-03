@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/hooks/megalockerDb.ts`
 - **Responsabilidad:** Instancia de `idb` que gestiona las transacciones con IndexedDB (`routes`, `graveyard`, `globalState`).
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

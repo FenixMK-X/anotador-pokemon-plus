@@ -14,3 +14,9 @@ status: active
 #estrategia #locke #pp-management
 
 - Priorizar movimientos con alto PP (20-35 PP) para rutas largas y guardar movimientos devastadores de bajo PP (5 PP como *Llamarada*, *Hidrobomba*) para combates de gimnasio o PvP Showdown.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

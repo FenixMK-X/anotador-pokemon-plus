@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/hooks/useMegalockerStorage.ts`
 - **Responsabilidad:** Sincronización reactiva con `localStorage` para temas de combate, salas recientes y datos temporales del equipo.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

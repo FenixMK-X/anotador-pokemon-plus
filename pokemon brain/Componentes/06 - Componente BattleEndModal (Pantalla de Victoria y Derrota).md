@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/components/combat/BattleEndModal.tsx`
 - **Responsabilidad:** Modal cinemático con fanfarria de victoria o derrota, conteo de bajas y opción de revancha o salida a la Team Preview.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

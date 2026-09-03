@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/components/combat/themes/themeRegistry.ts`
 - **Responsabilidad:** Diccionario central de temas de combate (`persona5`, `classic`, `sunmoon`, `swordshield`, `sv_paldea`, `retro_gen3`).
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

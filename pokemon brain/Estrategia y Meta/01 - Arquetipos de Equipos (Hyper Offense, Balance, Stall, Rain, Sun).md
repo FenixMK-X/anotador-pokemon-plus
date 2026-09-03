@@ -20,3 +20,9 @@ status: active
 4. **Equipos de Clima:**
    - *Lluvia (Rain):* Impulsada por Pelipper/Politoed con habilidad *Llovizna* y atacantes con *Nado Rápido* (Kingdra, Barraskewda).
    - *Sol (Sun):* Impulsada por Torkoal/Ninetales con *Sequía* y atacantes con *Clorofila* (Venusaur).
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

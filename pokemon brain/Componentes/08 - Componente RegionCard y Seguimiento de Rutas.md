@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/components/regions/RegionCard.tsx` y `RouteItem.tsx`
 - **Responsabilidad:** Tarjetas de región con barra de progreso de capturas, vidas restantes en la región y lista expandible de rutas.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

@@ -16,3 +16,9 @@ status: active
 
 - **Archivo:** `src/components/combat/themes/huds/UniversalLifeBar.tsx`
 - **Responsabilidad:** Barra de PS universal adaptable a cualquier tema con badges reactivos para Mega, Tera, Dinamax y estados alterados.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

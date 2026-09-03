@@ -16,3 +16,9 @@ status: active
 
 - **Archivo:** `src/components/combat/TeamMechanicsModal.tsx`
 - **Responsabilidad:** Modal para configurar mecánicas por Pokémon (validación de Mega Piedra solo para especies con Mega oficial, selección de Cristales Z y Teratipos).
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]

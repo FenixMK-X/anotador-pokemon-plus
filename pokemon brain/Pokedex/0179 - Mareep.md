@@ -16,7 +16,8 @@ status: active
 
 - **Número Nacional:** #0179
 - **Generación:** Gen 2
-- **Tipos:** `electric`
+- **Región de Origen:** [[Regiones/02 - Region Johto (Gen 2, 4)]]
+- **Tipos:** [[Tipos Elementales/Tipo Eléctrico|Tipo Eléctrico]]
 - **Estadísticas Base Totales (BST):** **280**
 
 | PS | Ataque | Defensa | Sp. Atk | Sp. Def | Velocidad |
@@ -24,6 +25,7 @@ status: active
 | **55** | **40** | **40** | **65** | **45** | **35** |
 
 ## 🔗 Vínculos Relacionados
+- [[Pokedex/00 - Centro de Mando Pokedex (Pokedex Hub)]]
 - [[00 - Hub Principal (MOC)]]
 - [[Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies)]]
 - [[Paginas y Vistas/03 - Vista de Pokedex Interactiva (PokedexPage)]]

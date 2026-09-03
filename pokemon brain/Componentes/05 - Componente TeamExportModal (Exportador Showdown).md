@@ -15,3 +15,9 @@ status: active
 
 - **Archivo:** `src/components/combat/TeamExportModal.tsx`
 - **Responsabilidad:** Generador de texto formateado Poképaste estándar para copiar el equipo al portapapeles con 1 clic.
+
+
+## 🔗 Vínculos Relacionados
+- [[00 - Hub Principal (MOC)]]
+- [[01 - Reglas de Oro y Directivas]]
+- [[05 - Arquitectura y Persistencia]]
