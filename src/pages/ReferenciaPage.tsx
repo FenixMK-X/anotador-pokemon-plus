@@ -1,27 +1,42 @@
 import { motion } from 'framer-motion';
-import { BookOpen, Sparkles, Zap, Library } from 'lucide-react';
+import { BookOpen, Sparkles, Zap, Library, Calculator } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { PokedexContent } from './PokedexPage';
 import { NaturesContent } from './NaturesPage';
 import { AbilitiesContent } from './AbilitiesPage';
+import { DamageCalculatorModal } from '@/components/tools/DamageCalculatorModal';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 export default function ReferenciaPage() {
+  const [calcOpen, setCalcOpen] = useState(false);
+
   return (
     <Layout>
       <div className="px-4 pt-4">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-4 flex items-center gap-3"
+          className="mb-4 flex items-center justify-between"
         >
-          <div className="p-2.5 rounded-xl bg-primary/20 border border-primary/30">
-            <Library className="h-5 w-5 text-primary" />
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-primary/20 border border-primary/30">
+              <Library className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="font-display text-2xl font-bold leading-tight">Referencia</h1>
+              <p className="text-xs text-muted-foreground">Pokédex, naturalezas, habilidades y calculadora de daño</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-display text-2xl font-bold leading-tight">Referencia</h1>
-            <p className="text-xs text-muted-foreground">Pokédex, naturalezas y habilidades</p>
-          </div>
+
+          <Button
+            onClick={() => setCalcOpen(true)}
+            size="sm"
+            className="gap-1.5 font-bold bg-primary text-primary-foreground shadow-lg cursor-pointer"
+          >
+            <Calculator size={16} /> Abrir Calculadora
+          </Button>
         </motion.div>
 
         <Tabs defaultValue="pokedex" className="w-full">
@@ -47,6 +62,8 @@ export default function ReferenciaPage() {
             <AbilitiesContent showHeader={false} />
           </TabsContent>
         </Tabs>
+
+        <DamageCalculatorModal isOpen={calcOpen} onClose={() => setCalcOpen(false)} />
       </div>
     </Layout>
   );

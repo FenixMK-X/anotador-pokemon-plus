@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy, FileWarning, Sparkles } from 'lucide-react';
+import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy, FileWarning, Sparkles, Calculator } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -13,6 +13,8 @@ import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { TeamWeaknessMatrix } from '@/components/team/TeamWeaknessMatrix';
+import { DamageCalculatorModal } from '@/components/tools/DamageCalculatorModal';
 
 const TEAM_STORAGE_KEY = 'megalocker-team-save';
 
@@ -74,6 +76,7 @@ export default function TeamPage() {
   const [killModalOpen, setKillModalOpen] = useState(false);
   const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
   const [battleContext, setBattleContext] = useState('');
+  const [calcOpen, setCalcOpen] = useState(false);
 
   // Derive active region
   const activeRegion = useMemo(() => {
@@ -216,6 +219,14 @@ export default function TeamPage() {
               <Button 
                 variant="ghost" 
                 size="sm" 
+                onClick={() => setCalcOpen(true)} 
+                className="h-8 px-2 text-primary hover:text-primary hover:bg-primary/10 border border-primary/20"
+              >
+                <Calculator size={14} className="mr-1 text-primary" /> Calc Daño
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
                 onClick={() => {
                   const text = toShowdownFormat(save.team, randomizerData);
                   navigator.clipboard.writeText(text);
@@ -230,6 +241,10 @@ export default function TeamPage() {
               </Button>
             </div>
           </div>
+        )}
+
+        {save && save.team && save.team.length > 0 && (
+          <TeamWeaknessMatrix team={save.team} />
         )}
 
         {save ? (
@@ -661,6 +676,11 @@ export default function TeamPage() {
           </motion.div>
         </div>
       )}
+
+      <DamageCalculatorModal
+        isOpen={calcOpen}
+        onClose={() => setCalcOpen(false)}
+      />
     </Layout>
   );
 }
