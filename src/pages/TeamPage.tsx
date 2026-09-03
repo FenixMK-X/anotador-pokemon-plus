@@ -243,10 +243,6 @@ export default function TeamPage() {
           </div>
         )}
 
-        {save && save.team && save.team.length > 0 && (
-          <TeamWeaknessMatrix team={save.team} />
-        )}
-
         {save ? (
           <div className="space-y-12 pt-4">
             {/* Tarjeta del Pokémon Seleccionado */}
@@ -607,6 +603,11 @@ export default function TeamPage() {
                   </button>
                 );
               })}
+            </div>
+
+            {/* Matriz de Sinergia y Coberturas (Debajo del pedestal 3D) */}
+            <div className="pt-8">
+              <TeamWeaknessMatrix team={save.team} />
             </div>
           </div>
         ) : (
