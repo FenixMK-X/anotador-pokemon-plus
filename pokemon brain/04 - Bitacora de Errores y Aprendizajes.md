@@ -1,4 +1,4 @@
-﻿# 🧠 Bitácora de Errores y Aprendizajes (Post-Mortem)
+# 🧠 Bitácora de Errores y Aprendizajes (Post-Mortem)
 
 #errores-aprendidos #post-mortem #prevencion #buenas-practicas
 

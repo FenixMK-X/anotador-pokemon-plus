@@ -38,18 +38,38 @@
     {
       "query": "tag:#checklist",
       "color": { "a": 1, "rgb": 15381256 }
+    },
+    {
+      "query": "tag:#megalocker-rules",
+      "color": { "a": 1, "rgb": 16744237 }
+    },
+    {
+      "query": "tag:#p2p",
+      "color": { "a": 1, "rgb": 3266285 }
+    },
+    {
+      "query": "tag:#ui-theme",
+      "color": { "a": 1, "rgb": 15077922 }
+    },
+    {
+      "query": "tag:#regiones",
+      "color": { "a": 1, "rgb": 4774290 }
+    },
+    {
+      "query": "tag:#plantilla",
+      "color": { "a": 1, "rgb": 8421504 }
     }
   ],
   "collapse-display": false,
   "showArrow": true,
   "textFadeMultiplier": 0,
-  "nodeSizeMultiplier": 1.25,
-  "lineSizeMultiplier": 1.2,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1.25,
   "collapse-forces": false,
   "centerStrength": 0.52,
-  "repelStrength": 12,
+  "repelStrength": 14,
   "linkStrength": 1,
-  "linkDistance": 220,
+  "linkDistance": 240,
   "scale": 1,
   "close": false
 }
