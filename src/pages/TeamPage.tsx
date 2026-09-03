@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy, FileWarning, Sparkles, Calculator } from 'lucide-react';
+import { Upload, X, ShieldAlert, Zap, Skull, Shield, Sword, Gamepad2, MonitorPlay, Users, Loader2, Copy, FileWarning, Sparkles, Calculator, ShieldCheck } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
-import { TeamWeaknessMatrix } from '@/components/team/TeamWeaknessMatrix';
+import { TeamWeaknessMatrixModal } from '@/components/team/TeamWeaknessMatrix';
 import { DamageCalculatorModal } from '@/components/tools/DamageCalculatorModal';
 
 const TEAM_STORAGE_KEY = 'megalocker-team-save';
@@ -77,6 +77,7 @@ export default function TeamPage() {
   const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
   const [battleContext, setBattleContext] = useState('');
   const [calcOpen, setCalcOpen] = useState(false);
+  const [matrixOpen, setMatrixOpen] = useState(false);
 
   // Derive active region
   const activeRegion = useMemo(() => {
@@ -216,6 +217,14 @@ export default function TeamPage() {
               </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setMatrixOpen(true)} 
+                className="h-8 px-2 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/20"
+              >
+                <ShieldCheck size={14} className="mr-1 text-emerald-400" /> Sinergia
+              </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -604,11 +613,6 @@ export default function TeamPage() {
                 );
               })}
             </div>
-
-            {/* Matriz de Sinergia y Coberturas (Debajo del pedestal 3D) */}
-            <div className="pt-8">
-              <TeamWeaknessMatrix team={save.team} />
-            </div>
           </div>
         ) : (
           !loading && (
@@ -682,6 +686,14 @@ export default function TeamPage() {
         isOpen={calcOpen}
         onClose={() => setCalcOpen(false)}
       />
+
+      {save && save.team && (
+        <TeamWeaknessMatrixModal
+          isOpen={matrixOpen}
+          onClose={() => setMatrixOpen(false)}
+          team={save.team}
+        />
+      )}
     </Layout>
   );
 }

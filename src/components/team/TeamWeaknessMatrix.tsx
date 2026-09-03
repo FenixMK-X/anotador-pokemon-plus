@@ -1,145 +1,130 @@
 ﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldAlert, ShieldCheck, Swords, ChevronDown, ChevronUp, Sparkles, AlertTriangle } from 'lucide-react';
+import { X, ShieldCheck, Swords, ChevronDown, ChevronUp, Sparkles, AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { TYPES_LIST, TYPE_NAMES_ES, TYPE_COLORS, analyzeTeamSynergy } from '@/lib/calculator/typeMatrix';
 import type { ParsedMon } from '@/lib/saveParser';
 import { pokedex } from '@/data/pokedex';
 
 const speciesIndex = new Map(pokedex.map(p => [p.id, p]));
 
-interface TeamWeaknessMatrixProps {
+interface TeamWeaknessMatrixModalProps {
+  isOpen: boolean;
+  onClose: () => void;
   team: ParsedMon[];
 }
 
-export const TeamWeaknessMatrix: React.FC<TeamWeaknessMatrixProps> = ({ team }) => {
-  const [expanded, setExpanded] = useState(false);
+export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = ({ isOpen, onClose, team }) => {
+  const [expanded, setExpanded] = useState(true);
+
+  if (!isOpen || team.length === 0) return null;
 
   // Mapear el equipo para el análisis
   const teamData = team.map(mon => {
-    const pkm = speciesIndex.get(mon.speciesId);
+    const pkm = speciesIndex.get(mon.species);
     return {
-      name: mon.nickname || mon.species || pkm?.name || `Mon #${mon.speciesId}`,
+      name: mon.nickname || mon.species || pkm?.name || `Mon #${mon.species}`,
       types: pkm?.types || ['normal'],
-      moves: (mon.moves || []).map(m => {
-        // Extraer tipo de movimiento si existe
-        return m.name;
-      }),
+      moves: (mon.moves || []).map(m => m.name),
     };
   });
 
   const analysis = analyzeTeamSynergy(teamData);
 
-  if (team.length === 0) return null;
-
   return (
-    <div className="w-full bg-card/80 backdrop-blur-md border border-border/80 rounded-2xl p-4 md:p-6 shadow-xl transition-all mb-6">
-      {/* Header con resumen interactivo */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-border/50">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="font-bold text-lg md:text-xl text-foreground flex items-center gap-2">
-              Matriz de Coberturas y Sinergia Defensiva
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary/20 text-primary font-medium">
-                {team.length} Pokémon
-              </span>
-            </h3>
-            <p className="text-xs md:text-sm text-muted-foreground">
-              Análisis matemático de debilidades, resistencias y coberturas de tu equipo.
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-secondary/60 hover:bg-secondary text-foreground border border-border/60 transition-all cursor-pointer"
-        >
-          {expanded ? (
-            <>
-              Ocultar Tabla Detallada <ChevronUp className="w-4 h-4" />
-            </>
-          ) : (
-            <>
-              Ver Matriz Completa 18x18 <ChevronDown className="w-4 h-4" />
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* Alertas Rápidas y Coberturas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4">
-        {/* Debilidades Críticas */}
-        <div className={`p-3.5 rounded-xl border transition-all ${
-          analysis.criticalWeaknesses.length > 0
-            ? 'bg-red-500/10 border-red-500/30 text-red-400'
-            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-        }`}>
-          <div className="flex items-center gap-2 font-bold text-sm mb-1.5">
-            {analysis.criticalWeaknesses.length > 0 ? (
-              <>
-                <AlertTriangle className="w-4 h-4 text-red-500 animate-pulse" />
-                <span>Vulnerabilidades Críticas Compartidas</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4 text-emerald-500" />
-                <span>Equipo Defensivamente Balanceado</span>
-              </>
-            )}
-          </div>
-          {analysis.criticalWeaknesses.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground mr-1">Ten cuidado con:</span>
-              {analysis.criticalWeaknesses.map(t => (
-                <span
-                  key={t}
-                  className={`text-xs px-2 py-0.5 rounded-md font-bold ${TYPE_COLORS[t] || 'bg-red-500 text-white'}`}
-                >
-                  {TYPE_NAMES_ES[t] || t} (3+ débiles)
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
+      <div className="relative w-full max-w-4xl bg-card border border-border/80 rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 md:px-6 border-b border-border/60 bg-muted/40">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
+                Matriz de Sinergia y Coberturas
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono">
+                  {team.length} Pokémon
                 </span>
-              ))}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Análisis matemático de debilidades compartidas, resistencias e inmunidades.
+              </p>
             </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              No tienes 3 o más Pokémon débiles a un mismo tipo sin contar con alguna resistencia o inmunidad.
-            </p>
-          )}
-        </div>
-
-        {/* Resumen de Cobertura */}
-        <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400">
-          <div className="flex items-center justify-between font-bold text-sm mb-1.5">
-            <div className="flex items-center gap-2">
-              <Swords className="w-4 h-4 text-blue-400" />
-              <span>Balance Elemental del Equipo</span>
-            </div>
-            <span className="text-xs font-mono bg-blue-500/20 px-2 py-0.5 rounded-full text-blue-300">
-              18 Tipos
-            </span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Revisa la tabla expandible para planificar tus cambios de combate sin arriesgar vidas de Megalocker.
-          </p>
-        </div>
-      </div>
 
-      {/* Tabla Expandible 18 Tipos */}
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-x-auto pt-4 transition-all"
-          >
+          <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full">
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+
+        {/* Contenido con Scroll */}
+        <div className="p-4 md:p-6 overflow-y-auto space-y-4 flex-1">
+          {/* Alertas Rápidas y Coberturas */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* Debilidades Críticas */}
+            <div className={`p-3.5 rounded-xl border transition-all ${
+              analysis.criticalWeaknesses.length > 0
+                ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+            }`}>
+              <div className="flex items-center gap-2 font-bold text-sm mb-1.5">
+                {analysis.criticalWeaknesses.length > 0 ? (
+                  <>
+                    <AlertTriangle className="w-4 h-4 text-red-500 animate-pulse" />
+                    <span>Vulnerabilidades Críticas Compartidas</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4 text-emerald-500" />
+                    <span>Equipo Defensivamente Balanceado</span>
+                  </>
+                )}
+              </div>
+              {analysis.criticalWeaknesses.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground mr-1">Ten cuidado con:</span>
+                  {analysis.criticalWeaknesses.map(t => (
+                    <span
+                      key={t}
+                      className={`text-xs px-2 py-0.5 rounded-md font-bold ${TYPE_COLORS[t] || 'bg-red-500 text-white'}`}
+                    >
+                      {TYPE_NAMES_ES[t] || t} (3+ débiles)
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No tienes 3 o más Pokémon débiles a un mismo tipo sin contar con alguna resistencia o inmunidad.
+                </p>
+              )}
+            </div>
+
+            {/* Resumen de Cobertura */}
+            <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400">
+              <div className="flex items-center justify-between font-bold text-sm mb-1.5">
+                <div className="flex items-center gap-2">
+                  <Swords className="w-4 h-4 text-blue-400" />
+                  <span>Balance Elemental del Equipo</span>
+                </div>
+                <span className="text-xs font-mono bg-blue-500/20 px-2 py-0.5 rounded-full text-blue-300">
+                  18 Tipos
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Usa esta tabla para planificar pivotes y cambios seguros durante el combate sin arriesgar vidas de Megalocker.
+              </p>
+            </div>
+          </div>
+
+          {/* Tabla 18 Tipos */}
+          <div className="overflow-x-auto pt-2">
             <table className="w-full text-xs text-left border-collapse border border-border/40 rounded-xl overflow-hidden">
               <thead className="bg-muted/60 text-muted-foreground font-semibold">
                 <tr>
                   <th className="p-2.5 border-b border-border/40">Tipo Atacante</th>
                   <th className="p-2.5 border-b border-border/40 text-center text-red-400 font-bold">Débiles (2x/4x)</th>
-                  <th className="p-2.5 border-b border-border/40 text-center text-emerald-400 font-bold">Resisten (0.5x/0.25x)</th>
+                  <th className="p-2.5 border-b border-border/40 text-center text-emerald-400 font-bold">Resisten (½x/¼x)</th>
                   <th className="p-2.5 border-b border-border/40 text-center text-purple-400 font-bold">Inmunes (0x)</th>
                   {analysis.profiles.map((p, idx) => (
                     <th key={idx} className="p-2.5 border-b border-border/40 text-center font-mono max-w-[90px] truncate" title={p.name}>
@@ -229,9 +214,9 @@ export const TeamWeaknessMatrix: React.FC<TeamWeaknessMatrixProps> = ({ team }) 
                 })}
               </tbody>
             </table>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
