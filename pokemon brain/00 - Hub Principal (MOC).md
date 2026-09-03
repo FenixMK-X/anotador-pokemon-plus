@@ -12,26 +12,27 @@ updated: 2026-09-03
 status: active
 ---
 
-# 🧠 Pokémon Brain — Hub Principal Supremo (MOC)
+# 🧠 Pokémon Brain — Hub Principal Universal (MOC)
 
 #megalocker #brain #hub #moc #grafo #canvas
 
-Bienvenido a la **Enciclopedia y Memoria Central Absoluta** de **Megalocker Tracker**.
-Esta bóveda indexa **más de 50 documentos técnicos**, 4 lienzos infinitos en Canvas, arquitectura de lectores, simulación Showdown, catálogo de datos y gobernanza de la IA.
+Bienvenido a la **Enciclopedia y Memoria Central Omnipotente** de **Megalocker Tracker**.
+Esta bóveda indexa **más de 80 documentos técnicos**, 5 lienzos infinitos en Canvas, diagramas interactivos, ingeniería inversa de guardados, matemáticas de combate, catálogo de 9 regiones y componentes UI.
 
 ---
 
-## 🗺️ Lienzos Visuales Interactivos (Obsidian Canvas)
-- 🗺️ **[[Megalocker Knowledge Map.canvas]]**: Tablero infinito que conecta la red principal de nodos.
-- 💾 **[[Save Readers Architecture.canvas]]**: Arquitectura de bajo nivel de lectores de partidas (Gen 3 a 8a).
+## 🗺️ Los 5 Lienzos Visuales Interactivos (Obsidian Canvas)
+- 🗺️ **[[Megalocker Knowledge Map.canvas]]**: Tablero maestro de toda la arquitectura del sistema.
+- 💾 **[[Save Readers Architecture.canvas]]**: Arquitectura de bajo nivel de lectores de partidas de Gen 3 a 8a.
 - ⚔️ **[[Combat Engine & Showdown Flow.canvas]]**: Máquina de estados de combate Showdown, red P2P y daño.
-- 🖥️ **[[Full System & UI Architecture.canvas]]**: Mapa de arquitectura de páginas, interfaces y pipeline de build.
+- 🗺️ **[[Regions & Routes Master Map.canvas]]**: Mapa interactivo de las 9 regiones de Pokémon (Kanto a Paldea).
+- 🖥️ **[[Full System & UI Architecture.canvas]]**: Mapa de componentes UI, páginas y pipeline de build.
 
 ---
 
-## 📚 Índice Maestro por Cuadrantes
+## 📚 Índice Maestro Universal por Secciones
 
-### 💾 1. Lectores de Guardado y Desencriptación
+### 💾 1. Lectores de Guardado y Desencriptación (`Lectores/`)
 - [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]: *⭐ Hub central de lectores.*
 - [[Lectores/Lector Gen 3 (GBA - Ruby, Sapphire, Emerald, FRLG)]] | [[Lectores/Lector Gen 4 (NDS - Diamond, Pearl, Platinum, HGSS)]]
 - [[Lectores/Lector Gen 5 (NDS - Black, White, B2W2)]] | [[Lectores/Lector Gen 6 (3DS - XY, ORAS)]]
@@ -39,7 +40,15 @@ Esta bóveda indexa **más de 50 documentos técnicos**, 4 lienzos infinitos en 
 - [[Lectores/Lector Gen 8a (Switch - BDSP, Legends Arceus)]]
 - [[03 - Lectores de Partidas (Save Parsers)]]
 
-### 🖥️ 2. Páginas y Vistas del Sistema (`Paginas y Vistas/`)
+### 🗺️ 2. Guías Regionales y Encuentros (`Regiones/`)
+- [[Regiones/01 - Region Kanto (Gen 1, 3, 7)]] | [[Regiones/02 - Region Johto (Gen 2, 4)]]
+- [[Regiones/03 - Region Hoenn (Gen 3, 6)]] | [[Regiones/04 - Region Sinnoh (Gen 4, 8)]]
+- [[Regiones/05 - Region Teselia - Unova (Gen 5)]] | [[Regiones/06 - Region Kalos (Gen 6)]]
+- [[Regiones/07 - Region Alola (Gen 7)]] | [[Regiones/08 - Region Galar (Gen 8)]]
+- [[Regiones/09 - Region Paldea (Gen 9)]]
+- [[14 - Catalogo de Regiones, Rutas y Encuentros]]
+
+### 🖥️ 3. Páginas y Vistas del Sistema (`Paginas y Vistas/`)
 - [[Paginas y Vistas/01 - Vista Dashboard (Resumen del Megalocker)]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/03 - Vista de Pokedex Interactiva (PokedexPage)]]
@@ -51,16 +60,25 @@ Esta bóveda indexa **más de 50 documentos técnicos**, 4 lienzos infinitos en 
 - [[Paginas y Vistas/09 - Vista de Instalacion PWA y Soporte Offline (InstallPage)]]
 - [[Paginas y Vistas/10 - Vista de Tablas de Referencia Rapida (ReferenciaPage)]]
 
-### 📊 3. Bases de Datos y Catálogos (`Datos y Catalogos/`)
-- [[Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies)]]
-- [[Datos y Catalogos/02 - Base de Datos de Movimientos (Moves DB y Learnsets)]]
-- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
-- [[Datos y Catalogos/04 - Catalogo de Objetos y Objetos Equipables (Items DB)]]
-- [[Datos y Catalogos/05 - Ratios de Genero y Formula de Probabilidades (GenderRates)]]
-- [[Datos y Catalogos/06 - Diccionario de Nombres en Ingles y PKHeX (EnglishNames)]]
-- [[08 - Sistema de Formas y Variantes Regionales]] | [[14 - Catalogo de Regiones, Rutas y Encuentros]]
+### 🧩 4. Componentes UI y Modales (`Componentes/`)
+- [[Componentes/01 - Componente Header y Navegacion]]
+- [[Componentes/02 - Componente Sidebar y Menu Lateral]]
+- [[Componentes/03 - Componente TeamSelector y Carga de Saves]]
+- [[Componentes/04 - Componente TeamMechanicsModal (Selector de Megas y Z)]]
+- [[Componentes/05 - Componente TeamExportModal (Exportador Showdown)]]
+- [[Componentes/06 - Componente BattleEndModal (Pantalla de Victoria y Derrota)]]
+- [[Componentes/07 - Componente UniversalLifeBar y Badges de Estado]]
+- [[Componentes/08 - Componente RegionCard y Seguimiento de Rutas]]
+- [[Componentes/09 - Componente P5MoveDetails (Detalle de Ataques)]]
+- [[Componentes/10 - Componente themeRegistry (Registro de Temas de Arena)]]
 
-### ⚔️ 4. Combate Avanzado, Simulación y Red
+### 🪝 5. Hooks y Gestión de Estado (`Hooks y Estado/`)
+- [[Hooks y Estado/01 - Hook useCombatP2P (Sincronizacion WebRTC)]]
+- [[Hooks y Estado/02 - Hook useMegalockerStorage (Persistencia Local)]]
+- [[Hooks y Estado/03 - Hook useTheme (Modo Oscuro y Temas Visuales)]]
+- [[Hooks y Estado/04 - Modulo megalockerDb (Conector IndexedDB)]]
+
+### ⚔️ 6. Motor de Combate y Simulación Showdown
 - [[02 - Sistema de Combate y Showdown]] | [[06 - Mecanicas Especiales y Tablas de Referencia]]
 - [[Combate Avanzado/01 - Protocolo Showdown Completo (Mensajes de Entrada y Salida)]]
 - [[Combate Avanzado/02 - Sistema de Estados Alterados y Volatiles (Status Conditions)]]
@@ -72,12 +90,27 @@ Esta bóveda indexa **más de 50 documentos técnicos**, 4 lienzos infinitos en 
 - [[22 - Serializador Packed de Showdown y Formato de Equipos]] | [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]]
 - [[07 - Audio y Sintetizadores Web Audio]] | [[27 - Arquitectura del Motor de Sonido y Web Audio]]
 
-### 🏛️ 5. Gobernanza, Reglas y Autonomía de la IA
+### ♟️ 7. Estrategia y Meta Competitivo (`Estrategia y Meta/`)
+- [[Estrategia y Meta/01 - Arquetipos de Equipos (Hyper Offense, Balance, Stall, Rain, Sun)]]
+- [[Estrategia y Meta/02 - Teoria de Coberturas Elementales y Resistencias]]
+- [[Estrategia y Meta/03 - Gestion de PP y Desgaste en Lockes Largos]]
+- [[Estrategia y Meta/04 - Optimizacion de EVs e IVs para Combates Showdown]]
+
+### 📊 8. Bases de Datos y Catálogos (`Datos y Catalogos/`)
+- [[Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies)]]
+- [[Datos y Catalogos/02 - Base de Datos de Movimientos (Moves DB y Learnsets)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Datos y Catalogos/04 - Catalogo de Objetos y Objetos Equipables (Items DB)]]
+- [[Datos y Catalogos/05 - Ratios de Genero y Formula de Probabilidades (GenderRates)]]
+- [[Datos y Catalogos/06 - Diccionario de Nombres en Ingles y PKHeX (EnglishNames)]]
+- [[08 - Sistema de Formas y Variantes Regionales]]
+
+### 🏛️ 9. Gobernanza, Reglas y Autonomía de la IA
 - [[01 - Reglas de Oro y Directivas]] | [[09 - Protocolo de Depuracion y Checklist Pre-Entrega]]
 - [[11 - Modos de Juego y Reglas del Megalocker]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]
 - [[26 - Sistema de Vidas y Calculo de Supervivencia]] | [[25 - Sistema de Tickets, Desafios y Ruleta]]
 
-### ⚙️ 6. Infraestructura, Persistencia y Build (`Infraestructura y Build/`)
+### ⚙️ 10. Infraestructura, Persistencia y Build (`Infraestructura y Build/`)
 - [[Infraestructura y Build/01 - Pipeline de Build Vite, Rollup y Code Splitting]]
 - [[Infraestructura y Build/02 - Workflow de Android APK (GitHub Actions y Capacitor)]]
 - [[Infraestructura y Build/03 - Configuracion de Tauri Desktop EXE]]
@@ -85,6 +118,6 @@ Esta bóveda indexa **más de 50 documentos técnicos**, 4 lienzos infinitos en 
 - [[05 - Arquitectura y Persistencia]] | [[17 - Arquitectura de IndexedDB y Esquema de Datos]]
 - [[21 - Sistema de Randomizacion y Registro de Habilidades]] | [[24 - PWA Service Worker y Cache Offline]]
 
-### 🧠 7. Memoria Viva y Plantillas
+### 🧠 11. Memoria Viva y Plantillas
 - [[04 - Bitacora de Errores y Aprendizajes]]: *⭐ Registro post-mortem de incidentes pasados y soluciones.*
 - [[Templates/Plantilla Error y Aprendizaje]] | [[Templates/Plantilla SDD (Plan de Diseno)]] | [[Templates/Plantilla Nueva Feature]]

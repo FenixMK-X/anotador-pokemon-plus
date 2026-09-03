@@ -1,4 +1,4 @@
-﻿# ⚡ Mecánicas Especiales y Tablas de Referencia
+# ⚡ Mecánicas Especiales y Tablas de Referencia
 
 #mecanicas #combate #mega #z-move #teracristalizacion #dynamax #showdown
 

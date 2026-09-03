@@ -1,0 +1,25 @@
+﻿{
+  "nodes": [
+    { "id": "node-reg-hub", "type": "file", "file": "14 - Catalogo de Regiones, Rutas y Encuentros.md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "2" },
+    { "id": "node-kanto", "type": "file", "file": "Regiones/01 - Region Kanto (Gen 1, 3, 7).md", "x": -600, "y": -400, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-johto", "type": "file", "file": "Regiones/02 - Region Johto (Gen 2, 4).md", "x": -600, "y": 0, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-hoenn", "type": "file", "file": "Regiones/03 - Region Hoenn (Gen 3, 6).md", "x": -600, "y": 400, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-sinnoh", "type": "file", "file": "Regiones/04 - Region Sinnoh (Gen 4, 8).md", "x": 0, "y": 480, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-unova", "type": "file", "file": "Regiones/05 - Region Teselia - Unova (Gen 5).md", "x": 600, "y": -400, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-kalos", "type": "file", "file": "Regiones/06 - Region Kalos (Gen 6).md", "x": 600, "y": 0, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-alola", "type": "file", "file": "Regiones/07 - Region Alola (Gen 7).md", "x": 600, "y": 400, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-galar", "type": "file", "file": "Regiones/08 - Region Galar (Gen 8).md", "x": -1120, "y": 0, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-paldea", "type": "file", "file": "Regiones/09 - Region Paldea (Gen 9).md", "x": 1120, "y": 0, "width": 440, "height": 320, "color": "2" }
+  ],
+  "edges": [
+    { "id": "edge-r1", "fromNode": "node-reg-hub", "fromSide": "left", "toNode": "node-kanto", "toSide": "right" },
+    { "id": "edge-r2", "fromNode": "node-reg-hub", "fromSide": "left", "toNode": "node-johto", "toSide": "right" },
+    { "id": "edge-r3", "fromNode": "node-reg-hub", "fromSide": "left", "toNode": "node-hoenn", "toSide": "right" },
+    { "id": "edge-r4", "fromNode": "node-reg-hub", "fromSide": "bottom", "toNode": "node-sinnoh", "toSide": "top" },
+    { "id": "edge-r5", "fromNode": "node-reg-hub", "fromSide": "right", "toNode": "node-unova", "toSide": "left" },
+    { "id": "edge-r6", "fromNode": "node-reg-hub", "fromSide": "right", "toNode": "node-kalos", "toSide": "left" },
+    { "id": "edge-r7", "fromNode": "node-reg-hub", "fromSide": "right", "toNode": "node-alola", "toSide": "left" },
+    { "id": "edge-r8", "fromNode": "node-kanto", "fromSide": "left", "toNode": "node-galar", "toSide": "right" },
+    { "id": "edge-r9", "fromNode": "node-unova", "fromSide": "right", "toNode": "node-paldea", "toSide": "left" }
+  ]
+}
