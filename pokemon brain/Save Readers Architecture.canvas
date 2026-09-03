@@ -1,0 +1,23 @@
+﻿{
+  "nodes": [
+    { "id": "node-hub", "type": "file", "file": "Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub).md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "5" },
+    { "id": "node-gen3", "type": "file", "file": "Lectores/Lector Gen 3 (GBA - Ruby, Sapphire, Emerald, FRLG).md", "x": -600, "y": -350, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-gen4", "type": "file", "file": "Lectores/Lector Gen 4 (NDS - Diamond, Pearl, Platinum, HGSS).md", "x": -600, "y": 50, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-gen5", "type": "file", "file": "Lectores/Lector Gen 5 (NDS - Black, White, B2W2).md", "x": -600, "y": 450, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-gen6", "type": "file", "file": "Lectores/Lector Gen 6 (3DS - XY, ORAS).md", "x": 600, "y": -350, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-gen7", "type": "file", "file": "Lectores/Lector Gen 7 (3DS - Sun, Moon, USUM).md", "x": 600, "y": 50, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-gen8", "type": "file", "file": "Lectores/Lector Gen 8 (Switch - Sword, Shield).md", "x": 600, "y": 450, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-gen8a", "type": "file", "file": "Lectores/Lector Gen 8a (Switch - BDSP, Legends Arceus).md", "x": 0, "y": 550, "width": 460, "height": 340, "color": "5" },
+    { "id": "node-regla1", "type": "file", "file": "01 - Reglas de Oro y Directivas.md", "x": 0, "y": -500, "width": 460, "height": 340, "color": "1" }
+  ],
+  "edges": [
+    { "id": "edge-s1", "fromNode": "node-hub", "fromSide": "left", "toNode": "node-gen3", "toSide": "right" },
+    { "id": "edge-s2", "fromNode": "node-hub", "fromSide": "left", "toNode": "node-gen4", "toSide": "right" },
+    { "id": "edge-s3", "fromNode": "node-hub", "fromSide": "left", "toNode": "node-gen5", "toSide": "right" },
+    { "id": "edge-s4", "fromNode": "node-hub", "fromSide": "right", "toNode": "node-gen6", "toSide": "left" },
+    { "id": "edge-s5", "fromNode": "node-hub", "fromSide": "right", "toNode": "node-gen7", "toSide": "left" },
+    { "id": "edge-s6", "fromNode": "node-hub", "fromSide": "right", "toNode": "node-gen8", "toSide": "left" },
+    { "id": "edge-s7", "fromNode": "node-hub", "fromSide": "bottom", "toNode": "node-gen8a", "toSide": "top" },
+    { "id": "edge-s8", "fromNode": "node-hub", "fromSide": "top", "toNode": "node-regla1", "toSide": "bottom" }
+  ]
+}
