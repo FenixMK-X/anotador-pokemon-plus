@@ -1,0 +1,21 @@
+﻿{
+  "nodes": [
+    { "id": "node-moc", "type": "file", "file": "00 - Hub Principal (MOC).md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "1" },
+    { "id": "node-dash", "type": "file", "file": "Paginas y Vistas/01 - Vista Dashboard (Resumen del Megalocker).md", "x": -600, "y": -350, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-team", "type": "file", "file": "Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage).md", "x": -600, "y": 50, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-pokedex", "type": "file", "file": "Paginas y Vistas/03 - Vista de Pokedex Interactiva (PokedexPage).md", "x": -600, "y": 450, "width": 440, "height": 320, "color": "2" },
+    { "id": "node-db-poke", "type": "file", "file": "Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies).md", "x": -1120, "y": 450, "width": 440, "height": 320, "color": "6" },
+    { "id": "node-moves", "type": "file", "file": "Datos y Catalogos/02 - Base de Datos de Movimientos (Moves DB y Learnsets).md", "x": -1120, "y": 50, "width": 440, "height": 320, "color": "6" },
+    { "id": "node-build", "type": "file", "file": "Infraestructura y Build/01 - Pipeline de Build Vite, Rollup y Code Splitting.md", "x": 600, "y": 450, "width": 440, "height": 320, "color": "3" },
+    { "id": "node-ver", "type": "file", "file": "Infraestructura y Build/04 - Estrategia de Versionado Semantico y Mapeo Triple.md", "x": 600, "y": -350, "width": 440, "height": 320, "color": "1" }
+  ],
+  "edges": [
+    { "id": "edge-u1", "fromNode": "node-moc", "fromSide": "left", "toNode": "node-dash", "toSide": "right" },
+    { "id": "edge-u2", "fromNode": "node-moc", "fromSide": "left", "toNode": "node-team", "toSide": "right" },
+    { "id": "edge-u3", "fromNode": "node-moc", "fromSide": "left", "toNode": "node-pokedex", "toSide": "right" },
+    { "id": "edge-u4", "fromNode": "node-pokedex", "fromSide": "left", "toNode": "node-db-poke", "toSide": "right" },
+    { "id": "edge-u5", "fromNode": "node-team", "fromSide": "left", "toNode": "node-moves", "toSide": "right" },
+    { "id": "edge-u6", "fromNode": "node-moc", "fromSide": "right", "toNode": "node-build", "toSide": "left" },
+    { "id": "edge-u7", "fromNode": "node-moc", "fromSide": "right", "toNode": "node-ver", "toSide": "left" }
+  ]
+}

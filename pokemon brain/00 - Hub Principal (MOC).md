@@ -12,73 +12,79 @@ updated: 2026-09-03
 status: active
 ---
 
-# 🧠 Pokémon Brain — Hub Principal (MOC)
+# 🧠 Pokémon Brain — Hub Principal Supremo (MOC)
 
 #megalocker #brain #hub #moc #grafo #canvas
 
-Bienvenido a la **Base de Conocimientos Suprema y Enciclopedia Técnica** de **Megalocker Tracker**.
-Esta bóveda interconecta más de **30 documentos técnicos**, 3 lienzos infinitos en Canvas, diagramas de flujo interactivos, arquitectura de bajo nivel de lectores de partidas e inteligencia de combate.
+Bienvenido a la **Enciclopedia y Memoria Central Absoluta** de **Megalocker Tracker**.
+Esta bóveda indexa **más de 50 documentos técnicos**, 4 lienzos infinitos en Canvas, arquitectura de lectores, simulación Showdown, catálogo de datos y gobernanza de la IA.
 
 ---
 
 ## 🗺️ Lienzos Visuales Interactivos (Obsidian Canvas)
-- 🗺️ **[[Megalocker Knowledge Map.canvas]]**: Tablero infinito con la red completa de nodos del sistema.
-- 💾 **[[Save Readers Architecture.canvas]]**: Mapa de arquitectura de bajo nivel de los lectores de partidas de Gen 3 a 8a.
-- ⚔️ **[[Combat Engine & Showdown Flow.canvas]]**: Flujo de la máquina de estados del motor de combate Showdown y WebRTC.
+- 🗺️ **[[Megalocker Knowledge Map.canvas]]**: Tablero infinito que conecta la red principal de nodos.
+- 💾 **[[Save Readers Architecture.canvas]]**: Arquitectura de bajo nivel de lectores de partidas (Gen 3 a 8a).
+- ⚔️ **[[Combat Engine & Showdown Flow.canvas]]**: Máquina de estados de combate Showdown, red P2P y daño.
+- 🖥️ **[[Full System & UI Architecture.canvas]]**: Mapa de arquitectura de páginas, interfaces y pipeline de build.
 
 ---
 
-## 📚 Índice Maestro de Secciones
+## 📚 Índice Maestro por Cuadrantes
 
-### 💾 1. Lectores de Guardado y Desencriptación (Save Parsers)
-- [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]: *⭐ Nodo central de control de todos los lectores.*
-- [[Lectores/Lector Gen 3 (GBA - Ruby, Sapphire, Emerald, FRLG)]]: *GBA, bloques de 4KB, XOR con PV^OTID y sub-bloques GAEM.*
-- [[Lectores/Lector Gen 4 (NDS - Diamond, Pearl, Platinum, HGSS)]]: *NDS, bloques general/storage y cifrado LCRNG.*
-- [[Lectores/Lector Gen 5 (NDS - Black, White, B2W2)]]: *PK5, texto UTF-16LE y habilidades ocultas.*
-- [[Lectores/Lector Gen 6 (3DS - XY, ORAS)]]: *PK6 de 260 bytes, superentrenamiento y extracción de byte form.*
-- [[Lectores/Lector Gen 7 (3DS - Sun, Moon, USUM)]]: *PK7, formas de Alola y Cristales Z.*
-- [[Lectores/Lector Gen 8 (Switch - Sword, Shield)]]: *PK8 de 328 bytes, formas de Galar y factor Gigamax.*
-- [[Lectores/Lector Gen 8a (Switch - BDSP, Legends Arceus)]]: *PB8/PA8, Pokémon Alfa, Grit values y formas de Hisui.*
-- [[03 - Lectores de Partidas (Save Parsers)]]: *Resumen de inmutabilidad y modelo unificado `ParsedMon`.*
+### 💾 1. Lectores de Guardado y Desencriptación
+- [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]: *⭐ Hub central de lectores.*
+- [[Lectores/Lector Gen 3 (GBA - Ruby, Sapphire, Emerald, FRLG)]] | [[Lectores/Lector Gen 4 (NDS - Diamond, Pearl, Platinum, HGSS)]]
+- [[Lectores/Lector Gen 5 (NDS - Black, White, B2W2)]] | [[Lectores/Lector Gen 6 (3DS - XY, ORAS)]]
+- [[Lectores/Lector Gen 7 (3DS - Sun, Moon, USUM)]] | [[Lectores/Lector Gen 8 (Switch - Sword, Shield)]]
+- [[Lectores/Lector Gen 8a (Switch - BDSP, Legends Arceus)]]
+- [[03 - Lectores de Partidas (Save Parsers)]]
 
-### 🏛️ 2. Gobernanza, Reglas y Autonomía de la IA
-- [[01 - Reglas de Oro y Directivas]]: *Reglas inviolables (lectores intocables, SDD, versionado, APK/EXE condicional).*
-- [[09 - Protocolo de Depuracion y Checklist Pre-Entrega]]: *Checklist de 6 pasos obligatorios antes de cada commit.*
-- [[11 - Modos de Juego y Reglas del Megalocker]]: *Reglas Nuzlocke, Megalocker, Cagelocke, Dupes Clause y Shiny Clause.*
-- [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]: *Manual algorítmico para depurar errores sin cometer regresiones.*
-- [[26 - Sistema de Vidas y Calculo de Supervivencia]]: *Gestión de vidas globales, estados de peligro y Game Over.*
-- [[25 - Sistema de Tickets, Desafios y Ruleta]]: *Módulo de retos dinámicos y ruletas de destino.*
+### 🖥️ 2. Páginas y Vistas del Sistema (`Paginas y Vistas/`)
+- [[Paginas y Vistas/01 - Vista Dashboard (Resumen del Megalocker)]]
+- [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
+- [[Paginas y Vistas/03 - Vista de Pokedex Interactiva (PokedexPage)]]
+- [[Paginas y Vistas/04 - Vista del Cementerio y Bajas (GraveyardPage)]]
+- [[Paginas y Vistas/05 - Vista de Tabla de Naturalezas y Crecimiento (NaturesPage)]]
+- [[Paginas y Vistas/06 - Vista de Enciclopedia de Habilidades (AbilitiesPage)]]
+- [[Paginas y Vistas/07 - Vista de Seleccion de Modos y Dificultad (ModeSelectionPage)]]
+- [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
+- [[Paginas y Vistas/09 - Vista de Instalacion PWA y Soporte Offline (InstallPage)]]
+- [[Paginas y Vistas/10 - Vista de Tablas de Referencia Rapida (ReferenciaPage)]]
 
-### ⚔️ 3. Motor de Combate, Simulación, Red y Matemáticas
-- [[02 - Sistema de Combate y Showdown]]: *Motor `@pkmn/sim`, streams, protocolo Showdown y Team Preview.*
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]: *Tablas oficiales de Mega Piedras (45), Cristales Z (18) y G-Max.*
-- [[12 - Protocolo de Red P2P y Sincronizacion WebRTC]]: *Topología PeerJS, paquetes de red, heartbeat y tolerancia a desconexión.*
-- [[13 - Diseno UI, Animaciones y Sistema de Temas]]: *Estética Persona 5, CSS skew, menús radiales y `UniversalLifeBar`.*
-- [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]: *Fórmulas canónicas de daño, modificadores, stats y speed ties.*
-- [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]: *Tabla completa de multiplicadores elementales e inmunidades.*
-- [[18 - Pipeline de Sprites Animados y Renderizado]]: *Resolución de URLs de sprites animados, fallbacks y variantes.*
-- [[20 - Glosario y Vocabulario Competitivo Smogon y VGC]]: *Roles tácticos (Sweeper, Wall, Pivot), Entry Hazards y objetos.*
-- [[22 - Serializador Packed de Showdown y Formato de Equipos]]: *Especificación del formato empaquetado de Showdown.*
-- [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]]: *Formatos Poképaste y exportación binaria.*
-- [[07 - Audio y Sintetizadores Web Audio]]: *Web Audio API, efectos Persona 5 y desbloqueo táctil en móvil.*
-- [[27 - Arquitectura del Motor de Sonido y Web Audio]]: *Detalle de osciladores, síntesis y filtros paso-bajo.*
+### 📊 3. Bases de Datos y Catálogos (`Datos y Catalogos/`)
+- [[Datos y Catalogos/01 - Base de Datos Pokedex Nacional (1025 Especies)]]
+- [[Datos y Catalogos/02 - Base de Datos de Movimientos (Moves DB y Learnsets)]]
+- [[Datos y Catalogos/03 - Base de Datos de Habilidades (Abilities DB)]]
+- [[Datos y Catalogos/04 - Catalogo de Objetos y Objetos Equipables (Items DB)]]
+- [[Datos y Catalogos/05 - Ratios de Genero y Formula de Probabilidades (GenderRates)]]
+- [[Datos y Catalogos/06 - Diccionario de Nombres en Ingles y PKHeX (EnglishNames)]]
+- [[08 - Sistema de Formas y Variantes Regionales]] | [[14 - Catalogo de Regiones, Rutas y Encuentros]]
 
-### 💾 4. Datos, Persistencia y Regiones
-- [[05 - Arquitectura y Persistencia]]: *Stack tecnológico, almacenamiento offline y flujos de datos.*
-- [[08 - Sistema de Formas y Variantes Regionales]]: *Alola, Galar, Hisui, Megas, Gigamax y el byte `form`.*
-- [[10 - Diccionario y Mapeos Showdown-Espanol]]: *Diccionarios bidireccionales de tipos, naturalezas, movimientos y habilidades.*
-- [[14 - Catalogo de Regiones, Rutas y Encuentros]]: *Índice de 9 regiones (Kanto a Paldea), encuentros y persistencia.*
-- [[17 - Arquitectura de IndexedDB y Esquema de Datos]]: *ObjectStores, índices `by_region`, migraciones y respaldo JSON.*
-- [[21 - Sistema de Randomizacion y Registro de Habilidades]]: *Inyección de logs de UPRandomizer y compatibilidad ROM hacks.*
-- [[24 - PWA Service Worker y Cache Offline]]: *Pre-caching con Workbox y funcionamiento offline garantizado.*
+### ⚔️ 4. Combate Avanzado, Simulación y Red
+- [[02 - Sistema de Combate y Showdown]] | [[06 - Mecanicas Especiales y Tablas de Referencia]]
+- [[Combate Avanzado/01 - Protocolo Showdown Completo (Mensajes de Entrada y Salida)]]
+- [[Combate Avanzado/02 - Sistema de Estados Alterados y Volatiles (Status Conditions)]]
+- [[Combate Avanzado/03 - Modificadores de Stats (Stages -6 a +6 y Formulas)]]
+- [[Combate Avanzado/04 - Animacion de Ataque Furtivo P5 (All-Out Attack)]]
+- [[12 - Protocolo de Red P2P y Sincronizacion WebRTC]] | [[13 - Diseno UI, Animaciones y Sistema de Temas]]
+- [[15 - Formula Matematica de Dano y Calculo de Estadisticas]] | [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
+- [[18 - Pipeline de Sprites Animados y Renderizado]] | [[20 - Glosario y Vocabulario Competitivo Smogon y VGC]]
+- [[22 - Serializador Packed de Showdown y Formato de Equipos]] | [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]]
+- [[07 - Audio y Sintetizadores Web Audio]] | [[27 - Arquitectura del Motor de Sonido y Web Audio]]
 
-### 🧠 5. Memoria Viva y Plantillas
-- [[04 - Bitacora de Errores y Aprendizajes]]: *⭐ Registro post-mortem de incidentes pasados, causas raíz y soluciones.*
-- [[Templates/Plantilla Error y Aprendizaje]]: *Formato estándar para registrar nuevos incidentes técnicos.*
-- [[Templates/Plantilla SDD (Plan de Diseno)]]: *Formato para redactar documentos de diseño previos a cambios.*
-- [[Templates/Plantilla Nueva Feature]]: *Formato para documentar nuevas funciones.*
+### 🏛️ 5. Gobernanza, Reglas y Autonomía de la IA
+- [[01 - Reglas de Oro y Directivas]] | [[09 - Protocolo de Depuracion y Checklist Pre-Entrega]]
+- [[11 - Modos de Juego y Reglas del Megalocker]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]
+- [[26 - Sistema de Vidas y Calculo de Supervivencia]] | [[25 - Sistema de Tickets, Desafios y Ruleta]]
 
----
+### ⚙️ 6. Infraestructura, Persistencia y Build (`Infraestructura y Build/`)
+- [[Infraestructura y Build/01 - Pipeline de Build Vite, Rollup y Code Splitting]]
+- [[Infraestructura y Build/02 - Workflow de Android APK (GitHub Actions y Capacitor)]]
+- [[Infraestructura y Build/03 - Configuracion de Tauri Desktop EXE]]
+- [[Infraestructura y Build/04 - Estrategia de Versionado Semantico y Mapeo Triple]]
+- [[05 - Arquitectura y Persistencia]] | [[17 - Arquitectura de IndexedDB y Esquema de Datos]]
+- [[21 - Sistema de Randomizacion y Registro de Habilidades]] | [[24 - PWA Service Worker y Cache Offline]]
 
-## 🏷️ Etiquetas Principales (Graph Tags)
-#megalocker #combate #showdown #reglas-de-oro #save-parser #errores-aprendidos #arquitectura #mecanicas #audio #formas #checklist #diccionario #p2p #ui-theme #regiones #megalocker-rules #matematicas #stats #indexeddb #sprites #troubleshooting #competitivo #randomizacion #pwa #tickets #vidas #plantilla #offline
+### 🧠 7. Memoria Viva y Plantillas
+- [[04 - Bitacora de Errores y Aprendizajes]]: *⭐ Registro post-mortem de incidentes pasados y soluciones.*
+- [[Templates/Plantilla Error y Aprendizaje]] | [[Templates/Plantilla SDD (Plan de Diseno)]] | [[Templates/Plantilla Nueva Feature]]
