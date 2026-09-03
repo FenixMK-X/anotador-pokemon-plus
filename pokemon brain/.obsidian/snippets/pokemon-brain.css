@@ -1,0 +1,45 @@
+﻿/* ===================================================
+   POKÉMON BRAIN - OBSIDIAN CUSTOM STYLES & CALLOUTS
+   =================================================== */
+
+/* Callout Especial: Reglas de Oro */
+.callout[data-callout="gold-rule"],
+.callout[data-callout="regla-de-oro"] {
+    --callout-color: 239, 68, 68;
+    --callout-icon: lucide-shield-alert;
+    border-left: 4px solid #ef4444;
+    background-color: rgba(239, 68, 68, 0.08);
+}
+
+/* Callout Especial: Showdown & Combate */
+.callout[data-callout="showdown"],
+.callout[data-callout="combate"] {
+    --callout-color: 139, 92, 246;
+    --callout-icon: lucide-swords;
+    border-left: 4px solid #8b5cf6;
+    background-color: rgba(139, 92, 246, 0.08);
+}
+
+/* Callout Especial: Mega Evolución */
+.callout[data-callout="mega"] {
+    --callout-color: 236, 72, 153;
+    --callout-icon: lucide-sparkles;
+    border-left: 4px solid #ec4899;
+    background-color: rgba(236, 72, 153, 0.08);
+}
+
+/* Callout Especial: Aprendizaje / Post-Mortem */
+.callout[data-callout="aprendizaje"],
+.callout[data-callout="error-log"] {
+    --callout-color: 245, 158, 11;
+    --callout-icon: lucide-alert-triangle;
+    border-left: 4px solid #f59e0b;
+    background-color: rgba(245, 158, 11, 0.08);
+}
+
+/* Badges de Tipos en Tablas */
+.tag[href*="#combate"] { background-color: #8b5cf622 !important; color: #a78bfa !important; }
+.tag[href*="#reglas-de-oro"] { background-color: #ef444422 !important; color: #f87171 !important; }
+.tag[href*="#errores-aprendidos"] { background-color: #f59e0b22 !important; color: #fbbf24 !important; }
+.tag[href*="#save-parser"] { background-color: #3b82f622 !important; color: #60a5fa !important; }
+.tag[href*="#mecanicas"] { background-color: #ec489922 !important; color: #f472b6 !important; }

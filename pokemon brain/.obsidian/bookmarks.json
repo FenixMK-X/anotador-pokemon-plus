@@ -1,0 +1,34 @@
+﻿{
+  "items": [
+    {
+      "type": "file",
+      "title": "🧠 Hub Principal (MOC)",
+      "path": "00 - Hub Principal (MOC).md"
+    },
+    {
+      "type": "file",
+      "title": "🚨 Bitácora de Errores y Aprendizajes",
+      "path": "04 - Bitacora de Errores y Aprendizajes.md"
+    },
+    {
+      "type": "file",
+      "title": "🔒 Reglas de Oro y Directivas",
+      "path": "01 - Reglas de Oro y Directivas.md"
+    },
+    {
+      "type": "file",
+      "title": "🗺️ Knowledge Map Canvas",
+      "path": "Megalocker Knowledge Map.canvas"
+    },
+    {
+      "type": "file",
+      "title": "⚔️ Combat Engine Flow Canvas",
+      "path": "Combat Engine & Showdown Flow.canvas"
+    },
+    {
+      "type": "file",
+      "title": "🤖 Árbol de Decisiones IA",
+      "path": "19 - Arbol de Decisiones del Agente IA y Troubleshooting.md"
+    }
+  ]
+}

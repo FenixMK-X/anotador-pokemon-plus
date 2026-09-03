@@ -1,1 +1,7 @@
-{}
+﻿{
+  "cssTheme": "",
+  "theme": "obsidian",
+  "enabledCssSnippets": [
+    "pokemon-brain"
+  ]
+}

@@ -1,0 +1,21 @@
+﻿{
+  "nodes": [
+    { "id": "node-engine", "type": "file", "file": "02 - Sistema de Combate y Showdown.md", "x": 0, "y": 0, "width": 460, "height": 380, "color": "4" },
+    { "id": "node-math", "type": "file", "file": "15 - Formula Matematica de Dano y Calculo de Estadisticas.md", "x": 600, "y": -350, "width": 440, "height": 340, "color": "3" },
+    { "id": "node-matrix", "type": "file", "file": "16 - Matriz de Efectividades y Tabla de Tipos 18x18.md", "x": 1120, "y": -350, "width": 440, "height": 340, "color": "3" },
+    { "id": "node-mechanics", "type": "file", "file": "06 - Mecanicas Especiales y Tablas de Referencia.md", "x": 600, "y": 350, "width": 440, "height": 340, "color": "4" },
+    { "id": "node-sprites", "type": "file", "file": "18 - Pipeline de Sprites Animados y Renderizado.md", "x": 0, "y": 480, "width": 460, "height": 340, "color": "6" },
+    { "id": "node-p2p", "type": "file", "file": "12 - Protocolo de Red P2P y Sincronizacion WebRTC.md", "x": -600, "y": 0, "width": 440, "height": 340, "color": "5" },
+    { "id": "node-troubleshoot", "type": "file", "file": "19 - Arbol de Decisiones del Agente IA y Troubleshooting.md", "x": -600, "y": -400, "width": 440, "height": 360, "color": "1" },
+    { "id": "node-competitive", "type": "file", "file": "20 - Glosario y Vocabulario Competitivo Smogon y VGC.md", "x": 1120, "y": 350, "width": 440, "height": 340, "color": "6" }
+  ],
+  "edges": [
+    { "id": "edge-c1", "fromNode": "node-engine", "fromSide": "top", "toNode": "node-math", "toSide": "left" },
+    { "id": "edge-c2", "fromNode": "node-math", "fromSide": "right", "toNode": "node-matrix", "toSide": "left" },
+    { "id": "edge-c3", "fromNode": "node-engine", "fromSide": "bottom", "toNode": "node-mechanics", "toSide": "left" },
+    { "id": "edge-c4", "fromNode": "node-engine", "fromSide": "left", "toNode": "node-p2p", "toSide": "right" },
+    { "id": "edge-c5", "fromNode": "node-engine", "fromSide": "bottom", "toNode": "node-sprites", "toSide": "top" },
+    { "id": "edge-c6", "fromNode": "node-p2p", "fromSide": "top", "toNode": "node-troubleshoot", "toSide": "bottom" },
+    { "id": "edge-c7", "fromNode": "node-mechanics", "fromSide": "right", "toNode": "node-competitive", "toSide": "left" }
+  ]
+}
