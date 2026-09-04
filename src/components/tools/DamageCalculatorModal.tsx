@@ -1,10 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { X, Calculator, Swords, Shield, Zap, Copy, Check, Sparkles, Sun, CloudRain } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, Calculator, Swords, Shield, Zap, Copy, Check, Sparkles, Search, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pokedex } from '@/data/pokedex';
 import { calculateDamage, type DamageCalcParams } from '@/lib/calculator/damageCalculator';
 import { TYPES_LIST, TYPE_NAMES_ES, TYPE_COLORS } from '@/lib/calculator/typeMatrix';
+import { DETAILED_MOVES, findMoveByName, type DetailedMove } from '@/lib/calculator/moveData';
 import { toast } from 'sonner';
 
 interface DamageCalculatorModalProps {
@@ -40,10 +41,11 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   const [hasLightScreen, setHasLightScreen] = useState(false);
 
   // Movimiento
-  const [moveName, setMoveName] = useState('Rayo');
+  const [moveSearch, setMoveSearch] = useState('Rayo');
   const [movePower, setMovePower] = useState(90);
   const [moveType, setMoveType] = useState('electric');
   const [moveCategory, setMoveCategory] = useState<'physical' | 'special'>('special');
+  const [showMoveDropdown, setShowMoveDropdown] = useState(false);
 
   // Entorno
   const [weather, setWeather] = useState<'none' | 'sun' | 'rain' | 'sandstorm' | 'snow'>('none');
@@ -57,6 +59,31 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   const defenderPkm = useMemo(() => {
     return pokedex.find(p => p.name.toLowerCase() === defenderQuery.toLowerCase()) || pokedex[129] || pokedex[1];
   }, [defenderQuery]);
+
+  // Filtrar movimientos para el autocompletado
+  const filteredMoves = useMemo(() => {
+    if (!moveSearch.trim()) return DETAILED_MOVES.slice(0, 15);
+    const q = moveSearch.toLowerCase().trim();
+    return DETAILED_MOVES.filter(m => 
+      m.name.toLowerCase().includes(q) || 
+      m.nameEn.toLowerCase().includes(q)
+    ).slice(0, 15);
+  }, [moveSearch]);
+
+  // Selección automática de movimiento
+  const handleSelectMove = (m: DetailedMove) => {
+    setMoveSearch(m.name);
+    setMovePower(m.power);
+    setMoveType(m.type);
+    setMoveCategory(m.category);
+    setShowMoveDropdown(false);
+  };
+
+  // Movimientos sugeridos según el tipo del atacante
+  const suggestedMoves = useMemo(() => {
+    const types = attackerPkm.types || ['normal'];
+    return DETAILED_MOVES.filter(m => types.includes(m.type) && m.power > 0).slice(0, 4);
+  }, [attackerPkm]);
 
   // Ejecutar cálculo de daño
   const calcResult = useMemo(() => {
@@ -99,7 +126,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
         hasLightScreen: hasLightScreen,
       },
       move: {
-        name: moveName,
+        name: moveSearch || 'Ataque',
         power: movePower,
         type: moveType,
         category: moveCategory,
@@ -113,7 +140,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   }, [
     attackerPkm, attackerLevel, attackerStage, attackerItem, attackerTera, attackerTeraType, isCritical,
     defenderPkm, defenderLevel, defenderStage, defenderItem, defenderTera, defenderTeraType, hasReflect, hasLightScreen,
-    moveName, movePower, moveType, moveCategory, weather,
+    moveSearch, movePower, moveType, moveCategory, weather,
   ]);
 
   if (!isOpen) return null;
@@ -245,7 +272,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 onChange={(e) => setAttackerQuery(e.target.value)}
                 className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
               >
-                {pokedex.slice(0, 400).map(p => (
+                {pokedex.map(p => (
                   <option key={p.id} value={p.name} className="bg-[#0f172a]">#{String(p.id).padStart(3, '0')} - {p.name}</option>
                 ))}
               </select>
@@ -313,8 +340,8 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
             </div>
           </div>
 
-          {/* Columna 2: Movimiento y Clima */}
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+          {/* Columna 2: Movimiento Inteligente con Auto-Asignación */}
+          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5 relative">
             <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
               <span className="font-bold text-xs text-yellow-400 flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5" /> Movimiento y Clima
@@ -324,17 +351,98 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
               </span>
             </div>
 
-            <div>
-              <label className="text-[10px] text-white/50 block mb-0.5">Nombre Ataque:</label>
-              <input
-                type="text"
-                value={moveName}
-                onChange={(e) => setMoveName(e.target.value)}
-                className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
-              />
+            {/* Selector de Movimiento con Autocompletado */}
+            <div className="relative">
+              <div className="flex items-center justify-between mb-0.5">
+                <label className="text-[10px] text-white/50">Buscar / Escribir Ataque:</label>
+                <span className="text-[9px] text-emerald-400 font-mono flex items-center gap-0.5">
+                  <CheckCircle2 className="w-2.5 h-2.5" /> Auto-asigna BP y Tipo
+                </span>
+              </div>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={moveSearch}
+                  onFocus={() => setShowMoveDropdown(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (filteredMoves.length > 0) {
+                        handleSelectMove(filteredMoves[0]);
+                      }
+                    }
+                  }}
+                  onChange={(e) => {
+                    setMoveSearch(e.target.value);
+                    setShowMoveDropdown(true);
+                    // Buscar coincidencia exacta al escribir
+                    const exact = findMoveByName(e.target.value);
+                    if (exact) {
+                      setMovePower(exact.power);
+                      setMoveType(exact.type);
+                      setMoveCategory(exact.category);
+                    }
+                  }}
+                  placeholder="Ej: Rayo, Terremoto, Lanzallamas..."
+                  className="w-full bg-black/50 border border-white/20 focus:border-yellow-400 rounded-lg p-1.5 text-xs text-white placeholder:text-white/30 font-medium"
+                />
+              </div>
+
+              {/* Dropdown flotante con resultados */}
+              {showMoveDropdown && (
+                <div 
+                  className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#0f172a] border border-white/20 rounded-xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-white/5"
+                  onMouseLeave={() => setShowMoveDropdown(false)}
+                >
+                  {filteredMoves.length > 0 ? (
+                    filteredMoves.map(m => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => handleSelectMove(m)}
+                        className="w-full px-2.5 py-1.5 text-left text-xs flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${TYPE_COLORS[m.type]}`}>
+                            {TYPE_NAMES_ES[m.type] || m.type}
+                          </span>
+                          <span className="font-bold text-white">{m.name}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-white/60 font-mono">
+                          <span className="text-yellow-400 font-bold">{m.power > 0 ? `${m.power} BP` : 'Estado'}</span>
+                          <span>•</span>
+                          <span>{m.category === 'physical' ? 'Físico' : 'Especial'}</span>
+                        </div>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="p-2 text-center text-xs text-white/40">
+                      No se encontraron ataques. Puedes escribir la potencia manualmente.
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            {/* Accesos Rápidos de Ataques del Tipo del Atacante */}
+            {suggestedMoves.length > 0 && (
+              <div className="flex items-center gap-1 flex-wrap pt-0.5">
+                <span className="text-[9px] text-white/40">Sugeridos:</span>
+                {suggestedMoves.map(m => (
+                  <button
+                    key={m.id}
+                    onClick={() => handleSelectMove(m)}
+                    className="text-[9px] px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-white/80 border border-white/10 transition-all cursor-pointer truncate max-w-[100px]"
+                    title={`${m.name} (${m.power} BP)`}
+                  >
+                    {m.name} ({m.power})
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Ajuste Manual de Potencia, Tipo y Categoría */}
+            <div className="grid grid-cols-3 gap-1.5">
               <div>
                 <label className="text-[10px] text-white/50 block mb-0.5">Potencia (BP):</label>
                 <input
@@ -343,15 +451,27 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                   max="250"
                   value={movePower}
                   onChange={(e) => setMovePower(Number(e.target.value))}
-                  className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs font-mono text-white text-center"
+                  className="w-full bg-black/50 border border-white/15 rounded-lg p-1 text-xs font-mono text-white text-center font-bold text-yellow-300"
                 />
+              </div>
+              <div>
+                <label className="text-[10px] text-white/50 block mb-0.5">Tipo:</label>
+                <select
+                  value={moveType}
+                  onChange={(e) => setMoveType(e.target.value)}
+                  className="w-full bg-black/50 border border-white/15 rounded-lg p-1 text-xs text-white font-medium"
+                >
+                  {TYPES_LIST.map(t => (
+                    <option key={t} value={t} className="bg-[#0f172a]">{TYPE_NAMES_ES[t] || t}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="text-[10px] text-white/50 block mb-0.5">Categoría:</label>
                 <select
                   value={moveCategory}
                   onChange={(e) => setMoveCategory(e.target.value as any)}
-                  className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
+                  className="w-full bg-black/50 border border-white/15 rounded-lg p-1 text-xs text-white font-medium"
                 >
                   <option value="physical" className="bg-[#0f172a]">Físico</option>
                   <option value="special" className="bg-[#0f172a]">Especial</option>
@@ -359,19 +479,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
               </div>
             </div>
 
-            <div>
-              <label className="text-[10px] text-white/50 block mb-0.5">Tipo Elemental:</label>
-              <select
-                value={moveType}
-                onChange={(e) => setMoveType(e.target.value)}
-                className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
-              >
-                {TYPES_LIST.map(t => (
-                  <option key={t} value={t} className="bg-[#0f172a]">{TYPE_NAMES_ES[t] || t}</option>
-                ))}
-              </select>
-            </div>
-
+            {/* Clima */}
             <div>
               <label className="text-[10px] text-white/50 block mb-0.5">Clima:</label>
               <div className="grid grid-cols-3 gap-1">
@@ -416,7 +524,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 onChange={(e) => setDefenderQuery(e.target.value)}
                 className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
               >
-                {pokedex.slice(0, 400).map(p => (
+                {pokedex.map(p => (
                   <option key={p.id} value={p.name} className="bg-[#0f172a]">#{String(p.id).padStart(3, '0')} - {p.name}</option>
                 ))}
               </select>

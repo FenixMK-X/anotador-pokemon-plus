@@ -1,4 +1,4 @@
-﻿---
+---
 title: Calculadora de Dano Canonica (Damage Calculator)
 tags:
   - herramienta
@@ -34,6 +34,7 @@ Con los siguientes modificadores en serie:
 
 ## 🔗 Vínculos Relacionados
 - [[Herramientas/00 - Centro de Mando de Herramientas Tacticas (Tools Hub)]]
+- [[Herramientas/03 - Base de Datos Canonica de Movimientos (Move Data Engine)]]
 - [[00 - Hub Principal (MOC)]]
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
