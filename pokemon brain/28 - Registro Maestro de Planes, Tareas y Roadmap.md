@@ -68,6 +68,16 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Septiembre 2026)
 
+- [x] **v48.2 - Ergonomía Táctica y Rediseño Master-Detail de Equipo (TeamPage):**
+  - **Estado:** Implementado y verificado con compilación limpia en Vite (`0 errores`).
+  - **Entrega:**
+    - Arquitectura responsiva Master-Detail en desktop (`max-w-6xl` en `Layout.tsx`): selector de miembros a la izquierda con sprites reales, apodos, especies, tipos y barras de vida; panel de inspección fijo a la derecha sin saltos bruscos de pantalla ni empujes verticales.
+    - Eliminación total del solapamiento con la barra de navegación inferior (`BottomNav`) mediante distribución horizontal en PC y padding inferior de 144px (`pb-36`).
+    - Navegación rápida y fluida con botones `[← Anterior]`, `[Siguiente →]` y botones de acceso directo a slots (1 a 6).
+    - Modo Dual: alternador entre vista de Ficha/Inspector y Cuadrícula táctica de 6 tarjetas completas simultáneas (`localStorage` persistido).
+    - Copiado individual de sets Showdown (`[📋 Set]`) y apertura de Calculadora de Daño con el Pokémon atacante preconfigurado.
+  - Componentes: `src/pages/TeamPage.tsx`, `src/components/Layout.tsx`.
+
 - [x] **v48.1 - Conclusión del Rediseño Táctico de Equipo (TeamPage) y Documentación de Fases:**
   - **Estado:** Aprobado y finalizado por el usuario.
   - **Entrega:** Pantalla de equipo con vitrina interactiva de pedestales de Pokéballs, cabecera simétrica de 3 columnas (`Sinergia`, `Calc Daño`, `Showdown`), sanitización defensiva, consola de stack trace en `ErrorBoundary.tsx` y eliminación de botones redundantes.

@@ -141,6 +141,16 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+## 🚫 Error 15: Solapamiento vertical y salto de layout al inspeccionar miembros de equipo en `TeamPage`
+- **Síntoma:** Al seleccionar un Pokémon, una tarjeta de detalle grande se insertaba por encima de la cuadrícula, empujando los slots hacia abajo y haciendo que los slots 4, 5 y 6 quedaran tapados o solapados por la barra de navegación flotante inferior (`BottomNav`). Además, en pantallas de escritorio, la vista estaba atrapada en `max-w-lg` (512px), dejando el 70% de la pantalla vacío y solo mostrando esferas de Pokéballs vacías sin los sprites de los Pokémon.
+- **Causa Raíz:** `Layout.tsx` imponía `max-w-lg` rígidamente sin permitir ampliación para desktop, y `TeamPage.tsx` colocaba la tarjeta de detalle encima de los slots en una sola columna vertical.
+- **Solución / Regla de Aprendizaje:**
+  - `Layout.tsx` ahora admite `maxWidth?: string` (`max-w-lg` por defecto, extensible a `max-w-6xl` para vistas con densidad de datos).
+  - En `TeamPage.tsx` se implementó un diseño Master-Detail responsivo: en pantallas de PC se divide en 2 columnas (selector de equipo a la izquierda con sprites reales, apodos, especies, tipos y barras de vida; ficha técnica interactiva a la derecha con botones rápidos de anterior/siguiente y acceso a calculadora de daño individual).
+  - En móviles, se garantiza padding inferior generoso (`pb-36`) para evitar que la barra flotante inferior tape contenido.
+
+---
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[02 - Sistema de Combate y Showdown]]
@@ -148,5 +158,7 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
+- [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]
+
 
 

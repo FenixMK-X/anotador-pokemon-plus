@@ -6,9 +6,11 @@ import { OnlineStatusIndicator } from './OnlineStatusIndicator';
 
 interface LayoutProps {
   children: ReactNode;
+  maxWidth?: string;
+  className?: string;
 }
 
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, maxWidth = 'max-w-lg', className = '' }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
 
@@ -20,7 +22,7 @@ export function Layout({ children }: LayoutProps) {
       >
         <Settings size={18} />
       </Link>
-      <main className="relative z-10 pb-28 max-w-lg mx-auto min-h-screen flex flex-col">
+      <main className={`relative z-10 pb-28 ${maxWidth} mx-auto min-h-screen flex flex-col ${className}`}>
         {children}
       </main>
       <div className="relative z-50">
