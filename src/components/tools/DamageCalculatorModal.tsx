@@ -6,6 +6,7 @@ import { pokedex } from '@/data/pokedex';
 import { calculateDamage, type DamageCalcParams } from '@/lib/calculator/damageCalculator';
 import { TYPES_LIST, TYPE_NAMES_ES, TYPE_COLORS } from '@/lib/calculator/typeMatrix';
 import { DETAILED_MOVES, findMoveByName, type DetailedMove } from '@/lib/calculator/moveData';
+import { OFFENSIVE_ITEMS, DEFENSIVE_ITEMS } from '@/lib/calculator/itemData';
 import { toast } from 'sonner';
 
 interface DamageCalculatorModalProps {
@@ -305,16 +306,33 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
             </div>
 
             <div>
-              <label className="text-[10px] text-white/50 block mb-0.5">Objeto:</label>
+              <label className="text-[10px] text-white/50 block mb-0.5">Objeto Ofensivo:</label>
               <select
                 value={attackerItem}
                 onChange={(e) => setAttackerItem(e.target.value)}
                 className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
               >
-                <option value="none" className="bg-[#0f172a]">Sin objeto</option>
-                <option value="life-orb" className="bg-[#0f172a]">Vidasfera (x1.3)</option>
-                <option value="choice-band" className="bg-[#0f172a]">Cinta Elección (x1.5 Atk)</option>
-                <option value="choice-specs" className="bg-[#0f172a]">Gafas Elección (x1.5 SpA)</option>
+                <optgroup label="General / Competitivo" className="bg-[#0f172a] text-yellow-300 font-bold">
+                  {OFFENSIVE_ITEMS.filter(i => i.category === 'offensive').map(item => (
+                    <option key={item.id} value={item.id} className="bg-[#0f172a] text-white font-normal">
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Específicos de Especie" className="bg-[#0f172a] text-purple-300 font-bold">
+                  {OFFENSIVE_ITEMS.filter(i => i.category === 'special').map(item => (
+                    <option key={item.id} value={item.id} className="bg-[#0f172a] text-white font-normal">
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Potenciadores de Tipo (+20%)" className="bg-[#0f172a] text-emerald-300 font-bold">
+                  {OFFENSIVE_ITEMS.filter(i => i.category === 'type-boost').map(item => (
+                    <option key={item.id} value={item.id} className="bg-[#0f172a] text-white font-normal">
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 
@@ -563,9 +581,20 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 onChange={(e) => setDefenderItem(e.target.value)}
                 className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white"
               >
-                <option value="none" className="bg-[#0f172a]">Sin objeto</option>
-                <option value="eviolite" className="bg-[#0f172a]">Mineral Evolutivo (+50% Def/SpD)</option>
-                <option value="assault-vest" className="bg-[#0f172a]">Chaleco Asalto (+50% SpD)</option>
+                <optgroup label="Defensa / Utilidad" className="bg-[#0f172a] text-blue-300 font-bold">
+                  {DEFENSIVE_ITEMS.filter(i => i.category === 'defensive' || i.category === 'offensive').map(item => (
+                    <option key={item.id} value={item.id} className="bg-[#0f172a] text-white font-normal">
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Bayas Reductoras de Daño (-50%)" className="bg-[#0f172a] text-amber-300 font-bold">
+                  {DEFENSIVE_ITEMS.filter(i => i.category === 'berry').map(item => (
+                    <option key={item.id} value={item.id} className="bg-[#0f172a] text-white font-normal">
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 

@@ -1,4 +1,5 @@
 import { getDefensiveMultiplier } from './typeMatrix';
+import { CALC_ITEMS } from './itemData';
 
 export interface PokemonStatsInput {
   baseHp: number;
@@ -213,15 +214,40 @@ export function calculateDamage(params: DamageCalcParams): DamageResult {
 
   // 8. Objeto atacante
   let itemMod = 1.0;
-  if (attacker.item === 'life-orb') itemMod = 1.3;
-  if (isPhysical && attacker.item === 'choice-band') itemMod = 1.5;
-  if (!isPhysical && attacker.item === 'choice-specs') itemMod = 1.5;
+  const attItem = attacker.item || 'none';
+  if (attItem === 'life-orb') itemMod = 1.3;
+  else if (isPhysical && attItem === 'choice-band') itemMod = 1.5;
+  else if (!isPhysical && attItem === 'choice-specs') itemMod = 1.5;
+  else if (attItem === 'expert-belt' && effectiveness > 1) itemMod = 1.2;
+  else if (isPhysical && attItem === 'muscle-band') itemMod = 1.1;
+  else if (!isPhysical && attItem === 'wise-glasses') itemMod = 1.1;
+  else if (attItem === 'light-ball' && attacker.name.toLowerCase().includes('pikachu')) itemMod = 2.0;
+  else if (attItem === 'thick-club' && isPhysical && (attacker.name.toLowerCase().includes('cubone') || attacker.name.toLowerCase().includes('marowak'))) itemMod = 2.0;
+  else if (attItem === 'soul-dew' && (moveType === 'dragon' || moveType === 'psychic') && (attacker.name.toLowerCase().includes('latios') || attacker.name.toLowerCase().includes('latias'))) itemMod = 1.2;
+  else {
+    const matchedItem = CALC_ITEMS.find(i => i.id === attItem);
+    if (matchedItem?.category === 'type-boost' && matchedItem.typeBoost === moveType && matchedItem.multiplier) {
+      itemMod = matchedItem.multiplier;
+    }
+  }
 
-  // 9. Cálculo de Base Damage
+  // 9. Objeto defensor (Bayas reductoras, Banda Focus, etc.)
+  let defItemMod = 1.0;
+  const defItem = defender.item || 'none';
+  const matchedDefItem = CALC_ITEMS.find(i => i.id === defItem);
+  if (matchedDefItem?.category === 'berry') {
+    if (matchedDefItem.id === 'berry-chilan' && moveType === 'normal') {
+      defItemMod = 0.5;
+    } else if (matchedDefItem.typeBoost === moveType && effectiveness > 1) {
+      defItemMod = 0.5;
+    }
+  }
+
+  // 10. Cálculo de Base Damage
   const baseStep1 = Math.floor((2 * attacker.level) / 5) + 2;
   const baseStep2 = Math.floor((baseStep1 * move.power * (atkStat / defStat)) / 50) + 2;
 
-  // 10. Rolls de 0.85 a 1.00 (16 valores enteros)
+  // 11. Rolls de 0.85 a 1.00 (16 valores enteros)
   const rolls: number[] = [];
   for (let i = 85; i <= 100; i++) {
     let d = Math.floor((baseStep2 * i) / 100);
@@ -231,6 +257,10 @@ export function calculateDamage(params: DamageCalcParams): DamageResult {
     d = Math.floor(d * effectiveness);
     d = Math.floor(d * screenMod);
     d = Math.floor(d * itemMod);
+    d = Math.floor(d * defItemMod);
+    if (defItem === 'focus-sash' && d >= defHp) {
+      d = defHp - 1; // Banda Focus: sobrevive con 1 PS
+    }
     rolls.push(Math.max(1, d));
   }
 
