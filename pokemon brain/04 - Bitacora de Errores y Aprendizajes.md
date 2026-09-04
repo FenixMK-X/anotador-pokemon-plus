@@ -132,6 +132,15 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+## 🚫 Error 14: Intentar agregar botones redundantes hacia Combate en la vista de Equipo (TeamPage)
+- **Síntoma / Propuesta rechazada:** Proponer o agregar un botón `[⚔️ Ir a Combate]` o similar en la barra superior o cabecera de `src/pages/TeamPage.tsx`.
+- **Causa Raíz / Directiva del Usuario:** El usuario rechazó explícitamente agregar accesos redundantes a Combate en la cabecera de Equipo. La cabecera táctica fue diseñada y consolidada con **exactamente 3 columnas simétricas** (`Sinergia`, `Calc Daño`, `Showdown`). Además, la navegación a `/combat` ya existe a través de la barra de navegación principal (`BottomNav`) y los datos del equipo activo ya están compartidos automáticamente vía `localStorage` (`'megalocker-team-save'`).
+- **Solución / Regla Preventiva:**
+  - **NUNCA** alterar la cabecera de 3 columnas de `TeamPage.tsx` agregando botones de navegación a combate.
+  - La sincronización de datos ya es automática por storage; no sobrecargar la UI de Equipo con botones de navegación cruzada.
+
+---
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[02 - Sistema de Combate y Showdown]]
@@ -139,4 +148,5 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
+
 

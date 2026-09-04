@@ -28,7 +28,7 @@ graph TD
     A["Módulo de Equipo (/team)"] --> B["Fase 1: Vitrina y Header 3-Col (Completada)"]
     A --> C["Fase 2: Modo Dual Tarjetas 3x2 vs Vitrina (Pendiente)"]
     A --> D["Fase 3: Exportación Individual Showdown (Pendiente)"]
-    A --> E["Fase 4: Inyección Directa a Combate P2P (Pendiente)"]
+    A --> E["Fase 4: Botón a Combate (Descartada)"]
     
     C --> C1["State viewMode: 'stage' | 'grid'"]
     C --> C2["Cuadrícula 6 Pokémon Simultáneos"]
@@ -37,8 +37,8 @@ graph TD
     D --> D1["Serializador Unitario Showdown"]
     D --> D2["Botón Copiar Set con Toast"]
     
-    E --> E1["Storage Transfer megalocker-active-battle-team"]
-    E --> E2["Navegación Fluida a /combat"]
+    E --> E1["Storage Compartido ya existe"]
+    E --> E2["Cabecera 3-Col se preserva limpia"]
 ```
 
 ---
@@ -147,33 +147,18 @@ export function exportSingleMonToShowdown(mon: ParsedPokemon): string {
 
 ---
 
-## ⚔️ Fase 4: Traspaso Directo e Inyección a Sala de Combate P2P (`/combat`)
+## ⚔️ Fase 4 (DESCARTADA): Botón de Traspaso a Combate en TeamPage
 
-### 1. Diagnóstico y Objetivo
-Permitir que el jugador lleve su equipo activo de la partida guardada directamente a la arena de combate P2P o contra bots sin tener que exportar a texto y pegar manualmente en el simulador.
-
-### 2. Especificación Técnica de la Fase 4
-
-#### A. Flujo de Datos y Puente de Estado
-```mermaid
-sequenceDiagram
-    participant U as Usuario (TeamPage)
-    participant LS as LocalStorage / State
-    participant C as CombatEngine (/combat)
-    
-    U->>LS: Clic en [⚔️ Enviar a Combate]
-    LS->>LS: Guardar equipo packed en megalocker-battle-team-p1
-    U->>C: Redirección mediante useNavigate('/combat?source=teampage')
-    C->>LS: Leer megalocker-battle-team-p1
-    C->>C: Inicializar Side P1 con el equipo activo
-    C-->>U: Renderizar Arena de Batalla lista
-```
-
-#### B. Sanitización Defensiva Pre-Combate
-Antes de transferir a la sala de combate:
-1. Validar que al menos haya **1 Pokémon no debilitado** con movimientos válidos.
-2. Rellenar stats base o EVs omitidos para evitar desincronizaciones en el motor Showdown.
-3. Asegurar compatibilidad con las reglas de formato seleccionadas (ej. Gen 3 / Gen 8 / NatDex).
+> [!CAUTION]
+> **ESTADO: DESCARTADA POR DIRECTIVA EXPLÍCITA DEL USUARIO (2026-09-04)**
+> El usuario rechazó explícitamente agregar un botón `[⚔️ Ir a Combate]` o similar en la barra de Equipo.
+> 
+> **Razones del descarte:**
+> 1. **Los datos ya se comparten automáticamente:** La sala de combate (`src/pages/CombatPage.tsx`) ya lee de forma nativa la misma clave de `localStorage` (`'megalocker-team-save'`). El equipo activo cargado en Equipo ya está listo en Combate.
+> 2. **Preservación de la UI limpia:** La cabecera táctica debe mantener su distribución simétrica de **exactamente 3 columnas** (`Sinergia`, `Calc Daño`, `Showdown`).
+> 3. **Navegación nativa:** El acceso a `/combat` ya existe a través de la barra de navegación principal (`BottomNav`).
+> 
+> *Ver [[04 - Bitacora de Errores y Aprendizajes#Error 14]].*
 
 ---
 

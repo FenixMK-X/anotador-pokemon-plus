@@ -40,8 +40,8 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 - [ ] *Fases de expansión futura documentadas para consulta en [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]:*
   - Modo Dual de tarjetas tácticas completas.
   - Copiado atómico individual de sets Showdown.
-  - Inyección directa a la sala de combate P2P.
   - Comparador de estadísticas Head-to-Head.
+  *(Nota: El traspaso a combate ya funciona automáticamente vía storage. El botón adicional [⚔️ Ir a Combate] fue descartado por directiva explícita del usuario para preservar la cuadrícula simétrica de 3 columnas).*
 
 ---
 
@@ -54,13 +54,13 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 🛠️ Herramientas Tácticas (`Herramientas/`)
 - [ ] Integrar filtro por tipo en la Calculadora de Daño para seleccionar movimientos más rápidamente.
-- [ ] Agregar sugerencias automáticas de coberturas ofensivas faltantes en la Matriz de Sinergia de Tipos.
+- [ ] Visualizar sugerencias de coberturas ofensivas faltantes en el modal de la Matriz de Sinergia de Tipos (el cálculo ya existe en backend).
 
 ---
 
 ### 📱 PWA, Rendimiento y Persistencia
 - [ ] Optimizar el code-splitting en `vite.config.ts` para reducir el tamaño del bundle principal y tiempos de carga inicial.
-- [ ] Implementar exportación / importación rápida de todos los datos de IndexedDB en un único archivo de respaldo `.megalocker.json`.
+- [x] Exportación / importación de todos los datos de IndexedDB en archivo JSON (implementado en `SettingsPage.tsx` y `useMegalockerStorage.ts`).
 
 ---
 
