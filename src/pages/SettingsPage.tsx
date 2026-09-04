@@ -38,7 +38,7 @@ export default function SettingsPage() {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (isLoading) {
+  if (isLoading || !globalState) {
     return <LoadingScreen />;
   }
 
@@ -186,7 +186,7 @@ export default function SettingsPage() {
 
 
         {/* Combat Setting (Unilocker Only) */}
-        {globalState.gameMode === 'unilocker' && (
+        {globalState?.gameMode === 'unilocker' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

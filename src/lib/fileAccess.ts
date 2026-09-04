@@ -1,5 +1,6 @@
-import { registerPlugin } from '@capacitor/core';
-import { isNativePlatform } from './nativeSaveManager';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+const isNative = () => Capacitor.isNativePlatform();
 
 export interface FileAccessPlugin {
   checkPermission(): Promise<{ hasPermission: boolean }>;
@@ -14,7 +15,7 @@ const FileAccess = registerPlugin<FileAccessPlugin>('FileAccess');
 
 export const fileAccess = {
   async checkPermission() {
-    if (!isNativePlatform()) return { hasPermission: true };
+    if (!isNative()) return { hasPermission: true };
     try {
       return await FileAccess.checkPermission();
     } catch {
@@ -22,7 +23,7 @@ export const fileAccess = {
     }
   },
   async requestPermission() {
-    if (!isNativePlatform()) return;
+    if (!isNative()) return;
     try {
       await FileAccess.requestPermission();
     } catch (e) {
@@ -30,19 +31,19 @@ export const fileAccess = {
     }
   },
   async writeFile(path: string, data: string) {
-    if (!isNativePlatform()) return;
+    if (!isNative()) return;
     await FileAccess.writeFile({ path, data });
   },
   async readFile(path: string) {
-    if (!isNativePlatform()) return { data: null };
+    if (!isNative()) return { data: null };
     return await FileAccess.readFile({ path });
   },
   async deleteFile(path: string) {
-    if (!isNativePlatform()) return;
+    if (!isNative()) return;
     await FileAccess.deleteFile({ path });
   },
   async listFiles(path: string) {
-    if (!isNativePlatform()) return { files: [] };
+    if (!isNative()) return { files: [] };
     return await FileAccess.listFiles({ path });
   }
 };
