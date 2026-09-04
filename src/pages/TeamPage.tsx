@@ -199,14 +199,14 @@ export default function TeamPage() {
         )}
 
         {save && (
-          <div className="glass-card rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-center justify-between gap-3 border border-white/10 shadow-2xl backdrop-blur-xl bg-[#090d16]/85 mb-6">
-            {/* Información de Partida */}
-            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+          <div className="glass-card rounded-2xl p-3 sm:p-4 border border-white/10 shadow-2xl backdrop-blur-xl bg-[#090d16]/90 space-y-3 mb-6">
+            {/* Fila Superior: Info de Partida y Región */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2.5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shadow-[0_0_12px_rgba(249,115,22,0.25)] shrink-0">
                   <Users size={16} />
                 </div>
-                <div className="min-w-0">
+                <div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-xs sm:text-sm font-black text-white tracking-wide uppercase">
                       Equipo Activo
@@ -215,7 +215,7 @@ export default function TeamPage() {
                       {save.team.length} / 6
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-white/60 truncate">
+                  <div className="flex items-center gap-1.5 text-[11px] text-white/60">
                     <span className="text-orange-400 font-semibold">{save.formatLabel?.split(' (')?.[0] || 'Partida Guardada'}</span>
                     {save.formatLabel?.includes('(') && (
                       <span className="text-white/40 font-mono text-[10px]">
@@ -226,23 +226,35 @@ export default function TeamPage() {
                 </div>
               </div>
 
-              {activeRegionName && (
-                <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300">
-                  <span className="text-orange-400">📍</span> {activeRegionName}
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                {activeRegionName && (
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300">
+                    <span className="text-orange-400">📍</span> {activeRegionName}
+                  </div>
+                )}
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={clearTeam} 
+                  className="h-7 w-7 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer"
+                  title="Limpiar equipo actual"
+                >
+                  <X size={13} />
+                </Button>
+              </div>
             </div>
 
-            {/* Botones de Acción Tácticos */}
-            <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end overflow-x-auto no-scrollbar">
+            {/* Fila Inferior: Botones de Acción Tácticos Claros y Accesibles */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setMatrixOpen(true)} 
-                className="h-8 px-2.5 text-xs font-bold rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer"
+                className="h-8.5 px-3 text-xs font-bold rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer justify-center"
               >
-                <ShieldCheck size={14} className="mr-1.5 text-emerald-400" /> Sinergia
+                <ShieldCheck size={14} className="mr-1.5 text-emerald-400 shrink-0" /> Sinergia
               </Button>
+
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -250,10 +262,11 @@ export default function TeamPage() {
                   setCalcAttacker(undefined);
                   setCalcOpen(true);
                 }} 
-                className="h-8 px-2.5 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer"
+                className="h-8.5 px-3 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer justify-center"
               >
-                <Calculator size={14} className="mr-1.5 text-amber-400" /> Calc Daño
+                <Calculator size={14} className="mr-1.5 text-amber-400 shrink-0" /> Calc Daño
               </Button>
+
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -262,28 +275,20 @@ export default function TeamPage() {
                   navigator.clipboard.writeText(text);
                   toast.success('Equipo copiado en formato Showdown', { icon: '📋' });
                 }} 
-                className="h-8 px-2 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                className="h-8.5 px-3 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer justify-center"
                 title="Copiar equipo al portapapeles en formato Pokémon Showdown"
               >
-                <Copy size={13} className="mr-1 opacity-70" /> Showdown
+                <Copy size={13} className="mr-1.5 opacity-70 shrink-0" /> Showdown
               </Button>
+
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => inputRef.current?.click()} 
-                className="h-8 px-2 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                className="h-8.5 px-3 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer justify-center"
                 title="Cargar o cambiar archivo de guardado"
               >
-                <Upload size={13} className="mr-1 opacity-70" /> Cambiar
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={clearTeam} 
-                className="h-8 w-8 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer"
-                title="Limpiar equipo actual"
-              >
-                <X size={14} />
+                <Upload size={13} className="mr-1.5 opacity-70 shrink-0" /> Cambiar
               </Button>
             </div>
           </div>
@@ -507,31 +512,20 @@ export default function TeamPage() {
                       </div>
                     </div>
                     
-                    {/* Actions: Calc Daño & Toggle Stats */}
-                    <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setCalcAttacker(name);
-                          setCalcOpen(true);
-                        }}
-                        className="h-7 px-2.5 text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-lg cursor-pointer"
-                      >
-                        <Calculator size={12} className="mr-1" /> Calc Daño
-                      </Button>
-
-                      {(selectedMon.ivs || selectedMon.evs) && (
+                    {/* Action: Toggle Stats */}
+                    {(selectedMon.ivs || selectedMon.evs) && (
+                      <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-center">
                         <button 
                           onClick={() => {
                             const monSlot = selectedMon.slot ?? selectedSlot ?? 1;
                             setShowStats(prev => prev === monSlot ? null : monSlot);
                           }}
-                          className="text-[10px] uppercase tracking-wider font-bold text-white/50 hover:text-white/90 transition-colors cursor-pointer"
+                          className="text-[10px] uppercase tracking-wider font-bold text-white/50 hover:text-white/90 transition-colors cursor-pointer px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5"
                         >
                           {showStats === (selectedMon.slot ?? selectedSlot) ? 'Ocultar IVs/EVs' : 'Ver IVs/EVs'}
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    )}
 
                     {showStats === (selectedMon.slot ?? selectedSlot) && (selectedMon.ivs || selectedMon.evs) && (
                       <motion.div
