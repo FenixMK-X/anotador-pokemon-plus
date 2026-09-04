@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calculator, Swords, Shield, Zap, Copy, Check, Sparkles, Search, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';

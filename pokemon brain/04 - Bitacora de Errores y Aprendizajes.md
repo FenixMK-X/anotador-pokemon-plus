@@ -123,6 +123,15 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+## 🚫 Error 13: `ReferenceError: useEffect is not defined` por omisión de import en componente modal
+- **Síntoma:** ErrorBoundary en `/team` con mensaje *"ReferenceError: useEffect is not defined at DamageCalculatorModal"*.
+- **Causa Raíz:** En `src/components/tools/DamageCalculatorModal.tsx`, se invocó el hook `useEffect` en la línea 51 para sincronizar las props del atacante inicial, pero no se había incluido en la sentencia `import { useState, useMemo } from 'react';`.
+- **Solución / Regla de Aprendizaje:**
+  - Comprobar que todos los hooks nativos de React (`useState`, `useMemo`, `useEffect`, `useCallback`, `useRef`) estén explícitamente importados de `'react'`.
+  - Ejecutar siempre `npx tsc --noEmit` y verificar el bundler antes del despliegue.
+
+---
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[02 - Sistema de Combate y Showdown]]
