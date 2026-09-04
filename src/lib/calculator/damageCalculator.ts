@@ -1,4 +1,4 @@
-﻿import { getDefensiveMultiplier } from './typeMatrix';
+import { getDefensiveMultiplier } from './typeMatrix';
 
 export interface PokemonStatsInput {
   baseHp: number;
@@ -95,23 +95,27 @@ export function getStageMultiplier(stage: number): number {
 /**
  * Calcula los PS máximos
  */
-export function calculateMaxHp(baseHp: number, level: number, iv: number = 31, ev: number = 0): number {
-  if (baseHp === 1) return 1; // Shedinja
-  return Math.floor(((2 * baseHp + iv + Math.floor(ev / 4)) * level) / 100) + level + 10;
+export function calculateMaxHp(baseHp: number = 50, level: number = 50, iv: number = 31, ev: number = 0): number {
+  const hp = baseHp || 50;
+  const lvl = level || 50;
+  if (hp === 1) return 1; // Shedinja
+  return Math.floor(((2 * hp + (iv ?? 31) + Math.floor((ev ?? 0) / 4)) * lvl) / 100) + lvl + 10;
 }
 
 /**
  * Calcula una estadística que no sea PS
  */
 export function calculateStat(
-  base: number,
-  level: number,
+  base: number = 50,
+  level: number = 50,
   iv: number = 31,
   ev: number = 0,
   natureMod: number = 1.0
 ): number {
-  const raw = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100) + 5;
-  return Math.floor(raw * natureMod);
+  const b = base || 50;
+  const lvl = level || 50;
+  const raw = Math.floor(((2 * b + (iv ?? 31) + Math.floor((ev ?? 0) / 4)) * lvl) / 100) + 5;
+  return Math.max(1, Math.floor(raw * (natureMod || 1.0)));
 }
 
 /**
@@ -120,14 +124,15 @@ export function calculateStat(
 export function calculateDamage(params: DamageCalcParams): DamageResult {
   const { attacker, defender, move, environment } = params;
 
-  if (move.category === 'status' || move.power === 0) {
+  if (move.category === 'status' || (move.power || 0) <= 0) {
+    const defHp = calculateMaxHp(defender.baseStats?.hp, defender.level);
     return {
       minDamage: 0,
       maxDamage: 0,
       rolls: Array(16).fill(0),
       minPercent: 0,
       maxPercent: 0,
-      defenderMaxHp: 100,
+      defenderMaxHp: defHp,
       effectiveness: 1,
       isStab: false,
       description: `${attacker.name} usó ${move.name} (Movimiento de Estado).`,
@@ -136,21 +141,28 @@ export function calculateDamage(params: DamageCalcParams): DamageResult {
   }
 
   // 1. Estadísticas Base y PS del Defensor
-  const defHp = calculateMaxHp(defender.baseStats.hp, defender.level, defender.ivs?.hp ?? 31, defender.evs?.hp ?? 0);
+  const defHp = Math.max(1, calculateMaxHp(defender.baseStats?.hp, defender.level, defender.ivs?.hp ?? 31, defender.evs?.hp ?? 0));
 
   // 2. Estadísticas Ofensivas y Defensivas
   const isPhysical = move.category === 'physical';
   let atkStat = isPhysical
-    ? calculateStat(attacker.baseStats.atk, attacker.level, attacker.ivs?.atk ?? 31, attacker.evs?.atk ?? 0)
-    : calculateStat(attacker.baseStats.spa, attacker.level, attacker.ivs?.spa ?? 31, attacker.evs?.spa ?? 0);
+    ? calculateStat(attacker.baseStats?.atk, attacker.level, attacker.ivs?.atk ?? 31, attacker.evs?.atk ?? 0)
+    : calculateStat(attacker.baseStats?.spa, attacker.level, attacker.ivs?.spa ?? 31, attacker.evs?.spa ?? 0);
 
   let defStat = isPhysical
-    ? calculateStat(defender.baseStats.def, defender.level, defender.ivs?.def ?? 31, defender.evs?.def ?? 0)
-    : calculateStat(defender.baseStats.spd, defender.level, defender.ivs?.spd ?? 31, defender.evs?.spd ?? 0);
+    ? calculateStat(defender.baseStats?.def, defender.level, defender.ivs?.def ?? 31, defender.evs?.def ?? 0)
+    : calculateStat(defender.baseStats?.spd, defender.level, defender.ivs?.spd ?? 31, defender.evs?.spd ?? 0);
+
+  // Mineral evolutivo / chaleco asalto
+  if (defender.item === 'eviolite') {
+    defStat = Math.floor(defStat * 1.5);
+  } else if (!isPhysical && defender.item === 'assault-vest') {
+    defStat = Math.floor(defStat * 1.5);
+  }
 
   // Aplicar etapas (-6 a +6)
-  if (attacker.stage) atkStat = Math.floor(atkStat * getStageMultiplier(attacker.stage));
-  if (defender.stage) defStat = Math.floor(defStat * getStageMultiplier(defender.stage));
+  if (attacker.stage) atkStat = Math.max(1, Math.floor(atkStat * getStageMultiplier(attacker.stage)));
+  if (defender.stage) defStat = Math.max(1, Math.floor(defStat * getStageMultiplier(defender.stage)));
 
   // 3. Tipos efectivos para STAB y Efectividad
   const attackerTypes = attacker.isTerastallized && attacker.teraType ? [attacker.teraType] : attacker.types;

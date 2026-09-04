@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { X, Calculator, Swords, Shield, Zap, Copy, Check, Sparkles, Sun, CloudRain } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -66,12 +66,12 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
         level: attackerLevel,
         types: attackerPkm.types,
         baseStats: {
-          hp: attackerPkm.hp,
-          atk: attackerPkm.atk,
-          def: attackerPkm.def,
-          spa: attackerPkm.spa,
-          spd: attackerPkm.spd,
-          spe: attackerPkm.spe,
+          hp: attackerPkm.stats?.hp || 50,
+          atk: attackerPkm.stats?.atk || 50,
+          def: attackerPkm.stats?.def || 50,
+          spa: attackerPkm.stats?.spa || 50,
+          spd: attackerPkm.stats?.spd || 50,
+          spe: attackerPkm.stats?.spe || 50,
         },
         stage: attackerStage,
         item: attackerItem,
@@ -84,12 +84,12 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
         level: defenderLevel,
         types: defenderPkm.types,
         baseStats: {
-          hp: defenderPkm.hp,
-          atk: defenderPkm.atk,
-          def: defenderPkm.def,
-          spa: defenderPkm.spa,
-          spd: defenderPkm.spd,
-          spe: defenderPkm.spe,
+          hp: defenderPkm.stats?.hp || 50,
+          atk: defenderPkm.stats?.atk || 50,
+          def: defenderPkm.stats?.def || 50,
+          spa: defenderPkm.stats?.spa || 50,
+          spd: defenderPkm.stats?.spd || 50,
+          spe: defenderPkm.stats?.spe || 50,
         },
         stage: defenderStage,
         item: defenderItem,
