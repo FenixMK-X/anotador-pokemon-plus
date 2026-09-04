@@ -28,3 +28,4 @@ status: active
 - [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]
 - [[22 - Serializador Packed de Showdown y Formato de Equipos]]
 - [[28 - Registro Maestro de Planes, Tareas y Roadmap]]
+- [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]

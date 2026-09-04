@@ -153,3 +153,4 @@ Componente principal: `src/pages/TeamPage.tsx` | Ver [[Paginas y Vistas/02 - Vis
 - [[Herramientas/02 - Matriz de Coberturas y Sinergia de Equipo (Team Weakness Matrix)]]
 - [[13 - Diseno UI, Animaciones y Sistema de Temas]]
 - [[22 - Serializador Packed de Showdown y Formato de Equipos]]
+- [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]

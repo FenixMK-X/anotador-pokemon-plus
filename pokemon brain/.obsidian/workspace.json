@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "fe941fb487301aea",
+        "id": "9da17b18c134bc49",
         "type": "tabs",
         "children": [
           {
-            "id": "e333d548f178ed5b",
+            "id": "9eeaa0dfe0cb8ee3",
             "type": "leaf",
             "state": {
               "type": "graph",
@@ -185,8 +185,9 @@
       "bases:Crear nueva base": false
     }
   },
-  "active": "e333d548f178ed5b",
+  "active": "9eeaa0dfe0cb8ee3",
   "lastOpenFiles": [
+    "29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo.md",
     "Sin título.base",
     "28 - Registro Maestro de Planes, Tareas y Roadmap.md",
     "04 - Bitacora de Errores y Aprendizajes.md",
@@ -224,7 +225,6 @@
     "Mechanics Master Flow.canvas",
     "Mecanicas",
     "Regions & Routes Master Map.canvas",
-    "Estrategia y Meta",
     "Full System & UI Architecture.canvas",
     "Save Readers Architecture.canvas",
     "Combat Engine & Showdown Flow.canvas",
