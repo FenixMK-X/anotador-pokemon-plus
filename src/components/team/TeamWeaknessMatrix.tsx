@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShieldCheck, Swords, ChevronDown, ChevronUp, Sparkles, AlertTriangle } from 'lucide-react';
+import { X, ShieldCheck, Swords, AlertTriangle, Sparkles, LayoutGrid, TableProperties } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TYPES_LIST, TYPE_NAMES_ES, TYPE_COLORS, analyzeTeamSynergy } from '@/lib/calculator/typeMatrix';
 import type { ParsedMon } from '@/lib/saveParser';
@@ -15,7 +15,8 @@ interface TeamWeaknessMatrixModalProps {
 }
 
 export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = ({ isOpen, onClose, team }) => {
-  const [expanded, setExpanded] = useState(true);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   if (!isOpen || team.length === 0) return null;
 
@@ -23,6 +24,7 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
   const teamData = team.map(mon => {
     const pkm = speciesIndex.get(mon.species);
     return {
+      id: mon.species,
       name: mon.nickname || mon.species || pkm?.name || `Mon #${mon.species}`,
       types: pkm?.types || ['normal'],
       moves: (mon.moves || []).map(m => m.name),
@@ -32,189 +34,261 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
   const analysis = analyzeTeamSynergy(teamData);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-card border border-border/80 rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 md:px-6 border-b border-border/60 bg-muted/40">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              <ShieldCheck className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150">
+      <div className="relative w-full max-w-4xl bg-[#090d16] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh]">
+        {/* Header Compacto */}
+        <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-emerald-500/10 via-primary/10 to-blue-500/10 border-b border-white/10 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-bold text-lg text-foreground flex items-center gap-2">
-                Matriz de Sinergia y Coberturas
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono">
+              <h2 className="font-bold text-sm text-white flex items-center gap-2 leading-none">
+                Sinergia y Coberturas del Equipo
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono">
                   {team.length} Pokémon
                 </span>
               </h2>
-              <p className="text-xs text-muted-foreground">
-                Análisis matemático de debilidades compartidas, resistencias e inmunidades.
-              </p>
             </div>
           </div>
 
-          <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full">
-            <X className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Selector de Vista (Cuadrícula Táctica vs Tabla) */}
+            <div className="flex items-center bg-black/40 rounded-lg p-0.5 border border-white/10">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                  viewMode === 'grid' ? 'bg-emerald-500/25 text-emerald-300 font-bold' : 'text-white/50 hover:text-white'
+                }`}
+              >
+                <LayoutGrid className="w-3 h-3" /> Panel
+              </button>
+              <button
+                onClick={() => setViewMode('table')}
+                className={`px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                  viewMode === 'table' ? 'bg-emerald-500/25 text-emerald-300 font-bold' : 'text-white/50 hover:text-white'
+                }`}
+              >
+                <TableProperties className="w-3 h-3" /> Tabla 18x18
+              </button>
+            </div>
+
+            <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-7 w-7 text-white/70 hover:text-white hover:bg-white/10">
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
 
-        {/* Contenido con Scroll */}
-        <div className="p-4 md:p-6 overflow-y-auto space-y-4 flex-1">
-          {/* Alertas Rápidas y Coberturas */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* Debilidades Críticas */}
-            <div className={`p-3.5 rounded-xl border transition-all ${
-              analysis.criticalWeaknesses.length > 0
-                ? 'bg-red-500/10 border-red-500/30 text-red-400'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-            }`}>
-              <div className="flex items-center gap-2 font-bold text-sm mb-1.5">
-                {analysis.criticalWeaknesses.length > 0 ? (
-                  <>
-                    <AlertTriangle className="w-4 h-4 text-red-500 animate-pulse" />
-                    <span>Vulnerabilidades Críticas Compartidas</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 text-emerald-500" />
-                    <span>Equipo Defensivamente Balanceado</span>
-                  </>
-                )}
-              </div>
+        {/* Resumen Superior de Alertas (Compacto) */}
+        <div className="px-4 py-2 bg-[#0d1322] border-b border-white/10 shrink-0">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {analysis.criticalWeaknesses.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-muted-foreground mr-1">Ten cuidado con:</span>
+                <>
+                  <div className="flex items-center gap-1 text-xs font-bold text-red-400">
+                    <AlertTriangle className="w-3.5 h-3.5 animate-pulse text-red-500" />
+                    <span>Vulnerabilidad Crítica:</span>
+                  </div>
                   {analysis.criticalWeaknesses.map(t => (
                     <span
                       key={t}
-                      className={`text-xs px-2 py-0.5 rounded-md font-bold ${TYPE_COLORS[t] || 'bg-red-500 text-white'}`}
+                      onClick={() => setSelectedType(t)}
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold cursor-pointer transition-transform hover:scale-105 ${TYPE_COLORS[t] || 'bg-red-500 text-white'}`}
                     >
                       {TYPE_NAMES_ES[t] || t} (3+ débiles)
                     </span>
                   ))}
-                </div>
+                </>
               ) : (
-                <p className="text-xs text-muted-foreground">
-                  No tienes 3 o más Pokémon débiles a un mismo tipo sin contar con alguna resistencia o inmunidad.
-                </p>
+                <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Equipo balanceado defensivamente (Sin debilidades triples huérfanas)</span>
+                </div>
               )}
             </div>
 
-            {/* Resumen de Cobertura */}
-            <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400">
-              <div className="flex items-center justify-between font-bold text-sm mb-1.5">
-                <div className="flex items-center gap-2">
-                  <Swords className="w-4 h-4 text-blue-400" />
-                  <span>Balance Elemental del Equipo</span>
-                </div>
-                <span className="text-xs font-mono bg-blue-500/20 px-2 py-0.5 rounded-full text-blue-300">
-                  18 Tipos
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Usa esta tabla para planificar pivotes y cambios seguros durante el combate sin arriesgar vidas de Megalocker.
-              </p>
+            <div className="text-[11px] text-white/60 flex items-center gap-1.5 shrink-0">
+              <span className="font-mono text-blue-400 font-bold">18 Tipos Analizados</span>
             </div>
           </div>
+        </div>
 
-          {/* Tabla 18 Tipos */}
-          <div className="overflow-x-auto pt-2">
-            <table className="w-full text-xs text-left border-collapse border border-border/40 rounded-xl overflow-hidden">
-              <thead className="bg-muted/60 text-muted-foreground font-semibold">
-                <tr>
-                  <th className="p-2.5 border-b border-border/40">Tipo Atacante</th>
-                  <th className="p-2.5 border-b border-border/40 text-center text-red-400 font-bold">Débiles (2x/4x)</th>
-                  <th className="p-2.5 border-b border-border/40 text-center text-emerald-400 font-bold">Resisten (½x/¼x)</th>
-                  <th className="p-2.5 border-b border-border/40 text-center text-purple-400 font-bold">Inmunes (0x)</th>
-                  {analysis.profiles.map((p, idx) => (
-                    <th key={idx} className="p-2.5 border-b border-border/40 text-center font-mono max-w-[90px] truncate" title={p.name}>
-                      {p.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/30">
+        {/* Cuerpo Principal (Zero Scroll en Grid) */}
+        <div className="p-3 sm:p-4 bg-[#070a11] overflow-y-auto flex-1">
+          {viewMode === 'grid' ? (
+            <div className="space-y-3">
+              {/* Cuadrícula Táctica de 18 Tipos (6x3) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                 {TYPES_LIST.map(t => {
                   const s = analysis.summary[t];
+                  const isSelected = selectedType === t;
+                  const hasWeakness = s.weakCount > 0;
+                  const isCritical = s.weakCount >= 3;
+
                   return (
-                    <tr key={t} className="hover:bg-muted/30 transition-colors">
-                      {/* Tipo */}
-                      <td className="p-2 font-bold flex items-center gap-1.5">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${TYPE_COLORS[t] || 'bg-stone-500 text-white'}`}>
+                    <button
+                      key={t}
+                      onClick={() => setSelectedType(isSelected ? null : t)}
+                      className={`p-2 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden ${
+                        isSelected
+                          ? 'bg-white/10 border-primary shadow-[0_0_12px_rgba(255,255,255,0.15)] scale-[1.02]'
+                          : isCritical
+                          ? 'bg-red-500/10 border-red-500/40 hover:bg-red-500/15'
+                          : hasWeakness
+                          ? 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+                          : 'bg-emerald-500/5 border-emerald-500/20 hover:bg-emerald-500/10'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${TYPE_COLORS[t] || 'bg-stone-500 text-white'}`}>
                           {TYPE_NAMES_ES[t] || t}
                         </span>
-                      </td>
+                        {isCritical && (
+                          <span className="text-[9px] px-1 rounded bg-red-500 text-white font-black animate-pulse">
+                            ¡OJO!
+                          </span>
+                        )}
+                      </div>
 
-                      {/* Débiles */}
-                      <td className="p-2 text-center font-bold">
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono">
                         {s.weakCount > 0 ? (
-                          <span className={`px-2 py-0.5 rounded-full text-[11px] ${
-                            s.weakCount >= 3 ? 'bg-red-500/30 text-red-400 font-black' : 'bg-red-500/10 text-red-400'
-                          }`}>
-                            {s.weakCount}
+                          <span className={`font-bold ${isCritical ? 'text-red-400 font-black' : 'text-orange-300'}`}>
+                            {s.weakCount} Déb.
                           </span>
                         ) : (
-                          <span className="text-muted-foreground/30">-</span>
+                          <span className="text-white/30">0 Déb.</span>
                         )}
-                      </td>
-
-                      {/* Resisten */}
-                      <td className="p-2 text-center font-bold">
+                        <span className="text-white/20">|</span>
                         {s.resistCount > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px]">
-                            {s.resistCount}
-                          </span>
+                          <span className="text-emerald-400 font-bold">{s.resistCount} Res.</span>
                         ) : (
-                          <span className="text-muted-foreground/30">-</span>
+                          <span className="text-white/30">0 Res.</span>
                         )}
-                      </td>
-
-                      {/* Inmunes */}
-                      <td className="p-2 text-center font-bold">
-                        {s.immuneCount > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px]">
-                            {s.immuneCount}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground/30">-</span>
+                        {s.immuneCount > 0 && (
+                          <span className="text-purple-300 font-bold">({s.immuneCount} Inm.)</span>
                         )}
-                      </td>
-
-                      {/* Cada Pokémon individual */}
-                      {analysis.profiles.map((p, idx) => {
-                        const mult = p.multipliers[t];
-                        let badgeClass = 'text-muted-foreground/40';
-                        let label = '1x';
-
-                        if (mult === 0) {
-                          badgeClass = 'bg-purple-500/30 text-purple-300 font-bold px-1.5 py-0.5 rounded';
-                          label = '0x';
-                        } else if (mult === 4) {
-                          badgeClass = 'bg-red-600/40 text-red-300 font-black px-1.5 py-0.5 rounded animate-pulse';
-                          label = '4x';
-                        } else if (mult === 2) {
-                          badgeClass = 'bg-red-500/20 text-red-400 font-bold px-1.5 py-0.5 rounded';
-                          label = '2x';
-                        } else if (mult === 0.25) {
-                          badgeClass = 'bg-emerald-600/40 text-emerald-300 font-black px-1.5 py-0.5 rounded';
-                          label = '¼x';
-                        } else if (mult === 0.5) {
-                          badgeClass = 'bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.5 rounded';
-                          label = '½x';
-                        }
-
-                        return (
-                          <td key={idx} className="p-2 text-center font-mono text-[11px]">
-                            <span className={badgeClass}>{label}</span>
-                          </td>
-                        );
-                      })}
-                    </tr>
+                      </div>
+                    </button>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </div>
+
+              {/* Detalle Spotlight del Tipo Seleccionado (Foco en los 6 Pokémon) */}
+              {selectedType && (
+                <motion.div
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-3 rounded-xl bg-white/[0.04] border border-primary/30"
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2">
+                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                      Impacto del Tipo{' '}
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${TYPE_COLORS[selectedType]}`}>
+                        {TYPE_NAMES_ES[selectedType]}
+                      </span>{' '}
+                      en tus 6 Pokémon:
+                    </span>
+                    <button
+                      onClick={() => setSelectedType(null)}
+                      className="text-[10px] text-white/50 hover:text-white cursor-pointer"
+                    >
+                      Cerrar detalle ✕
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                    {analysis.profiles.map((p, idx) => {
+                      const mult = p.multipliers[selectedType];
+                      const monInfo = teamData[idx];
+
+                      let badge = 'text-white/40 border-white/10 bg-black/30';
+                      let text = '1x Normal';
+
+                      if (mult === 0) {
+                        badge = 'text-purple-300 border-purple-500/40 bg-purple-500/20 font-bold';
+                        text = '0x Inmune';
+                      } else if (mult === 4) {
+                        badge = 'text-red-300 border-red-500/60 bg-red-500/30 font-black animate-pulse';
+                        text = '4x Crítico';
+                      } else if (mult === 2) {
+                        badge = 'text-orange-300 border-orange-500/40 bg-orange-500/20 font-bold';
+                        text = '2x Débil';
+                      } else if (mult === 0.25) {
+                        badge = 'text-emerald-300 border-emerald-500/60 bg-emerald-500/30 font-black';
+                        text = '¼x Muy Res.';
+                      } else if (mult === 0.5) {
+                        badge = 'text-emerald-400 border-emerald-500/40 bg-emerald-500/20 font-bold';
+                        text = '½x Resiste';
+                      }
+
+                      return (
+                        <div key={idx} className={`p-2 rounded-lg border text-center ${badge}`}>
+                          <div className="w-8 h-8 mx-auto mb-1">
+                            <img
+                              src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${monInfo?.id || 1}.png`}
+                              alt={p.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="text-[10px] font-bold truncate">{p.name}</div>
+                          <div className="text-[9px] font-mono mt-0.5">{text}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          ) : (
+            /* Vista Tabla Compacta */
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse border border-white/10 rounded-xl overflow-hidden">
+                <thead className="bg-white/[0.04] text-white/70 font-semibold text-[11px]">
+                  <tr>
+                    <th className="p-2 border-b border-white/10">Tipo</th>
+                    <th className="p-2 border-b border-white/10 text-center text-red-400">Débiles</th>
+                    <th className="p-2 border-b border-white/10 text-center text-emerald-400">Resisten</th>
+                    <th className="p-2 border-b border-white/10 text-center text-purple-400">Inmunes</th>
+                    {analysis.profiles.map((p, idx) => (
+                      <th key={idx} className="p-2 border-b border-white/10 text-center font-mono max-w-[80px] truncate">
+                        {p.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-[11px]">
+                  {TYPES_LIST.map(t => {
+                    const s = analysis.summary[t];
+                    return (
+                      <tr key={t} className="hover:bg-white/[0.02]">
+                        <td className="p-1.5 font-bold">
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] ${TYPE_COLORS[t]}`}>
+                            {TYPE_NAMES_ES[t]}
+                          </span>
+                        </td>
+                        <td className="p-1.5 text-center font-mono font-bold text-red-400">{s.weakCount || '-'}</td>
+                        <td className="p-1.5 text-center font-mono font-bold text-emerald-400">{s.resistCount || '-'}</td>
+                        <td className="p-1.5 text-center font-mono font-bold text-purple-400">{s.immuneCount || '-'}</td>
+                        {analysis.profiles.map((p, idx) => {
+                          const mult = p.multipliers[t];
+                          let color = 'text-white/30';
+                          let label = '1x';
+                          if (mult === 0) { color = 'text-purple-300 font-bold'; label = '0x'; }
+                          else if (mult === 4) { color = 'text-red-400 font-black'; label = '4x'; }
+                          else if (mult === 2) { color = 'text-orange-400 font-bold'; label = '2x'; }
+                          else if (mult === 0.25) { color = 'text-emerald-300 font-black'; label = '¼x'; }
+                          else if (mult === 0.5) { color = 'text-emerald-400 font-bold'; label = '½x'; }
+                          return (
+                            <td key={idx} className={`p-1.5 text-center font-mono ${color}`}>{label}</td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>
