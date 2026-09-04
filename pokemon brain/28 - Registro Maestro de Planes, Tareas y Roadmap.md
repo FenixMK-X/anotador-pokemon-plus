@@ -68,6 +68,15 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Septiembre 2026)
 
+- [x] **v48.3 - Restauración del Diseño Original de Equipo y Apertura Ergonómica de Ficha:**
+  - **Estado:** Implementado según solicitud del usuario y verificado con compilación limpia (`0 errores`).
+  - **Entrega:**
+    - Restauración completa del diseño original centrado de la vitrina 3x2 de Pokéballs sobre pedestales con apodos y niveles.
+    - La tarjeta de detalle ahora se despliega de forma fluida **debajo** de la cuadrícula, eliminando por completo el desplazamiento brusco y evitando que las Pokéballs queden ocultas bajo la barra inferior.
+    - Conector triangular dinámico en el borde superior de la tarjeta que apunta automáticamente a la columna del Pokémon seleccionado.
+    - Inclusión de controles de navegación rápida `[← Anterior]`, `[Siguiente →]`, botón de cierre explícito `[X]`, matriz compacta de movimientos 2x2 y padding inferior anti-solapamiento (`pb-36`).
+  - Componente: `src/pages/TeamPage.tsx` | Ver [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]].
+
 - [x] **v48.2 - Ergonomía Táctica y Rediseño Master-Detail de Equipo (TeamPage):**
   - **Estado:** Implementado y verificado con compilación limpia en Vite (`0 errores`).
   - **Entrega:**

@@ -151,6 +151,16 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+## 🚫 Error 16: Alterar la identidad visual de la vitrina de Pokéballs original
+- **Síntoma:** El usuario rechazó el rediseño split de dos columnas porque cambiaba la estética central de la vitrina 3x2 de Pokéballs que prefería.
+- **Causa Raíz:** Se realizó una reestructuración demasiado drástica de toda la página en lugar de conservar la identidad visual querida por el usuario y solucionar de forma quirúrgica la incomodidad al abrir los datos.
+- **Solución / Regla de Aprendizaje:**
+  - Preservar la vitrina original de pedestales 3x2 intacta en la parte superior.
+  - Al seleccionar una Pokéball, desplegar la tarjeta de detalle **debajo** de la cuadrícula con un apuntador triangular dinámico que sigue la columna de la esfera activa.
+  - Dotar a la tarjeta de botón de cierre explícito `[X]`, flechas `[←]` `[→]` para ciclar Pokémon y matriz de movimientos 2x2 compacta con padding inferior preventivo (`pb-36`).
+
+---
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[02 - Sistema de Combate y Showdown]]
