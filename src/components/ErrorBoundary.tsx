@@ -25,9 +25,19 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error('Uncaught error in React component:', error, errorInfo);
   }
 
-  private handleReset = () => {
+  private handleClearTeamAndReset = () => {
+    try {
+      localStorage.removeItem('megalocker-team-save');
+    } catch {}
     this.setState({ hasError: false, error: null });
     window.location.reload();
+  };
+
+  private handleCopyError = () => {
+    if (this.state.error) {
+      const details = `Error: ${this.state.error.message}\n\nStack:\n${this.state.error.stack || 'No stack trace'}\n\nLocation: ${window.location.href}`;
+      navigator.clipboard.writeText(details);
+    }
   };
 
   public render() {
@@ -37,26 +47,49 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mb-6">
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+          <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mb-6 shadow-lg shadow-destructive/10">
             <ShieldAlert className="w-10 h-10 text-destructive" />
           </div>
-          <h1 className="font-display text-2xl font-bold mb-2">¡Ups! Algo salió mal.</h1>
-          <p className="text-muted-foreground mb-8 max-w-md">
-            Un error inesperado causó que esta pantalla dejara de funcionar. Hemos registrado el problema.
+          <h1 className="font-display text-2xl font-bold mb-2 text-white">¡Ups! Algo salió mal.</h1>
+          <p className="text-muted-foreground mb-6 max-w-md text-sm">
+            Un error inesperado causó que esta pantalla dejara de funcionar.
           </p>
-          <button
-            onClick={this.handleReset}
-            className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 transition-colors"
-          >
-            <RefreshCcw size={18} />
-            Recargar Aplicación
-          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+            <button
+              onClick={this.handleReset}
+              className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 transition-colors text-sm cursor-pointer shadow-md"
+            >
+              <RefreshCcw size={16} />
+              Recargar Aplicación
+            </button>
+            <button
+              onClick={this.handleClearTeamAndReset}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 rounded-xl font-semibold transition-colors text-sm cursor-pointer"
+              title="Borra la partida temporal del equipo en caso de que esté corrupta y recarga"
+            >
+              Limpiar Equipo Guardado
+            </button>
+          </div>
           
-          {process.env.NODE_ENV === 'development' && this.state.error && (
-            <div className="mt-8 p-4 bg-secondary/50 rounded-lg text-left overflow-auto max-w-2xl w-full text-xs font-mono text-muted-foreground">
-              <p className="font-bold text-destructive mb-2">{this.state.error.message}</p>
-              <p>{this.state.error.stack}</p>
+          {this.state.error && (
+            <div className="mt-4 p-4 bg-[#090d16] border border-red-500/30 rounded-xl text-left overflow-auto max-w-2xl w-full text-xs font-mono shadow-2xl">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+                <span className="font-bold text-red-400">Detalles Técnicos del Error:</span>
+                <button
+                  onClick={this.handleCopyError}
+                  className="px-2 py-1 bg-white/10 hover:bg-white/20 text-white rounded text-[11px] font-sans font-medium transition-colors cursor-pointer"
+                >
+                  Copiar Error
+                </button>
+              </div>
+              <p className="font-bold text-red-300 mb-2 whitespace-pre-wrap">{this.state.error.message}</p>
+              {this.state.error.stack && (
+                <pre className="text-slate-400 text-[10px] whitespace-pre-wrap overflow-x-auto max-h-48 scrollbar-thin">
+                  {this.state.error.stack}
+                </pre>
+              )}
             </div>
           )}
         </div>

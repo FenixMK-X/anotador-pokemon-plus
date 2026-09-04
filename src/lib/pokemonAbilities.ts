@@ -68,8 +68,8 @@ export function getEffectiveMonAbility(
   const dexEntry = pokedex.find((p) => p.id === mon.species);
   let slotIndex = 0;
 
-  if (dexEntry) {
-    const normalAbilities = dexEntry.abilities.filter((a) => !a.isHidden);
+  if (dexEntry && Array.isArray(dexEntry.abilities)) {
+    const normalAbilities = dexEntry.abilities.filter((a) => a && !a.isHidden);
     if (normalAbilities.length > 1) {
       const secondEng = normalAbilities[1].name;
       const secondSlug = secondEng.toLowerCase().replace(/[\s_]+/g, '-');

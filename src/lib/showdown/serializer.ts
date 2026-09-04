@@ -22,11 +22,12 @@ function formatSuffix(suffix: string): string {
 }
 
 export function toShowdownFormat(team: ParsedMon[], randomizerData?: RandomizerData | null): string {
-  return team.map(mon => {
+  if (!team || !Array.isArray(team)) return '';
+  return team.filter(Boolean).map(mon => {
     let lines = [];
     
     // 1. Title Line
-    let speciesName = pokedex.find(p => p.id === mon.species)?.name || `Unknown (${mon.species})`;
+    let speciesName = pokedex.find(p => p && p.id === mon.species)?.name || `Unknown (${mon.species || 0})`;
     if (mon.form && FORMS[mon.species]?.[mon.form]) {
       const suffix = FORMS[mon.species][mon.form].suffix;
       // Some showdown names don't use hyphen for Megas (e.g. Venusaur-Mega), they actually DO! 
