@@ -108,10 +108,10 @@ jobs:
           cp public/pwa-512x512.png assets/splash.png
           npx @capacitor/assets generate --android
 
-      - name: Set APK version to 4.7.0
+      - name: Set APK version to 4.7.1
         run: |
-          sed -i -E 's/versionCode [0-9]+/versionCode 40700/' android/app/build.gradle
-          sed -i -E 's/versionName "[^"]+"/versionName "4.7.0"/' android/app/build.gradle
+          sed -i -E 's/versionCode [0-9]+/versionCode 40701/' android/app/build.gradle
+          sed -i -E 's/versionName "[^"]+"/versionName "4.7.1"/' android/app/build.gradle
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -131,7 +131,7 @@ jobs:
 
       - name: Prepare APK file for distribution
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Megalocker-Tracker-v4.7.0.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Megalocker-Tracker-v4.7.1.apk
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2

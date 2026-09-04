@@ -77,6 +77,7 @@ export default function TeamPage() {
   const [killTarget, setKillTarget] = useState<{mon: ParsedMon, name: string} | null>(null);
   const [battleContext, setBattleContext] = useState('');
   const [calcOpen, setCalcOpen] = useState(false);
+  const [calcAttacker, setCalcAttacker] = useState<string | undefined>(undefined);
   const [matrixOpen, setMatrixOpen] = useState(false);
 
   // Derive active region
@@ -198,40 +199,60 @@ export default function TeamPage() {
         )}
 
         {save && (
-          <div className="flex items-center justify-between gap-2 mb-6 w-full bg-black/20 rounded-xl p-2 border border-white/5">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pl-2">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-white/90 mr-1 shrink-0">
-                Tu Equipo
-              </h2>
-              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
-                <Gamepad2 size={12} className="opacity-70" />
-                {save.formatLabel?.split(' (')[0] || 'Partida Guardada'}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
-                <MonitorPlay size={12} className="opacity-70" />
-                {save.formatLabel?.includes('(') ? save.formatLabel.split('(')[1].replace(')', '') : (save.formatLabel || 'Desconocida')}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white/70 font-medium shrink-0">
-                <Users size={12} className="opacity-70" />
-                {save.team.length} {save.team.length === 1 ? 'miembro' : 'miembros'}
-              </span>
+          <div className="glass-card rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-center justify-between gap-3 border border-white/10 shadow-2xl backdrop-blur-xl bg-[#090d16]/85 mb-6">
+            {/* Información de Partida */}
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shadow-[0_0_12px_rgba(249,115,22,0.25)] shrink-0">
+                  <Users size={16} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs sm:text-sm font-black text-white tracking-wide uppercase">
+                      Equipo Activo
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/10 text-slate-300 font-mono font-bold">
+                      {save.team.length} / 6
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[11px] text-white/60 truncate">
+                    <span className="text-orange-400 font-semibold">{save.formatLabel?.split(' (')[0] || 'Partida Guardada'}</span>
+                    {save.formatLabel?.includes('(') && (
+                      <span className="text-white/40 font-mono text-[10px]">
+                        ({save.formatLabel.split('(')[1].replace(')', '')})
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {activeRegionName && (
+                <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300">
+                  <span className="text-orange-400">📍</span> {activeRegionName}
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-1 shrink-0">
+
+            {/* Botones de Acción Tácticos */}
+            <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end overflow-x-auto no-scrollbar">
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setMatrixOpen(true)} 
-                className="h-8 px-2 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/20"
+                className="h-8 px-2.5 text-xs font-bold rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer"
               >
-                <ShieldCheck size={14} className="mr-1 text-emerald-400" /> Sinergia
+                <ShieldCheck size={14} className="mr-1.5 text-emerald-400" /> Sinergia
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                onClick={() => setCalcOpen(true)} 
-                className="h-8 px-2 text-primary hover:text-primary hover:bg-primary/10 border border-primary/20"
+                onClick={() => {
+                  setCalcAttacker(undefined);
+                  setCalcOpen(true);
+                }} 
+                className="h-8 px-2.5 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer"
               >
-                <Calculator size={14} className="mr-1 text-primary" /> Calc Daño
+                <Calculator size={14} className="mr-1.5 text-amber-400" /> Calc Daño
               </Button>
               <Button 
                 variant="ghost" 
@@ -239,14 +260,30 @@ export default function TeamPage() {
                 onClick={() => {
                   const text = toShowdownFormat(save.team, randomizerData);
                   navigator.clipboard.writeText(text);
-                  toast.success('Equipo copiado al portapapeles');
+                  toast.success('Equipo copiado en formato Showdown', { icon: '📋' });
                 }} 
-                className="h-8 px-2 text-white/50 hover:text-white hover:bg-white/10"
+                className="h-8 px-2 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                title="Copiar equipo al portapapeles en formato Pokémon Showdown"
               >
-                <Copy size={14} className="mr-1" /> Showdown
+                <Copy size={13} className="mr-1 opacity-70" /> Showdown
               </Button>
-              <Button variant="ghost" size="sm" onClick={clearTeam} className="h-8 px-2 text-white/50 hover:text-white hover:bg-white/10">
-                <X size={14} className="mr-1" /> Limpiar
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => inputRef.current?.click()} 
+                className="h-8 px-2 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                title="Cargar o cambiar archivo de guardado"
+              >
+                <Upload size={13} className="mr-1 opacity-70" /> Cambiar
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={clearTeam} 
+                className="h-8 w-8 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer"
+                title="Limpiar equipo actual"
+              >
+                <X size={14} />
               </Button>
             </div>
           </div>
@@ -468,17 +505,28 @@ export default function TeamPage() {
                       </div>
                     </div>
                     
-                    {/* Toggle Stats Mode (IV/EV) */}
-                    {(selectedMon.ivs || selectedMon.evs) && (
-                      <div className="mt-4 pt-3 border-t border-white/10 flex justify-center gap-2">
+                    {/* Actions: Calc Daño & Toggle Stats */}
+                    <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setCalcAttacker(name);
+                          setCalcOpen(true);
+                        }}
+                        className="h-7 px-2.5 text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-lg cursor-pointer"
+                      >
+                        <Calculator size={12} className="mr-1" /> Calc Daño
+                      </Button>
+
+                      {(selectedMon.ivs || selectedMon.evs) && (
                         <button 
                           onClick={() => setShowStats(prev => prev === selectedMon.slot ? null : selectedMon.slot)}
-                          className="text-[10px] uppercase tracking-wider font-bold text-white/50 hover:text-white/90 transition-colors"
+                          className="text-[10px] uppercase tracking-wider font-bold text-white/50 hover:text-white/90 transition-colors cursor-pointer"
                         >
                           {showStats === selectedMon.slot ? 'Ocultar IVs/EVs' : 'Ver IVs/EVs'}
                         </button>
-                      </div>
-                    )}
+                      )}
+                    </div>
 
                     {showStats === selectedMon.slot && (selectedMon.ivs || selectedMon.evs) && (
                       <motion.div
@@ -543,16 +591,24 @@ export default function TeamPage() {
               );
             })()}
 
-            {/* Cuadrícula 3x2 de Pokéballs */}
-            <div className="grid grid-cols-3 gap-y-12 gap-x-4 px-4 max-w-sm mx-auto">
+            {/* Cuadrícula 3x2 de Pokéballs con Plataformas Tácticas */}
+            <div className="grid grid-cols-3 gap-y-6 sm:gap-y-8 gap-x-3 sm:gap-x-4 px-2 sm:px-4 max-w-md mx-auto">
               {Array.from({ length: 6 }).map((_, idx) => {
                 const slot = idx + 1;
                 const mon = save.team.find(m => m.slot === slot);
                 const isSelected = selectedSlot === slot;
                 
                 let isDead = false;
+                let monName = '';
+                let primaryType = 'normal';
+                
                 if (mon) {
-                  const monName = speciesIndex.get(mon.species)?.name ?? `#${mon.species}`;
+                  const data = speciesIndex.get(mon.species);
+                  monName = data?.name ?? `#${mon.species}`;
+                  const formDetails = (mon.form !== undefined && FORMS[mon.species]?.[mon.form]) ? FORMS[mon.species][mon.form] : null;
+                  const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
+                  primaryType = actualTypes[0] || 'normal';
+
                   isDead = graveyard.some(g => 
                     g.species === monName && 
                     (g.nickname || '') === (mon.nickname || '') && 
@@ -560,10 +616,19 @@ export default function TeamPage() {
                   );
                 }
 
+                const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
+
                 if (!mon) {
                   return (
-                    <div key={`empty-${slot}`} className="flex flex-col items-center justify-end aspect-square relative">
-                      <div className="absolute bottom-2 w-3/4 h-3 bg-black/20 rounded-[100%] blur-[2px]" />
+                    <div 
+                      key={`empty-${slot}`} 
+                      className="p-3 rounded-2xl border border-dashed border-white/10 bg-white/[0.01] flex flex-col items-center justify-center gap-1.5 aspect-square text-white/30 transition-all hover:border-white/20"
+                    >
+                      <span className="text-[9px] font-mono text-white/40 tracking-wider">SLOT 0{slot}</span>
+                      <div className="w-8 h-8 rounded-full border border-dashed border-white/15 flex items-center justify-center text-white/30 text-xs">
+                        +
+                      </div>
+                      <span className="text-[10px] text-white/40 font-medium">Libre</span>
                     </div>
                   );
                 }
@@ -572,43 +637,53 @@ export default function TeamPage() {
                   <button
                     key={`ball-${mon.slot}`}
                     onClick={() => setSelectedSlot(prev => prev === mon.slot ? null : mon.slot)}
-                    className="relative flex flex-col items-center justify-end outline-none group focus-visible:ring-2 focus-visible:ring-primary aspect-square"
+                    className={`relative p-2.5 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-between outline-none group focus-visible:ring-2 focus-visible:ring-primary aspect-square cursor-pointer ${
+                      isSelected 
+                        ? 'bg-white/[0.08] border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-105' 
+                        : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.05]'
+                    }`}
                   >
-                    {/* Haz de luz si está seleccionada */}
-                    {isSelected && (
-                      <motion.div 
-                        layoutId="beam"
-                        className="absolute bottom-4 w-12 h-36 bg-gradient-to-t from-primary/50 via-primary/20 to-transparent blur-md -z-10 origin-bottom"
-                      />
+                    {/* Badge Slot */}
+                    <div className="w-full flex items-center justify-between text-[9px] font-mono text-white/50 mb-1">
+                      <span className={isSelected ? 'text-orange-400 font-bold' : ''}>SLOT 0{mon.slot}</span>
+                      <span className="text-[9px] text-white/60 font-bold">Nv.{mon.level}</span>
+                    </div>
+
+                    {/* Resplandor del tipo */}
+                    {!isDead && isSelected && (
+                      <div className={`absolute inset-0 rounded-2xl blur-xl opacity-25 pointer-events-none ${glowColor}`} />
                     )}
 
-                    {/* Pedestal */}
-                    <div className="absolute bottom-1 w-3/4 h-4 bg-black/60 rounded-[100%] blur-[3px] transition-colors duration-500 group-hover:bg-primary/50" />
-                    <div className="absolute bottom-0.5 w-2/3 h-1.5 bg-white/20 rounded-[100%] blur-[1px] shadow-[0_0_12px_rgba(255,255,255,0.2)] group-hover:bg-white/40 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-500" />
-                    
                     {/* Pokéball */}
                     <motion.div
                       animate={{ 
-                        y: isSelected ? -16 : 0,
-                        scale: isSelected ? 1.2 : 1,
+                        y: isSelected ? -4 : 0,
+                        scale: isSelected ? 1.15 : 1,
                       }}
-                      whileHover={{ scale: isSelected ? 1.2 : 1.1, y: isSelected ? -16 : -4 }}
-                      className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center"
+                      whileHover={{ scale: isSelected ? 1.15 : 1.08, y: isSelected ? -4 : -2 }}
+                      className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center my-auto"
                     >
                       <img
                         src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
                         alt="Pokéball"
-                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-50 grayscale' : isSelected ? 'brightness-125 drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]' : 'opacity-80 drop-shadow-lg grayscale-[0.2]'}`}
+                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-40 grayscale' : isSelected ? 'brightness-125 drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]' : 'opacity-85 drop-shadow-md'}`}
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
                         }}
                       />
                       {isDead && (
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <X size={48} strokeWidth={3} className="text-red-500 drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]" />
+                          <X size={36} strokeWidth={3} className="text-red-500 drop-shadow-[0_0_8px_rgba(0,0,0,0.8)]" />
                         </div>
                       )}
                     </motion.div>
+
+                    {/* Placa con Nombre */}
+                    <div className="w-full text-center truncate pt-1">
+                      <span className={`text-[11px] font-bold truncate block ${isDead ? 'text-red-400/80 line-through' : isSelected ? 'text-orange-400' : 'text-white/90'}`}>
+                        {mon.nickname || monName}
+                      </span>
+                    </div>
                   </button>
                 );
               })}
@@ -685,6 +760,7 @@ export default function TeamPage() {
       <DamageCalculatorModal
         isOpen={calcOpen}
         onClose={() => setCalcOpen(false)}
+        initialAttackerSpecies={calcAttacker}
       />
 
       {save && save.team && (

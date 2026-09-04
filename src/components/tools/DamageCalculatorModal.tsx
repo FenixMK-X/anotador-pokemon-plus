@@ -48,6 +48,12 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   const [moveCategory, setMoveCategory] = useState<'physical' | 'special'>('special');
   const [showMoveDropdown, setShowMoveDropdown] = useState(false);
 
+  useEffect(() => {
+    if (initialAttackerSpecies) {
+      setAttackerQuery(initialAttackerSpecies);
+    }
+  }, [initialAttackerSpecies, isOpen]);
+
   // Entorno
   const [weather, setWeather] = useState<'none' | 'sun' | 'rain' | 'sandstorm' | 'snow'>('none');
   const [copied, setCopied] = useState(false);
