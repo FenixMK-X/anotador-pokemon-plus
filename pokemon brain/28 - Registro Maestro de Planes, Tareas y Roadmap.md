@@ -36,36 +36,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## 🎯 Planes y Fases Pendientes (Backlog & Roadmap)
 
-### 👥 Plan Maestro: Rediseño Táctico y Expansión del Módulo de Equipo (`/team`)
-
-Componente principal: `src/pages/TeamPage.tsx` | Ver [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]].
-
-- [x] **Fase 1 (Completada): Plataforma Táctica de Pedestales y Cabecera de 3 Columnas**
-  - Vitrina cyberpunk con pedestales para los 6 slots y halos luminosos por tipo elemental.
-  - Cabecera responsiva de 3 columnas simétricas: `Sinergia`, `Calc Daño` y `Showdown`.
-  - Eliminación de botones redundantes ("Cambiar" y botón en miniatura de calcular daño en tarjeta).
-  - Blindaje defensivo contra datos heterogéneos y stack trace transparente en ErrorBoundary.
-
-- [ ] **Fase 2 (Pendiente): Selector de Modo Dual (`🎴 Vista Tarjetas 6x1/3x2` vs `⚪ Vitrina Pedestales`)**
-  - **Selector interactivo en cabecera:** Toggle switch persistente en `localStorage` para alternar entre el modo Vitrina y el modo Tarjetas Tácticas.
-  - **Cuadrícula Táctica Global (Grid 3x2 / 2x3):** Despliegue simultáneo de los 6 Pokémon del equipo con sus datos completos a la vista sin requerir selección uno a uno:
-    - Sprite oficial PokeAPI con resplandor neón elemental.
-    - Barra de PS en tiempo real (valor numérico exacto y porcentaje con degradado dinámico verde/amarillo/rojo).
-    - Chips de Habilidad y Objeto equipado con iconos identificativos.
-    - Lista de los 4 movimientos con badges de Tipo y Categoría (Físico / Especial / Estado).
-    - Desglose de IVs y EVs mediante micro-tabla o toggle interno.
-  - **Slots Vacíos Claros:** Visualización de slots libres como ranuras tácticas disponibles con botón sutil para importar o registrar.
-
-- [ ] **Fase 3 (Pendiente): Exportación Individual de Sets Showdown (`📋 Copiar Set`)**
-  - Botón individual en cada tarjeta o modal de inspección para exportar exclusivamente el bloque Showdown de ese Pokémon al portapapeles (ej. `Pikachu @ Light Ball / Ability: Static / EVs: 252 SpA...`).
-  - Permite compartir o probar Pokémon individuales en simuladores externos sin tener que exportar todo el equipo.
-
-- [ ] **Fase 4 (Pendiente): Traspaso Directo e Inyección a la Sala de Combate P2P (`/combat`)**
-  - Botón de acción rápida `[⚔️ Enviar a Combate]` para transferir e inyectar el equipo activo directamente al estado de la sala P2P multijugador o simulador contra bot sin manipulación manual de texto.
-  - Sincronización automática de cambios de objetos, EVs o movimientos con la sala de batalla activa.
-
-- [ ] **Fase 5 (Pendiente): Comparador de Estadísticas Head-to-Head (`/team/compare`)**
-  - Módulo visual para enfrentar y comparar estadísticas base, IVs, EVs, coberturas ofensivas y debilidades entre dos Pokémon elegidos del equipo.
+### 👥 Módulo de Equipo y Guardados (`/team`)
+- [ ] *Fases de expansión futura documentadas para consulta en [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]:*
+  - Modo Dual de tarjetas tácticas completas.
+  - Copiado atómico individual de sets Showdown.
+  - Inyección directa a la sala de combate P2P.
+  - Comparador de estadísticas Head-to-Head.
 
 ---
 
@@ -90,10 +66,22 @@ Componente principal: `src/pages/TeamPage.tsx` | Ver [[Paginas y Vistas/02 - Vis
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
+### 📦 Versión 48.x (Septiembre 2026)
+
+- [x] **v48.1 - Conclusión del Rediseño Táctico de Equipo (TeamPage) y Documentación de Fases:**
+  - **Estado:** Aprobado y finalizado por el usuario.
+  - **Entrega:** Pantalla de equipo con vitrina interactiva de pedestales de Pokéballs, cabecera simétrica de 3 columnas (`Sinergia`, `Calc Daño`, `Showdown`), sanitización defensiva, consola de stack trace en `ErrorBoundary.tsx` y eliminación de botones redundantes.
+  - **Documentación de Fases Futuras:** Detalladas en [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]] para futura referencia.
+  - Componente: `src/pages/TeamPage.tsx` | Ver [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]].
+
+- [x] **v48.0 - Especificación Técnica de Fases en Obsidian:**
+  - Creación del nodo maestro de especificación [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]].
+  - Conexión del grafo de conocimiento con 0 huérfanos.
+
 ### 📦 Versión 47.x (Septiembre 2026)
 
 - [x] **v47.9 - Registro y Documentación de Fases del Rediseño Táctico:**
-  - Registro pormenorizado en Obsidian de las Fases 2, 3, 4 y 5 del Rediseño Táctico de Equipo.
+  - Registro pormenorizado en Obsidian de las Fases del Rediseño Táctico de Equipo.
   - Sincronización de enlaces bidireccionales y verificación de 0 huérfanos.
 
 - [x] **v47.8 - Blindaje y Ajuste de Interfaz de Error:**
