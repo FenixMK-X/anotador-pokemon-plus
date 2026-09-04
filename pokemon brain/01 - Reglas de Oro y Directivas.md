@@ -1,4 +1,4 @@
-﻿# 📜 Reglas de Oro y Directivas del Proyecto
+# 📜 Reglas de Oro y Directivas del Proyecto
 
 #reglas-de-oro #directivas #inmutabilidad #versionado
 
@@ -45,6 +45,13 @@ Este nodo contiene las normas inviolables de ingeniería para el desarrollo en *
 ## 🚫 Regla de Oro N° 6: Restricción de APK y Tauri
 > **NO tocar workflows de APK (`.github/workflows/build-apk.yml`) ni Tauri (`src-tauri/tauri.conf.json`) salvo que el usuario lo ordene explícitamente en el prompt.**
 - Solo cuando el usuario diga *"actualiza el apk"* o *"sube la versión de tauri/exe"*, se procederá a sincronizar esas versiones.
+
+---
+
+## 🧠 Regla de Oro N° 7: Consulta Obligatoria de Obsidian y Registro de Planes
+> **En CADA sesión y antes de ejecutar cualquier cambio, el agente DEBE consultar la bóveda de Obsidian (`pokemon brain/`).**
+- **Consulta previa:** Revisar [[01 - Reglas de Oro y Directivas]], [[04 - Bitacora de Errores y Aprendizajes]] y [[28 - Registro Maestro de Planes, Tareas y Roadmap]] para no repetir errores pasados ni generar regresiones.
+- **Sincronización de planes:** Al completar tareas o ante nuevos requerimientos, actualizar siempre [[28 - Registro Maestro de Planes, Tareas y Roadmap]] (marcando ítems completados o agregando al backlog).
 
 ---
 

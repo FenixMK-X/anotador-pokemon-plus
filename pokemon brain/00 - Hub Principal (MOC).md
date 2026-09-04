@@ -1,4 +1,4 @@
-﻿---
+---
 title: Hub Principal (MOC)
 tags:
   - megalocker
@@ -120,4 +120,4 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 - [[Combate Avanzado/03 - Modificadores de Stats (Stages -6 a +6 y Formulas)]]
 
 ### 🏛️ 14. Gobernanza, Memoria y Directivas
-- [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]
+- [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[28 - Registro Maestro de Planes, Tareas y Roadmap]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]

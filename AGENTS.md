@@ -61,8 +61,9 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 
 El proyecto cuenta con una bóveda de Obsidian en la raíz: `pokemon brain/`.
 
-1. **Consulta Obligatoria:** Antes de ejecutar cualquier tarea o plan, el agente debe consultar la bóveda (especialmente `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md` y `pokemon brain/01 - Reglas de Oro y Directivas.md`) para evitar regresiones y no repetir errores pasados.
+1. **Consulta Obligatoria Continua:** Antes de ejecutar cualquier tarea, SDD o plan, el agente DEBE consultar SIEMPRE la bóveda (especialmente `pokemon brain/01 - Reglas de Oro y Directivas.md`, `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md` y `pokemon brain/28 - Registro Maestro de Planes, Tareas y Roadmap.md`) para evitar regresiones y no repetir errores pasados.
 2. **Aprendizaje Continuo:** Cada vez que se resuelva un bug, se descubra una particularidad del sistema o se aprenda una nueva lección, el agente debe actualizar `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md` vinculándolo con los nodos correspondientes.
+3. **Seguimiento Maestro de Planes:** El agente debe mantener sincronizado `pokemon brain/28 - Registro Maestro de Planes, Tareas y Roadmap.md`, actualizando en cada entrega los planes concluidos y registrando los pendientes.
 
 ## Modo gstack (GTK)
 

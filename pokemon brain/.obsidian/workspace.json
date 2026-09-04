@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "1abe1081f732f6c9",
+        "id": "fe941fb487301aea",
         "type": "tabs",
         "children": [
           {
-            "id": "cbfe0fc6d6111dfc",
+            "id": "e333d548f178ed5b",
             "type": "leaf",
             "state": {
               "type": "graph",
@@ -79,7 +79,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "eca518a64c4b9af1",
@@ -184,8 +185,10 @@
       "bases:Crear nueva base": false
     }
   },
-  "active": "cbfe0fc6d6111dfc",
+  "active": "e333d548f178ed5b",
   "lastOpenFiles": [
+    "Sin título.base",
+    "28 - Registro Maestro de Planes, Tareas y Roadmap.md",
     "04 - Bitacora de Errores y Aprendizajes.md",
     "Herramientas/04 - Base de Datos Canonica de Objetos Competitivos (Item Data Engine).md",
     "Herramientas/03 - Base de Datos Canonica de Movimientos (Move Data Engine).md",
@@ -211,8 +214,6 @@
     "Combates y Lideres/Combate sinnoh-gym-8 - Lectro.md",
     "Combates y Lideres/Combate sinnoh-gym-7 - Inverna.md",
     "Combates y Lideres/Combate sinnoh-gym-6 - Acerón.md",
-    "Combates y Lideres/Combate sinnoh-gym-5 - Mananti.md",
-    "Combates y Lideres/Combate sinnoh-gym-4 - Brega.md",
     "Combates y Lideres",
     "Objetos",
     "Movimientos",
