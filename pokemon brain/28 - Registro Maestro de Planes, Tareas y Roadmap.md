@@ -34,31 +34,70 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ---
 
-## 🎯 Planes y Tareas Pendientes (Backlog & Roadmap)
+## 🎯 Planes y Fases Pendientes (Backlog & Roadmap)
 
-### 🖥️ Módulo de Equipo y Guardados (`/team`)
-- [ ] Implementar soporte para exportar individualmente el set de un Pokémon a formato Showdown desde su tarjeta.
-- [ ] Añadir filtro o selector de generación en la visualización de sprites si la partida contiene formas retrocompatibles.
-- [ ] Explorar vista comparativa de estadísticas entre dos Pokémon del equipo activo.
+### 👥 Plan Maestro: Rediseño Táctico y Expansión del Módulo de Equipo (`/team`)
 
-### ⚔️ Combate y Simulación Showdown (`/combat`)
-- [ ] Conexión bidireccional entre la Calculadora de Daño y el estado en vivo de la batalla (cargar automáticamente los Pokémon activos en el combate).
-- [ ] Expandir los temas visuales de arena con más efectos climáticos interactivos (nieve, tormenta de arena con partículas).
-- [ ] Optimizar la sincronización de mensajes de protocolo en combates P2P con alta latencia.
+Componente principal: `src/pages/TeamPage.tsx` | Ver [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]].
+
+- [x] **Fase 1 (Completada): Plataforma Táctica de Pedestales y Cabecera de 3 Columnas**
+  - Vitrina cyberpunk con pedestales para los 6 slots y halos luminosos por tipo elemental.
+  - Cabecera responsiva de 3 columnas simétricas: `Sinergia`, `Calc Daño` y `Showdown`.
+  - Eliminación de botones redundantes ("Cambiar" y botón en miniatura de calcular daño en tarjeta).
+  - Blindaje defensivo contra datos heterogéneos y stack trace transparente en ErrorBoundary.
+
+- [ ] **Fase 2 (Pendiente): Selector de Modo Dual (`🎴 Vista Tarjetas 6x1/3x2` vs `⚪ Vitrina Pedestales`)**
+  - **Selector interactivo en cabecera:** Toggle switch persistente en `localStorage` para alternar entre el modo Vitrina y el modo Tarjetas Tácticas.
+  - **Cuadrícula Táctica Global (Grid 3x2 / 2x3):** Despliegue simultáneo de los 6 Pokémon del equipo con sus datos completos a la vista sin requerir selección uno a uno:
+    - Sprite oficial PokeAPI con resplandor neón elemental.
+    - Barra de PS en tiempo real (valor numérico exacto y porcentaje con degradado dinámico verde/amarillo/rojo).
+    - Chips de Habilidad y Objeto equipado con iconos identificativos.
+    - Lista de los 4 movimientos con badges de Tipo y Categoría (Físico / Especial / Estado).
+    - Desglose de IVs y EVs mediante micro-tabla o toggle interno.
+  - **Slots Vacíos Claros:** Visualización de slots libres como ranuras tácticas disponibles con botón sutil para importar o registrar.
+
+- [ ] **Fase 3 (Pendiente): Exportación Individual de Sets Showdown (`📋 Copiar Set`)**
+  - Botón individual en cada tarjeta o modal de inspección para exportar exclusivamente el bloque Showdown de ese Pokémon al portapapeles (ej. `Pikachu @ Light Ball / Ability: Static / EVs: 252 SpA...`).
+  - Permite compartir o probar Pokémon individuales en simuladores externos sin tener que exportar todo el equipo.
+
+- [ ] **Fase 4 (Pendiente): Traspaso Directo e Inyección a la Sala de Combate P2P (`/combat`)**
+  - Botón de acción rápida `[⚔️ Enviar a Combate]` para transferir e inyectar el equipo activo directamente al estado de la sala P2P multijugador o simulador contra bot sin manipulación manual de texto.
+  - Sincronización automática de cambios de objetos, EVs o movimientos con la sala de batalla activa.
+
+- [ ] **Fase 5 (Pendiente): Comparador de Estadísticas Head-to-Head (`/team/compare`)**
+  - Módulo visual para enfrentar y comparar estadísticas base, IVs, EVs, coberturas ofensivas y debilidades entre dos Pokémon elegidos del equipo.
+
+---
+
+### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
+- [ ] Conexión bidireccional entre la Calculadora de Daño y el estado en vivo de la batalla (cargar automáticamente los Pokémon activos en el turno).
+- [ ] Expandir los temas visuales de arena con más efectos climáticos interactivos (nieve, tormenta de arena con partículas animadas).
+- [ ] Optimizar la sincronización de mensajes de protocolo en combates P2P con alta latencia y reconexión automática de sesión.
+
+---
 
 ### 🛠️ Herramientas Tácticas (`Herramientas/`)
 - [ ] Integrar filtro por tipo en la Calculadora de Daño para seleccionar movimientos más rápidamente.
-- [ ] Agregar sugerencias automáticas de coberturas ofensivas faltantes en la Matriz de Sinergia.
+- [ ] Agregar sugerencias automáticas de coberturas ofensivas faltantes en la Matriz de Sinergia de Tipos.
+
+---
 
 ### 📱 PWA, Rendimiento y Persistencia
-- [ ] Optimizar el code-splitting en `vite.config.ts` para reducir el tamaño del bundle principal.
-- [ ] Implementar exportación / importación rápida de todos los datos de IndexedDB en un único archivo `.megalocker.json`.
+- [ ] Optimizar el code-splitting en `vite.config.ts` para reducir el tamaño del bundle principal y tiempos de carga inicial.
+- [ ] Implementar exportación / importación rápida de todos los datos de IndexedDB en un único archivo de respaldo `.megalocker.json`.
 
 ---
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
 ### 📦 Versión 47.x (Septiembre 2026)
+
+- [x] **v47.9 - Registro y Documentación de Fases del Rediseño Táctico:**
+  - Registro pormenorizado en Obsidian de las Fases 2, 3, 4 y 5 del Rediseño Táctico de Equipo.
+  - Sincronización de enlaces bidireccionales y verificación de 0 huérfanos.
+
+- [x] **v47.8 - Blindaje y Ajuste de Interfaz de Error:**
+  - Integración de consola de errores con stack trace y botón de copiado rápido en `ErrorBoundary.tsx`.
 
 - [x] **v47.7 - Ajuste de Cuadrícula Táctica en Equipo:**
   - Eliminación del botón "Cambiar" a petición del usuario.
@@ -112,3 +151,5 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 - [[Herramientas/00 - Centro de Mando de Herramientas Tacticas (Tools Hub)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
 - [[Herramientas/02 - Matriz de Coberturas y Sinergia de Equipo (Team Weakness Matrix)]]
+- [[13 - Diseno UI, Animaciones y Sistema de Temas]]
+- [[22 - Serializador Packed de Showdown y Formato de Equipos]]

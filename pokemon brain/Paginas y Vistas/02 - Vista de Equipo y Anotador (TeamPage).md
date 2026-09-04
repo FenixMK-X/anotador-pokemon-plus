@@ -1,4 +1,4 @@
-﻿---
+---
 title: Vista de Equipo y Anotador (TeamPage)
 tags:
   - ui-view
@@ -27,3 +27,4 @@ status: active
 - [[00 - Hub Principal (MOC)]]
 - [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]
 - [[22 - Serializador Packed de Showdown y Formato de Equipos]]
+- [[28 - Registro Maestro de Planes, Tareas y Roadmap]]
