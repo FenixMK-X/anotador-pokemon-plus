@@ -245,12 +245,12 @@ export default function TeamPage() {
             </div>
 
             {/* Fila Inferior: Botones de Acción Tácticos Claros y Accesibles */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+            <div className="grid grid-cols-3 gap-2 pt-0.5">
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setMatrixOpen(true)} 
-                className="h-8.5 px-3 text-xs font-bold rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer justify-center"
+                className="h-8.5 px-2.5 sm:px-3 text-xs font-bold rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer justify-center"
               >
                 <ShieldCheck size={14} className="mr-1.5 text-emerald-400 shrink-0" /> Sinergia
               </Button>
@@ -262,7 +262,7 @@ export default function TeamPage() {
                   setCalcAttacker(undefined);
                   setCalcOpen(true);
                 }} 
-                className="h-8.5 px-3 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer justify-center"
+                className="h-8.5 px-2.5 sm:px-3 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer justify-center"
               >
                 <Calculator size={14} className="mr-1.5 text-amber-400 shrink-0" /> Calc Daño
               </Button>
@@ -275,20 +275,10 @@ export default function TeamPage() {
                   navigator.clipboard.writeText(text);
                   toast.success('Equipo copiado en formato Showdown', { icon: '📋' });
                 }} 
-                className="h-8.5 px-3 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer justify-center"
+                className="h-8.5 px-2.5 sm:px-3 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer justify-center"
                 title="Copiar equipo al portapapeles en formato Pokémon Showdown"
               >
                 <Copy size={13} className="mr-1.5 opacity-70 shrink-0" /> Showdown
-              </Button>
-
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => inputRef.current?.click()} 
-                className="h-8.5 px-3 text-xs font-medium rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer justify-center"
-                title="Cargar o cambiar archivo de guardado"
-              >
-                <Upload size={13} className="mr-1.5 opacity-70 shrink-0" /> Cambiar
               </Button>
             </div>
           </div>
