@@ -1,4 +1,4 @@
-﻿---
+---
 title: Vista de Ajustes, Respaldo y Version (SettingsPage)
 tags:
   - ui-view
@@ -25,4 +25,5 @@ status: active
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
 - [[01 - Reglas de Oro y Directivas]]
+- [[04 - Bitacora de Errores y Aprendizajes#Error 9]]
 - [[17 - Arquitectura de IndexedDB y Esquema de Datos]]

@@ -75,6 +75,27 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+## 🚫 Error 9: Dependencia Circular entre módulos nativos que rompía la vista de Ajustes (`SettingsPage`)
+- **Síntoma:** ErrorBoundary / pantalla de error en blanco al navegar a la página de Ajustes (`/settings` - `SettingsPage.tsx`).
+- **Causa Raíz:** `src/lib/fileAccess.ts` importaba `isNativePlatform` desde `src/lib/nativeSaveManager.ts`, mientras que `nativeSaveManager.ts` importaba funciones auxiliares desde `fileAccess.ts`. Durante el empaquetado y carga modular en runtime de Vite/ESM, la referencia quedaba como `undefined` al ejecutarse el bundle de Settings.
+- **Solución / Regla de Aprendizaje:**
+  - Desacoplar siempre las utilidades de bajo nivel: `fileAccess.ts` ahora consulta directamente a `@capacitor/core` (`Capacitor.isNativePlatform()`) en lugar de importar desde otro wrapper de guardados.
+  - Comprobar que no existan ciclos de importación entre archivos de lógica de persistencia y managers nativos.
+
+---
+
+## 🚫 Error 10: Desajuste estructural de estadísticas base anidadas (`pkm.hp` vs `pkm.stats.hp`)
+- **Síntoma:** La Calculadora de Daño (`DamageCalculatorModal.tsx`) mostraba `NaN - NaN PS (NaN% - NaN%)` y no calculaba el daño al abrirse.
+- **Causa Raíz:** En `src/data/pokedex.ts`, las estadísticas base no se encuentran en la raíz del objeto (`pkm.hp`, `pkm.atk`), sino anidadas bajo `pkm.stats` (`pkm.stats.hp`, `pkm.stats.atk`, `pkm.stats.spa`, etc.). Acceder directamente a `pkm.hp` devolvía `undefined`, introduciendo `NaN` en las operaciones matemáticas del motor de Showdown.
+- **Solución / Regla de Aprendizaje:**
+  - Acceder siempre a las estadísticas mediante `pkm.stats?.hp || 50` con optional chaining y valores por defecto seguros.
+  - Blindar el motor de cálculo `damageCalculator.ts` con validaciones defensivas (`Math.max(1, baseStats.hp || 50)`) para asegurar que jamás se genere `NaN` o división por cero.
+
+---
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[02 - Sistema de Combate y Showdown]]
+- [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
+- [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
+
