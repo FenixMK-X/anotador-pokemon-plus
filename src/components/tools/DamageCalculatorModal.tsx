@@ -60,35 +60,38 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
 
   // Encontrar Pokémon
   const attackerPkm = useMemo(() => {
-    return pokedex.find(p => p.name.toLowerCase() === attackerQuery.toLowerCase()) || pokedex[24] || pokedex[0];
+    const q = (attackerQuery || '').toLowerCase().trim();
+    return pokedex.find(p => p && p.name && p.name.toLowerCase() === q) || pokedex[24] || pokedex[0] || { name: 'Pikachu', id: 25, types: ['electric'], stats: { hp: 35, atk: 55, def: 40, spa: 50, spd: 50, spe: 90 } };
   }, [attackerQuery]);
 
   const defenderPkm = useMemo(() => {
-    return pokedex.find(p => p.name.toLowerCase() === defenderQuery.toLowerCase()) || pokedex[129] || pokedex[1];
+    const q = (defenderQuery || '').toLowerCase().trim();
+    return pokedex.find(p => p && p.name && p.name.toLowerCase() === q) || pokedex[129] || pokedex[1] || { name: 'Gyarados', id: 130, types: ['water', 'flying'], stats: { hp: 95, atk: 125, def: 79, spa: 60, spd: 100, spe: 81 } };
   }, [defenderQuery]);
 
   // Filtrar movimientos para el autocompletado
   const filteredMoves = useMemo(() => {
-    if (!moveSearch.trim()) return DETAILED_MOVES.slice(0, 15);
+    if (!moveSearch || !moveSearch.trim()) return DETAILED_MOVES.slice(0, 15);
     const q = moveSearch.toLowerCase().trim();
     return DETAILED_MOVES.filter(m => 
-      m.name.toLowerCase().includes(q) || 
-      m.nameEn.toLowerCase().includes(q)
+      (m.name && m.name.toLowerCase().includes(q)) || 
+      (m.nameEn && m.nameEn.toLowerCase().includes(q))
     ).slice(0, 15);
   }, [moveSearch]);
 
   // Selección automática de movimiento
   const handleSelectMove = (m: DetailedMove) => {
-    setMoveSearch(m.name);
-    setMovePower(m.power);
-    setMoveType(m.type);
-    setMoveCategory(m.category);
+    if (!m) return;
+    setMoveSearch(m.name || 'Ataque');
+    setMovePower(m.power ?? 50);
+    setMoveType(m.type || 'normal');
+    setMoveCategory(m.category || 'physical');
     setShowMoveDropdown(false);
   };
 
   // Movimientos sugeridos según el tipo del atacante
   const suggestedMoves = useMemo(() => {
-    const types = attackerPkm.types || ['normal'];
+    const types = attackerPkm?.types || ['normal'];
     return DETAILED_MOVES.filter(m => types.includes(m.type) && m.power > 0).slice(0, 4);
   }, [attackerPkm]);
 

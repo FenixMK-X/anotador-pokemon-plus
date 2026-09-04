@@ -216,10 +216,10 @@ export default function TeamPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] text-white/60 truncate">
-                    <span className="text-orange-400 font-semibold">{save.formatLabel?.split(' (')[0] || 'Partida Guardada'}</span>
+                    <span className="text-orange-400 font-semibold">{save.formatLabel?.split(' (')?.[0] || 'Partida Guardada'}</span>
                     {save.formatLabel?.includes('(') && (
                       <span className="text-white/40 font-mono text-[10px]">
-                        ({save.formatLabel.split('(')[1].replace(')', '')})
+                        ({save.formatLabel.split('(')?.[1]?.replace(')', '') || ''})
                       </span>
                     )}
                   </div>
@@ -293,18 +293,20 @@ export default function TeamPage() {
           <div className="space-y-12 pt-4">
             {/* Tarjeta del Pokémon Seleccionado */}
             {(() => {
-              const selectedMon = selectedSlot !== null ? save.team.find(m => m.slot === selectedSlot) : null;
+              const selectedMon = selectedSlot !== null 
+                ? (save.team || []).find((m, i) => m && (m.slot === selectedSlot || (m.slot === undefined && (i + 1) === selectedSlot))) 
+                : null;
               if (!selectedMon) return null;
               
-              const data = speciesIndex.get(selectedMon.species);
+              const data = selectedMon.species ? speciesIndex.get(selectedMon.species) : undefined;
               const name = data?.name ?? `#${selectedMon.species}`;
               
-              const formDetails = (selectedMon.form !== undefined && FORMS[selectedMon.species]?.[selectedMon.form]) 
+              const formDetails = (selectedMon.species && selectedMon.form !== undefined && FORMS[selectedMon.species]?.[selectedMon.form]) 
                 ? FORMS[selectedMon.species][selectedMon.form] 
                 : null;
                 
               const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
-              const primaryType = actualTypes[0];
+              const primaryType = actualTypes[0] || 'normal';
               const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
               const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
               const isDead = graveyard.some(g =>
@@ -316,7 +318,7 @@ export default function TeamPage() {
               const spriteId = formDetails ? formDetails.id : selectedMon.species;
 
               return (
-                <div className="relative mx-auto max-w-sm mb-6" key={`card-${selectedMon.slot}`}>
+                <div className="relative mx-auto max-w-sm mb-6" key={`card-${selectedMon.slot ?? selectedSlot}`}>
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95, y: 15 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -520,15 +522,18 @@ export default function TeamPage() {
 
                       {(selectedMon.ivs || selectedMon.evs) && (
                         <button 
-                          onClick={() => setShowStats(prev => prev === selectedMon.slot ? null : selectedMon.slot)}
+                          onClick={() => {
+                            const monSlot = selectedMon.slot ?? selectedSlot ?? 1;
+                            setShowStats(prev => prev === monSlot ? null : monSlot);
+                          }}
                           className="text-[10px] uppercase tracking-wider font-bold text-white/50 hover:text-white/90 transition-colors cursor-pointer"
                         >
-                          {showStats === selectedMon.slot ? 'Ocultar IVs/EVs' : 'Ver IVs/EVs'}
+                          {showStats === (selectedMon.slot ?? selectedSlot) ? 'Ocultar IVs/EVs' : 'Ver IVs/EVs'}
                         </button>
                       )}
                     </div>
 
-                    {showStats === selectedMon.slot && (selectedMon.ivs || selectedMon.evs) && (
+                    {showStats === (selectedMon.slot ?? selectedSlot) && (selectedMon.ivs || selectedMon.evs) && (
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
@@ -547,7 +552,7 @@ export default function TeamPage() {
                           </thead>
                           <tbody>
                             {(['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const).map(stat => {
-                              const base = pokedex[selectedMon.species - 1]?.stats?.[stat] ?? 0;
+                              const base = (selectedMon.species ? speciesIndex.get(selectedMon.species)?.stats?.[stat] : 0) ?? 0;
                               const iv = selectedMon.ivs?.[stat] ?? 0;
                               const ev = selectedMon.evs?.[stat] ?? 0;
                               const level = selectedMon.level || 100;
@@ -595,7 +600,7 @@ export default function TeamPage() {
             <div className="grid grid-cols-3 gap-y-6 sm:gap-y-8 gap-x-3 sm:gap-x-4 px-2 sm:px-4 max-w-md mx-auto">
               {Array.from({ length: 6 }).map((_, idx) => {
                 const slot = idx + 1;
-                const mon = save.team.find(m => m.slot === slot);
+                const mon = (save.team || []).find((m, i) => m && (m.slot === slot || (m.slot === undefined && (i + 1) === slot)));
                 const isSelected = selectedSlot === slot;
                 
                 let isDead = false;
@@ -603,9 +608,9 @@ export default function TeamPage() {
                 let primaryType = 'normal';
                 
                 if (mon) {
-                  const data = speciesIndex.get(mon.species);
+                  const data = mon.species ? speciesIndex.get(mon.species) : undefined;
                   monName = data?.name ?? `#${mon.species}`;
-                  const formDetails = (mon.form !== undefined && FORMS[mon.species]?.[mon.form]) ? FORMS[mon.species][mon.form] : null;
+                  const formDetails = (mon.species && mon.form !== undefined && FORMS[mon.species]?.[mon.form]) ? FORMS[mon.species][mon.form] : null;
                   const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
                   primaryType = actualTypes[0] || 'normal';
 
@@ -633,10 +638,12 @@ export default function TeamPage() {
                   );
                 }
 
+                const effectiveSlot = mon.slot ?? slot;
+
                 return (
                   <button
-                    key={`ball-${mon.slot}`}
-                    onClick={() => setSelectedSlot(prev => prev === mon.slot ? null : mon.slot)}
+                    key={`ball-${effectiveSlot}`}
+                    onClick={() => setSelectedSlot(prev => prev === effectiveSlot ? null : effectiveSlot)}
                     className={`relative p-2.5 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-between outline-none group focus-visible:ring-2 focus-visible:ring-primary aspect-square cursor-pointer ${
                       isSelected 
                         ? 'bg-white/[0.08] border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.3)] scale-105' 
@@ -645,7 +652,7 @@ export default function TeamPage() {
                   >
                     {/* Badge Slot */}
                     <div className="w-full flex items-center justify-between text-[9px] font-mono text-white/50 mb-1">
-                      <span className={isSelected ? 'text-orange-400 font-bold' : ''}>SLOT 0{mon.slot}</span>
+                      <span className={isSelected ? 'text-orange-400 font-bold' : ''}>SLOT 0{effectiveSlot}</span>
                       <span className="text-[9px] text-white/60 font-bold">Nv.{mon.level}</span>
                     </div>
 

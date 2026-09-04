@@ -1,10 +1,11 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShieldCheck, Swords, AlertTriangle, Sparkles, LayoutGrid, TableProperties } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TYPES_LIST, TYPE_NAMES_ES, TYPE_COLORS, analyzeTeamSynergy } from '@/lib/calculator/typeMatrix';
 import type { ParsedMon } from '@/lib/saveParser';
 import { pokedex } from '@/data/pokedex';
+import { MOVES } from '@/data/moves';
 
 const speciesIndex = new Map(pokedex.map(p => [p.id, p]));
 
@@ -18,16 +19,28 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
-  if (!isOpen || team.length === 0) return null;
+  if (!isOpen || !team || team.length === 0) return null;
 
   // Mapear el equipo para el análisis
-  const teamData = team.map(mon => {
-    const pkm = speciesIndex.get(mon.species);
+  const teamData = (team || []).map(mon => {
+    if (!mon) return { id: 1, name: 'Pokémon', types: ['normal'], moves: [] };
+    const pkm = mon.species ? speciesIndex.get(mon.species) : undefined;
     return {
-      id: mon.species,
-      name: mon.nickname || mon.species || pkm?.name || `Mon #${mon.species}`,
+      id: mon.species || 0,
+      name: mon.nickname || pkm?.name || (mon.species ? `Mon #${mon.species}` : 'Pokémon'),
       types: pkm?.types || ['normal'],
-      moves: (mon.moves || []).map(m => m.name),
+      moves: (mon.moves || []).map(m => {
+        if (typeof m === 'number') {
+          return MOVES[m]?.type || '';
+        }
+        if (typeof m === 'object' && m !== null) {
+          return (m as any).type || (m as any).name || '';
+        }
+        if (typeof m === 'string') {
+          return m;
+        }
+        return '';
+      }).filter(Boolean),
     };
   });
 

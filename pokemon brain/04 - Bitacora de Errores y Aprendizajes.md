@@ -93,9 +93,41 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+## 🚫 Error 11: Crashes por tipos no homogéneos en guardados de equipo (`mon.moves` vs `number[]` y `formatLabel.split`)
+- **Síntoma:** ErrorBoundary en la página de Equipo (`/team` - `TeamPage.tsx`) con mensaje *"¡Ups! Algo salió mal"* al abrir la vista o abrir el modal de sinergia/calculadora.
+- **Causa Raíz:** 
+  1. En `TeamWeaknessMatrix.tsx`, se asumía que `mon.moves` era un arreglo de objetos (`mon.moves.map(m => m.name)`), pero en el parser de guardados (`ParsedMon`), `mon.moves` es un arreglo numérico de IDs (`number[]`, ej: `[85, 87, 89, 0]`). Al intentar llamar a `.name` sobre números primitivos, devolvía `undefined` corrompiendo la matriz y provocando excepciones.
+  2. En `TeamPage.tsx`, se utilizaba `save.formatLabel.split('(')[1].replace(')', '')` sin optional chaining, fallando cuando el label no contenía paréntesis o el índice `[1]` era `undefined`.
+  3. En `DamageCalculatorModal.tsx`, métodos de string como `.toLowerCase()` se ejecutaban sobre variables de búsqueda sin comprobar si eran `undefined` o strings vacíos.
+  4. Los datos de equipo persistidos en `localStorage` provenientes de sesiones antiguas podían carecer del campo explícito `slot` (1..6) en algunos objetos del arreglo.
+- **Solución / Regla de Aprendizaje:**
+  - En TypeScript, siempre validar el tipo real de elementos en tiempo de ejecución (`typeof m === 'number' ? MOVES[m]?.type : ...`).
+  - Utilizar siempre optional chaining y valores de respaldo (`save.formatLabel?.split('(')?.[1]?.replace(')', '') || ''`).
+  - Blindar todas las búsquedas de texto con `(query || '').toLowerCase()`.
+  - Asegurar retrocompatibilidad con guardados antiguos admitiendo coincidencia de slot tanto por propiedad `m.slot === slot` como por índice de arreglo `i === slot - 1`.
+
+---
+
+## 🚫 Error 12: Inclusión de autor externo en git commit flag que bloquea despliegues en Vercel
+- **Síntoma:** Vercel bloquea el despliegue automático con el mensaje *"Vercel - Deployment was blocked"* al detectar commits atribuidos a un colaborador no autorizado en GitHub (`shimonenator`).
+- **Causa Raíz:** Se utilizó el flag `--author="Antigravity (IA) <antigravity@google.com>"` en el comando `git commit`. GitHub vincula la dirección de correo con una cuenta externa ajena a la organización del usuario (`FenixMK-X`), haciendo que Vercel rechace el trigger de despliegue por políticas de seguridad contra colaboradores externos no invitados.
+- **Solución / Regla de Aprendizaje:**
+  - **NUNCA** utilizar la bandera `--author` con correos artificiales en `git commit`.
+  - Los commits deben usar el autor configurado en el sistema local (`FenixMK-X <Mr.huxleyalfaro@gmail.com>`).
+  - La autoría de la IA se registra **única y exclusivamente en el cuerpo del mensaje de commit**, siguiendo `REGLAS_DE_COMMITS.md`:
+    ```
+    Mensaje conciso del cambio (vX.Y)
+    
+    Autor: Antigravity (IA)
+    ```
+
+---
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[02 - Sistema de Combate y Showdown]]
+- [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
+- [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
 
