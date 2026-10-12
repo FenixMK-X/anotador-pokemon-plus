@@ -46,9 +46,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ---
 
 ### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
-- [ ] Conexión bidireccional entre la Calculadora de Daño y el estado en vivo de la batalla (cargar automáticamente los Pokémon activos en el turno).
-- [ ] Expandir los temas visuales de arena con más efectos climáticos interactivos (nieve, tormenta de arena con partículas animadas).
-- [ ] Optimizar la sincronización de mensajes de protocolo en combates P2P con alta latencia y reconexión automática de sesión.
+- [x] **Descartado / Eliminado (v48.4):** Eliminación total del motor de simulación Showdown (`@pkmn/sim`), PeerJS y pantallas de combate por directiva del usuario para aligerar la aplicación y mantener el enfoque en tracking offline.
 
 ---
 
@@ -66,7 +64,17 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
-### 📦 Versión 48.x (Septiembre 2026)
+### 📦 Versión 48.x (Octubre 2026)
+
+- [x] **v48.4 - Eliminación Completa del Motor y Módulo de Combate:**
+  - **Estado:** Implementado por solicitud del usuario y verificado (`0 errores`).
+  - **Entrega:**
+    - Eliminación de todo el código de simulación de batallas Showdown (`LocalBattleEngine.ts`, `mechanicsHelper.ts`, `testSim.ts`, `engine.test.ts`).
+    - Eliminación completa de la UI de combate (`CombatPage.tsx`, `src/components/combat/`), temas (Persona 5, Generational, Classic), HUDs y P2P hook (`useCombatP2P.ts`).
+    - Desinstalación de librerías `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client`, `@pkmn/protocol`, `@pkmn/randoms`, `@pkmn/data` y `peerjs`, reduciendo el bundle de la aplicación en ~10 MB.
+    - Limpieza de rutas (`/combat`), navegación inferior (`BottomNav`) y toggle de ajustes (`SettingsPage`).
+    - Preservación limpia del exportador de texto de Showdown (`toShowdownFormat` en `serializer.ts`) para la vista de Equipo (`TeamPage.tsx`).
+  - Ver [[01 - Reglas de Oro y Directivas]].
 
 - [x] **v48.3 - Restauración del Diseño Original de Equipo y Apertura Ergonómica de Ficha:**
   - **Estado:** Implementado según solicitud del usuario y verificado con compilación limpia (`0 errores`).
