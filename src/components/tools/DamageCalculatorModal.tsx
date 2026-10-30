@@ -181,7 +181,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
             </div>
           </div>
 
-          <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-7 w-7 text-white/70 hover:text-white hover:bg-white/10">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar" className="rounded-full h-7 w-7 text-white/70 hover:text-white hover:bg-white/10 active:scale-95">
             <X className="w-4 h-4" />
           </Button>
         </div>
@@ -497,7 +497,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 <label className="text-[10px] text-white/50 block mb-0.5">Categoría:</label>
                 <select
                   value={moveCategory}
-                  onChange={(e) => setMoveCategory(e.target.value as any)}
+                  onChange={(e) => setMoveCategory(e.target.value as string)}
                   className="w-full bg-black/50 border border-white/15 rounded-lg p-1 text-xs text-white font-medium"
                 >
                   <option value="physical" className="bg-[#0f172a]">Físico</option>
@@ -519,7 +519,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 ].map(w => (
                   <button
                     key={w.id}
-                    onClick={() => setWeather(w.id as any)}
+                    onClick={() => setWeather(w.id as string)}
                     className={`px-1.5 py-1 rounded text-[10px] font-medium border transition-all cursor-pointer truncate ${
                       weather === w.id
                         ? 'bg-primary text-white border-primary font-bold shadow'

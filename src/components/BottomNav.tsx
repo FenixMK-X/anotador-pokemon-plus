@@ -40,7 +40,9 @@ export function BottomNav() {
               <NavLink
                 key={item.path}
                 to={item.path}
-                className="relative flex flex-col items-center gap-1 p-2 min-w-[64px] rounded-2xl group transition-all"
+                aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
+                className="relative flex flex-col items-center gap-1 p-2 min-w-[64px] rounded-2xl group transition-all active:scale-95"
               >
                 {isActive && (
                   <motion.div

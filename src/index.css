@@ -102,6 +102,14 @@
     font-family: 'Exo 2', sans-serif;
     @apply font-bold tracking-tight;
   }
+
+  /* Foco visible consistente para navegación por teclado (accesibilidad).
+   * No afecta el ratón/táctil porque solo aplica a :focus-visible. */
+  :where(a, button, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
 }
 
 @layer components {
@@ -109,201 +117,6 @@
   .glass-card {
     @apply relative bg-card/60 backdrop-blur-md border border-white/5 rounded-2xl;
     box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  }
-
-  .glass-card:hover {
-    @apply border-white/10;
-    box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.3);
-  }
-
-  .glass-card-elevated {
-    @apply bg-card/80 backdrop-blur-lg border border-white/10 rounded-[1.5rem];
-    box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1), 0 12px 40px -10px rgba(0, 0, 0, 0.5);
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-  }
-
-  .glass-card-elevated:hover {
-    @apply border-white/20;
-    box-shadow: var(--shadow-card), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2), 0 16px 50px -10px rgba(0, 0, 0, 0.6);
-  }
-
-  .glass-panel {
-    @apply bg-white/5 backdrop-blur-sm border border-white/10;
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-  }
-
-  /* Glows */
-  .glow-gold { box-shadow: var(--shadow-glow-gold); }
-  .glow-danger { box-shadow: var(--shadow-glow-danger); }
-  .glow-primary { box-shadow: var(--shadow-glow-primary); }
-  .glow-accent { box-shadow: var(--shadow-glow-accent); }
-
-  /* Gradients */
-  .gradient-gold { background: var(--gradient-gold); }
-  .gradient-danger { background: var(--gradient-danger); }
-  .gradient-success { background: var(--gradient-success); }
-  .gradient-accent { background: var(--gradient-accent); }
-
-  /* Animations */
-  .hover-lift {
-    @apply transition-all duration-300;
-  }
-  .hover-lift:hover {
-    @apply -translate-y-1;
-    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5);
-  }
-
-  .shimmer {
-    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 60%, transparent 80%);
-    background-size: 200% auto;
-    animation: shimmer 3s infinite linear;
-  }
-
-  @keyframes shimmer {
-    to { background-position: -200% center; }
-  }
-
-  /* Animated Borders */
-  .animated-border {
-    position: relative;
-  }
-  .animated-border::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    background: linear-gradient(90deg, transparent, hsl(var(--primary)/0.5), transparent);
-    z-index: -1;
-    animation: rotate-border 4s linear infinite;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s !important;
-  }
-  .animated-border:hover::before {
-    opacity: 1;
-  }
-
-  @keyframes rotate-border {
-    100% { transform: rotate(360deg); }
-  }
-
-  /* Stat cards */
-  .stat-card {
-    @apply relative overflow-hidden rounded-xl border border-white/5 p-4 bg-white/5 backdrop-blur-md;
-    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
-    transition: all 0.3s ease !important;
-  }
-  .stat-card:hover {
-    @apply border-white/10 bg-white/10;
-    transform: translateY(-2px);
-  }
-
-  /* Smooth scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: 10px;
-  }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-  }
-  
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-  .backface-hidden {
-    backface-visibility: hidden;
-  }
-  .rotate-y-180 {
-    transform: rotateY(180deg);
-  }
-}
-
-/*
- * Respeta prefers-reduced-motion del sistema (accesibilidad + rendimiento).
- * - Neutraliza TODAS las animaciones/transiciones CSS (shimmer, animated-border,
- *   hover-lift, pulse, utilidades animate-* de Tailwind, keyframes del design system).
- * - Desactiva los backdrop-blur decorativos, que son el efecto GPU más caro
- *   de la app en dispositivos gama baja.
- * Las animaciones de Framer Motion se gestionan aparte vía
- * <MotionConfig reducedMotion="user"> en App.tsx.
- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    /* animation-duration: 0.01ms !important; */
-    animation-iteration-count: 1 !important;
-    /* transition-duration: 0.01ms !important; */
-    scroll-behavior: auto !important;
-  }
-
-  .glass-card,
-  .glass-card-elevated,
-  .glass-panel,
-  .stat-card {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  /* Blobs decorativos de fondo: blur gigante permanente = costo GPU constante */
-  .blur-\[100px\],
-  .blur-\[80px\] {
-    filter: none;
-  }
-}
-
-/*
- * Optimización mobile (GPU): en pantallas chicas el blur de radio grande es el
- * efecto más caro por frame de scroll, sobre todo el backdrop-blur del header
- * sticky y de las glass-cards (se re-procesa en CADA frame al scrollear).
- * Se reduce el radio manteniendo la estética glass — la diferencia visual es
- * mínima en pantallas de alta densidad, pero el costo de GPU cae ~10x
- * (el costo del blur escala con el cuadrado del radio).
- * Reglas al final del archivo y fuera de @layer para ganar la cascada sobre
- * las utilidades de Tailwind y los @apply compilados en .glass-*.
- */
-@media (max-width: 768px) {
-  .glass-card,
-  .glass-card-elevated,
-  .glass-panel,
-  .stat-card,
-  .backdrop-blur-xl,
-  .backdrop-blur-lg,
-  .backdrop-blur-md,
-  .backdrop-blur-sm {
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
-
-  /* Blobs decorativos: blur(50-100px) permanente → blur(24px) en mobile */
-  .blur-\[100px\],
-  .blur-\[80px\],
-  .blur-\[60px\],
-  .blur-\[50px\] {
-    filter: blur(24px);
-    -webkit-filter: blur(24px);
-  }
-}
-
-@layer utilities {
-  /*
-   * Renderizado diferido para listas largas: el navegador saltea el layout/paint
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   }
 

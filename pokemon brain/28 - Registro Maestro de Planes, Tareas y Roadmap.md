@@ -117,6 +117,19 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
     - Limpieza del canvas `Megalocker Knowledge Map` (quitados nodos de combate, mecánicas y P2P).
   - Versión de app subida a `48.5` en `src/lib/version.ts`.
 
+- [x] **v48.6 - Calidad y Estética: rama `beta` (fixes de lint, CSS corrupto, accesibilidad y estados vacíos):**
+  - **Estado:** Implementado y verificado (`build` ✅, `test` 2/2 ✅, `lint` limpio en `src/` salvo parser intocable).
+  - **Entrega:**
+    - **Bug real corregido:** `SettingsPage.tsx` llamaba `useRef` después de un `return` temprano (violación de las Reglas de Hooks de React). Movido antes del guard de carga.
+    - Eliminados 6 `no-explicit-any` en `nativeSaveManager.ts`, `fileAccess.ts` (nuevo tipo `FileInfo`), `TeamWeaknessMatrix.tsx`, `DamageCalculatorModal.tsx`, `PokedexPage.tsx` y `SettingsPage.tsx`; `prefer-const` en `showdown/serializer.ts`; catch vacío en `ErrorBoundary.tsx`. **No se tocó `src/lib/saveParser/` (Regla de Oro #1).**
+    - **Bug real de CSS corregido:** `src/index.css` tenía un bloque duplicado y corrupto (comentario sin cerrar que "comía" ~135 líneas de CSS duplicado + llave `}` sin balancear al EOF). Se eliminó el bloque muerto y se dejó `.cv-auto` en un `@layer utilities` correcto.
+    - Eliminados archivos huérfanos en la raíz que rompían el lint: `fetch_en.mjs`, `fetch_en_abs.mjs`, `index_old.ts`, `old_utils.ts`.
+    - **Accesibilidad:** `aria-label`/`aria-current` en botones solo-icono (Ajustes, nav inferior, perder vida, usar buff, cerrar modales de Sinergia/Calc. Daño/Reglas/Guardados, limpiar equipo, cerrar ficha) y tarjeta del comodín con `role="button"` + teclado. Foco visible global para navegación por teclado en `index.css`.
+    - **Estética/UX:** estados vacíos pulidos y consistentes en Equipo, Cementerio y Regiones (ilustración + copy + CTA); micro-interacciones `active:scale-95` en nav y botones clave.
+    - **Regla de Oro nueva:** `REGLAS_DE_ORO.md` §8 (Build/Lint limpios obligatorios + sincronización brain-código).
+  - Versión de app subida a `48.6` en `src/lib/version.ts`; APK `4.8.6` (versionCode `40806`) y Tauri `4.8.6`.
+  - Trabajo realizado en rama `beta` para no comprometer `main` hasta validación del usuario.
+
 ### 📦 Versión 47.x (Septiembre 2026)
 
 - [x] **v47.9 - Registro y Documentación de Fases del Rediseño Táctico:**

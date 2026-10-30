@@ -39,6 +39,8 @@ export function ActiveBuffsSection({ isUnilocker, activeBuffs, buffs, onUseBuff 
               </span>
               <button
                 onClick={() => onUseBuff(buff.key, buff.label)}
+                aria-label={`Usar ${buff.label}`}
+                title={`Usar ${buff.label}`}
                 className="w-7 h-7 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center active:scale-90 transition-transform hover:bg-destructive/25"
               >
                 <Minus size={14} />

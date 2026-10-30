@@ -53,7 +53,8 @@ export function RegionHeader({
       >
         <button 
           onClick={onBack}
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
+          aria-label="Volver"
+          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 active:scale-95"
         >
           <ArrowLeft size={20} />
           <span className="text-sm">Volver</span>
@@ -128,7 +129,9 @@ export function RegionHeader({
                 size="sm"
                 onClick={() => setShowLoseLifeDialog(true)}
                 disabled={disabled}
-                className="flex items-center gap-2 rounded-xl"
+                aria-label="Perder una vida"
+                title="Perder una vida"
+                className="flex items-center gap-2 rounded-xl active:scale-95"
               >
                 <Minus size={16} />
                 <Heart size={16} />

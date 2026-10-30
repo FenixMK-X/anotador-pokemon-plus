@@ -18,7 +18,9 @@ export function Layout({ children, maxWidth = 'max-w-lg', className = '' }: Layo
       <OnlineStatusIndicator />
       <Link 
         to="/settings" 
-        className="fixed top-4 left-4 z-50 p-2.5 rounded-xl border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all duration-300 hover-lift glass-panel"
+        aria-label="Ajustes"
+        title="Ajustes"
+        className="fixed top-4 left-4 z-50 p-2.5 rounded-xl border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all duration-300 hover-lift glass-panel active:scale-95"
       >
         <Settings size={18} />
       </Link>

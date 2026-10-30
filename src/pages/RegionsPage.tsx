@@ -45,19 +45,35 @@ export default function RegionsPage() {
 
         {/* Regions List */}
         <div className="space-y-3">
-          {regions.map((region, index) => (
+          {regions.length === 0 ? (
             <motion.div
-              key={region.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(index, 8) * 0.05 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col items-center justify-center py-20 text-center space-y-3"
             >
-              <RegionCard 
-                region={region} 
-                battles={battlesByRegion.get(region.id) ?? []} 
-              />
+              <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mb-2 border border-white/5">
+                <MapIcon className="h-10 w-10 text-muted-foreground/50" />
+              </div>
+              <p className="text-muted-foreground font-medium text-lg">No hay regiones disponibles</p>
+              <p className="text-sm text-muted-foreground/60 max-w-xs">
+                Las regiones se cargan junto con tu partida. Importá un guardado o reiniciá el reto desde Ajustes.
+              </p>
             </motion.div>
-          ))}
+          ) : (
+            regions.map((region, index) => (
+              <motion.div
+                key={region.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(index, 8) * 0.05 }}
+              >
+                <RegionCard 
+                  region={region} 
+                  battles={battlesByRegion.get(region.id) ?? []} 
+                />
+              </motion.div>
+            ))
+          )}
         </div>
       </div>
     </Layout>

@@ -39,7 +39,8 @@ export function WildcardFlipModal({ isOpen, onClose }: WildcardFlipModalProps) {
             {!isFlipping && !wildcardResult && (
               <button
                 onClick={handleClose}
-                className="absolute -top-12 right-0 p-2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Cerrar"
+                className="absolute -top-12 right-0 p-2 text-muted-foreground hover:text-foreground transition-colors active:scale-95"
               >
                 Cerrar
               </button>
@@ -57,6 +58,15 @@ export function WildcardFlipModal({ isOpen, onClose }: WildcardFlipModalProps) {
             {/* The Flip Card */}
             <div
               className="relative w-64 h-96 perspective-1000 cursor-pointer group"
+              role="button"
+              tabIndex={0}
+              aria-label="Revelar comodín"
+              onKeyDown={(e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && !isFlipping && !wildcardResult) {
+                  e.preventDefault();
+                  (e.currentTarget as HTMLDivElement).click();
+                }
+              }}
               onClick={async () => {
                 if (isFlipping || wildcardResult) return;
                 setIsFlipping(true);

@@ -274,7 +274,8 @@ export default function TeamPage() {
                   variant="ghost" 
                   size="icon" 
                   onClick={clearTeam} 
-                  className="h-7 w-7 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer"
+                  aria-label="Limpiar equipo actual"
+                  className="h-7 w-7 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer active:scale-95"
                   title="Limpiar equipo actual"
                 >
                   <X size={13} />
@@ -432,9 +433,20 @@ export default function TeamPage() {
           </div>
         ) : (
           !loading && (
-            <div className="text-center py-12 text-muted-foreground space-y-2">
-              <FileWarning className="mx-auto opacity-40" size={40} />
-              <p className="text-sm">Todavía no importaste ninguna partida.</p>
+            <div className="flex flex-col items-center justify-center py-20 text-center space-y-3">
+              <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mb-2 border border-white/5">
+                <FileWarning className="h-10 w-10 text-muted-foreground/50" />
+              </div>
+              <p className="text-muted-foreground font-medium text-lg">Todavía no importaste ninguna partida.</p>
+              <p className="text-sm text-muted-foreground/60 max-w-xs">
+                Importá tu archivo .sav/.dsv/.main para ver tu equipo, sinergias y calcular daño. Todo se procesa en tu dispositivo.
+              </p>
+              <Button
+                onClick={() => inputRef.current?.click()}
+                className="mt-4 px-6 py-2.5 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 transition-colors"
+              >
+                <Upload className="mr-2 h-4 w-4" /> Importar archivo de guardado
+              </Button>
             </div>
           )
         )}
@@ -562,7 +574,8 @@ export default function TeamPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => setSelectedSlot(null)}
-                      className="h-8 w-8 rounded-lg bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white/70 ml-1 cursor-pointer border border-white/10"
+                      aria-label="Cerrar ficha"
+                      className="h-8 w-8 rounded-lg bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white/70 ml-1 cursor-pointer border border-white/10 active:scale-95"
                       title="Cerrar ficha (Escape)"
                     >
                       <X size={16} />

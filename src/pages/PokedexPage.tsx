@@ -255,8 +255,9 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
           const parsed = parseRandomizerLog(content);
           await loadRandomizerLog(parsed);
           toast.success(`Log del Randomizer cargado: ${parsed.wildEncounters.length} Pokémon detectados`, { icon: '🎲' });
-        } catch (err: any) {
-          toast.error(err.message || 'Error al procesar el archivo de log');
+        } catch (err: unknown) {
+          const e = err as { message?: string };
+          toast.error(e.message || 'Error al procesar el archivo de log');
         }
       }
     };

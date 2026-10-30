@@ -34,7 +34,7 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
           return MOVES[m]?.type || '';
         }
         if (typeof m === 'object' && m !== null) {
-          return (m as any).type || (m as any).name || '';
+          return (m as { type?: string; name?: string }).type || (m as { type?: string; name?: string }).name || '';
         }
         if (typeof m === 'string') {
           return m;
@@ -86,7 +86,7 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
               </button>
             </div>
 
-            <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full h-7 w-7 text-white/70 hover:text-white hover:bg-white/10">
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar" className="rounded-full h-7 w-7 text-white/70 hover:text-white hover:bg-white/10 active:scale-95">
               <X className="w-4 h-4" />
             </Button>
           </div>

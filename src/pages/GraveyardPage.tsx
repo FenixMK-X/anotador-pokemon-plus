@@ -167,13 +167,15 @@ export default function GraveyardPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-20 text-center"
+            className="flex flex-col items-center justify-center py-20 text-center space-y-3"
           >
-            <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mb-4 border border-white/5">
+            <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mb-2 border border-white/5">
               <Skull className="h-10 w-10 text-muted-foreground/50" />
             </div>
             <p className="text-muted-foreground font-medium text-lg">Cementerio vacío</p>
-            <p className="text-sm text-muted-foreground/60 mt-1">Aún no has perdido a ningún Pokémon.</p>
+            <p className="text-sm text-muted-foreground/60 max-w-xs">
+              Aún no has perdido a ningún Pokémon. ¡Excelente trabajo! Las caídas aparecerán aquí cuando reports una muerte desde la ficha de equipo.
+            </p>
           </motion.div>
         ) : (
           <div className="space-y-8">
@@ -257,7 +259,7 @@ export default function GraveyardPage() {
                   {!reviveMode && !isClosed && (
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleRemove(pokemon.id, pokemon.nickname || pokemon.species); }}
-                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-danger hover:bg-black/60 z-10"
+                      className="absolute top-2 right-2 p-1.5 rounded-full bg-black/40 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-danger hover:bg-black/60 z-10 active:scale-90"
                       aria-label="Borrar tumba"
                     >
                       <X size={14} />

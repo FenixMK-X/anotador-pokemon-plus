@@ -170,6 +170,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Verificar con búsqueda que queden 0 referencias rotas antes de cerrar la entrega.
   - Incrementar `APP_VERSION` en `src/lib/version.ts` y registrar el cambio en el nodo 28 y esta bitácora.
 
+## 🧹 Aprendizaje 2: CSS corrupto tolerado por el build (v48.6)
+- **Síntoma:** `src/index.css` compilaba sin error, pero contenía un comentario `/*` sin cerrar que "tragaba" ~135 líneas de CSS duplicado y dejaba una llave `}` sin balancear al final del archivo. Además había 4 archivos huérfanos en la raíz (`fetch_en.mjs`, `fetch_en_abs.mjs`, `index_old.ts`, `old_utils.ts`) que rompían `npm run lint`.
+- **Causa Raíz:** Al pegar/duplicar bloques de estilos se perdió el cierre del comentario y el balance de llaves. El navegador y Vite autocierran el bloque al EOF, por lo que el build no falla y el problema pasa desapercibido. El lint solo revisa `.ts/.tsx`, no el CSS, así que tampoco lo detecta.
+- **Solución / Regla de Aprendizaje:**
+  - Revisar manualmente `index.css` ante comportamientos raros de estilos; un `build` exitoso **no** garantiza CSS bien formado.
+  - Mantener la raíz del repo limpia de archivos sueltos: `npm run lint` corre `eslint .` y los archivos huérfanos generan errores de parsing.
+  - Regla de Hooks de React: **nunca** llamar hooks después de un `return` condicional (caso `useRef` en `SettingsPage.tsx`).
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

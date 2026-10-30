@@ -20,7 +20,8 @@ export function TicketRulesModal({ isOpen, onClose }: TicketRulesModalProps) {
           >
             <button 
               onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-muted-foreground transition-colors z-10"
+              aria-label="Cerrar"
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-muted-foreground transition-colors z-10 active:scale-95"
             >
               <X size={20} />
             </button>

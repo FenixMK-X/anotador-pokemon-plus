@@ -28,7 +28,9 @@ export class ErrorBoundary extends Component<Props, State> {
   private handleClearTeamAndReset = () => {
     try {
       localStorage.removeItem('megalocker-team-save');
-    } catch {}
+    } catch {
+      // Ignore errors clearing localStorage during reset; proceed with reload
+    }
     this.setState({ hasError: false, error: null });
     window.location.reload();
   };
@@ -59,6 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
             <button
               onClick={this.handleReset}
+              aria-label="Recargar aplicación"
               className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 transition-colors text-sm cursor-pointer shadow-md"
             >
               <RefreshCcw size={16} />
@@ -66,6 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </button>
             <button
               onClick={this.handleClearTeamAndReset}
+              aria-label="Limpiar equipo guardado y recargar"
               className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 rounded-xl font-semibold transition-colors text-sm cursor-pointer"
               title="Borra la partida temporal del equipo en caso de que esté corrupta y recarga"
             >
@@ -79,6 +83,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <span className="font-bold text-red-400">Detalles Técnicos del Error:</span>
                 <button
                   onClick={this.handleCopyError}
+                  aria-label="Copiar error al portapapeles"
                   className="px-2 py-1 bg-white/10 hover:bg-white/20 text-white rounded text-[11px] font-sans font-medium transition-colors cursor-pointer"
                 >
                   Copiar Error

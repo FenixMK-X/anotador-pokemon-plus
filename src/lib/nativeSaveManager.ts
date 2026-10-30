@@ -35,8 +35,9 @@ async function ensureSaveFolder(): Promise<void> {
       directory: Directory.ExternalStorage,
       recursive: true,
     });
-  } catch (e: any) {
-    if (!e.message?.includes('exist')) {
+  } catch (e: unknown) {
+    const err = e as { message?: string };
+    if (!err.message?.includes('exist')) {
       console.error('Error creando carpeta de guardado:', e);
     }
   }
@@ -92,7 +93,7 @@ export async function listSaves(): Promise<SaveFileInfo[]> {
 
             if (parsed.globalState.gameMode === 'unilocker' && parsed.regions) {
               const selectedRegion = parsed.regions.find(
-                (r: any) => r.id === parsed.globalState.selectedRegionId
+                (r) => r.id === parsed.globalState.selectedRegionId
               );
               if (selectedRegion) {
                 info.regionName = selectedRegion.name;
@@ -101,11 +102,11 @@ export async function listSaves(): Promise<SaveFileInfo[]> {
             }
           }
           if (parsed.regions) {
-            const completedRegions = parsed.regions.filter((r: any) => {
+            const completedRegions = parsed.regions.filter((r) => {
               const regionBattles = (parsed.battles || []).filter(
-                (b: any) => b.regionId === r.id
+                (b) => b.regionId === r.id
               );
-              return regionBattles.length > 0 && regionBattles.every((b: any) => b.isCompleted);
+              return regionBattles.length > 0 && regionBattles.every((b) => b.isCompleted);
             });
             info.regionCount = completedRegions.length;
           }
@@ -117,7 +118,7 @@ export async function listSaves(): Promise<SaveFileInfo[]> {
       }
     }
     return saves.sort((a, b) => b.modifiedDate - a.modifiedDate);
-  } catch (e: any) {
+  } catch (e: unknown) {
     console.error('Error listando guardados:', e);
     return [];
   }
