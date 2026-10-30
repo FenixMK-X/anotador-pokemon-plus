@@ -21,4 +21,3 @@ Mapeo de IDs binarios de Game Boy Advance, NDS, 3DS y Switch hacia nombres de ob
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]

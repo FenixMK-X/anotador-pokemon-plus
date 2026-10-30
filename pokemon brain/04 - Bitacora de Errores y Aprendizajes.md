@@ -161,9 +161,17 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+---
+## 🧹 Aprendizaje 1: Limpieza de documentación del Motor de Combate eliminado (v48.5)
+- **Síntoma:** El brain (`pokemon brain/`) aún conservaba nodos, wikilinks y canvas que documentaban el motor de combate Showdown (`@pkmn/sim`, PeerJS, P2P, Mega/Tera/Dynamax, Arenas P5/Generacional) que ya fue eliminado del código en `v48.4` (ver nodo 28). Esto generaba referencias rotas y documentación que no coincide con el proyecto.
+- **Causa Raíz:** Al eliminar el motor de combate del código, no se eliminó su documentación correspondiente en Obsidian, dejando nodos huérfanos y enlaces rotos (`[[02 - Sistema de Combate y Showdown]]`, `[[Mecanicas/...]]`, etc.).
+- **Solución / Regla de Aprendizaje:**
+  - Siempre que se elimine una funcionalidad del código, se debe eliminar su documentación asociada en el brain en la misma entrega, y limpiar los wikilinks que apuntan a ella en todo el grafo.
+  - Verificar con búsqueda que queden 0 referencias rotas antes de cerrar la entrega.
+  - Incrementar `APP_VERSION` en `src/lib/version.ts` y registrar el cambio en el nodo 28 y esta bitácora.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]

@@ -105,6 +105,18 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Creación del nodo maestro de especificación [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]].
   - Conexión del grafo de conocimiento con 0 huérfanos.
 
+- [x] **v48.5 - Limpieza del Brain: eliminación de documentación del Motor de Combate (ya eliminado en v48.4):**
+  - **Estado:** Implementado y verificado (0 referencias rotas).
+  - **Entrega:**
+    - Eliminación de nodos del brain que documentaban el motor de combate inexistente: `02 - Sistema de Combate y Showdown`, carpeta `Combate Avanzado/`, `12 - Protocolo de Red P2P y Sincronizacion WebRTC`, `06 - Mecanicas Especiales y Tablas de Referencia`, carpeta `Mecanicas/`, `Combat Engine & Showdown Flow.canvas` y `SDD_COMBATE_P2P.md` (raíz).
+    - Ajuste de `05 - Arquitectura y Persistencia` (quitada referencia a `@pkmn/sim` & `@pkmn/dex` y diagrama de flujo de combate eliminado).
+    - Ajuste de `15 - Formula Matematica de Dano y Calculo de Estadisticas` (referencia ahora a la Calculadora de Daño del módulo de Equipo).
+    - Eliminación del nodo `22 - Serializador Packed de Showdown` (refería a `mechanicsHelper.ts` / `@pkmn/sim`, ya inexistentes).
+    - Limpieza de wikilinks rotos `[[02 - Sistema de Combate y Showdown]]`, `[[06 - ...]]`, `[[12 - ...]]`, `[[Combate Avanzado/...]]` y `[[Mecanicas/...]]` en todo el grafo (543 archivos, 0 huérfanos).
+    - Ajuste del MOC (`00 - Hub Principal`): se quitó la sección vacía de Mecánicas y la sección 13 se reorientó a Fórmula de Daño.
+    - Limpieza del canvas `Megalocker Knowledge Map` (quitados nodos de combate, mecánicas y P2P).
+  - Versión de app subida a `48.5` en `src/lib/version.ts`.
+
 ### 📦 Versión 47.x (Septiembre 2026)
 
 - [x] **v47.9 - Registro y Documentación de Fases del Rediseño Táctico:**

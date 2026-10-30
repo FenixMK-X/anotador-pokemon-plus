@@ -65,7 +65,6 @@ Para que las variantes carguen sus sprites correctos en Showdown, los nombres de
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[08 - Sistema de Formas y Variantes Regionales]]
 - [[13 - Diseno UI, Animaciones y Sistema de Temas]]
 - [[04 - Bitacora de Errores y Aprendizajes#Error 5]]

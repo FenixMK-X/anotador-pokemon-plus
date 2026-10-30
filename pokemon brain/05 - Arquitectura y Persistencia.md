@@ -9,7 +9,6 @@ Este nodo describe la infraestructura tecnológica, los métodos de almacenamien
 ## 🛠️ Stack Tecnológico
 - **Frontend Core:** React 18 + TypeScript + Vite.
 - **Estilos & UI:** Tailwind CSS, Radix UI (shadcn/ui), Lucide Icons, Framer Motion.
-- **Motor de Combate:** `@pkmn/sim` & `@pkmn/dex` (Pokémon Showdown embebido localmente).
 - **Audio:** Web Audio API (`p5Audio.ts`).
 - **PWA:** `vite-plugin-pwa` con Service Worker para funcionamiento 100% offline.
 
@@ -29,21 +28,6 @@ Este nodo describe la infraestructura tecnológica, los métodos de almacenamien
    - `megalocker-team-mechanics`: Configuración de mecánicas asignadas por slot (0..5).
    - `megalocker-combat-theme`: Tema visual de arena y HUD seleccionado.
    - `megalocker-combat-room`: Último código de sala generado.
-
----
-
-## 🧩 Flujo de Datos
-
-```mermaid
-graph TD
-    SaveFile[Archivo .sav / .dsv / .main] --> SaveParser[Save Parsers (Gen 3-8a)]
-    SaveParser --> ParsedTeam[ParsedMon Array]
-    ParsedTeam --> TeamPage[TeamPage / Anotador]
-    ParsedTeam --> TeamPreview[CombatTeamPreviewView]
-    TeamPreview --> Serializer[Showdown Packed Serializer]
-    Serializer --> ShowdownEngine[LocalBattleEngine (Showdown Sim)]
-    ShowdownEngine --> ArenaView[Arena de Combate (P5 / Clásica)]
-```
 
 ---
 
