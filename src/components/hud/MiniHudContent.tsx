@@ -10,7 +10,11 @@ import {
   Eye, 
   RefreshCw,
   Sparkles,
-  ExternalLink
+  Ticket,
+  Dices,
+  Gift,
+  ChevronRight,
+  X
 } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { parseSaveFile, type ParsedSave, type ParsedMon } from '@/lib/saveParser';
@@ -18,10 +22,19 @@ import { getEffectiveBossAce } from '@/lib/randomizerParser';
 import { toShowdownFormat } from '@/lib/showdown/serializer';
 import { pokedex } from '@/data/pokedex';
 import { ITEMS } from '@/data/items';
+import { TicketType, PrizeResult } from '@/types/megalocker';
 import { toast } from 'sonner';
 
 const DamageCalculatorModal = lazy(() => 
   import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal }))
+);
+
+const RouletteWheel = lazy(() => 
+  import('@/components/RouletteWheel').then(m => ({ default: m.RouletteWheel }))
+);
+
+const WildcardFlipModal = lazy(() => 
+  import('@/components/region/WildcardFlipModal').then(m => ({ default: m.WildcardFlipModal }))
 );
 
 const TEAM_STORAGE_KEY = 'megalocker-team-save';
@@ -51,13 +64,22 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
     toggleBattleComplete, 
     graveyard, 
     tickets, 
-    randomizerData 
+    randomizerData,
+    useTicket: triggerTicket,
+    recordPrize,
+    recoverLives,
+    addBuff,
+    buffs,
+    clearGraveyard
   } = useMegalocker();
 
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [opacityLevel, setOpacityLevel] = useState<'100' | '85' | '65'>('100');
   const [calcOpen, setCalcOpen] = useState(false);
   const [isMarkingVictory, setIsMarkingVictory] = useState(false);
+  const [showTicketSelector, setShowTicketSelector] = useState(false);
+  const [activeRoulette, setActiveRoulette] = useState<TicketType | null>(null);
+  const [showWildcardModal, setShowWildcardModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Sincronizar cambios de equipo guardados desde otras pestañas/ventanas
@@ -144,6 +166,70 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
     return getEffectiveBossAce(nextBattle, randomizerData);
   }, [nextBattle, randomizerData]);
 
+  // Total de tickets acumulados
+  const totalTickets = (tickets.normal || 0) + (tickets.premium || 0) + (tickets.god || 0);
+
+  // Manejador para usar un ticket y activar la Ruleta
+  const handleUseTicket = async (type: TicketType) => {
+    if (tickets[type] <= 0) {
+      toast.error(`No tienes tickets ${type.toUpperCase()}`);
+      return;
+    }
+    const success = await triggerTicket(type);
+    if (success) {
+      setShowTicketSelector(false);
+      setActiveRoulette(type);
+    }
+  };
+
+  // Manejador de resultado de premio de ruleta
+  const handlePrizeResult = async (prize: PrizeResult) => {
+    await recordPrize(prize);
+
+    if (prize.effectType === 'random_eggs') {
+      await addBuff('randomEggs', prize.value);
+      toast.success(`¡${prize.value} Huevo(s) Random conseguidos!`, { icon: '🥚' });
+      return;
+    }
+
+    if (prize.effectType === 'recover_lives') {
+      const wc = await recoverLives(prize.value, currentRegion?.id);
+      toast.success(`¡${prize.value} vidas recuperadas!`, { icon: '❤️' });
+      if (wc > 0) {
+        toast('¡Vidas al máximo! Reset a 50 y comodín', {
+          icon: '🃏',
+          description: `Has recibido ${wc} comodín(es) por superar las 100 vidas`,
+          duration: 5000,
+        });
+      }
+    } else if (prize.effectType === 'extra_capture') {
+      await addBuff('extraCaptures', prize.value);
+      toast.success(`¡${prize.value} captura(s) extra!`, { icon: '🎯' });
+    } else if (prize.effectType === 'revive_pokemon') {
+      await addBuff('revives', prize.value);
+      toast.success(`¡Puedes revivir ${prize.value} Pokémon!`, { icon: '✨' });
+    } else if (prize.effectType === 'revive_pokemon_league') {
+      const capped = Math.min(prize.value, 6 - (buffs?.leagueRevives || 0));
+      if (capped > 0) {
+        await addBuff('leagueRevives', capped);
+        toast.success(`¡Revivir ${capped} Pokémon en Liga/Campeón!`, { icon: '⚔️' });
+      }
+    } else if (prize.effectType === 'extra_capture_routes') {
+      await addBuff('extraCaptureRoutes', prize.value);
+      toast.success(`¡Captura extra por ${prize.value} rutas!`, { icon: '🗺️' });
+    } else if (prize.effectType === 'wipeout') {
+      await addBuff('wipeouts', prize.value);
+      toast.success(`¡Wipeo! Puedes reintentar un combate`, { icon: '🔄' });
+    } else if (prize.effectType === 'shiny_charm') {
+      await addBuff('shinyCharms', prize.value);
+      toast.success(`¡Convierte un Pokémon en Shiny!`, { icon: '✨' });
+    } else if (prize.effectType === 'nuzlocke_miracle') {
+      const activeRegionName = currentRegion?.name;
+      await clearGraveyard(activeRegionName);
+      toast.success(`¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon vuelven a la vida`, { icon: '🌈', duration: 8000 });
+    }
+  };
+
   // Manejador para cargar/actualizar archivo de guardado .sav
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -207,7 +293,7 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
   const leadMonName = leadMon?.species ? (speciesIndex.get(leadMon.species)?.name ?? `#${leadMon.species}`) : undefined;
 
   return (
-    <div className={`w-full max-w-sm sm:max-w-md mx-auto h-full flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl border text-slate-100 shadow-2xl transition-all duration-300 font-sans select-none ${opacityClasses}`}>
+    <div className={`relative w-full max-w-sm sm:max-w-md mx-auto h-full flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl border text-slate-100 shadow-2xl transition-all duration-300 font-sans select-none ${opacityClasses}`}>
       
       {/* 1. BARRA SUPERIOR: Estado de Run + Controles de Opacidad */}
       <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10 shrink-0">
@@ -222,14 +308,45 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
             <span>{globalState.lives}</span>
           </div>
 
+          {/* Chip Interactivo de Tickets o Comodines */}
           {globalState.gameMode === 'unilocker' ? (
-            <div className="text-[11px] font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-              🃏 {globalState.wildcards ?? 0}
-            </div>
+            <button
+              onClick={() => {
+                if ((globalState.wildcards ?? 0) > 0) {
+                  setShowWildcardModal(true);
+                } else {
+                  toast.info('No tienes comodines disponibles actualmente');
+                }
+              }}
+              className={`text-[11px] font-bold px-2 py-0.5 rounded border flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                (globalState.wildcards ?? 0) > 0
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-amber-500/30'
+                  : 'bg-white/5 text-white/40 border-white/10'
+              }`}
+              title="Comodines disponibles. Toca para voltear carta"
+            >
+              <span>🃏</span>
+              <span>{globalState.wildcards ?? 0}</span>
+              {(globalState.wildcards ?? 0) > 0 && (
+                <span className="text-[9px] uppercase font-mono text-amber-400 font-black animate-pulse">Usar</span>
+              )}
+            </button>
           ) : (
-            <div className="text-[11px] font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20" title="Tickets disponibles">
-              🎟️ {tickets.standard + tickets.premium + tickets.god}
-            </div>
+            <button
+              onClick={() => setShowTicketSelector(prev => !prev)}
+              className={`text-[11px] font-bold px-2 py-0.5 rounded border flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                totalTickets > 0
+                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/40 shadow-[0_0_10px_rgba(14,165,233,0.25)] hover:bg-sky-500/30'
+                  : 'bg-white/5 text-white/40 border-white/10'
+              }`}
+              title="Tickets de Ruleta disponibles. Toca para abrir selector y girar"
+            >
+              <span>🎟️</span>
+              <span>{totalTickets}</span>
+              {totalTickets > 0 && (
+                <span className="text-[9px] uppercase font-mono text-sky-400 font-black animate-pulse">Girar</span>
+              )}
+            </button>
           )}
         </div>
 
@@ -237,7 +354,7 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
         <div className="flex items-center gap-1">
           <button
             onClick={() => setOpacityLevel(prev => prev === '100' ? '85' : prev === '85' ? '65' : '100')}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-colors text-[10px] flex items-center gap-1 border border-white/10"
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-colors text-[10px] flex items-center gap-1 border border-white/10 cursor-pointer"
             title="Ajustar transparencia del overlay"
           >
             <Eye size={12} />
@@ -246,7 +363,7 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
 
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-colors border border-white/10"
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-colors border border-white/10 cursor-pointer"
             title="Cargar o actualizar partida (.sav)"
           >
             <Upload size={12} />
@@ -262,7 +379,7 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
           {onClose && !isStandalone && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 hover:text-red-400 text-white/60 transition-colors border border-white/10"
+              className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 hover:text-red-400 text-white/60 transition-colors border border-white/10 cursor-pointer"
               title="Cerrar overlay"
             >
               ✕
@@ -440,26 +557,174 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
         )}
       </div>
 
-      {/* 4. BOTONERA INFERIOR: Calculadora de Daño y Copiar Set */}
-      <div className="pt-2.5 mt-2 border-t border-white/10 flex items-center gap-2 shrink-0">
+      {/* 4. BOTONERA INFERIOR: Usar Ticket / Comodín + Calc Daño + Copiar Set */}
+      <div className="pt-2.5 mt-2 border-t border-white/10 flex items-center gap-1.5 shrink-0">
+        {/* Botón de Usar Ticket o Comodín */}
+        {globalState.gameMode === 'unilocker' ? (
+          <button
+            onClick={() => {
+              if ((globalState.wildcards ?? 0) > 0) setShowWildcardModal(true);
+              else toast.info('No tienes comodines disponibles actualmente');
+            }}
+            disabled={(globalState.wildcards ?? 0) <= 0}
+            className={`py-1.5 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+              (globalState.wildcards ?? 0) > 0
+                ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                : 'bg-white/5 opacity-50 text-white/40 border-white/10'
+            }`}
+            title="Usar Comodín Misterioso"
+          >
+            <span>🃏</span>
+            <span>Comodín ({(globalState.wildcards ?? 0)})</span>
+          </button>
+        ) : (
+          <button
+            onClick={() => setShowTicketSelector(prev => !prev)}
+            className={`py-1.5 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+              totalTickets > 0
+                ? 'bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border-sky-500/40 shadow-[0_0_10px_rgba(14,165,233,0.2)]'
+                : 'bg-white/5 hover:bg-white/10 text-white/50 border-white/10'
+            }`}
+            title="Abrir selector de tickets y girar ruleta"
+          >
+            <Ticket size={13} className={totalTickets > 0 ? "text-sky-400" : "opacity-50"} />
+            <span>Tickets ({totalTickets})</span>
+          </button>
+        )}
+
         <button
           onClick={() => setCalcOpen(true)}
-          className="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="flex-1 py-1.5 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           title="Abrir Calculadora de Daño rápida"
         >
-          <Calculator size={14} />
+          <Calculator size={13} />
           <span>Calc Daño</span>
         </button>
 
         <button
           onClick={handleCopyShowdown}
-          className="py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white/80 hover:text-white border border-white/10 text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+          className="py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/15 text-white/80 hover:text-white border border-white/10 text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
           title="Copiar equipo al portapapeles en formato Showdown"
         >
           <Copy size={13} />
           <span>Set</span>
         </button>
       </div>
+
+      {/* PANEL MODAL FLOTANTE DE SELECTOR DE TICKETS (MegaLocke) */}
+      {showTicketSelector && (
+        <div className="absolute inset-0 z-40 bg-[#070b12]/95 backdrop-blur-md p-4 flex flex-col justify-between rounded-2xl border border-sky-500/30 animate-in fade-in duration-200">
+          <div>
+            <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-3">
+              <div className="flex items-center gap-2">
+                <Ticket className="text-sky-400" size={16} />
+                <h3 className="text-sm font-black text-white">Girar Ruleta de Tickets</h3>
+              </div>
+              <button
+                onClick={() => setShowTicketSelector(false)}
+                className="p-1 rounded-lg hover:bg-white/10 text-white/60 hover:text-white cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="text-[11px] text-white/60 mb-3">
+              Selecciona qué ticket deseas canjear para girar la ruleta de premios:
+            </p>
+
+            <div className="space-y-2">
+              {/* Ticket Normal */}
+              <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-white">🎟️ Ticket Normal</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/10 text-white/80">
+                      x{tickets.normal || 0}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-white/50">Premios estándar: Vidas, capturas extra y revivir.</p>
+                </div>
+                <button
+                  onClick={() => handleUseTicket('normal')}
+                  disabled={(tickets.normal || 0) <= 0}
+                  className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 disabled:opacity-30 disabled:hover:bg-sky-500 text-white text-xs font-black shadow-md transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Girar
+                </button>
+              </div>
+
+              {/* Ticket Premium */}
+              <div className="p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/30 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-amber-300">🌟 Ticket Premium</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold">
+                      x{tickets.premium || 0}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-amber-200/60">Mayores probabilidades de huevos y revivir Liga.</p>
+                </div>
+                <button
+                  onClick={() => handleUseTicket('premium')}
+                  disabled={(tickets.premium || 0) <= 0}
+                  className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 disabled:opacity-30 text-slate-950 text-xs font-black shadow-md transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Girar
+                </button>
+              </div>
+
+              {/* Ticket God */}
+              <div className="p-2.5 rounded-xl bg-purple-950/30 border border-purple-500/30 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-purple-300">👑 Ticket God</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold">
+                      x{tickets.god || 0}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-purple-200/60">Premios legendarios: Milagro Nuzlocke y Shiny Charm.</p>
+                </div>
+                <button
+                  onClick={() => handleUseTicket('god')}
+                  disabled={(tickets.god || 0) <= 0}
+                  className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 disabled:opacity-30 text-white text-xs font-black shadow-md transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Girar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setShowTicketSelector(false)}
+            className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 text-xs font-bold transition-colors cursor-pointer"
+          >
+            Volver al HUD
+          </button>
+        </div>
+      )}
+
+      {/* Modal de Ruleta de Tickets */}
+      {activeRoulette && (
+        <Suspense fallback={null}>
+          <RouletteWheel
+            ticketType={activeRoulette}
+            currentLeagueRevives={buffs?.leagueRevives || 0}
+            onResult={handlePrizeResult}
+            onClose={() => setActiveRoulette(null)}
+          />
+        </Suspense>
+      )}
+
+      {/* Modal de Comodín Misterioso (UniLocke) */}
+      {showWildcardModal && (
+        <Suspense fallback={null}>
+          <WildcardFlipModal
+            isOpen={showWildcardModal}
+            onClose={() => setShowWildcardModal(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Modal de Calculadora de Daño integrado */}
       {calcOpen && (

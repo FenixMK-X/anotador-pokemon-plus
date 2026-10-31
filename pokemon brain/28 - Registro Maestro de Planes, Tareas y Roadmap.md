@@ -252,6 +252,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.13 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
+  - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
+  - Corrección de clave `tickets.normal`.
+  - Chip interactivo en la cabecera y botón dedicado en la botonera táctica para gastar tickets (Normal, Premium, God) o voltear cartas misteriosas de UniLocke con procesamiento atómico de recompensas sin abandonar el emulador.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 15]].
+
 - [x] **v49.12 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
   - Persistencia reactiva de la región visualizada (`localStorage.setItem('megalocker-active-region', regionId)`) en `RegionDetailPage.tsx`.
   - Incorporación de selector desplegable interactivo de región en `MiniHudContent.tsx` (`📍 Johto`, `📍 Kanto`, etc.) con sincronización instantánea de combates, level caps y jefes sin salir del emulador.

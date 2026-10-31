@@ -293,6 +293,16 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - `MiniHudContent.tsx` resuelve la región activa priorizando: selección manual en el HUD > `localStorage` de la vista actual > `selectedRegionId` > primera región con combates pendientes > fallback.
   - Se incorporó un selector interactivo desplegable de región en el Mini-HUD (`📍 Kanto`, `📍 Johto`, `📍 Hoenn`, etc.) permitiendo alternar de región en 1 click sin necesidad de abrir la ventana principal.
 
+## 🛡️ Aprendizaje 15: Uso Interactivo de Tickets y Comodines en Mini-HUD (v49.13)
+- **Síntoma / Limitación:** En el Mini-HUD flotante, los tickets ganados en combates y los comodines de UniLocke se mostraban únicamente como números de texto plano. El usuario no podía usarlos ni girar la ruleta sin cambiar de ventana y volver a la página web completa. Además, se leía `tickets.standard` (inexistente) en vez de `tickets.normal`.
+- **Solución / Regla de Aprendizaje:**
+  - Se corrigió la clave del ticket a `tickets.normal`.
+  - El chip de tickets/comodines en la barra superior se transformó en un botón táctico interactivo con resplandor pulsante cuando hay saldo disponible.
+  - Se agregó el botón `[🎟️ Tickets (X)]` / `[🃏 Comodín (Y)]` en la botonera del HUD.
+  - Al presionar el botón en MegaLocke, se despliega un panel flotante para elegir el tipo de ticket (Normal, Premium, God) y lanzar `RouletteWheel`.
+  - En UniLocke, abre de forma inmediata `WildcardFlipModal` para voltear la carta misteriosa.
+  - Todas las recompensas (vidas, huevos, capturas, revivir, milagro nuzlocke) se procesan y persisten de forma atómica en IndexedDB.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
