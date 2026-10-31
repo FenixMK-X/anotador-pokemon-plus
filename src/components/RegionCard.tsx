@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronRight, Trophy, Swords, Star } from 'lucide-react';
+import { ChevronRight, Trophy, Swords } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Region, Battle } from '@/types/megalocker';
 import { LivesDisplay } from './LivesDisplay';
@@ -8,9 +8,10 @@ import { LivesDisplay } from './LivesDisplay';
 interface RegionCardProps {
   region: Region;
   battles: Battle[];
+  isActive?: boolean;
 }
 
-export const RegionCard = memo(function RegionCard({ region, battles }: RegionCardProps) {
+export const RegionCard = memo(function RegionCard({ region, battles, isActive = false }: RegionCardProps) {
   const navigate = useNavigate();
   
   const completedBattles = battles.filter(b => b.completed).length;
@@ -26,14 +27,20 @@ export const RegionCard = memo(function RegionCard({ region, battles }: RegionCa
       className={`relative cursor-pointer group overflow-hidden rounded-2xl border transition-all duration-300 ${
         isComplete 
           ? 'border-primary/25' 
+          : isActive
+          ? 'border-primary/60 ring-1 ring-primary/40'
           : 'border-border/30 hover:border-border/50'
       }`}
       style={{
         background: isComplete
           ? 'linear-gradient(135deg, hsl(45 93% 58% / 0.06) 0%, hsl(222 47% 13%) 40%, hsl(222 47% 11%) 100%)'
+          : isActive
+          ? 'linear-gradient(135deg, hsl(45 93% 58% / 0.08) 0%, hsl(222 47% 15%) 40%, hsl(222 47% 11%) 100%)'
           : 'linear-gradient(135deg, hsl(222 47% 14%) 0%, hsl(222 47% 10%) 100%)',
         boxShadow: isComplete
           ? '0 4px 24px -4px hsl(45 93% 58% / 0.15), inset 0 1px 0 hsl(45 93% 58% / 0.08)'
+          : isActive
+          ? '0 4px 24px -4px hsl(45 93% 58% / 0.25), inset 0 1px 0 hsl(45 93% 58% / 0.15)'
           : '0 4px 24px -4px hsl(222 47% 4% / 0.5), inset 0 1px 0 hsl(210 40% 96% / 0.03)',
       }}
     >
@@ -53,6 +60,12 @@ export const RegionCard = memo(function RegionCard({ region, battles }: RegionCa
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-display font-bold text-lg truncate">{region.name}</h3>
+              {isActive && !isComplete && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-[10px] font-bold text-primary uppercase tracking-wider">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                  En curso
+                </span>
+              )}
               {isComplete && (
                 <motion.div
                   initial={{ scale: 0 }}
@@ -63,7 +76,7 @@ export const RegionCard = memo(function RegionCard({ region, battles }: RegionCa
                 </motion.div>
               )}
             </div>
-            <p className="text-sm text-muted-foreground truncate">{region.game}</p>
+            <p className="text-xs text-muted-foreground truncate">{region.game}</p>
             
             {/* Progress bar */}
             <div className="mt-2.5 h-2 rounded-full overflow-hidden" style={{ background: 'hsl(222 30% 16%)' }}>

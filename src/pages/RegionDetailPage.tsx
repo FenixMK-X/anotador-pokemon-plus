@@ -34,18 +34,34 @@ export default function RegionDetailPage() {
     isLoading 
   } = useMegalocker();
   const [showWildcardModal, setShowWildcardModal] = useState(false);
+  const [filterMode, setFilterMode] = useState<'all' | 'pending' | 'gym' | 'league'>('all');
 
   const region = getRegion(regionId || '');
   const battles = getBattlesForRegion(regionId || '');
 
+  // Filter battles according to selected chip
+  const filteredBattles = useMemo(() => {
+    switch (filterMode) {
+      case 'pending':
+        return battles.filter(b => !b.completed);
+      case 'gym':
+        return battles.filter(b => b.category === 'gym' || b.category === 'dominant' || b.category === 'kahuna');
+      case 'league':
+        return battles.filter(b => b.category === 'elite' || b.category === 'champion');
+      case 'all':
+      default:
+        return battles;
+    }
+  }, [battles, filterMode]);
+
   // Group battles by category (memoized — avoids re-grouping on every render)
-  const battlesByCategory = useMemo(() => battles.reduce((acc, battle) => {
+  const battlesByCategory = useMemo(() => filteredBattles.reduce((acc, battle) => {
     if (!acc[battle.category]) {
       acc[battle.category] = [];
     }
     acc[battle.category].push(battle);
     return acc;
-  }, {} as Record<BattleCategory, typeof battles>), [battles]);
+  }, {} as Record<BattleCategory, typeof battles>), [filteredBattles]);
 
   const sortedCategories = useMemo(() => {
     const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
@@ -265,6 +281,35 @@ export default function RegionDetailPage() {
           buffs={buffs}
           onUseBuff={handleUseBuff}
         />
+
+        {/* Battle Filter Chips */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          {[
+            { id: 'all', label: `Todos (${battles.length})` },
+            { id: 'pending', label: `Pendientes (${battles.filter(b => !b.completed).length})` },
+            { id: 'gym', label: 'Líderes' },
+            { id: 'league', label: 'Liga Pokémon' },
+          ].map(chip => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setFilterMode(chip.id as any)}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                filterMode === chip.id
+                  ? 'gradient-gold text-primary-foreground shadow-sm'
+                  : 'bg-white/5 hover:bg-white/10 text-muted-foreground border border-white/5'
+              }`}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
+        {sortedCategories.length === 0 && (
+          <div className="p-8 text-center glass-card rounded-2xl">
+            <p className="text-muted-foreground text-sm">No hay combates en este filtro.</p>
+          </div>
+        )}
 
         {/* Battles by Category */}
         {sortedCategories.map((category, catIndex) => (

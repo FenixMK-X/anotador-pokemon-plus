@@ -178,6 +178,15 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Mantener la raíz del repo limpia de archivos sueltos: `npm run lint` corre `eslint .` y los archivos huérfanos generan errores de parsing.
   - Regla de Hooks de React: **nunca** llamar hooks después de un `return` condicional (caso `useRef` en `SettingsPage.tsx`).
 
+## 📐 Aprendizaje 3: Conflictos de Botones Flotantes y Safe-Areas Móviles (v48.8)
+- **Síntoma:** En dispositivos móviles modernos (iOS notch / Dynamic Island y Android gesture navigation), los botones con posición fija como `fixed top-3 right-3` o `fixed top-4 left-4` colisionaban con los botones `[Volver]` de subpáginas (`RegionDetailPage`, `TicketsPage`) y se tapaban con la barra de gestos inferior (`BottomNav`). En desktop, el contenedor `max-w-lg` (512px) forzaba un ancho innecesariamente angosto en pantallas panorámicas.
+- **Causa Raíz:** Falta de un contenedor de cabecera único centralizado (`AppHeader`) y ausencia de las variables de entorno CSS `env(safe-area-inset-*)` en el layout principal.
+- **Solución / Regla de Aprendizaje:**
+  - Unificar siempre la cabecera en `Layout.tsx` con un `AppHeader` fijo dotado de `pt-[env(safe-area-inset-top,0px)]` y `backdrop-blur`.
+  - La navegación inferior (`BottomNav`) debe respetar `bottom-[max(1rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))]`.
+  - En desktop, expandir el contenedor responsive con `max-w-xl md:max-w-3xl lg:max-w-5xl` y distribuir vistas ricas (como el Dashboard) en grillas equilibradas de dos columnas (`lg:grid-cols-12`).
+  - Las subpáginas nunca deben implementar su propio botón `[Volver]` flotante si el `Layout` ya lo provee en el `AppHeader`.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

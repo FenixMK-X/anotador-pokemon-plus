@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, Library, Ghost, Users } from 'lucide-react';
+import { Home, Map, BookOpen, Ghost, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -7,7 +7,7 @@ import { useMegalocker } from '@/contexts/MegalockerContext';
 const allNavItems = [
   { path: '/', icon: Home, label: 'Inicio', modes: ['megalocker', 'unilocker'] },
   { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
-  { path: '/referencia', icon: Library, label: 'Referencia', modes: ['megalocker', 'unilocker'] },
+  { path: '/referencia', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'unilocker'] },
   { path: '/team', icon: Users, label: 'Equipo', modes: ['megalocker', 'unilocker'] },
   { path: '/graveyard', icon: Ghost, label: 'Cementerio', modes: ['megalocker', 'unilocker'] },
 ];
@@ -21,10 +21,10 @@ export function BottomNav() {
   });
 
   return (
-    <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4">
+    <nav className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))] left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4 pointer-events-auto">
       <div className="relative mx-auto overflow-hidden rounded-3xl border border-white/10 shadow-2xl glass-card-elevated"
         style={{
-          background: 'linear-gradient(180deg, hsl(226 47% 12% / 0.8) 0%, hsl(226 47% 8% / 0.85) 100%)',
+          background: 'linear-gradient(180deg, hsl(226 47% 12% / 0.85) 0%, hsl(226 47% 7% / 0.9) 100%)',
           backdropFilter: 'blur(24px) saturate(200%)',
         }}
       >
@@ -52,7 +52,7 @@ export function BottomNav() {
                   />
                 )}
                 <item.icon
-                  size={22}
+                  size={21}
                   className={cn(
                     "relative z-10 transition-all duration-300",
                     isActive ? "text-primary scale-110 drop-shadow-md" : "text-muted-foreground group-hover:text-foreground/80 group-hover:scale-105"

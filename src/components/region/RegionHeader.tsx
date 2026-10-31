@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Trophy, Heart, Minus, Shield } from 'lucide-react';
+import { Trophy, Heart, Minus, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LivesDisplay } from '@/components/LivesDisplay';
 import {
@@ -21,7 +21,7 @@ interface RegionHeaderProps {
   isRegionComplete: boolean;
   isUnilocker: boolean;
   globalState: GlobalState;
-  onBack: () => void;
+  onBack?: () => void;
   onLoseLife: () => Promise<void>;
   disabled: boolean;
 }
@@ -32,7 +32,6 @@ export function RegionHeader({
   isRegionComplete,
   isUnilocker,
   globalState,
-  onBack,
   onLoseLife,
   disabled
 }: RegionHeaderProps) {
@@ -47,19 +46,10 @@ export function RegionHeader({
     <>
       {/* Header with gradient */}
       <motion.div 
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="pt-4 pb-2"
+        className="pt-1 pb-2"
       >
-        <button 
-          onClick={onBack}
-          aria-label="Volver"
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 active:scale-95"
-        >
-          <ArrowLeft size={20} />
-          <span className="text-sm">Volver</span>
-        </button>
-        
         <div className="flex items-center gap-4">
           <div className="text-4xl w-16 h-16 rounded-2xl bg-secondary/80 flex items-center justify-center border border-border/30">
             {region.icon}

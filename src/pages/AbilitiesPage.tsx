@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Search, Filter } from 'lucide-react';
+import { Zap, Search, Filter, X } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { AbilityCard } from '@/components/AbilityCard';
 import type { Ability } from '@/data/abilities.types';
@@ -56,30 +56,30 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
   }
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-4 space-y-5">
       {showHeader && (
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="pt-4"
+          className="pt-2"
         >
-          <div className="flex items-center gap-3 mb-2">
-            <Zap className="text-primary" size={28} />
-            <h1 className="font-display text-2xl font-bold">Habilidades</h1>
+          <div className="flex items-center gap-2.5 mb-1">
+            <Zap className="text-primary" size={24} />
+            <h1 className="font-display text-2xl font-bold tracking-tight">Habilidades</h1>
           </div>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-xs">
             {filteredAbilities.length} habilidades disponibles
           </p>
         </motion.div>
       )}
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
         className="relative"
       >
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" size={18} />
         <Input
           type="text"
           placeholder="Buscar habilidad..."
@@ -88,17 +88,30 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
             setSearchQuery(e.target.value);
             setVisibleCount(30);
           }}
-          className="pl-10"
+          className="pl-10 pr-9 bg-card/60 backdrop-blur-md border-border/40 focus:border-primary/50 transition-colors"
         />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setVisibleCount(30);
+            }}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs p-1 rounded-full hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
+            aria-label="Limpiar búsqueda"
+          >
+            <X size={14} />
+          </button>
+        )}
       </motion.div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
         className="flex flex-wrap items-center gap-2"
       >
-        <Filter size={16} className="text-muted-foreground" />
+        <Filter size={15} className="text-muted-foreground" />
         {filterButtons.map((btn) => (
           <Button
             key={btn.value}
@@ -109,8 +122,8 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
               setVisibleCount(30);
             }}
             className={cn(
-              "text-xs",
-              filter === btn.value && "bg-primary text-primary-foreground"
+              "text-xs h-7 px-2.5 rounded-full",
+              filter === btn.value ? "bg-primary text-primary-foreground font-semibold" : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
             )}
           >
             {btn.label}
@@ -119,10 +132,10 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
       </motion.div>
 
       <div className="space-y-3">
-        {filteredAbilities.slice(0, visibleCount).map((ability, index) => (
+        {filteredAbilities.slice(0, visibleCount).map((ability) => (
           <motion.div
             key={ability.id}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
           >
@@ -132,16 +145,16 @@ export function AbilitiesContent({ showHeader = true }: { showHeader?: boolean }
         {visibleCount < filteredAbilities.length && (
           <button 
             onClick={() => setVisibleCount(prev => prev + 30)}
-            className="w-full py-4 mt-4 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98]"
+            className="w-full py-3.5 mt-3 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all active:scale-[0.98] cursor-pointer"
           >
             Cargar más habilidades... ({filteredAbilities.length - visibleCount} restantes)
           </button>
         )}
         {filteredAbilities.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-8 text-muted-foreground">
-            <Zap size={48} className="mx-auto mb-4 opacity-50" />
-            <p>No se encontraron habilidades</p>
-            <p className="text-sm">Prueba con otro término de búsqueda</p>
+            <Zap size={40} className="mx-auto mb-3 opacity-40" />
+            <p className="font-medium text-sm">No se encontraron habilidades</p>
+            <p className="text-xs text-muted-foreground/80 mt-1">Prueba con otro término de búsqueda</p>
           </motion.div>
         )}
       </div>

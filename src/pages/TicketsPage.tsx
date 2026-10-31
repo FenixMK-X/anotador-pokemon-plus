@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ticket, Crown, Star, Sparkles, ArrowLeft, Info, X } from 'lucide-react';
+import { Ticket, Crown, Star, Sparkles, Info, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -104,13 +104,7 @@ export default function TicketsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="pt-4"
         >
-          <button 
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
-          >
-            <ArrowLeft size={20} />
-            <span>Volver</span>
-          </button>
+          
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-display text-2xl font-bold flex items-center gap-3">

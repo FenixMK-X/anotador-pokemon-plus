@@ -66,6 +66,16 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v48.8 - Rediseño Integral de Interfaz, Safe-Areas y Experiencia Táctica (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_rediseño_interfaz_general.md`), validado con 6 personalidades de usuario y verificado (`tsc` ✅ 0 errores, `test` ✅ 2/2, `build` ✅).
+  - **Entrega Integral por Personalidades:**
+    - **Valeria (UI/UX Purista):** Reemplazo de botones flotantes superpuestos por cabecera unificada (`AppHeader` en `Layout.tsx`), contenedor adaptativo responsive expandido de `max-w-lg` a `max-w-5xl` en desktop, barras de desplazamiento nativas reemplazadas por scrollbars delgadas y translúcidas de tema oscuro (`::-webkit-scrollbar` en `index.css`).
+    - **Maxi (Speedrunner / Apurado):** Tarjeta "🎯 Siguiente Desafío" en el Dashboard con botón 1-click directo al combate pendiente y nivel cap; filtros rápidos de combates en `RegionDetailPage.tsx` (`[Todos]`, `[Pendientes]`, `[Líderes]`, `[Liga Pokémon]`).
+    - **Tomás (Principiante / "Si no entiendo me voy"):** Renombrado de pestaña ambigua "Referencia" a "Pokédex" en la barra inferior (`BottomNav.tsx`); insignia y resplandor `[📍 En curso]` en la tarjeta de la región activa en `RegionsPage.tsx`.
+    - **Sofi (Jugadora Mobile):** Protección contra notch/isla dinámica (`pt-[env(safe-area-inset-top)]`) y barra de gestos inferior (`bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))]`); eliminación de dobles botones "Volver" redundantes en `RegionHeader.tsx` y `TicketsPage.tsx`.
+    - **Marcos & Lucía (Estratega & Offline Data):** Chip tranquilizador de persistencia local offline ("100% Offline • Guardado local en tu dispositivo IndexedDB"); armonización de buscadores con botón `[✕]` en `NaturesPage.tsx` y `AbilitiesPage.tsx`.
+  - Versión de app subida a `48.8` en `src/lib/version.ts`.
+
 - [x] **v48.7 - Mejora Integral UX, SEO, Accesibilidad y Rendimiento (Rama `beta`):**
   - **Estado:** Implementado según SDD aprobado y verificado (`tsc` ✅ 0 errores, `test` ✅ 2/2, `build` ✅).
   - **Entrega por Roles de Usuario y Sistemas:**
