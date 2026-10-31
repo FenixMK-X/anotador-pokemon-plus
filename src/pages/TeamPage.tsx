@@ -564,7 +564,6 @@ export default function TeamPage() {
             
           const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
           const primaryType = actualTypes[0] || 'normal';
-          const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
           const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
           const isDead = graveyard.some(g =>
             g.species === name &&
@@ -593,11 +592,6 @@ export default function TeamPage() {
                   isDead ? 'grayscale opacity-60 border-red-500/20' : 'border-white/20'
                 }`}
               >
-                {/* Dynamic Glow de fondo */}
-                {!isDead && (
-                  <div className={`absolute -top-24 -left-24 w-80 h-80 rounded-full blur-[100px] opacity-25 pointer-events-none ${glowColor}`} />
-                )}
-
                 {/* Barra Superior del Modal: Navegación entre slots y Cierre */}
                 <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4 relative z-20">
                   {/* Controles de cambio de Pokémon */}

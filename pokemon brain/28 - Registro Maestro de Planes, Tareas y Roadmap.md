@@ -252,6 +252,10 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.7 - Eliminación de Círculo Residual en Modal de Equipo:**
+  - Remoción definitiva del contenedor de resplandor elíptico en `TeamPage.tsx` que provocaba un artefacto visual de disco sólido cortando la tarjeta de detalles del Pokémon.
+  - Mayor nitidez, contraste y rendimiento en escritorio y móviles sin consumo innecesario de GPU.
+
 - [x] **v49.6 - Corrección de Alcance Léxico para spriteId en Equipo Activo:**
   - Corrección de `ReferenceError: spriteId is not defined` en `TeamPage.tsx` declarando `let spriteId: number = 0;` en el ámbito superior de la función de renderizado de slots.
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 9]].
