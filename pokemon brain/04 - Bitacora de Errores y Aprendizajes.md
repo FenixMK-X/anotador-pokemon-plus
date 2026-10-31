@@ -195,6 +195,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Implementar siempre una función inmutable de orden canónico (`sortBattlesCanonical`) basada en un mapa de índices (`BATTLE_ORDER_MAP`) que garantice el orden estricto de la historia y niveles independientemente de cómo IndexedDB organice sus claves.
   - Proteger este comportamiento con pruebas unitarias específicas (`src/test/battleOrder.test.ts`) para prevenir regresiones.
 
+## 🔔 Aprendizaje 5: Consolidación de Toasts y Prevención de Tapado de Acciones (v49.0)
+- **Síntoma:** Al derrotar un líder o combate importante, la aplicación disparaba hasta 3 alertas simultáneas en la esquina inferior derecha (`bottom-right`), tapando la barra flotante de navegación (`BottomNav`) y superponiendo la alerta de recompensa sobre la alerta de combate, lo que ocultaba el botón interactivo de `[Deshacer]`.
+- **Causa Raíz:** Falta de consolidación en los eventos de recompensa (se ejecutaban múltiples llamadas secuenciales a `toast.success`) y configuración por defecto de Sonner en la esquina inferior derecha sin estilo glassmorphism.
+- **Solución / Regla de Aprendizaje:**
+  - En interfaces con barra de navegación flotante inferior, configurar siempre las notificaciones en `top-center` con desenfoque de fondo (`backdrop-blur-xl`) y safe-areas.
+  - Consolidar múltiples recompensas originadas por una misma acción en una sola notificación enriquecida con título claro y descripción resumida (`Recompensas: ...`).
+  - Proteger siempre la visibilidad del botón de acción reversible (`[Deshacer]`), evitando que otras notificaciones lo desplacen o entierren.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

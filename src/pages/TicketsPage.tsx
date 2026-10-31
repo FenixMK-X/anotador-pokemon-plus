@@ -56,7 +56,8 @@ export default function TicketsPage() {
       const wc = await recoverLives(prize.value, currentRegion?.id);
       toast.success(`¡${prize.value} vidas recuperadas!`, { icon: '❤️' });
       if (wc > 0) {
-        toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
+        toast('¡Vidas al máximo! Reset a 50 y comodín', {
+          icon: '🃏',
           description: `Has recibido ${wc} comodín(es) por superar las 100 vidas`,
           duration: 5000,
         });
@@ -89,7 +90,7 @@ export default function TicketsPage() {
       const revived = activeRegionName ? graveyard.filter(p => p.region === activeRegionName) : [...graveyard];
       setMiracleRevived(revived);
       await clearGraveyard(activeRegionName);
-      toast.success(`🌈 ¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon ${activeRegionName ? `de ${activeRegionName}` : ''} vuelven a la vida`, { duration: 8000 });
+      toast.success(`¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon ${activeRegionName ? `de ${activeRegionName}` : ''} vuelven a la vida`, { icon: '🌈', duration: 8000 });
     }
   };
 

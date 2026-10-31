@@ -66,6 +66,16 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v49.0 - Rediseño Integral de Alertas, Toasts y Recompensas (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_sistema_alertas_y_recompensas.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral del Sistema de Notificaciones:**
+    - **Ubicación ergonómica `top-center`:** Reubicación de Sonner a la parte superior central de la pantalla, evitando colisiones con la barra inferior flotante (`BottomNav`) en celular y manteniendo simetría en PC.
+    - **Consolidación de recompensas:** Reemplazo de los 3 toasts simultáneos de victoria por una única alerta estructurada e informativa (`¡Combate superado! • Recompensas: ...`) que mantiene el botón `[Deshacer]` 100% visible y accesible.
+    - **Estilo Glassmorphism Nativo:** Configuración de Sonner con `theme="dark"`, fondo `bg-slate-900/95 backdrop-blur-xl`, bordes suaves `border-white/10` y sombra profunda `shadow-2xl`.
+    - **Limpieza de Toaster:** Eliminado `<Toaster />` residual de Radix en `App.tsx` para dejar un único motor de notificaciones.
+    - **Claridad de Premios:** Estandarización de recompensas en Ruleta (`TicketsPage.tsx`) y Comodines (`WildcardFlipModal.tsx`) indicando inventario y eliminando emojis duplicados.
+  - Versión de app subida a `49.0` en `src/lib/version.ts`.
+
 - [x] **v48.9 - Corrección de Orden Canónico de Combates, Auto-Scroll y Mejoras UX (Rama `beta`):**
   - **Estado:** Implementado según SDD maestro (`sdd_plan_correccion_combates_y_ux_roles.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
   - **Corrección Fundamental (Bug del Campeón):**

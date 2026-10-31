@@ -75,14 +75,15 @@ export function WildcardFlipModal({ isOpen, onClose }: WildcardFlipModalProps) {
                   setTimeout(() => {
                     setWildcardResult(result);
                     setIsFlipping(false);
+                    const desc = 'Guardado en tu inventario de la región';
                     if (result.effect === 'revive') {
-                      toast.success('✨ ¡Has ganado un Revivir!', { duration: 3000 });
+                      toast.success('¡Has ganado un Revivir!', { icon: '✨', description: desc, duration: 3500 });
                     } else if (result.effect === 'extra_capture') {
-                      toast.success('🎯 ¡Has ganado una Captura Extra!', { duration: 3000 });
+                      toast.success('¡Has ganado una Captura Extra!', { icon: '🎯', description: desc, duration: 3500 });
                     } else if (result.effect === 'random_egg') {
-                      toast.success('🥚 ¡Has ganado un Huevo Random!', { duration: 3000 });
+                      toast.success('¡Has ganado un Huevo Random!', { icon: '🥚', description: desc, duration: 3500 });
                     } else if (result.effect === 'shiny_charm') {
-                      toast.success('✨ ¡Has ganado un Pokémon Shiny!', { duration: 3000 });
+                      toast.success('¡Has ganado un Pokémon Shiny!', { icon: '✨', description: desc, duration: 3500 });
                     }
                   }, 600);
                 } else {

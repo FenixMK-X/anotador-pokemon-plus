@@ -157,7 +157,31 @@ export default function RegionDetailPage() {
       toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`);
       return;
     }
-    toast.success(`Combate "${targetBattle?.name || 'Combate'}" completado`, {
+    // Consolidate rewards into a single premium toast
+    const rewards: string[] = [];
+    if (result.livesRecovered > 0) {
+      rewards.push(`❤️ +${result.livesRecovered} vidas`);
+    }
+    if (result.ticket) {
+      const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+      rewards.push(labels[result.ticket]);
+    }
+    if (result.unilockerWildcard) {
+      rewards.push('🃏 Comodín añadido al inventario');
+    }
+    if (result.championReward) {
+      rewards.push('👑 +5 vidas globales y 1 comodín');
+    }
+    if (result.wildcardsAwarded > 0 && !result.championReward) {
+      rewards.push(`🃏 +${result.wildcardsAwarded} comodines por vidas máximas`);
+    }
+
+    const description = rewards.length > 0
+      ? `Recompensas: ${rewards.join(' • ')}`
+      : 'Progreso del reto actualizado';
+
+    toast.success(`¡Combate "${targetBattle?.name || 'Combate'}" completado!`, {
+      description,
       action: {
         label: 'Deshacer',
         onClick: async () => {
@@ -165,36 +189,8 @@ export default function RegionDetailPage() {
           toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`);
         },
       },
-      duration: 4000,
+      duration: 5000,
     });
-
-    if (result.livesRecovered > 0) {
-      toast.success(`❤️ ${result.livesRecovered} vidas recuperadas`, {
-        duration: 4000,
-      });
-    }
-    if (result.unilockerWildcard) {
-      toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o huevo random', {
-        duration: 4000,
-        description: 'Recompensa por combate importante',
-      });
-    }
-    if (result.championReward) {
-      toast.success('👑 ¡Campeón derrotado! 5 vidas globales y 1 comodín', {
-        duration: 6000,
-        className: 'bg-primary text-primary-foreground border-primary',
-      });
-    }
-    if (result.ticket) {
-      const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
-      toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
-    }
-    if (result.wildcardsAwarded > 0 && !result.championReward) {
-      toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
-        description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
-        duration: 5000,
-      });
-    }
   }, [toggleBattleComplete, battles]);
 
   if (isLoading) {
