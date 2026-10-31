@@ -252,6 +252,21 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.5 - Lector Universal de Randomizer UPR y Capa de Superposición Táctica (Overlay):**
+  - **Lector Modular Tolerante:** Analizador universal para UPR que extrae {PKST} (stats/habilidades), {PKEI} (evos), {SRPK} (starters), {LVLC} (level caps) y {TRPK} (742 entrenadores) sin fallar si los salvajes no cambiaron (`Wild Pokemon: Unchanged`, ej: `Rojo.gba.log`).
+  - **Superposición Táctica sin Modificar Balance:** La dificultad calculada (+50%) se preserva de forma canónica; el log superpone las especies, movimientos y habilidades de los rivales directamente en `RegionDetailPage` y `DamageCalculatorModal`.
+  - **Selector de Equipo Rival en Calculadora:** Permite seleccionar individualmente cualquiera de los Pokémon del equipo del rival del log (ej: Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) cargando especie, nivel y habilidad.
+  - **Sprites Reales en Equipo Activo:** La cuadrícula de equipo en `TeamPage` ahora renderiza el sprite real del Pokémon con un mini-distintivo de Pokéball en la esquina inferior.
+  - **Distinción de Modos al Inicio:** Selección inicial ampliada para que tanto Megalocke como Unilocke puedan configurar su variante (Nuzlocke clásico vs Randomlocke con Log).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 10]].
+
+- [x] **v49.4 - Portal Reactivo contra Stacking Context, Tabla 18x18 Sticky y Carga de Rival:**
+  - Resolución definitiva de solapamiento del menú inferior sobre modales mediante `createPortal(..., document.body)`.
+  - Tabla 18x18 con cabecera sticky de mini-sprites y columna izquierda congelada para scroll bi-direccional fluido.
+  - Botón táctico de carga de rival pendiente en la Calculadora de Daño con `bossAces.ts`.
+  - Atajos globales de teclado (1-5 y Espacio) y confeti en victoria contra el Campeón.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 9]].
+
 - [x] **v47.3 - Corrección de Autoría en Commits para Vercel:**
   - Eliminación de banderas `--author` con correos artificiales que provocaban bloqueo de despliegue en Vercel (`shimonenator`).
   - Estandarización de autoría local `FenixMK-X` con mención en el mensaje según `REGLAS_DE_COMMITS.md`.

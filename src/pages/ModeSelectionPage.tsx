@@ -21,15 +21,15 @@ export default function ModeSelectionPage() {
   };
 
   const handleDifficultyConfirm = () => {
-    if (selectedMode === 'megalocker') {
-      setGameMode('megalocker', null, selectedDifficulty);
-    } else {
-      setStep('variant');
-    }
+    setStep('variant');
   };
 
   const handleVariantConfirm = () => {
-    setStep('region');
+    if (selectedMode === 'megalocker') {
+      setGameMode('megalocker', null, selectedDifficulty, selectedVariant);
+    } else {
+      setStep('region');
+    }
   };
 
   const handleConfirmRegion = () => {

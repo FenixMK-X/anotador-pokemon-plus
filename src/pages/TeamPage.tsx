@@ -17,6 +17,7 @@ import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { getBossAce } from '@/data/bossAces';
+import { getEffectiveBossAce, getEffectiveBossTeam } from '@/lib/randomizerParser';
 const TeamWeaknessMatrixModal = lazy(() => import('@/components/team/TeamWeaknessMatrix').then(m => ({ default: m.TeamWeaknessMatrixModal })));
 const DamageCalculatorModal = lazy(() => import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal })));
 
@@ -109,7 +110,8 @@ export default function TeamPage() {
     return regionBattles.find(b => !b.completed) || null;
   }, [activeRegion, allBattles]);
 
-  const bossAce = useMemo(() => getBossAce(nextBattle), [nextBattle]);
+  const bossAce = useMemo(() => getEffectiveBossAce(nextBattle, randomizerData), [nextBattle, randomizerData]);
+  const bossTeam = useMemo(() => getEffectiveBossTeam(nextBattle, randomizerData), [nextBattle, randomizerData]);
 
   const handleKill = (mon: ParsedMon, name: string) => {
     setKillTarget({ mon, name });
@@ -410,6 +412,7 @@ export default function TeamPage() {
                   const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
                   primaryType = actualTypes[0] || 'normal';
                   monTypes = actualTypes;
+                  const spriteId = formDetails ? formDetails.id : mon.species;
 
                   isDead = graveyard.some(g => 
                     g.species === monName && 
@@ -469,7 +472,7 @@ export default function TeamPage() {
                       <div className={`absolute inset-0 rounded-2xl blur-xl opacity-30 pointer-events-none ${glowColor}`} />
                     )}
 
-                    {/* Pokéball */}
+                    {/* Sprite del Pokémon con Mini-Pokéball */}
                     <motion.div
                       animate={{ 
                         y: isSelected ? -5 : 0,
@@ -479,12 +482,17 @@ export default function TeamPage() {
                       className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center my-auto"
                     >
                       <img
-                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
-                        alt="Pokéball"
-                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-40 grayscale' : isSelected ? 'brightness-125 drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]' : 'opacity-85 drop-shadow-md'}`}
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon.shiny ? 'shiny/' : ''}${spriteId}.png`}
+                        alt={monName}
+                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-40 grayscale' : isSelected ? 'brightness-110 drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]' : 'opacity-90 drop-shadow-md'}`}
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+                          (e.target as HTMLImageElement).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`;
                         }}
+                      />
+                      <img
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
+                        alt="Ball"
+                        className="absolute -bottom-1 -right-1 w-4 h-4 object-contain opacity-80 drop-shadow pointer-events-none"
                       />
                       {isDead && (
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -1004,6 +1012,7 @@ export default function TeamPage() {
             pendingBossName={nextBattle?.name}
             pendingBossPokemon={bossAce?.species}
             pendingBossLevel={bossAce?.level}
+            pendingBossTeam={bossTeam?.pokemon}
           />
         </Suspense>
       )}

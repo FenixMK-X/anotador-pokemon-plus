@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Medal, Crown, Star, Shield, Flame } from 'lucide-react';
 import { Battle, BattleCategory, Difficulty, BATTLE_CATEGORY_COLORS } from '@/types/megalocker';
+import type { RandomizerTrainerTeam } from '@/types/randomizer';
 import { cn } from '@/lib/utils';
 
 const BATTLE_CATEGORY_ICONS: Record<BattleCategory, React.ReactNode> = {
@@ -25,10 +26,11 @@ interface BattleItemProps {
   difficulty: Difficulty;
   onToggle: (battleId: string) => void;
   isNext?: boolean;
+  trainerTeam?: RandomizerTrainerTeam | null;
 }
 
 // Memoized: only re-renders when this specific battle (or difficulty/isNext) changes
-export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggle, isNext = false }: BattleItemProps) {
+export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggle, isNext = false, trainerTeam }: BattleItemProps) {
   const CategoryIcon = BATTLE_CATEGORY_ICONS[battle.category];
   const displayLevel = difficulty === 'normal'
     ? Math.round(battle.maxLevel / 1.5)
@@ -88,6 +90,25 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
               </span>
             )}
           </div>
+
+          {/* Randomizer Log Trainer Team Overlay */}
+          {trainerTeam && trainerTeam.pokemon && trainerTeam.pokemon.length > 0 && (
+            <div className="flex items-center gap-1 mt-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+              <span className="text-[9px] text-amber-400 font-bold font-mono shrink-0 flex items-center gap-0.5">
+                🎲 Log:
+              </span>
+              {trainerTeam.pokemon.map((p, pIdx) => (
+                <div 
+                  key={pIdx} 
+                  className="flex items-center gap-1 bg-black/40 border border-amber-500/25 px-1.5 py-0.5 rounded text-[10px] shrink-0"
+                  title={`${p.species} Nv.${p.level} • Habilidad: ${p.ability || 'N/A'}${p.heldItem ? ` • Objeto: ${p.heldItem}` : ''}`}
+                >
+                  <span className="font-semibold text-white/90">{p.species}</span>
+                  <span className="text-[9px] text-amber-400 font-mono font-bold">Nv.{p.level}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         
         {/* Max Level Badge */}

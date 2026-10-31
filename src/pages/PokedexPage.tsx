@@ -254,7 +254,12 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         try {
           const parsed = parseRandomizerLog(content);
           await loadRandomizerLog(parsed);
-          toast.success(`Log del Randomizer cargado: ${parsed.wildEncounters.length} Pokémon detectados`, { icon: '🎲' });
+          const trainerCount = Object.keys(parsed.trainersById || {}).length;
+          if (parsed.hasWildRandomized && parsed.wildEncounters.length > 0) {
+            toast.success(`Log Universal cargado: ${parsed.wildEncounters.length} salvajes y ${trainerCount} rivales detectados`, { icon: '🎲' });
+          } else {
+            toast.success(`Log FVX cargado: ${trainerCount} entrenadores y stats tácticos activados`, { icon: '🎲' });
+          }
         } catch (err: unknown) {
           const e = err as { message?: string };
           toast.error(e.message || 'Error al procesar el archivo de log');
@@ -266,7 +271,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   };
 
   const randomizerIds = useMemo(() => {
-    if (randomizerData?.active && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0) {
+    if (randomizerData?.active && randomizerData.hasWildRandomized && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0) {
       return new Set(randomizerData.wildEncounters);
     }
     return null;
@@ -401,7 +406,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               onChange={handleLogImport}
             />
 
-            {randomizerData && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0 ? (
+            {randomizerData ? (
               <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
@@ -416,7 +421,11 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   title={randomizerData.active ? "Pausar filtro de log" : "Activar filtro de log"}
                 >
                   <Dice5 className="h-3 w-3 mr-1.5" />
-                  {randomizerData.active ? `Log (${randomizerData.wildEncounters.length})` : 'Log Pausado'}
+                  {randomizerData.active 
+                    ? (randomizerData.hasWildRandomized && randomizerData.wildEncounters.length > 0 
+                        ? `Log (${randomizerData.wildEncounters.length})` 
+                        : `Log FVX (${Object.keys(randomizerData.trainersById || {}).length} Rivales)`)
+                    : 'Log Pausado'}
                 </Button>
 
                 <Button

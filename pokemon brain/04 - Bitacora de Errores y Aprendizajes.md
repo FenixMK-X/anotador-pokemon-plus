@@ -242,13 +242,17 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Equipar los contenedores de scroll modal con un padding inferior seguro (`pb-28 sm:pb-16`) para dar holgura a las últimas filas y botones.
   - Implementar cabecera `sticky top-0 z-20` y columna de tipos `sticky left-0 z-10` en tablas complejas para permitir scroll vertical y horizontal sin perder la referencia del Pokémon o tipo analizado.
 
+## 🛡️ Aprendizaje 10: Tolerancia Universal en Logs UPR y Principio de Superposición Táctica (Overlay) (v49.5)
+- **Síntoma:** Al importar logs generados por el Universal Pokemon Randomizer (UPR) donde los Pokémon salvajes estaban sin alterar (`Wild Pokemon: Unchanged`, como en `Rojo.gba.log`), el analizador lanzaba una excepción irrecuperable: `Error: No se encontró la sección de Pokémon Salvajes (Wild Pokemon) en el archivo de log.`.
+- **Causa Raíz:** El parser original asumía una estructura rígida donde `{WDPK}` era obligatorio. Si una sección no estaba presente, el script se detenía de inmediato en vez de continuar leyendo los bloques presentes (`{PKST}` stats y habilidades, `{PKEI}` evoluciones sin intercambio, `{SRPK}` iniciales, `{LVLC}` level caps y `{TRPK}` equipos completos de entrenadores).
+- **Solución / Regla de Aprendizaje:**
+  - El analizador de logs debe ser 100% modular y tolerante: procesar cada sección de forma independiente y marcar banderas de presencia (`hasWildRandomized`). Si los salvajes no cambiaron, la Pokédex mantiene todas las especies vanilla pero aplica los overrides de stats y habilidades.
+  - **Principio de Superposición Táctica (Overlay):** El log nunca debe reemplazar ni romper la dificultad calculada por el código de la app (+50% en dificultad Marco). En su lugar, actúa como una capa superior (*overlay*): si hay un log activo, el calculador de daño y la lista de combates leen el equipo real del rival desde `{TRPK}` (ej. Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) permitiendo simular contra cualquiera de los Pokémon del líder con sus niveles y habilidades reales.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
-- [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]
-
-
-
+- [[28 - Registro Maestro de Planes, Tareas y Roadmap]]

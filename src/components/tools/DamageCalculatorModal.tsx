@@ -11,6 +11,8 @@ import { OFFENSIVE_ITEMS, DEFENSIVE_ITEMS } from '@/lib/calculator/itemData';
 import { MOVES } from '@/data/moves';
 import { toast } from 'sonner';
 
+import type { RandomizerTrainerPokemon } from '@/types/randomizer';
+
 interface DamageCalculatorModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -21,6 +23,7 @@ interface DamageCalculatorModalProps {
   pendingBossName?: string;
   pendingBossPokemon?: string;
   pendingBossLevel?: number;
+  pendingBossTeam?: RandomizerTrainerPokemon[];
 }
 
 export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
@@ -33,6 +36,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   pendingBossName,
   pendingBossPokemon,
   pendingBossLevel,
+  pendingBossTeam,
 }) => {
   // Atacante
   const [attackerQuery, setAttackerQuery] = useState(initialAttackerSpecies || 'Pikachu');
@@ -646,8 +650,46 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
               <span className="text-[10px] font-mono text-white/50">{defenderPkm.types.join('/')}</span>
             </div>
 
-            {/* Botón Táctico: Cargar Rival Pendiente */}
-            {pendingBossPokemon && (
+            {/* Botón / Selector Táctico: Cargar Rival Pendiente */}
+            {pendingBossTeam && pendingBossTeam.length > 0 ? (
+              <div className="space-y-1.5 p-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
+                  <span className="flex items-center gap-1">
+                    <Swords className="w-3 h-3 text-amber-400" />
+                    Equipo de {pendingBossName || 'Rival'}:
+                  </span>
+                  <span className="text-[9px] text-white/40 font-mono">Elige uno</span>
+                </div>
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+                  {pendingBossTeam.map((p, idx) => {
+                    const isSelected = defenderQuery.toLowerCase() === p.species.toLowerCase();
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setDefenderQuery(p.species);
+                          setDefenderLevel(p.level);
+                          toast.success(`Defensor cargado: ${p.species} (Nv. ${p.level})`, {
+                            description: `Habilidad: ${p.ability || 'N/A'}${p.heldItem ? ` • Objeto: ${p.heldItem}` : ''}`,
+                            icon: '🎯',
+                          });
+                        }}
+                        className={cn(
+                          "px-2 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all cursor-pointer flex items-center gap-1 border",
+                          isSelected
+                            ? "bg-amber-500/30 border-amber-400 text-amber-200 shadow-[0_0_8px_rgba(245,158,11,0.4)]"
+                            : "bg-black/30 border-white/10 hover:border-amber-400/50 text-white/80"
+                        )}
+                      >
+                        <span>{p.species}</span>
+                        <span className="text-[10px] text-amber-400 font-mono">Nv.{p.level}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : pendingBossPokemon ? (
               <button
                 type="button"
                 onClick={() => {
@@ -662,7 +704,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 <Swords className="w-3.5 h-3.5 text-red-400" />
                 <span>Cargar Rival: {pendingBossName ? `${pendingBossName} (${pendingBossPokemon})` : pendingBossPokemon}</span>
               </button>
-            )}
+            ) : null}
 
             {/* Selector de Pokémon Defensor */}
             <div>

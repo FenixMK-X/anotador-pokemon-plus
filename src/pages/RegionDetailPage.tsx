@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { BattleItem } from '@/components/BattleItem';
+import { getEffectiveBossTeam } from '@/lib/randomizerParser';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { 
   BattleCategory, 
@@ -33,7 +34,8 @@ export default function RegionDetailPage() {
     tickets,
     buffs,
     useBuff: triggerBuff,
-    isLoading 
+    isLoading,
+    randomizerData
   } = useMegalocker();
   const [showWildcardModal, setShowWildcardModal] = useState(false);
   const [filterMode, setFilterMode] = useState<'all' | 'pending' | 'gym' | 'league'>('all');
@@ -430,12 +432,18 @@ export default function RegionDetailPage() {
                       id={battle.id === firstUncompletedId ? 'next-battle' : undefined}
                       className="cv-auto"
                     >
-                      <BattleItem 
-                        battle={battle}
-                        difficulty={globalState.difficulty}
-                        onToggle={handleToggleBattle}
-                        isNext={battle.id === firstUncompletedId}
-                      />
+                      {(() => {
+                        const bossTeam = getEffectiveBossTeam(battle, randomizerData);
+                        return (
+                          <BattleItem 
+                            battle={battle}
+                            difficulty={globalState.difficulty}
+                            onToggle={handleToggleBattle}
+                            isNext={battle.id === firstUncompletedId}
+                            trainerTeam={bossTeam}
+                          />
+                        );
+                      })()}
                     </motion.div>
                   ))}
                 </div>

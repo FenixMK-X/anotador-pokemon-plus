@@ -188,7 +188,7 @@ export default function SettingsPage() {
 
 
         {/* Randomizer Log Settings */}
-        {randomizerData && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0 && (
+        {randomizerData && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
