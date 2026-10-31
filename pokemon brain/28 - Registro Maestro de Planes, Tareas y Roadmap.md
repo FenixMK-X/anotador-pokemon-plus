@@ -66,6 +66,16 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v49.1 - Perfeccionamiento Visual y Corrección 3D del Comodín Misterioso (Rama `beta`):**
+  - **Estado:** Implementado según validación de capturas de usuario y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral del Modal de Comodín:**
+    - **Eliminación Total de Ghosting 3D:** Erradicado el sangrado donde los destellos (`Sparkles`) y el signo (`❓`) de la cara frontal se transparentaban detrás del premio ("Revivir Pokémon" y "Captura Extra"). Se implementó opacidad dinámica condicional (`opacity-0 pointer-events-none`) al revelar, reverso 100% opaco (`bg-slate-900`) y soporte multiplataforma de `WebkitBackfaceVisibility`.
+    - **Resolución de Colisión de Capas (`z-index`):** Elevado el modal a `z-[100]` con contenedor `overflow-y-auto` y `pb-16 sm:pb-8`, garantizando que la barra de navegación inferior flotante (`BottomNav` en `z-50`) no oculte ni obstruya los botones de acción ("Guardar para más tarde").
+    - **Botón de Cierre Profesional:** Sustituido el texto plano e informal "Cerrar" por un botón circular flotante `[✕]` con desenfoque glassmorphism y micro-interacción `active:scale-90`.
+    - **Claridad Didáctica para Principiantes (Tomás):** Incorporados subtítulos descriptivos debajo del nombre de cada premio (`Revivir Pokémon`, `Captura Extra`, `Huevo Random`, `Pokémon Shiny`), detallando exactamente qué hace y dónde se utiliza cada comodín.
+    - **Ergonomía de Botones de Acción:** Botones centrados con ancho máximo controlado (`max-w-xs mx-auto`) y separación táctil cómoda.
+  - Versión de app subida a `49.1` en `src/lib/version.ts`, APK mapeada a `4.9.1` (`40901`) y Tauri a `4.9.1`.
+
 - [x] **v49.0 - Rediseño Integral de Alertas, Toasts y Recompensas (Rama `beta`):**
   - **Estado:** Implementado según SDD maestro (`sdd_plan_sistema_alertas_y_recompensas.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
   - **Entrega Integral del Sistema de Notificaciones:**

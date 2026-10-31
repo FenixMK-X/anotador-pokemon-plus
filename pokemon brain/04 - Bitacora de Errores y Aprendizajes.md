@@ -203,6 +203,17 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Consolidar múltiples recompensas originadas por una misma acción en una sola notificación enriquecida con título claro y descripción resumida (`Recompensas: ...`).
   - Proteger siempre la visibilidad del botón de acción reversible (`[Deshacer]`), evitando que otras notificaciones lo desplacen o entierren.
 
+## 🃏 Aprendizaje 6: Ghosting 3D y Colisiones de Modales z-index (v49.1)
+- **Síntoma:** En el modal de Comodín Misterioso (`WildcardFlipModal.tsx`), al voltear la carta para revelar el premio ("Revivir Pokémon" o "Captura Extra"), los elementos frontales (el brillo `Sparkles` y el signo `❓`) continuaban viéndose como un "fantasma" o marca de agua detrás del icono y texto revelado. Además, el botón de cierre figuraba como un texto plano sin estilo ("Cerrar") y la barra de navegación flotante inferior (`BottomNav`) se superponía sobre los botones de acción del modal ("Guardar para más tarde").
+- **Causa Raíz:**
+  1. En CSS 3D Transforms de WebKit/Chromium con `preserve-3d`, la propiedad `backface-visibility: hidden` no oculta adecuadamente capas hijas si la cara trasera utiliza fondos translúcidos (`glass-card-elevated`). Al rotar 180 grados, el contenido de la cara frontal sigue reflejándose en el canal alfa.
+  2. Tanto `BottomNav` como `WildcardFlipModal` utilizaban la misma capa de apilamiento (`z-50`), provocando que la barra de navegación montada en el layout raíz se renderizara por encima de los botones inferiores del modal.
+- **Solución / Regla de Aprendizaje:**
+  - En giros de cartas 3D con Framer Motion, aplicar opacidad condicional estricta: la cara oculta debe recibir `opacity-0 pointer-events-none transition-opacity duration-300` tan pronto se active el estado revelado.
+  - Dotar siempre a la cara trasera revelada de un fondo 100% opaco (`bg-slate-900`) con `WebkitBackfaceVisibility: 'hidden'`.
+  - Elevar los modales interactivos a `z-[100]` con `overflow-y-auto` y padding inferior seguro (`pb-16 sm:pb-8`), garantizando que floten por encima de cualquier barra o dock fijo (`z-50`).
+  - Proporcionar botones de cierre claros con iconos accesibles (`[✕]`) y subtítulos descriptivos para cada efecto aleatorio.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
