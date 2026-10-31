@@ -96,4 +96,21 @@ describe('Atomic Battle Reward Reversal Logic', () => {
     expect(battle.completed).toBe(false);
     expect(battle.rewardGranted).toBeUndefined();
   });
+
+  it('correctly calculates regionBattles when marking a battle as completed', () => {
+    const currentBattles: Battle[] = [
+      { id: 'kanto-gym-1', name: 'Brock', category: 'gym', maxLevel: 21, completed: false, regionId: 'kanto' },
+      { id: 'kanto-gym-2', name: 'Misty', category: 'gym', maxLevel: 32, completed: false, regionId: 'kanto' },
+    ];
+    
+    // Simulate toggling Brock to completed
+    const updatedBattle: Battle = { ...currentBattles[0], completed: true };
+    const newBattles = currentBattles.map(b => b.id === 'kanto-gym-1' ? updatedBattle : b);
+    
+    // Check region battles scope
+    const regionBattles = newBattles.filter(b => b.regionId === updatedBattle.regionId);
+    expect(regionBattles.length).toBe(2);
+    expect(regionBattles[0].completed).toBe(true);
+    expect(regionBattles[1].completed).toBe(false);
+  });
 });

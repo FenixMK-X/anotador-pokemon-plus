@@ -259,6 +259,7 @@ export function useMegalockerStorage() {
     if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
+    const newBattles = sortBattlesCanonical(currentBattles.map(b => b.id === battleId ? updatedBattle : b));
     let currentTotalLives = currentGlobalState.totalLives;
 
     // REVERSIÓN ATÓMICA AL DESMARCAR UN COMBATE
@@ -322,7 +323,6 @@ export function useMegalockerStorage() {
 
       updatedBattle.rewardGranted = undefined;
       await db.put('battles', updatedBattle);
-      const newBattles = sortBattlesCanonical(currentBattles.map(b => b.id === battleId ? updatedBattle : b));
       setBattles(newBattles);
 
       return {

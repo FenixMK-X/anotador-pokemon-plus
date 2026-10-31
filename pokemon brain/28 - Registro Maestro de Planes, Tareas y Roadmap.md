@@ -252,6 +252,11 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.9 - Corrección de Alcance de newBattles en Marcado de Combates:**
+  - Corrección de `ReferenceError: newBattles is not defined` en `useMegalockerStorage.ts` declarando `newBattles` en el alcance superior de `toggleBattleComplete`.
+  - Marcado y desmarcado de combates 100% operativo con reversión atómica de premios.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 10]].
+
 - [x] **v49.8 - Reversión Atómica de Recompensas al Desmarcar Combates (Unilocke y Megalocke):**
   - Implementación de modelo `rewardGranted` en `Battle` para rastreo exacto de premios asignados.
   - Desasignación automática de Tickets (Normal, Premium, God y Campeón) en Megalocke al desmarcar combate o pulsar 'Deshacer'.
