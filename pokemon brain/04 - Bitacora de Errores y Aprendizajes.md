@@ -242,6 +242,12 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Equipar los contenedores de scroll modal con un padding inferior seguro (`pb-28 sm:pb-16`) para dar holgura a las últimas filas y botones.
   - Implementar cabecera `sticky top-0 z-20` y columna de tipos `sticky left-0 z-10` en tablas complejas para permitir scroll vertical y horizontal sin perder la referencia del Pokémon o tipo analizado.
 
+## 🐛 Error 9: Variable spriteId fuera de alcance léxico en la cuadrícula de equipo (v49.6)
+- **Síntoma:** Al abrir la pestaña de Equipo (`/team`), la pantalla se rompía con `ReferenceError: spriteId is not defined` en `TeamPage.tsx:1130`.
+- **Causa Raíz:** Al introducir la visualización de sprites reales de Pokémon en los pedestales de los slots en vez de pokéballs genéricas, la constante `const spriteId = ...` se declaró dentro del bloque condicional `if (mon) { ... }`. En consecuencia, al evaluar el componente JSX retornado fuera del bloque `if`, `spriteId` no existía en el alcance léxico de la función.
+- **Solución / Regla de Aprendizaje:**
+  - Declarar las variables del Pokémon con ámbito superior dentro del slot (`let spriteId: number = 0;`) antes del bloque `if (mon)`, asegurando que el renderizado condicional acceda siempre a identificadores válidos con fallback seguro.
+
 ## 🛡️ Aprendizaje 10: Tolerancia Universal en Logs UPR y Principio de Superposición Táctica (Overlay) (v49.5)
 - **Síntoma:** Al importar logs generados por el Universal Pokemon Randomizer (UPR) donde los Pokémon salvajes estaban sin alterar (`Wild Pokemon: Unchanged`, como en `Rojo.gba.log`), el analizador lanzaba una excepción irrecuperable: `Error: No se encontró la sección de Pokémon Salvajes (Wild Pokemon) en el archivo de log.`.
 - **Causa Raíz:** El parser original asumía una estructura rígida donde `{WDPK}` era obligatorio. Si una sección no estaba presente, el script se detenía de inmediato en vez de continuar leyendo los bloques presentes (`{PKST}` stats y habilidades, `{PKEI}` evoluciones sin intercambio, `{SRPK}` iniciales, `{LVLC}` level caps y `{TRPK}` equipos completos de entrenadores).

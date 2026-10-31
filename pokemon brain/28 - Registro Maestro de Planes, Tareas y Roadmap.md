@@ -252,6 +252,10 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.6 - Corrección de Alcance Léxico para spriteId en Equipo Activo:**
+  - Corrección de `ReferenceError: spriteId is not defined` en `TeamPage.tsx` declarando `let spriteId: number = 0;` en el ámbito superior de la función de renderizado de slots.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 9]].
+
 - [x] **v49.5 - Lector Universal de Randomizer UPR y Capa de Superposición Táctica (Overlay):**
   - **Lector Modular Tolerante:** Analizador universal para UPR que extrae {PKST} (stats/habilidades), {PKEI} (evos), {SRPK} (starters), {LVLC} (level caps) y {TRPK} (742 entrenadores) sin fallar si los salvajes no cambiaron (`Wild Pokemon: Unchanged`, ej: `Rojo.gba.log`).
   - **Superposición Táctica sin Modificar Balance:** La dificultad calculada (+50%) se preserva de forma canónica; el log superpone las especies, movimientos y habilidades de los rivales directamente en `RegionDetailPage` y `DamageCalculatorModal`.

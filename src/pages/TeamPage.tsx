@@ -404,6 +404,7 @@ export default function TeamPage() {
                 let monName = '';
                 let primaryType = 'normal';
                 let monTypes: string[] = [];
+                let spriteId: number = 0;
                 
                 if (mon) {
                   const data = mon.species ? speciesIndex.get(mon.species) : undefined;
@@ -412,7 +413,7 @@ export default function TeamPage() {
                   const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
                   primaryType = actualTypes[0] || 'normal';
                   monTypes = actualTypes;
-                  const spriteId = formDetails ? formDetails.id : mon.species;
+                  spriteId = formDetails ? formDetails.id : (mon.species || 0);
 
                   isDead = graveyard.some(g => 
                     g.species === monName && 
