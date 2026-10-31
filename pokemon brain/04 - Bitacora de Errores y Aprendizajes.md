@@ -276,6 +276,15 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Los desplazamientos automáticos de scroll al cargar páginas deben protegerse con banderas de ejecución única (`hasAutoScrolledRef = useRef(false)`) y limpiar el hash mediante `history.replaceState` tras el enfoque inicial.
   - Para indicar claramente cuál es el siguiente reto sin mover la cámara, se activa un distintivo dinámico con llama encendida (`🔥 Siguiente`) y un resplandor dorado en la tarjeta del próximo rival, manteniendo la posición de lectura del usuario 100% fija.
 
+## 🛡️ Aprendizaje 13: Superposición Táctica para Emuladores: Modo Overlay Flotante Always-on-Top (v49.11)
+- **Síntoma / Desafío:** Los jugadores que juegan en emuladores de PC o móviles en una sola pantalla sufrían fricción constante al tener que hacer Alt+Tab continuamente para consultar el equipo, los HP, el level cap o calcular daño contra el líder.
+- **Solución / Regla de Aprendizaje:**
+  - Implementación del Modo Mini-HUD Gamer con triple compatibilidad:
+    1) Document Picture-in-Picture (`pipManager.ts`): Ventana nativa del sistema operativo Always-on-Top que flota sobre cualquier emulador sin tapar la pantalla del juego. Copia automáticamente estilos de Tailwind para renderizado idéntico vía React Portal.
+    2) Ruta desacoplada `/hud` (`OverlayHudPage.tsx`): Vista compacta y optimizada accesible vía pop-up independiente o subventana de Tauri.
+    3) Widget flotante in-app arrastrable con Framer Motion (`HudLauncherButton.tsx`).
+  - El HUD centraliza vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap` si algún Pokémon excede el nivel límite, y acceso directo a la Calculadora de Daño.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

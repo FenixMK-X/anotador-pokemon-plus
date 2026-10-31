@@ -18,6 +18,7 @@ import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { getBossAce } from '@/data/bossAces';
 import { getEffectiveBossAce, getEffectiveBossTeam } from '@/lib/randomizerParser';
+import { HudLauncherButton } from '@/components/hud/HudLauncherButton';
 const TeamWeaknessMatrixModal = lazy(() => import('@/components/team/TeamWeaknessMatrix').then(m => ({ default: m.TeamWeaknessMatrixModal })));
 const DamageCalculatorModal = lazy(() => import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal })));
 
@@ -387,6 +388,8 @@ export default function TeamPage() {
               >
                 <Copy size={13} className="mr-1.5 opacity-70 shrink-0" /> Showdown
               </Button>
+
+              <HudLauncherButton />
             </div>
           </div>
         )}

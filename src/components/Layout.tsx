@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Settings, ArrowLeft, Zap } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { OnlineStatusIndicator } from './OnlineStatusIndicator';
+import { HudLauncherButton } from './hud/HudLauncherButton';
 import { APP_VERSION } from '@/lib/version';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { cn } from '@/lib/utils';
@@ -123,9 +124,10 @@ export function Layout({
             )}
           </div>
 
-          {/* Lado Derecho: Estado Online + Ajustes simétrico */}
-          <div className="flex items-center gap-2">
+          {/* Lado Derecho: Estado Online + Mini-HUD + Ajustes */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <OnlineStatusIndicator className="relative" />
+            <HudLauncherButton />
 
             <Link 
               to="/settings" 
