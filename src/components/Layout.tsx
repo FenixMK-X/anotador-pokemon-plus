@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Settings, ArrowLeft, Zap } from 'lucide-react';
 import { BottomNav } from './BottomNav';
@@ -36,6 +36,43 @@ export function Layout({
   );
 
   const modeBadge = globalState.gameMode === 'unilocker' ? 'Unilocker' : 'Megalocker';
+  // Atajos de Teclado Globales (PC) para Speedrunners (Maxi)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      if (e.key === '1') {
+        e.preventDefault();
+        navigate('/');
+      } else if (e.key === '2') {
+        e.preventDefault();
+        navigate(globalState.gameMode === 'unilocker' && globalState.selectedRegionId ? `/region/${globalState.selectedRegionId}` : '/regions');
+      } else if (e.key === '3') {
+        e.preventDefault();
+        navigate('/pokedex');
+      } else if (e.key === '4') {
+        e.preventDefault();
+        navigate('/team');
+      } else if (e.key === '5') {
+        e.preventDefault();
+        navigate('/graveyard');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigate, globalState.gameMode, globalState.selectedRegionId]);
+
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden selection:bg-primary/25">
@@ -107,7 +144,7 @@ export function Layout({
 
       {/* Contenido Principal con separación superior y relleno responsivo */}
       <main className={cn(
-        "relative z-10 pt-16 pb-28 mx-auto min-h-screen flex flex-col",
+        "relative pt-16 pb-28 mx-auto min-h-screen flex flex-col",
         maxWidth,
         className
       )}>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShieldCheck, Swords, AlertTriangle, Sparkles, LayoutGrid, TableProperties, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -46,9 +47,11 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
 
   const analysis = analyzeTeamSynergy(teamData);
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md pb-20 sm:pb-8 overflow-y-auto animate-in fade-in duration-150">
-      <div className="relative w-full max-w-4xl bg-[#090d16] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] my-auto">
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md pb-28 sm:pb-16 overflow-y-auto animate-in fade-in duration-150">
+      <div className="relative w-full max-w-4xl bg-[#090d16] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] my-auto">
         {/* Header Compacto */}
         <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-emerald-500/10 via-primary/10 to-blue-500/10 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -367,28 +370,56 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
           )}
 
           {viewMode === 'table' && (
-            /* Vista Tabla Compacta */
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left border-collapse border border-white/10 rounded-xl overflow-hidden">
-                <thead className="bg-white/[0.04] text-white/70 font-semibold text-[11px]">
+            /* Vista Tabla 18x18 Pro con Cabecera y Columna Sticky */
+            <div className="max-h-[62vh] overflow-auto rounded-xl border border-white/10 shadow-inner relative hide-scrollbar">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead className="sticky top-0 bg-[#0d1322] text-white/70 font-semibold text-[11px] z-20 shadow-md">
                   <tr>
-                    <th className="p-2 border-b border-white/10">Tipo</th>
+                    <th className="p-2 border-b border-white/10 sticky left-0 bg-[#0d1322] z-30 shadow-[2px_0_5px_rgba(0,0,0,0.5)]">
+                      Tipo
+                    </th>
                     <th className="p-2 border-b border-white/10 text-center text-red-400">Débiles</th>
                     <th className="p-2 border-b border-white/10 text-center text-emerald-400">Resisten</th>
                     <th className="p-2 border-b border-white/10 text-center text-purple-400">Inmunes</th>
-                    {analysis.profiles.map((p, idx) => (
-                      <th key={idx} className="p-2 border-b border-white/10 text-center font-mono max-w-[80px] truncate">
-                        {p.name}
-                      </th>
-                    ))}
+                    {analysis.profiles.map((p, idx) => {
+                      const mon = teamData[idx];
+                      return (
+                        <th key={idx} className="p-2 border-b border-white/10 text-center font-mono min-w-[70px] max-w-[90px]">
+                          <div className="w-6 h-6 mx-auto mb-0.5">
+                            <img
+                              src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon?.id || 1}.png`}
+                              alt={p.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="truncate text-[10px] text-white font-bold leading-tight">{p.name}</div>
+                          <div className="flex items-center justify-center gap-0.5 mt-0.5">
+                            {mon?.types.map(t => (
+                              <span key={t} className={`text-[8px] px-1 rounded font-bold ${TYPE_COLORS[t] || 'bg-stone-500'}`}>
+                                {t.slice(0, 3).toUpperCase()}
+                              </span>
+                            ))}
+                          </div>
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-[11px]">
                   {TYPES_LIST.map(t => {
                     const s = analysis.summary[t];
+                    const isSelected = selectedType === t;
                     return (
-                      <tr key={t} className="hover:bg-white/[0.02]">
-                        <td className="p-1.5 font-bold">
+                      <tr
+                        key={t}
+                        onClick={() => setSelectedType(isSelected ? null : t)}
+                        className={`transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-primary/20 hover:bg-primary/25 border-l-4 border-l-primary'
+                            : 'hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <td className="p-1.5 font-bold sticky left-0 bg-[#090d16] z-10 border-r border-white/10 shadow-[2px_0_5px_rgba(0,0,0,0.5)]">
                           <span className={`px-1.5 py-0.5 rounded text-[10px] ${TYPE_COLORS[t]}`}>
                             {TYPE_NAMES_ES[t]}
                           </span>
@@ -418,6 +449,7 @@ export const TeamWeaknessMatrixModal: React.FC<TeamWeaknessMatrixModalProps> = (
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

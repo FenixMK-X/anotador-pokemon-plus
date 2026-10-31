@@ -233,6 +233,15 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Declarar las variables del Pokémon con ámbito superior dentro del slot (`let monTypes: string[] = [];`) y asignar `monTypes = actualTypes;`.
   - Asegurar siempre que cualquier render condicional use identificadores válidos en el alcance léxico del componente.
 
+## 🛡️ Aprendizaje 9: Trampa de Stacking Context y React Portals en Modales Críticos (v49.4)
+- **Síntoma:** A pesar de asignar `z-[100]` a la Tabla 18x18 (`TeamWeaknessMatrixModal`), `DamageCalculatorModal` y `WildcardFlipModal`, la barra de navegación flotante inferior (`BottomNav`, con `z-50`) tapaba las filas de "Acero" y "Hada" de la tabla y los botones inferiores de los modales.
+- **Causa Raíz:** En `Layout.tsx`, la etiqueta `<main>` contenía la clase `relative z-10`. En las reglas de apilamiento CSS, cualquier elemento posicionado con un `z-index` numérico engendra un **Stacking Context** aislado. En consecuencia, todos sus descendientes (incluso con `z-[100]` o `z-[9999]`) quedan enjaulados en el nivel 10 del contenedor padre, haciéndoles matemáticamente imposible sobrepasar a elementos hermanos con `z-50`.
+- **Solución / Regla de Aprendizaje:**
+  - Eliminar clases de `z-index` superfluas en contenedores estructurales intermedios (`<main>`).
+  - Renderizar siempre los modales globales de pantalla completa en el nodo raíz `document.body` mediante `createPortal(..., document.body)`.
+  - Equipar los contenedores de scroll modal con un padding inferior seguro (`pb-28 sm:pb-16`) para dar holgura a las últimas filas y botones.
+  - Implementar cabecera `sticky top-0 z-20` y columna de tipos `sticky left-0 z-10` en tablas complejas para permitir scroll vertical y horizontal sin perder la referencia del Pokémon o tipo analizado.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

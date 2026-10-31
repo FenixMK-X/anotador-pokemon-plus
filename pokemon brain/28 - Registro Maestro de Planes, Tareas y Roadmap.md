@@ -64,7 +64,29 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
-### 📦 Versión 48.x (Octubre 2026)
+### 📦 Versión 49.x (Octubre 2026)
+
+- [x] **v49.4 - Perfeccionamiento Maestro de Tabla 18x18, React Portals, Route Tracker y Atajos Globales (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_maestro_integral_v49_4.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral:**
+    - **Solución Raíz de Stacking Context:** Eliminado `z-10` de `<main>` en `Layout.tsx` y montados los modales críticos (`TeamWeaknessMatrixModal`, `DamageCalculatorModal` y `WildcardFlipModal`) directamente en `document.body` mediante `createPortal`, con padding inferior `pb-28 sm:pb-16`. Cero solapamientos posibles con `BottomNav` (`z-50`).
+    - **Tabla 18x18 Pro:**
+      - Cabecera fija (`sticky top-0 bg-[#0d1322] z-20`) con mini-sprites oficiales de PokéAPI, apodo del Pokémon y badges de tipos elementales.
+      - Columna de tipos fija (`sticky left-0 bg-[#090d16] z-10 border-r border-white/10`) para navegación horizontal fluida.
+      - Interactividad con resaltado de fila activa al hacer clic (`selectedType`) con borde y fondo resaltado.
+    - **Botón "Cargar Rival Pendiente" en Calculadora de Daño:**
+      - Mapeo canónico exhaustivo (`BOSS_ACES_BY_ID` en `src/data/bossAces.ts`) de Pokémon insignia y niveles para los 8 líderes, alto mando y campeones de las 8 generaciones.
+      - Botón de 1-click `[⚔️ Cargar Rival: Líder (Especie)]` en la columna de Defensor que configura al instante la especie y nivel correspondiente.
+    - **Atajos de Teclado Globales (PC):**
+      - Teclas `1`, `2`, `3`, `4`, `5` para saltar instantáneamente entre Inicio, Región/Regiones, Pokédex, Equipo y Cementerio.
+      - Tecla `Espacio` en la vista de región para tildar el siguiente combate importante pendiente.
+    - **Rastreador de Rutas y Encuentros Nuzlocke (Route Tracker):**
+      - Pestaña `[🗺️ Rutas de Captura (Nuzlocke)]` en `RegionDetailPage.tsx`.
+      - Catálogo exhaustivo de rutas canónicas por región (`src/data/regionRoutes.ts`).
+      - Checklist interactivo (`RegionRoutesTracker.tsx`) con estados (`Disponible`, `Capturado`, `Fallido`, `Dupe`), buscador en tiempo real, registro de especie con sugerencias del Pokédex y persistencia offline instantánea en `localStorage`.
+    - **Celebración de Victoria con Confeti:**
+      - Animación de confeti triunfal (`canvas-confetti`) disparada al vencer al Campeón de la región.
+  - Versión de app subida a `49.4` en `src/lib/version.ts`, APK mapeada a `4.9.4` (`40904`) y Tauri a `4.9.4`.
 
 - [x] **v49.3 - Corrección Crítica de Render en Pedestales de Equipo (Rama `beta`):**
   - **Estado:** Corregido de forma inmediata y verificado (`test` ✅ 4/4 pasando, `build` ✅).

@@ -16,6 +16,7 @@ import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { getBossAce } from '@/data/bossAces';
 const TeamWeaknessMatrixModal = lazy(() => import('@/components/team/TeamWeaknessMatrix').then(m => ({ default: m.TeamWeaknessMatrixModal })));
 const DamageCalculatorModal = lazy(() => import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal })));
 
@@ -107,6 +108,8 @@ export default function TeamPage() {
     const regionBattles = allBattles.filter(b => b.regionId === activeRegion.id);
     return regionBattles.find(b => !b.completed) || null;
   }, [activeRegion, allBattles]);
+
+  const bossAce = useMemo(() => getBossAce(nextBattle), [nextBattle]);
 
   const handleKill = (mon: ParsedMon, name: string) => {
     setKillTarget({ mon, name });
@@ -998,6 +1001,9 @@ export default function TeamPage() {
             initialAttackerSpecies={calcAttacker}
             initialAttackerLevel={calcAttackerLevel}
             initialAttackerMoves={calcAttackerMoves}
+            pendingBossName={nextBattle?.name}
+            pendingBossPokemon={bossAce?.species}
+            pendingBossLevel={bossAce?.level}
           />
         </Suspense>
       )}

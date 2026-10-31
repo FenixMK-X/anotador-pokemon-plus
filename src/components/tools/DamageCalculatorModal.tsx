@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calculator, Swords, Shield, Zap, Copy, Check, Sparkles, Search, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,9 @@ interface DamageCalculatorModalProps {
   initialDefenderSpecies?: string;
   initialAttackerLevel?: number;
   initialAttackerMoves?: number[];
+  pendingBossName?: string;
+  pendingBossPokemon?: string;
+  pendingBossLevel?: number;
 }
 
 export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
@@ -26,6 +30,9 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
   initialDefenderSpecies,
   initialAttackerLevel,
   initialAttackerMoves,
+  pendingBossName,
+  pendingBossPokemon,
+  pendingBossLevel,
 }) => {
   // Atacante
   const [attackerQuery, setAttackerQuery] = useState(initialAttackerSpecies || 'Pikachu');
@@ -199,8 +206,10 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md pb-20 sm:pb-8 overflow-y-auto animate-in fade-in duration-150">
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md pb-28 sm:pb-16 overflow-y-auto animate-in fade-in duration-150">
       <div className="relative w-full max-w-4xl bg-[#090d16] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] my-auto">
         {/* Header Compacto */}
         <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-orange-500/10 via-primary/10 to-blue-500/10 border-b border-white/10 shrink-0">
@@ -637,6 +646,24 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
               <span className="text-[10px] font-mono text-white/50">{defenderPkm.types.join('/')}</span>
             </div>
 
+            {/* Botón Táctico: Cargar Rival Pendiente */}
+            {pendingBossPokemon && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDefenderQuery(pendingBossPokemon);
+                  if (pendingBossLevel) setDefenderLevel(pendingBossLevel);
+                  toast.success(`Defensor cargado: ${pendingBossPokemon} (Nv. ${pendingBossLevel || 50})`, {
+                    description: `Pokémon insignia de ${pendingBossName || 'Rival'}`,
+                  });
+                }}
+                className="w-full py-1.5 px-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-sm"
+              >
+                <Swords className="w-3.5 h-3.5 text-red-400" />
+                <span>Cargar Rival: {pendingBossName ? `${pendingBossName} (${pendingBossPokemon})` : pendingBossPokemon}</span>
+              </button>
+            )}
+
             {/* Selector de Pokémon Defensor */}
             <div>
               <label className="text-[10px] text-white/50 block mb-0.5">Especie:</label>
@@ -738,6 +765,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
