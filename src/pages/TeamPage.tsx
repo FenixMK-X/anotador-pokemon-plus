@@ -81,6 +81,8 @@ export default function TeamPage() {
   const [battleContext, setBattleContext] = useState('');
   const [calcOpen, setCalcOpen] = useState(false);
   const [calcAttacker, setCalcAttacker] = useState<string | undefined>(undefined);
+  const [calcAttackerLevel, setCalcAttackerLevel] = useState<number | undefined>(undefined);
+  const [calcAttackerMoves, setCalcAttackerMoves] = useState<number[] | undefined>(undefined);
   const [matrixOpen, setMatrixOpen] = useState(false);
 
   // Derive active region
@@ -99,6 +101,12 @@ export default function TeamPage() {
   }, [globalState.selectedRegionId, getRegion, regions, allBattles]);
 
   const activeRegionName = activeRegion?.name;
+
+  const nextBattle = useMemo(() => {
+    if (!activeRegion) return null;
+    const regionBattles = allBattles.filter(b => b.regionId === activeRegion.id);
+    return regionBattles.find(b => !b.completed) || null;
+  }, [activeRegion, allBattles]);
 
   const handleKill = (mon: ParsedMon, name: string) => {
     setKillTarget({ mon, name });
@@ -316,6 +324,13 @@ export default function TeamPage() {
                     <span className="text-orange-400">📍</span> {activeRegionName}
                   </div>
                 )}
+                {nextBattle && (
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-xs text-primary font-medium" title={`Próximo combate importante: ${nextBattle.name}`}>
+                    <span>🎯 Límite:</span>
+                    <span className="font-bold text-foreground">Nv. {nextBattle.maxLevel}</span>
+                    <span className="text-muted-foreground hidden sm:inline">({nextBattle.name})</span>
+                  </div>
+                )}
                 <Button 
                   variant="ghost" 
                   size="icon" 
@@ -345,6 +360,8 @@ export default function TeamPage() {
                 size="sm" 
                 onClick={() => {
                   setCalcAttacker(undefined);
+                  setCalcAttackerLevel(undefined);
+                  setCalcAttackerMoves(undefined);
                   setCalcOpen(true);
                 }} 
                 className="h-8.5 px-2.5 sm:px-3 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer justify-center"
@@ -430,7 +447,16 @@ export default function TeamPage() {
                     {/* Badge Slot */}
                     <div className="w-full flex items-center justify-between text-[9px] font-mono text-white/50 mb-1">
                       <span className={isSelected ? 'text-orange-400 font-bold' : ''}>SLOT 0{effectiveSlot}</span>
-                      <span className="text-[9px] text-white/60 font-bold">Nv.{mon.level}</span>
+                      <div className="flex items-center gap-1">
+                        {nextBattle && mon.level > nextBattle.maxLevel && (
+                          <span className="text-[8px] font-black text-red-400 bg-red-500/20 border border-red-500/30 px-1 rounded animate-pulse" title={`Supera el límite de ${nextBattle.name} (Nv. ${nextBattle.maxLevel})`}>
+                            ⚠️ Cap
+                          </span>
+                        )}
+                        <span className={`text-[9px] font-bold ${nextBattle && mon.level > nextBattle.maxLevel ? 'text-red-400' : 'text-white/60'}`}>
+                          Nv.{mon.level}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Resplandor del tipo */}
@@ -462,11 +488,20 @@ export default function TeamPage() {
                       )}
                     </motion.div>
 
-                    {/* Placa con Nombre */}
+                    {/* Placa con Nombre y Tipos */}
                     <div className="w-full text-center truncate pt-1">
                       <span className={`text-[11px] font-bold truncate block ${isDead ? 'text-red-400/80 line-through' : isSelected ? 'text-orange-400' : 'text-white/90'}`}>
                         {mon.nickname || monName}
                       </span>
+                      {monPkm?.types && (
+                        <div className="flex items-center justify-center gap-1 mt-0.5">
+                          {monPkm.types.map(t => (
+                            <span key={t} className={`text-[7px] font-bold uppercase px-1 rounded text-white ${TYPE_COLORS[t] || 'bg-gray-500'}`}>
+                              {TYPE_LABELS[t]?.slice(0, 3) || t.slice(0, 3)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {isSelected && (
@@ -597,6 +632,8 @@ export default function TeamPage() {
                       size="sm"
                       onClick={() => {
                         setCalcAttacker(name);
+                        setCalcAttackerLevel(selectedMon.level);
+                        setCalcAttackerMoves(selectedMon.moves?.filter(m => typeof m === 'number' && m > 0) as number[]);
                         setCalcOpen(true);
                       }}
                       className="h-8 px-2.5 text-[11px] font-bold rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 cursor-pointer"
@@ -727,10 +764,15 @@ export default function TeamPage() {
                             </div>
                           )}
                         </div>
-                        <div className="text-right shrink-0">
+                        <div className="text-right shrink-0 flex flex-col items-end">
                           <span className="text-xs sm:text-sm font-black text-orange-400">
                             Nv. {selectedMon.level}
                           </span>
+                          {nextBattle && selectedMon.level > nextBattle.maxLevel && (
+                            <span className="text-[9px] font-bold text-red-400 bg-red-500/20 border border-red-500/30 px-1.5 py-0.5 rounded-full mt-0.5 animate-pulse" title={`Supera el límite de ${nextBattle.name} (Nv. ${nextBattle.maxLevel})`}>
+                              ⚠️ Límite ({nextBattle.maxLevel})
+                            </span>
+                          )}
                         </div>
                       </div>
                       
@@ -795,11 +837,11 @@ export default function TeamPage() {
                             const move = MOVES[moveId];
                             if (!move) return null;
                             return (
-                              <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-2 py-1 border border-white/5">
-                                <span className="text-[9px] font-bold text-white/90 uppercase tracking-wide truncate max-w-[70px]" title={move.name}>
+                              <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-2 py-1 border border-white/5 overflow-hidden">
+                                <span className="text-[9px] font-bold text-white/90 uppercase tracking-wide truncate flex-1 min-w-0 pr-1" title={move.name}>
                                   {move.name}
                                 </span>
-                                <span className={`text-[7px] font-bold uppercase px-1 py-0.2 rounded text-white shadow-sm ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>
+                                <span className={`text-[7px] font-bold uppercase px-1 py-0.2 rounded text-white shadow-sm shrink-0 ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>
                                   {TYPE_LABELS[move.type]?.slice(0, 3) || move.type.slice(0, 3)}
                                 </span>
                               </div>
@@ -952,6 +994,8 @@ export default function TeamPage() {
             isOpen={calcOpen}
             onClose={() => setCalcOpen(false)}
             initialAttackerSpecies={calcAttacker}
+            initialAttackerLevel={calcAttackerLevel}
+            initialAttackerMoves={calcAttackerMoves}
           />
         </Suspense>
       )}

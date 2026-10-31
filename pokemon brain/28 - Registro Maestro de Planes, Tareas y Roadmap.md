@@ -66,6 +66,17 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v49.2 - Refinamiento Integral de Equipo, Sinergia Ofensiva y Calculadora Táctica (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_maestro_equipo_tactica_ux.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral de Funcionalidades Tácticas y UX:**
+    - **Pestaña de Cobertura Ofensiva en Matriz de Sinergia:** Incorporada vista interactiva `[⚔️ Ofensiva]` en `TeamWeaknessMatrix.tsx` exponiendo los 18 tipos elementales, conteo de efectividad supereficaz (ej. 14/18 cubiertos), avatares de los Pokémon que aportan cada cobertura y aviso de puntos ciegos ofensivos.
+    - **Traspaso Inteligente a la Calculadora de Daño:** Al abrir la calculadora desde la ficha de cualquier Pokémon (`[🧮 Calc]`), se transfieren automáticamente su nivel real y accesos directos de 1-click a sus 4 ataques aprendidos, además de nuevos chips de filtro rápido por tipo elemental en el catálogo de ataques.
+    - **Ergonomía de Capas y Eliminación de Solapamiento:** Elevados los modales de Sinergia y Calculadora a `z-[100]` con contenedor `overflow-y-auto` y margen inferior seguro, eliminando cualquier interferencia de la barra de navegación flotante (`BottomNav`).
+    - **Des-truncado de Ataques:** Eliminada la restricción de 70px en la ficha de Pokémon en `TeamPage.tsx`, permitiendo leer movimientos completos como 'Danza Espada' o 'Terremoto'.
+    - **Detector de Sobre-Nivel (Overlevel Warning) y Level Cap:** Cabecera de equipo sincronizada con el combate importante pendiente (`🎯 Límite: Nv. X - Nombre Líder`) y alertas visuales en pedestales y ficha si un Pokémon supera dicho nivel.
+    - **Píldoras de Tipos en Pedestales:** Visualización instantánea de los tipos elementales de cada miembro del equipo en la vitrina de Pokéballs.
+  - Versión de app subida a `49.2` en `src/lib/version.ts`, APK mapeada a `4.9.2` (`40902`) y Tauri a `4.9.2`.
+
 - [x] **v49.1 - Perfeccionamiento Visual y Corrección 3D del Comodín Misterioso (Rama `beta`):**
   - **Estado:** Implementado según validación de capturas de usuario y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
   - **Entrega Integral del Modal de Comodín:**

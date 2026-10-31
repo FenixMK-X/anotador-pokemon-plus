@@ -214,6 +214,18 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Elevar los modales interactivos a `z-[100]` con `overflow-y-auto` y padding inferior seguro (`pb-16 sm:pb-8`), garantizando que floten por encima de cualquier barra o dock fijo (`z-50`).
   - Proporcionar botones de cierre claros con iconos accesibles (`[✕]`) y subtítulos descriptivos para cada efecto aleatorio.
 
+## 🛡️ Aprendizaje 7: Traspaso Táctico Contextual y Visibilidad Ofensiva (v49.2)
+- **Síntoma:** Al abrir la Calculadora de Daño desde la ficha de un Pokémon de nivel alto (ej. Glastrier Nv. 75), la calculadora ignoraba el nivel real y los 4 ataques aprendidos del Pokémon, obligando al usuario a reescribirlos manualmente. Asimismo, el modal de Sinergia ('Sinergia y Coberturas') solo mostraba análisis defensivo, ignorando la cobertura ofensiva ya calculada en backend. En la ficha de Pokémon, nombres de movimientos largos (ej. 'Danza Espada') se cortaban como 'DANZA ESPA...' debido a límites CSS rígidos (`max-w-[70px]`), y en los pedestales no existía contexto visual de tipos ni advertencias de Level Cap frente al líder pendiente.
+- **Causa Raíz:**
+  1. `DamageCalculatorModal` no recibía props para `initialAttackerLevel` ni `initialAttackerMoves`.
+  2. `TeamWeaknessMatrix` no exponía en la interfaz el array `coveredOffensiveTypes` y `uncoveredOffensiveTypes` provistos por `analyzeTeamSynergy`.
+  3. Los modales de equipo compartían `z-50` con `BottomNav`, provocando que la barra inferior tapara los controles.
+- **Solución / Regla de Aprendizaje:**
+  - Pasar siempre el contexto completo de combate al invocar calculadoras desde vistas tácticas (nivel, movimientos aprendidos, especie).
+  - En interfaces tácticas, balancear siempre la perspectiva defensiva (a qué eres débil) con la ofensiva (a qué puedes castigar supereficazmente).
+  - Reemplazar topes rígidos de ancho en texto (`max-w-[70px]`) por contenedores elásticos (`flex-1 min-w-0`) con títulos de ayuda (`title`).
+  - Proteger al jugador en retos Nuzlocke mediante alertas reactivas de sobre-nivel (`Overlevel Warning`) vinculadas a la clave canónica de `nextBattle`.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
