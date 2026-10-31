@@ -252,6 +252,11 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.12 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
+  - Persistencia reactiva de la región visualizada (`localStorage.setItem('megalocker-active-region', regionId)`) en `RegionDetailPage.tsx`.
+  - Incorporación de selector desplegable interactivo de región en `MiniHudContent.tsx` (`📍 Johto`, `📍 Kanto`, etc.) con sincronización instantánea de combates, level caps y jefes sin salir del emulador.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 14]].
+
 - [x] **v49.11 - Modo Overlay Flotante / Mini-HUD Gamer para Emuladores:**
   - Soporte triple para superposición: Document Picture-in-Picture nativo Always-on-Top (`pipManager.ts`), ventana pop-up desacoplada en `/hud` (`OverlayHudPage.tsx`) y widget flotante arrastrable in-app (`HudLauncherButton.tsx`).
   - Panel táctico centralizado con vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap`, y acceso directo a la Calculadora de Daño.

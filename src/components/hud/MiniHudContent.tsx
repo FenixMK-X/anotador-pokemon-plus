@@ -78,11 +78,61 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
     return map;
   }, []);
 
-  // Región activa y combates
-  const activeRegion = globalState.activeRegionId || regions[0]?.id || 'kanto';
+  // Determinar región activa inicial: localStorage > globalState.selectedRegionId > primera con combates incompletos > kanto
+  const [currentRegionId, setCurrentRegionId] = useState<string>(() => {
+    return localStorage.getItem('megalocker-active-region')
+      || globalState.selectedRegionId
+      || regions.find(r => allBattles.some(b => b.regionId === r.id && !b.completed))?.id
+      || regions[0]?.id
+      || 'kanto';
+  });
+
+  // Sincronizar región si cambia desde otra pestaña o desde la navegación principal
+  useEffect(() => {
+    const handleRegionChanged = (e: Event) => {
+      const customEvt = e as CustomEvent<string>;
+      if (customEvt.detail) {
+        setCurrentRegionId(customEvt.detail);
+      } else {
+        const stored = localStorage.getItem('megalocker-active-region');
+        if (stored) setCurrentRegionId(stored);
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'megalocker-active-region' && e.newValue) {
+        setCurrentRegionId(e.newValue);
+      }
+    };
+
+    window.addEventListener('megalocker-active-region-changed', handleRegionChanged);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('megalocker-active-region-changed', handleRegionChanged);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  // Si cambia el modo de juego en Unilocke
+  useEffect(() => {
+    if (globalState.selectedRegionId) {
+      setCurrentRegionId(globalState.selectedRegionId);
+    }
+  }, [globalState.selectedRegionId]);
+
+  const handleRegionSelect = (newRegionId: string) => {
+    setCurrentRegionId(newRegionId);
+    localStorage.setItem('megalocker-active-region', newRegionId);
+    window.dispatchEvent(new CustomEvent('megalocker-active-region-changed', { detail: newRegionId }));
+  };
+
+  // Región actual y combates correspondientes
+  const currentRegion = useMemo(() => {
+    return regions.find(r => r.id === currentRegionId) || null;
+  }, [regions, currentRegionId]);
+
   const regionBattles = useMemo(() => {
-    return allBattles.filter(b => b.regionId === activeRegion);
-  }, [allBattles, activeRegion]);
+    return allBattles.filter(b => b.regionId === currentRegionId);
+  }, [allBattles, currentRegionId]);
 
   // Próximo combate pendiente
   const nextBattle = useMemo(() => {
@@ -219,6 +269,37 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
             </button>
           )}
         </div>
+      </div>
+
+      {/* Selector e Indicador de Región Activa */}
+      <div className="flex items-center justify-between mb-2.5 px-0.5 shrink-0">
+        <div className="flex items-center gap-1.5 text-xs">
+          <span className="text-[10px] text-white/50 uppercase font-mono font-bold">Región:</span>
+          {globalState.gameMode === 'unilocker' ? (
+            <span className="font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 text-xs">
+              📍 {currentRegion?.name || currentRegionId}
+            </span>
+          ) : (
+            <select
+              value={currentRegionId}
+              onChange={(e) => handleRegionSelect(e.target.value)}
+              className="bg-slate-900 border border-white/20 text-amber-300 text-xs font-bold rounded-lg px-2 py-0.5 outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer hover:border-amber-400/50 transition-colors shadow-sm"
+              title="Seleccionar Región del combate (Johto, Kanto, etc.)"
+            >
+              {regions.map(r => (
+                <option key={r.id} value={r.id} className="bg-slate-900 text-white">
+                  📍 {r.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {currentRegion && (
+          <span className="text-[10px] font-mono text-white/40">
+            {regionBattles.filter(b => b.completed).length}/{regionBattles.length} combates
+          </span>
+        )}
       </div>
 
       {/* 2. TARJETA DE PRÓXIMO COMBATE & LEVEL CAP */}

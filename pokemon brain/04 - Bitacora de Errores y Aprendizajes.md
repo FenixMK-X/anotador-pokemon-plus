@@ -285,6 +285,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
     3) Widget flotante in-app arrastrable con Framer Motion (`HudLauncherButton.tsx`).
   - El HUD centraliza vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap` si algún Pokémon excede el nivel límite, y acceso directo a la Calculadora de Daño.
 
+## 🛡️ Aprendizaje 14: Sincronización Dinámica de Región en Mini-HUD Gamer (v49.12)
+- **Síntoma:** Al abrir el Mini-HUD flotante mientras se jugaba o visualizaba Johto, el panel mostraba combates y level caps de Kanto (ej: Brock y Cap Nv. 14) en lugar de los de Johto (Pegaso y Cap Nv. 20).
+- **Causa Raíz:** En `MiniHudContent.tsx`, se intentaba leer `globalState.activeRegionId` (propiedad inexistente, la real es `selectedRegionId`). En Megalocke, `selectedRegionId` es `null`, por lo que caía ciegamente al fallback `regions[0]?.id` ('kanto').
+- **Solución / Regla de Aprendizaje:**
+  - `RegionDetailPage.tsx` ahora persiste automáticamente la región en visita activa (`localStorage.setItem('megalocker-active-region', regionId)`) y emite un evento personalizado `megalocker-active-region-changed`.
+  - `MiniHudContent.tsx` resuelve la región activa priorizando: selección manual en el HUD > `localStorage` de la vista actual > `selectedRegionId` > primera región con combates pendientes > fallback.
+  - Se incorporó un selector interactivo desplegable de región en el Mini-HUD (`📍 Kanto`, `📍 Johto`, `📍 Hoenn`, etc.) permitiendo alternar de región en 1 click sin necesidad de abrir la ventana principal.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

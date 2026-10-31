@@ -44,6 +44,14 @@ export default function RegionDetailPage() {
   const region = getRegion(regionId || '');
   const battles = getBattlesForRegion(regionId || '');
 
+  // Sincronizar región activa en localStorage y eventos de ventana para el Mini-HUD
+  useEffect(() => {
+    if (regionId) {
+      localStorage.setItem('megalocker-active-region', regionId);
+      window.dispatchEvent(new CustomEvent('megalocker-active-region-changed', { detail: regionId }));
+    }
+  }, [regionId]);
+
   // Filter battles according to selected chip
   const filteredBattles = useMemo(() => {
     switch (filterMode) {
