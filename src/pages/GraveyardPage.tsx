@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Skull, X, Ghost, MapPin, Sparkles, Pencil, Quote, Map, ChevronDown, ChevronRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -8,6 +8,16 @@ import { Layout } from '@/components/Layout';
 import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function GraveyardPage() {
   const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading, globalState, getRegion, regions, battles: allBattles } = useMegalocker();
@@ -16,6 +26,7 @@ export default function GraveyardPage() {
   const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
   
   const [revivingId, setRevivingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   // Epitaph edit state
   const [editingEpitaphId, setEditingEpitaphId] = useState<string | null>(null);
@@ -41,7 +52,7 @@ export default function GraveyardPage() {
   const groupedGraveyard = useMemo(() => {
     const groups: Record<string, FallenPokemon[]> = {};
     graveyard.forEach(p => {
-      const r = p.region || 'Región Desconocida';
+      const r = p.region || 'RegiÃ³n Desconocida';
       if (!groups[r]) groups[r] = [];
       groups[r].push(p);
     });
@@ -89,11 +100,15 @@ export default function GraveyardPage() {
     setEditingEpitaphId(null);
   };
 
-  const handleRemove = async (id: string, name: string) => {
-    if (window.confirm(`¿Estás seguro de que quieres eliminar la lápida de ${name}?`)) {
-      await removeFallenPokemon(id);
-      toast.success('Lápida removida');
-    }
+  const handleRemove = (id: string, name: string) => {
+    setDeleteTarget({ id, name });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    await removeFallenPokemon(deleteTarget.id);
+    toast.success(`LÃ¡pida de ${deleteTarget.name} removida`, { icon: 'ðŸª¦' });
+    setDeleteTarget(null);
   };
 
   const handleTombstoneClick = async (pokemon: FallenPokemon) => {
@@ -106,7 +121,7 @@ export default function GraveyardPage() {
       // Wait for animation
       setTimeout(async () => {
         await removeFallenPokemon(pokemon.id);
-        toast.success(`¡${pokemon.nickname || pokemon.species} ha vuelto a la vida!`, { icon: '✨' });
+        toast.success(`Â¡${pokemon.nickname || pokemon.species} ha vuelto a la vida!`, { icon: 'âœ¨' });
         setRevivingId(null);
         
         // Check if we still have buffs of this type
@@ -131,11 +146,11 @@ export default function GraveyardPage() {
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-black/20 blur-[60px]" />
           <h1 className="font-display text-3xl font-bold flex items-center gap-3 text-white drop-shadow-md">
             {reviveMode ? <Sparkles className="text-yellow-400" size={32} /> : <Ghost className="text-gray-400" size={32} />}
-            {reviveMode ? 'Revivir Pokémon' : 'Cementerio'}
+            {reviveMode ? 'Revivir PokÃ©mon' : 'Cementerio'}
           </h1>
           <p className="text-muted-foreground text-sm mt-2 max-w-sm">
             {reviveMode 
-              ? 'Selecciona al Pokémon que deseas traer de vuelta a la vida.' 
+              ? 'Selecciona al PokÃ©mon que deseas traer de vuelta a la vida.' 
               : 'En memoria de los valientes camaradas que dieron su vida por la gloria de este Nuzlocke.'}
           </p>
         </motion.div>
@@ -147,12 +162,12 @@ export default function GraveyardPage() {
             className="flex gap-4 p-4 rounded-xl bg-black/20 border border-white/5"
           >
             <div className="flex-1 space-y-1">
-              <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Total de Caídos</div>
+              <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Total de CaÃ­dos</div>
               <div className="text-2xl font-bold text-white">{graveyard.length}</div>
             </div>
             {mostDeadlyRegion && (
               <div className="flex-1 space-y-1 border-l border-white/5 pl-4">
-                <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Peor Región</div>
+                <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Peor RegiÃ³n</div>
                 <div className="text-sm font-medium text-white flex items-center gap-1.5">
                   <Map size={14} className="text-red-400" />
                   {mostDeadlyRegion.name} ({mostDeadlyRegion.count})
@@ -172,9 +187,9 @@ export default function GraveyardPage() {
             <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mb-2 border border-white/5">
               <Skull className="h-10 w-10 text-muted-foreground/50" />
             </div>
-            <p className="text-muted-foreground font-medium text-lg">Cementerio vacío</p>
+            <p className="text-muted-foreground font-medium text-lg">Cementerio vacÃ­o</p>
             <p className="text-sm text-muted-foreground/60 max-w-xs">
-              Aún no has perdido a ningún Pokémon. ¡Excelente trabajo! Las caídas aparecerán aquí cuando reports una muerte desde la ficha de equipo.
+              AÃºn no has perdido a ningÃºn PokÃ©mon. Â¡Excelente trabajo! Las caÃ­das aparecerÃ¡n aquÃ­ cuando reports una muerte desde la ficha de equipo.
             </p>
           </motion.div>
         ) : (
@@ -199,7 +214,7 @@ export default function GraveyardPage() {
                     {isClosed && (
                       <div className="flex items-center gap-1.5 text-xs text-yellow-500/80 bg-yellow-500/10 px-2 py-0.5 rounded-full ml-auto">
                         <span>Cerrado</span>
-                        <span title="Región Cerrada">🔒</span>
+                        <span title="RegiÃ³n Cerrada">ðŸ”’</span>
                       </div>
                     )}
                   </div>
@@ -370,7 +385,7 @@ export default function GraveyardPage() {
                 Epitafio
               </h3>
               <p className="text-xs text-muted-foreground">
-                Escribí unas últimas palabras en memoria de este Pokémon (máx. 120 caracteres).
+                EscribÃ­ unas Ãºltimas palabras en memoria de este PokÃ©mon (mÃ¡x. 120 caracteres).
               </p>
             </div>
 
@@ -378,7 +393,7 @@ export default function GraveyardPage() {
               value={epitaphText}
               onChange={(e) => setEpitaphText(e.target.value)}
               className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all resize-none h-24"
-              placeholder="Siempre serás recordado..."
+              placeholder="Siempre serÃ¡s recordado..."
               maxLength={120}
             />
 
@@ -400,6 +415,30 @@ export default function GraveyardPage() {
           </motion.div>
         </div>
       )}
+      {/* Diálogo de Confirmación para eliminar lápida (Reemplazo accesible de window.confirm) */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent className="glass-card-elevated border-danger/30">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-danger">
+              <Skull className="h-5 w-5" /> ¿Eliminar lápida?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              ¿Estás seguro de que deseas retirar la lápida de{' '}
+              <strong className="text-foreground">{deleteTarget?.name}</strong> del cementerio?
+              Esta acción no se puede deshacer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-white/10 hover:bg-white/5">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-danger hover:bg-danger/90 text-danger-foreground font-semibold"
+            >
+              Eliminar Lápida
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 }

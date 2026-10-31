@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Upload, X, Skull, Users, Loader2, Copy, FileWarning, Sparkles, 
-  Calculator, ShieldCheck, ChevronLeft, ChevronRight 
+  Calculator, ShieldCheck, ChevronLeft, ChevronRight, HelpCircle, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -16,8 +16,8 @@ import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
-import { TeamWeaknessMatrixModal } from '@/components/team/TeamWeaknessMatrix';
-import { DamageCalculatorModal } from '@/components/tools/DamageCalculatorModal';
+const TeamWeaknessMatrixModal = lazy(() => import('@/components/team/TeamWeaknessMatrix').then(m => ({ default: m.TeamWeaknessMatrixModal })));
+const DamageCalculatorModal = lazy(() => import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal })));
 
 const TEAM_STORAGE_KEY = 'megalocker-team-save';
 
@@ -68,6 +68,7 @@ export default function TeamPage() {
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [showStats, setShowStats] = useState<number | null>(null);
+  const [showSaveGuide, setShowSaveGuide] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -233,6 +234,51 @@ export default function TeamPage() {
               <strong>.main</strong> desencriptado de 3DS/Switch (Gen 6-8). Todo se procesa en tu dispositivo:
               el archivo nunca se sube a ningún lado.
             </p>
+
+            {/* Guía interactiva de rutas de guardado */}
+            <div className="pt-2 border-t border-white/5">
+              <button
+                type="button"
+                onClick={() => setShowSaveGuide(prev => !prev)}
+                className="w-full flex items-center justify-between text-xs font-semibold text-primary hover:text-primary/80 transition-colors py-1 cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5">
+                  <HelpCircle size={14} /> ¿Dónde encuentro mi archivo de guardado?
+                </span>
+                {showSaveGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+
+              <AnimatePresence>
+                {showSaveGuide && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden text-[11px] text-muted-foreground space-y-2 mt-2 pt-2 border-t border-white/5"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-foreground">💻 Emuladores en PC:</p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        <li><strong>mGBA / VBA:</strong> En la misma carpeta que tu ROM con extensión <code className="text-primary font-mono">.sav</code>.</li>
+                        <li><strong>MelonDS / DeSmuME:</strong> Carpeta de la ROM o en <code className="text-primary font-mono">battery/</code>.</li>
+                      </ul>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-foreground">📱 Emuladores en Android:</p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        <li><strong>MyBoy / Pizzaboy / RetroArch:</strong> Carpeta <code className="text-primary font-mono">MyBoy/save</code> o en Descargas.</li>
+                        <li><strong>DraStic:</strong> Almacenamiento &gt; <code className="text-primary font-mono">DraStic/backup</code> (<code className="text-primary font-mono">.dsv</code>).</li>
+                      </ul>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-foreground">🎮 Consolas (3DS / Switch):</p>
+                      <p>Extraé el archivo <code className="text-primary font-mono">main</code> desencriptado usando <strong>Checkpoint</strong> o <strong>JKSV</strong>.</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         )}
 
@@ -900,18 +946,24 @@ export default function TeamPage() {
         </div>
       )}
 
-      <DamageCalculatorModal
-        isOpen={calcOpen}
-        onClose={() => setCalcOpen(false)}
-        initialAttackerSpecies={calcAttacker}
-      />
+      {calcOpen && (
+        <Suspense fallback={null}>
+          <DamageCalculatorModal
+            isOpen={calcOpen}
+            onClose={() => setCalcOpen(false)}
+            initialAttackerSpecies={calcAttacker}
+          />
+        </Suspense>
+      )}
 
       {save && save.team && (
-        <TeamWeaknessMatrixModal
-          isOpen={matrixOpen}
-          onClose={() => setMatrixOpen(false)}
-          team={save.team}
-        />
+        <Suspense fallback={null}>
+          <TeamWeaknessMatrixModal
+            isOpen={matrixOpen}
+            onClose={() => setMatrixOpen(false)}
+            team={save.team}
+          />
+        </Suspense>
       )}
     </Layout>
   );

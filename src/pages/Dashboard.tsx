@@ -1,6 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Egg } from 'lucide-react';
+import { Skull, Trophy, Zap, Swords, Map as MapIcon, TrendingUp, Sparkles, Egg, HelpCircle, BookOpen } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { LivesDisplay } from '@/components/LivesDisplay';
@@ -12,6 +19,7 @@ export default function Dashboard() {
   const { globalState, regions, battles, buffs, graveyard, isLoading } = useMegalocker();
 
   const isUnilocker = globalState.gameMode === 'unilocker';
+  const [showHelpModal, setShowHelpModal] = useState(false);
 
   // Single pass: group battles by region and compute all stats at once (memoized)
   const stats = useMemo(() => {
@@ -107,6 +115,17 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-xs tracking-widest uppercase">
                 {isUnilocker ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
               </p>
+              <div className="flex items-center justify-center gap-2 mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowHelpModal(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-muted-foreground hover:text-primary transition-all active:scale-95 cursor-pointer"
+                  aria-label="¿Cómo funciona el reto?"
+                >
+                  <HelpCircle size={12} className="text-primary" />
+                  <span>¿Cómo funciona?</span>
+                </button>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -354,6 +373,66 @@ export default function Dashboard() {
           </>
         )}
       </div>
+      {/* Modal Guía Rápida del Reto */}
+      <Dialog open={showHelpModal} onOpenChange={setShowHelpModal}>
+        <DialogContent className="glass-card-elevated border-white/10 max-w-md max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl font-bold font-display text-primary">
+              <BookOpen size={20} /> Guía rápida del Reto
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Todo lo que necesitas saber para avanzar en tu aventura.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3.5 text-xs text-muted-foreground mt-2 leading-relaxed">
+            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1">
+              <p className="font-bold text-foreground flex items-center gap-1.5">
+                <span>📍</span> Regiones y Combates
+              </p>
+              <p>
+                Avanza derrotando los líderes de gimnasio y combates clave. Cada victoria suma progreso a tu porcentaje global.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1">
+              <p className="font-bold text-foreground flex items-center gap-1.5">
+                <span>❤️</span> Vidas y Muerte Permanente
+              </p>
+              <p>
+                Tus vidas son limitadas. Si caes derrotado o decides pagar el costo de reintento, pierdes 1 vida. ¡Si las vidas llegan a 0, el reto termina!
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1">
+              <p className="font-bold text-foreground flex items-center gap-1.5">
+                <span>👥</span> Lector de Partida (.sav)
+              </p>
+              <p>
+                En la pestaña <strong>Equipo</strong> puedes importar tu archivo <code className="text-primary font-mono">.sav</code> o <code className="text-primary font-mono">.dsv</code>. La app lee tu equipo directamente sin conexión a internet y calcula coberturas y daño.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1">
+              <p className="font-bold text-foreground flex items-center gap-1.5">
+                <span>🎟️</span> Tickets y Premios (Megalocker)
+              </p>
+              <p>
+                Al vencer líderes ganas tickets para la ruleta donde puedes obtener vidas extras, revivir compañeros caídos o comodines.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1">
+              <p className="font-bold text-foreground flex items-center gap-1.5">
+                <span>🪦</span> Cementerio
+              </p>
+              <p>
+                Rinde homenaje a los Pokémon que no sobrevivieron. Podrás dejarles un epitafio para recordar sus hazañas.
+              </p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }

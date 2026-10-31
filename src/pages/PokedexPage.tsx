@@ -3,7 +3,7 @@ import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Upload, Dice5, Trash2, GitFork } from 'lucide-react';
+import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Upload, Dice5, Trash2, GitFork, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -361,13 +361,27 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
 
       <div className="sticky top-[3.5rem] z-40 px-4 py-3 bg-background/90 backdrop-blur-xl border-b border-white/10 mb-2 shadow-sm">
         <div className="relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
           <Input
             placeholder="Buscar por nombre, ID o habilidad..."
             value={searchTerm}
             onChange={handleSearchChange}
-            className="pl-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
+            className="pl-12 pr-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
           />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setVisibleCount(50);
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors active:scale-90"
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 

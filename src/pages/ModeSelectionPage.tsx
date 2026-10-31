@@ -103,14 +103,14 @@ function DifficultyStep({ selected, onSelect, onConfirm, onBack }: { selected: D
     {
       id: 'normal',
       title: 'Normal',
-      description: 'Niveles originales. Ideal para disfrutar la aventura.',
+      description: 'Niveles estándar de los juegos originales.',
       icon: <Gauge size={26} />,
       colorTheme: 'success'
     },
     {
       id: 'marco',
-      title: 'Marco',
-      description: 'Niveles +50%. El verdadero desafío.',
+      title: 'Marco (+50% Niveles)',
+      description: 'Desafío extremo: Líderes y Campeón tienen +50% de nivel.',
       icon: <Flame size={26} />,
       colorTheme: 'warning'
     }

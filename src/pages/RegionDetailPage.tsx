@@ -27,6 +27,7 @@ export default function RegionDetailPage() {
     getBattlesForRegion, 
     toggleBattleComplete, 
     loseLife, 
+    recoverLives,
     tickets,
     buffs,
     useBuff: triggerBuff,
@@ -90,10 +91,11 @@ export default function RegionDetailPage() {
   const firstUncompletedId = nextBattle?.id;
 
   const handleLoseLife = async () => {
+    if (!region) return;
     await loseLife(region.id);
     
     if (isUnilocker && region.remainingLives <= 1) {
-      toast.error(`¡Has perdido el ${globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke'}!`, {
+      toast.error(`¡Has perdido el ${globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke' }!`, {
         description: 'Has agotado todas tus vidas. Ve a Ajustes para reiniciar.',
         duration: 5000,
       });
@@ -102,12 +104,41 @@ export default function RegionDetailPage() {
         description: 'Has agotado todas tus vidas globales. Ve a Ajustes para reiniciar.',
         duration: 5000,
       });
+    } else {
+      toast.error('Vida descontada', {
+        description: `Se restó 1 vida en ${region.name}.`,
+        action: {
+          label: 'Deshacer',
+          onClick: async () => {
+            await recoverLives(1, region.id);
+            toast.info('Vida restaurada');
+          },
+        },
+        duration: 5000,
+      });
     }
   };
 
   // Stable handler so memoized BattleItem doesn't re-render needlessly
   const handleToggleBattle = useCallback(async (battleId: string) => {
+    const targetBattle = battles.find(b => b.id === battleId);
+    const wasCompleted = targetBattle?.completed;
     const result = await toggleBattleComplete(battleId);
+    if (wasCompleted) {
+      toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`);
+      return;
+    }
+    toast.success(`Combate "${targetBattle?.name || 'Combate'}" completado`, {
+      action: {
+        label: 'Deshacer',
+        onClick: async () => {
+          await toggleBattleComplete(battleId);
+          toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`);
+        },
+      },
+      duration: 4000,
+    });
+
     if (result.livesRecovered > 0) {
       toast.success(`❤️ ${result.livesRecovered} vidas recuperadas`, {
         duration: 4000,
@@ -135,7 +166,7 @@ export default function RegionDetailPage() {
         duration: 5000,
       });
     }
-  }, [toggleBattleComplete]);
+  }, [toggleBattleComplete, battles]);
 
   if (isLoading) {
     return <LoadingScreen />;

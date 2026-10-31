@@ -66,6 +66,17 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v48.7 - Mejora Integral UX, SEO, Accesibilidad y Rendimiento (Rama `beta`):**
+  - **Estado:** Implementado según SDD aprobado y verificado (`tsc` ✅ 0 errores, `test` ✅ 2/2, `build` ✅).
+  - **Entrega por Roles de Usuario y Sistemas:**
+    - **El Apurado y Atolondrado:** Botón de acción `[Deshacer]` (Undo) interactivo en toasts de combate y descuento de vidas (`RegionDetailPage.tsx`). Botón de limpieza rápida `[✕]` en el buscador de Pokédex (`PokedexPage.tsx`).
+    - **El Amante del Diseño:** Reemplazo del `window.confirm()` nativo del navegador en `GraveyardPage.tsx` por un `AlertDialog` estilizado en glassmorphism y tema de advertencia/peligro.
+    - **El que si no entiende se va:** Guía expandible e interactiva de rutas de guardado por emulador (PC: mGBA/MelonDS, Android: MyBoy/Pizzaboy/DraStic, Consolas: Checkpoint/JKSV) en `TeamPage.tsx`. Explicación explícita de "Dificultad Marco (+50% Niveles)" en `ModeSelectionPage.tsx`. Modal interactivo de "Guía rápida del Reto" (`¿Cómo funciona?`) en `Dashboard.tsx`.
+    - **SEO & Accesibilidad:** Corrección de viewport restrictivo (`user-scalable=no`) por viewport accesible estándar en `index.html`. Metadatos OpenGraph, Twitter Cards y Structured Data Schema.org (`SoftwareApplication` en JSON-LD). Limpieza de metadatos residuales de plantilla.
+    - **Rendimiento:** *Code-splitting* con `React.lazy()` y `Suspense` para `DamageCalculatorModal` y `TeamWeaknessMatrixModal` en `TeamPage.tsx`, reduciendo el bundle de Equipo en ~137 kB.
+  - Versión de app subida a `48.7` en `src/lib/version.ts`.
+
+
 - [x] **v48.4 - Eliminación Completa del Motor y Módulo de Combate:**
   - **Estado:** Implementado por solicitud del usuario y verificado (`0 errores`).
   - **Entrega:**
