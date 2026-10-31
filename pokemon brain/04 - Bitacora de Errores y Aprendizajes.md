@@ -226,6 +226,13 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Reemplazar topes rígidos de ancho en texto (`max-w-[70px]`) por contenedores elásticos (`flex-1 min-w-0`) con títulos de ayuda (`title`).
   - Proteger al jugador en retos Nuzlocke mediante alertas reactivas de sobre-nivel (`Overlevel Warning`) vinculadas a la clave canónica de `nextBattle`.
 
+## 🐛 Error 8: Variable monPkm no declarada en el render de pedestales (v49.3)
+- **Síntoma:** Al cargar una partida guardada (`.sav`) o ingresar a la pestaña de Equipo con un guardado activo, la aplicación se rompía con `ReferenceError: monPkm is not defined` en `TeamPage.tsx:496`.
+- **Causa Raíz:** En la función de renderizado de la cuadrícula de pedestales de Pokéballs, se intentó leer `monPkm?.types` para renderizar las píldoras de tipos elementales. Sin embargo, en ese bucle local la variable de la especie se llamaba `data` y los tipos derivados se llamaban `actualTypes` (definidos dentro de `if (mon)`). Al no existir `monPkm`, JavaScript disparó una excepción de referencia no capturada durante el ciclo de reconciliación de React.
+- **Solución / Regla de Aprendizaje:**
+  - Declarar las variables del Pokémon con ámbito superior dentro del slot (`let monTypes: string[] = [];`) y asignar `monTypes = actualTypes;`.
+  - Asegurar siempre que cualquier render condicional use identificadores válidos en el alcance léxico del componente.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

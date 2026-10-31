@@ -398,6 +398,7 @@ export default function TeamPage() {
                 let isDead = false;
                 let monName = '';
                 let primaryType = 'normal';
+                let monTypes: string[] = [];
                 
                 if (mon) {
                   const data = mon.species ? speciesIndex.get(mon.species) : undefined;
@@ -405,6 +406,7 @@ export default function TeamPage() {
                   const formDetails = (mon.species && mon.form !== undefined && FORMS[mon.species]?.[mon.form]) ? FORMS[mon.species][mon.form] : null;
                   const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
                   primaryType = actualTypes[0] || 'normal';
+                  monTypes = actualTypes;
 
                   isDead = graveyard.some(g => 
                     g.species === monName && 
@@ -493,9 +495,9 @@ export default function TeamPage() {
                       <span className={`text-[11px] font-bold truncate block ${isDead ? 'text-red-400/80 line-through' : isSelected ? 'text-orange-400' : 'text-white/90'}`}>
                         {mon.nickname || monName}
                       </span>
-                      {monPkm?.types && (
+                      {monTypes && monTypes.length > 0 && (
                         <div className="flex items-center justify-center gap-1 mt-0.5">
-                          {monPkm.types.map(t => (
+                          {monTypes.map(t => (
                             <span key={t} className={`text-[7px] font-bold uppercase px-1 rounded text-white ${TYPE_COLORS[t] || 'bg-gray-500'}`}>
                               {TYPE_LABELS[t]?.slice(0, 3) || t.slice(0, 3)}
                             </span>

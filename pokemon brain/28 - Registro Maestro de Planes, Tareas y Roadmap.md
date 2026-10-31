@@ -66,6 +66,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v49.3 - Corrección Crítica de Render en Pedestales de Equipo (Rama `beta`):**
+  - **Estado:** Corregido de forma inmediata y verificado (`test` ✅ 4/4 pasando, `build` ✅).
+  - **Corrección:**
+    - Subsanado el error `ReferenceError: monPkm is not defined` al renderizar los pedestales de Pokéballs con partidas cargadas en `TeamPage.tsx`. Se enlazaron correctamente los tipos elementales reales (`monTypes`) preservando las píldoras visuales de tipos bajo el apodo.
+  - Versión de app subida a `49.3` en `src/lib/version.ts`, APK mapeada a `4.9.3` (`40903`) y Tauri a `4.9.3`.
+
 - [x] **v49.2 - Refinamiento Integral de Equipo, Sinergia Ofensiva y Calculadora Táctica (Rama `beta`):**
   - **Estado:** Implementado según SDD maestro (`sdd_plan_maestro_equipo_tactica_ux.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
   - **Entrega Integral de Funcionalidades Tácticas y UX:**
