@@ -269,14 +269,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Al completar un combate, se persiste `battle.rewardGranted` detallando el ticket, comodines o vidas exactas otorgadas.
   - Al desmarcar, si `battle.rewardGranted` existe, se descuenta el ticket correspondiente de `tickets` (con piso en 0), se resta el comodín en Unilocke, se revierten las vidas recuperadas y se limpia `rewardGranted`.
 
-## 🛡️ Aprendizaje 12: Prevención de Scroll Jank Reactivo y Resaltado de Siguiente Combate (v49.10)
+## 🛡️ Aprendizaje 12: Prevención de Scroll Jank Reactivo y Resaltado de Siguiente Combate (v50.0)
 - **Síntoma:** Al marcar o desmarcar un combate en la lista de región (`RegionDetailPage.tsx`), la pantalla saltaba abruptamente hacia abajo ("tirón y bajón de scroll") centrando al siguiente combate, desorientando al jugador y sacando de foco el combate recién marcado.
 - **Causa Raíz:** El hook `useEffect` encargado de enfocar el elemento `#next-battle` contenía `firstUncompletedId` y `location.hash` en sus dependencias. Al completar un combate, `firstUncompletedId` mutaba al siguiente combate (ej. de Brock a Misty). Al persistir `#next-battle` en la URL, el efecto se re-ejecutaba tras cada click disparando `scrollIntoView({ behavior: 'smooth', block: 'center' })`.
 - **Solución / Regla de Aprendizaje:**
   - Los desplazamientos automáticos de scroll al cargar páginas deben protegerse con banderas de ejecución única (`hasAutoScrolledRef = useRef(false)`) y limpiar el hash mediante `history.replaceState` tras el enfoque inicial.
   - Para indicar claramente cuál es el siguiente reto sin mover la cámara, se activa un distintivo dinámico con llama encendida (`🔥 Siguiente`) y un resplandor dorado en la tarjeta del próximo rival, manteniendo la posición de lectura del usuario 100% fija.
 
-## 🛡️ Aprendizaje 13: Superposición Táctica para Emuladores: Modo Overlay Flotante Always-on-Top (v49.11)
+## 🛡️ Aprendizaje 13: Superposición Táctica para Emuladores: Modo Overlay Flotante Always-on-Top (v50.1)
 - **Síntoma / Desafío:** Los jugadores que juegan en emuladores de PC o móviles en una sola pantalla sufrían fricción constante al tener que hacer Alt+Tab continuamente para consultar el equipo, los HP, el level cap o calcular daño contra el líder.
 - **Solución / Regla de Aprendizaje:**
   - Implementación del Modo Mini-HUD Gamer con triple compatibilidad:
@@ -285,7 +285,7 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
     3) Widget flotante in-app arrastrable con Framer Motion (`HudLauncherButton.tsx`).
   - El HUD centraliza vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap` si algún Pokémon excede el nivel límite, y acceso directo a la Calculadora de Daño.
 
-## 🛡️ Aprendizaje 14: Sincronización Dinámica de Región en Mini-HUD Gamer (v49.12)
+## 🛡️ Aprendizaje 14: Sincronización Dinámica de Región en Mini-HUD Gamer (v50.2)
 - **Síntoma:** Al abrir el Mini-HUD flotante mientras se jugaba o visualizaba Johto, el panel mostraba combates y level caps de Kanto (ej: Brock y Cap Nv. 14) en lugar de los de Johto (Pegaso y Cap Nv. 20).
 - **Causa Raíz:** En `MiniHudContent.tsx`, se intentaba leer `globalState.activeRegionId` (propiedad inexistente, la real es `selectedRegionId`). En Megalocke, `selectedRegionId` es `null`, por lo que caía ciegamente al fallback `regions[0]?.id` ('kanto').
 - **Solución / Regla de Aprendizaje:**
@@ -293,7 +293,7 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - `MiniHudContent.tsx` resuelve la región activa priorizando: selección manual en el HUD > `localStorage` de la vista actual > `selectedRegionId` > primera región con combates pendientes > fallback.
   - Se incorporó un selector interactivo desplegable de región en el Mini-HUD (`📍 Kanto`, `📍 Johto`, `📍 Hoenn`, etc.) permitiendo alternar de región en 1 click sin necesidad de abrir la ventana principal.
 
-## 🛡️ Aprendizaje 15: Uso Interactivo de Tickets y Comodines en Mini-HUD (v49.13)
+## 🛡️ Aprendizaje 15: Uso Interactivo de Tickets y Comodines en Mini-HUD (v50.3)
 - **Síntoma / Limitación:** En el Mini-HUD flotante, los tickets ganados en combates y los comodines de UniLocke se mostraban únicamente como números de texto plano. El usuario no podía usarlos ni girar la ruleta sin cambiar de ventana y volver a la página web completa. Además, se leía `tickets.standard` (inexistente) en vez de `tickets.normal`.
 - **Solución / Regla de Aprendizaje:**
   - Se corrigió la clave del ticket a `tickets.normal`.

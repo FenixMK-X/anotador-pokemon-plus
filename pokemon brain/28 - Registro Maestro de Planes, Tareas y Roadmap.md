@@ -252,23 +252,23 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
-- [x] **v49.13 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
+- [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
   - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
   - Corrección de clave `tickets.normal`.
   - Chip interactivo en la cabecera y botón dedicado en la botonera táctica para gastar tickets (Normal, Premium, God) o voltear cartas misteriosas de UniLocke con procesamiento atómico de recompensas sin abandonar el emulador.
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 15]].
 
-- [x] **v49.12 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
+- [x] **v50.2 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
   - Persistencia reactiva de la región visualizada (`localStorage.setItem('megalocker-active-region', regionId)`) en `RegionDetailPage.tsx`.
   - Incorporación de selector desplegable interactivo de región en `MiniHudContent.tsx` (`📍 Johto`, `📍 Kanto`, etc.) con sincronización instantánea de combates, level caps y jefes sin salir del emulador.
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 14]].
 
-- [x] **v49.11 - Modo Overlay Flotante / Mini-HUD Gamer para Emuladores:**
+- [x] **v50.1 - Modo Overlay Flotante / Mini-HUD Gamer para Emuladores:**
   - Soporte triple para superposición: Document Picture-in-Picture nativo Always-on-Top (`pipManager.ts`), ventana pop-up desacoplada en `/hud` (`OverlayHudPage.tsx`) y widget flotante arrastrable in-app (`HudLauncherButton.tsx`).
   - Panel táctico centralizado con vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap`, y acceso directo a la Calculadora de Daño.
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 13]].
 
-- [x] **v49.10 - Estabilidad Total de Scroll y Activación con Fueguito del Siguiente Combate:**
+- [x] **v50.0 - Estabilidad Total de Scroll y Activación con Fueguito del Siguiente Combate:**
   - Eliminación del tirón y salto de scroll al marcar combates con `hasAutoScrolledRef` y limpieza de hash en `RegionDetailPage.tsx`.
   - La pantalla permanece 100% estática en el combate interactuado.
   - Distintivo táctico con fueguito encendido animado (`🔥 Siguiente`) y resplandor dorado activo en la tarjeta del siguiente rival en `BattleItem.tsx`.
