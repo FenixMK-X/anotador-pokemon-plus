@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Ticket } from 'lucide-react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
@@ -111,13 +111,20 @@ export default function RegionDetailPage() {
   const nextBattle = battles.find(b => !b.completed);
   const firstUncompletedId = nextBattle?.id;
   const location = useLocation();
+  const hasAutoScrolledRef = useRef(false);
 
   useEffect(() => {
-    if (firstUncompletedId && (location.hash === '#next-battle' || (location.state as any)?.scrollToNext)) {
+    // Solo auto-scrollear una única vez al montar si se especificó explícitamente en la navegación inicial
+    if (!hasAutoScrolledRef.current && firstUncompletedId && (location.hash === '#next-battle' || (location.state as any)?.scrollToNext)) {
+      hasAutoScrolledRef.current = true;
       const timer = setTimeout(() => {
         const el = document.getElementById('next-battle');
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        // Limpiar hash para que los clicks posteriores en combates mantengan la cámara 100% estática
+        if (window.location.hash === '#next-battle') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
         }
       }, 180);
       return () => clearTimeout(timer);

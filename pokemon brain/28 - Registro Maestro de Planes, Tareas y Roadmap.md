@@ -252,6 +252,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.10 - Estabilidad Total de Scroll y Activación con Fueguito del Siguiente Combate:**
+  - Eliminación del tirón y salto de scroll al marcar combates con `hasAutoScrolledRef` y limpieza de hash en `RegionDetailPage.tsx`.
+  - La pantalla permanece 100% estática en el combate interactuado.
+  - Distintivo táctico con fueguito encendido animado (`🔥 Siguiente`) y resplandor dorado activo en la tarjeta del siguiente rival en `BattleItem.tsx`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 12]].
+
 - [x] **v49.9 - Corrección de Alcance de newBattles en Marcado de Combates:**
   - Corrección de `ReferenceError: newBattles is not defined` en `useMegalockerStorage.ts` declarando `newBattles` en el alcance superior de `toggleBattleComplete`.
   - Marcado y desmarcado de combates 100% operativo con reversión atómica de premios.

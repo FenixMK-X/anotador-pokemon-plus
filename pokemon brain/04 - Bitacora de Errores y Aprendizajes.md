@@ -269,6 +269,13 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Al completar un combate, se persiste `battle.rewardGranted` detallando el ticket, comodines o vidas exactas otorgadas.
   - Al desmarcar, si `battle.rewardGranted` existe, se descuenta el ticket correspondiente de `tickets` (con piso en 0), se resta el comodín en Unilocke, se revierten las vidas recuperadas y se limpia `rewardGranted`.
 
+## 🛡️ Aprendizaje 12: Prevención de Scroll Jank Reactivo y Resaltado de Siguiente Combate (v49.10)
+- **Síntoma:** Al marcar o desmarcar un combate en la lista de región (`RegionDetailPage.tsx`), la pantalla saltaba abruptamente hacia abajo ("tirón y bajón de scroll") centrando al siguiente combate, desorientando al jugador y sacando de foco el combate recién marcado.
+- **Causa Raíz:** El hook `useEffect` encargado de enfocar el elemento `#next-battle` contenía `firstUncompletedId` y `location.hash` en sus dependencias. Al completar un combate, `firstUncompletedId` mutaba al siguiente combate (ej. de Brock a Misty). Al persistir `#next-battle` en la URL, el efecto se re-ejecutaba tras cada click disparando `scrollIntoView({ behavior: 'smooth', block: 'center' })`.
+- **Solución / Regla de Aprendizaje:**
+  - Los desplazamientos automáticos de scroll al cargar páginas deben protegerse con banderas de ejecución única (`hasAutoScrolledRef = useRef(false)`) y limpiar el hash mediante `history.replaceState` tras el enfoque inicial.
+  - Para indicar claramente cuál es el siguiente reto sin mover la cámara, se activa un distintivo dinámico con llama encendida (`🔥 Siguiente`) y un resplandor dorado en la tarjeta del próximo rival, manteniendo la posición de lectura del usuario 100% fija.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

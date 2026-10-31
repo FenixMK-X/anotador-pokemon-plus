@@ -44,7 +44,7 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
         "glass-card p-3.5 sm:p-4 cursor-pointer transition-all duration-300 border-l-[3px] scroll-mt-28",
         CATEGORY_BORDER_COLORS[battle.category],
         battle.completed && "opacity-50 border-l-success/40",
-        isNext && !battle.completed && "ring-1 ring-primary/50 shadow-[0_4px_20px_-4px_hsl(45_93%_58%/0.2)] bg-gradient-to-r from-primary/[0.06] to-transparent"
+        isNext && !battle.completed && "ring-1 ring-amber-400/50 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.25)] bg-gradient-to-r from-amber-500/[0.08] to-transparent"
       )}
     >
       <div className="flex items-center gap-3.5 sm:gap-4">
@@ -84,8 +84,8 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
               </span>
             </div>
             {isNext && !battle.completed && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-[10px] font-bold text-primary uppercase tracking-wider flex-shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-bold text-amber-300 uppercase tracking-wider flex-shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.25)]">
+                <Flame size={12} className="text-amber-400 fill-amber-400 animate-pulse shrink-0" />
                 Siguiente
               </span>
             )}
