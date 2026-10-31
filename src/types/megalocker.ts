@@ -32,6 +32,7 @@ export interface Battle {
   maxLevel: number;
   completed: boolean;
   regionId: string;
+  rewardGranted?: BattleRewardRecord;
 }
 
 export interface Nature {
@@ -71,6 +72,14 @@ export const BATTLE_CATEGORY_COLORS: Record<BattleCategory, string> = {
 // ── Ticket & Prize System ──
 
 export type TicketType = 'normal' | 'premium' | 'god';
+
+export interface BattleRewardRecord {
+  ticket?: TicketType | null;
+  wildcards?: number;
+  unilockerWildcard?: boolean;
+  livesRecovered?: number;
+  championReward?: boolean;
+}
 
 export interface Tickets {
   normal: number;

@@ -252,6 +252,14 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v49.8 - Reversión Atómica de Recompensas al Desmarcar Combates (Unilocke y Megalocke):**
+  - Implementación de modelo `rewardGranted` en `Battle` para rastreo exacto de premios asignados.
+  - Desasignación automática de Tickets (Normal, Premium, God y Campeón) en Megalocke al desmarcar combate o pulsar 'Deshacer'.
+  - Desasignación automática de Comodines y Vidas recuperadas en Unilocke al desmarcar combate o pulsar 'Deshacer'.
+  - Notificaciones en toast informando qué recompensa fue retirada.
+  - Protección contra saldo negativo si el usuario ya consumió el premio en la ruleta antes de desmarcar.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 11]].
+
 - [x] **v49.7 - Eliminación de Círculo Residual en Modal de Equipo:**
   - Remoción definitiva del contenedor de resplandor elíptico en `TeamPage.tsx` que provocaba un artefacto visual de disco sólido cortando la tarjeta de detalles del Pokémon.
   - Mayor nitidez, contraste y rendimiento en escritorio y móviles sin consumo innecesario de GPU.

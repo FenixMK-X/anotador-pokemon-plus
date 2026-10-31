@@ -255,6 +255,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - El analizador de logs debe ser 100% modular y tolerante: procesar cada sección de forma independiente y marcar banderas de presencia (`hasWildRandomized`). Si los salvajes no cambiaron, la Pokédex mantiene todas las especies vanilla pero aplica los overrides de stats y habilidades.
   - **Principio de Superposición Táctica (Overlay):** El log nunca debe reemplazar ni romper la dificultad calculada por el código de la app (+50% en dificultad Marco). En su lugar, actúa como una capa superior (*overlay*): si hay un log activo, el calculador de daño y la lista de combates leen el equipo real del rival desde `{TRPK}` (ej. Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) permitiendo simular contra cualquiera de los Pokémon del líder con sus niveles y habilidades reales.
 
+## 🛡️ Aprendizaje 11: Reversibilidad Atómica de Recompensas de Combate (v49.8)
+- **Síntoma:** Al desmarcar un combate previamente completado (o pulsar el botón "Deshacer" del toast), el combate volvía a estado incompleto, pero los tickets (Megalocke), comodines o vidas recuperadas (Unilocke) permanecían en el inventario. Esto permitía un exploit de duplicación infinita marcando y desmarcando repetidamente.
+- **Causa Raíz:** `toggleBattleComplete` ejecutaba una lógica transaccional unidireccional: al completarse entregaba premios, pero al desmarcarse únicamente cambiaba la bandera `completed = false` sin almacenar qué recompensa específica se había otorgado a ese combate ni revertirla.
+- **Solución / Regla de Aprendizaje:**
+  - Todo evento que otorgue recompensas debe ser **atómico y reversible**.
+  - Al completar un combate, se persiste `battle.rewardGranted` detallando el ticket, comodines o vidas exactas otorgadas.
+  - Al desmarcar, si `battle.rewardGranted` existe, se descuenta el ticket correspondiente de `tickets` (con piso en 0), se resta el comodín en Unilocke, se revierten las vidas recuperadas y se limpia `rewardGranted`.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

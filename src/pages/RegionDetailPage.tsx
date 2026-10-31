@@ -159,7 +159,23 @@ export default function RegionDetailPage() {
     const wasCompleted = targetBattle?.completed;
     const result = await toggleBattleComplete(battleId);
     if (wasCompleted) {
-      toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`);
+      const revokedInfo: string[] = [];
+      if (result.revoked?.ticket) {
+        const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+        revokedInfo.push(`${labels[result.revoked.ticket]} retirado`);
+      }
+      if (result.revoked?.unilockerWildcard) {
+        revokedInfo.push('🃏 1 Comodín retirado');
+      }
+      if (result.revoked?.lives && result.revoked.lives > 0) {
+        revokedInfo.push(`❤️ ${result.revoked.lives} vidas revertidas`);
+      }
+      if (result.revoked?.wildcards && result.revoked.wildcards > 0 && !result.revoked.unilockerWildcard) {
+        revokedInfo.push(`🃏 ${result.revoked.wildcards} comodines retirados`);
+      }
+      toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`, {
+        description: revokedInfo.length > 0 ? revokedInfo.join(' • ') : undefined,
+      });
       return;
     }
     // Consolidate rewards into a single premium toast
@@ -200,8 +216,24 @@ export default function RegionDetailPage() {
       action: {
         label: 'Deshacer',
         onClick: async () => {
-          await toggleBattleComplete(battleId);
-          toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`);
+          const undoResult = await toggleBattleComplete(battleId);
+          const revokedInfo: string[] = [];
+          if (undoResult.revoked?.ticket) {
+            const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+            revokedInfo.push(`${labels[undoResult.revoked.ticket]} retirado`);
+          }
+          if (undoResult.revoked?.unilockerWildcard) {
+            revokedInfo.push('🃏 1 Comodín retirado');
+          }
+          if (undoResult.revoked?.lives && undoResult.revoked.lives > 0) {
+            revokedInfo.push(`❤️ ${undoResult.revoked.lives} vidas revertidas`);
+          }
+          if (undoResult.revoked?.wildcards && undoResult.revoked.wildcards > 0 && !undoResult.revoked.unilockerWildcard) {
+            revokedInfo.push(`🃏 ${undoResult.revoked.wildcards} comodines retirados`);
+          }
+          toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`, {
+            description: revokedInfo.length > 0 ? revokedInfo.join(' • ') : undefined,
+          });
         },
       },
       duration: 5000,

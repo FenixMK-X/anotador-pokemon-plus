@@ -231,7 +231,19 @@ export function useMegalockerStorage() {
   }, [db]);
 
   // Toggle battle completion
-  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }> => {
+  const toggleBattleComplete = useCallback(async (battleId: string): Promise<{
+    ticket: TicketType | null;
+    wildcardsAwarded: number;
+    championReward: boolean;
+    unilockerWildcard: boolean;
+    livesRecovered: number;
+    revoked?: {
+      ticket?: TicketType | null;
+      wildcards?: number;
+      lives?: number;
+      unilockerWildcard?: boolean;
+    } | null;
+  }> => {
     if (!db) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
     // Read fresh state from DB to avoid stale closures
@@ -247,13 +259,85 @@ export function useMegalockerStorage() {
     if (!battle) return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
 
     const updatedBattle = { ...battle, completed: !battle.completed };
-    await db.put('battles', updatedBattle);
-    
-    const newBattles = sortBattlesCanonical(currentBattles.map(b => b.id === battleId ? updatedBattle : b));
-    setBattles(newBattles);
+    let currentTotalLives = currentGlobalState.totalLives;
 
+    // REVERSIÓN ATÓMICA AL DESMARCAR UN COMBATE
     if (!updatedBattle.completed) {
-      return { ticket: null, wildcardsAwarded: 0, championReward: false, unilockerWildcard: false, livesRecovered: 0 };
+      const granted = battle.rewardGranted;
+      let revokedTicket: TicketType | null = null;
+      let revokedWildcards = 0;
+      let revokedLives = 0;
+      let revokedUnilockerWildcard = false;
+      let buffsChanged = false;
+
+      if (granted) {
+        // 1. Revertir Ticket en Megalocker
+        if (granted.ticket && currentTickets[granted.ticket] !== undefined) {
+          const newTickets = {
+            ...currentTickets,
+            [granted.ticket]: Math.max(0, currentTickets[granted.ticket] - 1),
+          };
+          await db.put('tickets', newTickets, 'main');
+          setTickets(newTickets);
+          revokedTicket = granted.ticket;
+        }
+
+        // 2. Revertir Recompensa de Campeón (+5 vidas globales y comodines)
+        if (granted.championReward) {
+          await applyGlobalLives(Math.max(0, currentTotalLives - 5));
+          if (granted.wildcards && granted.wildcards > 0) {
+            currentBuffs = { ...currentBuffs, wildcards: Math.max(0, currentBuffs.wildcards - granted.wildcards) };
+            buffsChanged = true;
+            revokedWildcards += granted.wildcards;
+          }
+        }
+
+        // 3. Revertir Comodín en Unilocker
+        if (granted.unilockerWildcard) {
+          currentBuffs = { ...currentBuffs, wildcards: Math.max(0, currentBuffs.wildcards - 1) };
+          buffsChanged = true;
+          revokedUnilockerWildcard = true;
+          revokedWildcards += 1;
+        }
+
+        // 4. Revertir Vidas Recuperadas en Unilocker
+        if (granted.livesRecovered && granted.livesRecovered > 0) {
+          const region = currentRegions.find(r => r.id === battle.regionId);
+          if (region) {
+            const updatedRegion = {
+              ...region,
+              remainingLives: Math.max(0, region.remainingLives - granted.livesRecovered),
+            };
+            await db.put('regions', updatedRegion);
+            setRegions(prev => prev.map(r => r.id === region.id ? updatedRegion : r));
+            revokedLives = granted.livesRecovered;
+          }
+        }
+
+        if (buffsChanged) {
+          await db.put('buffs', currentBuffs, 'main');
+          setBuffs(currentBuffs);
+        }
+      }
+
+      updatedBattle.rewardGranted = undefined;
+      await db.put('battles', updatedBattle);
+      const newBattles = sortBattlesCanonical(currentBattles.map(b => b.id === battleId ? updatedBattle : b));
+      setBattles(newBattles);
+
+      return {
+        ticket: null,
+        wildcardsAwarded: 0,
+        championReward: false,
+        unilockerWildcard: false,
+        livesRecovered: 0,
+        revoked: {
+          ticket: revokedTicket,
+          wildcards: revokedWildcards,
+          lives: revokedLives,
+          unilockerWildcard: revokedUnilockerWildcard,
+        },
+      };
     }
 
     // Use a local copy of buffs to accumulate changes
@@ -266,7 +350,7 @@ export function useMegalockerStorage() {
     const isMegalocker = currentGlobalState.gameMode === 'megalocker';
     const isUnilocker = currentGlobalState.gameMode === 'unilocker';
     const roll = Math.random() * 100;
-    let currentTotalLives = currentGlobalState.totalLives;
+    currentTotalLives = currentGlobalState.totalLives;
 
     if (isMegalocker) {
       if (battle.category === 'gym' || battle.category === 'dominant' || battle.category === 'kahuna') {
@@ -348,13 +432,25 @@ export function useMegalockerStorage() {
       }
     }
 
+    // Persistir registro de recompensa otorgada en el combate para reversión atómica
+    updatedBattle.rewardGranted = {
+      ticket: ticketType,
+      wildcards: (wc || 0) + (championReward ? 1 : 0),
+      unilockerWildcard,
+      livesRecovered,
+      championReward,
+    };
+    await db.put('battles', updatedBattle);
+    const refreshedBattles = sortBattlesCanonical(currentBattles.map(b => b.id === battleId ? updatedBattle : b));
+    setBattles(refreshedBattles);
+
     // Write buffs once at the end
     if (buffsChanged) {
       await db.put('buffs', currentBuffs, 'main');
       setBuffs(currentBuffs);
     }
 
-    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered };
+    return { ticket: ticketType, wildcardsAwarded: wc, championReward, unilockerWildcard, livesRecovered, revoked: null };
   }, [db, applyGlobalLives, inventory]);
 
   // Apply prize: recover lives
