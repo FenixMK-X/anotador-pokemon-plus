@@ -350,7 +350,7 @@ export default function Dashboard() {
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 mt-1">
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary/15 text-primary border border-primary/25">
-                          Nivel Máx: {nextBattle.maxLevel}
+                          Nv. Límite: {nextBattle.maxLevel}
                         </span>
                         <span className="text-[11px] text-muted-foreground capitalize">
                           {BATTLE_CATEGORY_LABELS[nextBattle.category] || nextBattle.category}
@@ -360,7 +360,7 @@ export default function Dashboard() {
 
                     <button
                       type="button"
-                      onClick={() => navigate(`/region/${currentRegion.id}`)}
+                      onClick={() => navigate(`/region/${currentRegion.id}#next-battle`, { state: { scrollToNext: true } })}
                       className="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl gradient-gold text-primary-foreground font-display font-bold text-xs shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
                     >
                       <Swords size={14} />

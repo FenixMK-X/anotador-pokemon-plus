@@ -187,6 +187,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - En desktop, expandir el contenedor responsive con `max-w-xl md:max-w-3xl lg:max-w-5xl` y distribuir vistas ricas (como el Dashboard) en grillas equilibradas de dos columnas (`lg:grid-cols-12`).
   - Las subpáginas nunca deben implementar su propio botón `[Volver]` flotante si el `Layout` ya lo provee en el `AppHeader`.
 
+## 🏆 Aprendizaje 4: Ordenamiento Alfabético de IndexedDB y Fallo de Próximo Combate (v48.9)
+- **Síntoma:** El botón de acción rápida "Ir a Batalla" en el Dashboard y el puntero `#next-battle` en `RegionDetailPage` mostraban siempre al Campeón (último combate de la región, ej. Blue en Kanto) en vez del primer líder de gimnasio pendiente (Brock).
+- **Causa Raíz:** En IndexedDB, la tabla `battles` tiene como clave primaria `keyPath: 'id'`. El método estándar `getAll('battles')` recupera los registros ordenados lexicográficamente por su clave primaria. Debido a que las claves de los campeones son `kanto-champion` y las de los líderes son `kanto-gym-1`, `kanto-champion` queda alfabéticamente antes de `kanto-gym-1`. Al buscar el primer combate pendiente con `list.find(b => !b.completed)`, siempre encontraba al Campeón.
+- **Solución / Regla de Aprendizaje:**
+  - Nunca asumir que `db.getAll()` preserva el orden de inserción de un array inicial en JavaScript.
+  - Implementar siempre una función inmutable de orden canónico (`sortBattlesCanonical`) basada en un mapa de índices (`BATTLE_ORDER_MAP`) que garantice el orden estricto de la historia y niveles independientemente de cómo IndexedDB organice sus claves.
+  - Proteger este comportamiento con pruebas unitarias específicas (`src/test/battleOrder.test.ts`) para prevenir regresiones.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

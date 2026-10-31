@@ -16,7 +16,7 @@ import {
   UNILOCKER_REGION_LIVES
 } from '@/types/megalocker';
 import { RandomizerData } from '@/types/randomizer';
-import { INITIAL_REGIONS, INITIAL_BATTLES } from '@/data/initialData';
+import { INITIAL_REGIONS, INITIAL_BATTLES, sortBattlesCanonical } from '@/data/initialData';
 import { 
   MegalockerDB, 
   initDB, 
@@ -142,7 +142,7 @@ export function useMegalockerStorage() {
       
       if (loadedGlobalState) setGlobalState(loadedGlobalState);
       setRegions(loadedRegions);
-      setBattles(loadedBattles);
+      setBattles(sortBattlesCanonical(loadedBattles));
       if (loadedTickets) setTickets(loadedTickets);
       if (loadedBuffs) setBuffs({ ...INITIAL_BUFFS, ...loadedBuffs });
       if (loadedStarterQueue) setStarterQueue(loadedStarterQueue);
@@ -249,7 +249,7 @@ export function useMegalockerStorage() {
     const updatedBattle = { ...battle, completed: !battle.completed };
     await db.put('battles', updatedBattle);
     
-    const newBattles = currentBattles.map(b => b.id === battleId ? updatedBattle : b);
+    const newBattles = sortBattlesCanonical(currentBattles.map(b => b.id === battleId ? updatedBattle : b));
     setBattles(newBattles);
 
     if (!updatedBattle.completed) {
@@ -387,7 +387,7 @@ export function useMegalockerStorage() {
 
   // Get battles for a region
   const getBattlesForRegion = useCallback((regionId: string) => {
-    return battles.filter(b => b.regionId === regionId);
+    return sortBattlesCanonical(battles.filter(b => b.regionId === regionId));
   }, [battles]);
 
   // Get region by ID
@@ -518,7 +518,7 @@ export function useMegalockerStorage() {
       // Update local state immediately
       setGlobalState(data.globalState);
       setRegions(data.regions);
-      setBattles(data.battles);
+      setBattles(sortBattlesCanonical(data.battles || []));
       setTickets(data.tickets || INITIAL_TICKETS);
       setBuffs(data.buffs || INITIAL_BUFFS);
       setStarterQueue(data.starterQueue || []);

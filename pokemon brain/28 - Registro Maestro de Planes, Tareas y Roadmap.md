@@ -66,6 +66,18 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 48.x (Octubre 2026)
 
+- [x] **v48.9 - Corrección de Orden Canónico de Combates, Auto-Scroll y Mejoras UX (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_correccion_combates_y_ux_roles.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Corrección Fundamental (Bug del Campeón):**
+    - Causa: IndexedDB devuelve `getAll('battles')` ordenado alfabéticamente por `keyPath: 'id'`, provocando que `kanto-champion` (Blue) quedara en el índice 0 antes de `kanto-gym-1` (Brock).
+    - Solución: Implementado `sortBattlesCanonical` en `src/data/initialData.ts` y aplicado en todos los accesos de `useMegalockerStorage.ts`. Nuevo test unitario de regresión en `src/test/battleOrder.test.ts`.
+  - **Segunda Vuelta por Roles de Usuario:**
+    - **Maxi (Speedrunner):** Auto-scroll suave centrado directo a la tarjeta del combate pendiente al pulsar `[Ir a Batalla]` en Dashboard (`#next-battle`); insignia `[⚡ Siguiente]` y borde activo dorado en `BattleItem.tsx`.
+    - **Sofi (Móvil):** Barra de filtros pegajosa translúcida (`sticky top-14 z-20 backdrop-blur-xl bg-background/85`) en `RegionDetailPage.tsx` con margen de scroll seguro (`scroll-mt-28`).
+    - **Valeria (Diseño):** Refinamiento visual en checkboxes, contrastes y micro-interacciones táctiles `active:scale-95`.
+    - **Tomás (Principiante):** Etiqueta explícita `Nv. Límite: X` para clarificar la regla de Level Cap; estado vacío enriquecido con celebración al completar todos los combates de la sección.
+  - Versión de app subida a `48.9` en `src/lib/version.ts`.
+
 - [x] **v48.8 - Rediseño Integral de Interfaz, Safe-Areas y Experiencia Táctica (Rama `beta`):**
   - **Estado:** Implementado según SDD maestro (`sdd_rediseño_interfaz_general.md`), validado con 6 personalidades de usuario y verificado (`tsc` ✅ 0 errores, `test` ✅ 2/2, `build` ✅).
   - **Entrega Integral por Personalidades:**

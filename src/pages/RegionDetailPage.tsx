@@ -1,7 +1,7 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Ticket } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -105,6 +105,19 @@ export default function RegionDetailPage() {
 
   const nextBattle = battles.find(b => !b.completed);
   const firstUncompletedId = nextBattle?.id;
+  const location = useLocation();
+
+  useEffect(() => {
+    if (firstUncompletedId && (location.hash === '#next-battle' || (location.state as any)?.scrollToNext)) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById('next-battle');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 180);
+      return () => clearTimeout(timer);
+    }
+  }, [firstUncompletedId, location.hash, location.state]);
 
   const handleLoseLife = async () => {
     if (!region) return;
@@ -282,8 +295,8 @@ export default function RegionDetailPage() {
           onUseBuff={handleUseBuff}
         />
 
-        {/* Battle Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+        {/* Battle Filter Chips - Sticky for Sofi (Mobile) */}
+        <div className="sticky top-14 z-20 -mx-4 px-4 py-2.5 backdrop-blur-xl bg-background/85 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
           {[
             { id: 'all', label: `Todos (${battles.length})` },
             { id: 'pending', label: `Pendientes (${battles.filter(b => !b.completed).length})` },
@@ -306,9 +319,21 @@ export default function RegionDetailPage() {
         </div>
 
         {sortedCategories.length === 0 && (
-          <div className="p-8 text-center glass-card rounded-2xl">
-            <p className="text-muted-foreground text-sm">No hay combates en este filtro.</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="p-8 text-center glass-card-elevated rounded-2xl border-primary/20 space-y-2 my-4"
+          >
+            <div className="text-3xl mb-1">🎉</div>
+            <h3 className="font-display font-bold text-base text-primary">
+              {filterMode === 'pending' ? '¡Todos los combates superados!' : 'No hay combates en este filtro'}
+            </h3>
+            <p className="text-muted-foreground text-xs max-w-xs mx-auto">
+              {filterMode === 'pending' 
+                ? 'Has vencido a todos los entrenadores de esta región. ¡Excelente trabajo!'
+                : 'Cambia a otro filtro para ver los demás enfrentamientos.'}
+            </p>
+          </motion.div>
         )}
 
         {/* Battles by Category */}
@@ -338,6 +363,7 @@ export default function RegionDetailPage() {
                     battle={battle}
                     difficulty={globalState.difficulty}
                     onToggle={handleToggleBattle}
+                    isNext={battle.id === firstUncompletedId}
                   />
                 </motion.div>
               ))}
