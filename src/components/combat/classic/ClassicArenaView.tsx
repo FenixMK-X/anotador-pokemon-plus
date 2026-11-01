@@ -185,6 +185,29 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
     }));
   }, [oppFaintedNames, oppState]);
 
+  // Active Pokemon Mechanics evaluation
+  const activeReq = battleRequest?.active?.[0];
+  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
+  const activeSlotIdx = rawIdx !== undefined && rawIdx >= 0 ? rawIdx : 0;
+  const teamMechanics = loadTeamMechanicsConfig();
+  const currentMonMech = teamMechanics[activeSlotIdx];
+
+  const canMega = (Boolean(activeReq?.canMegaEvo) || (currentMonMech?.mechanic === 'mega' && Boolean(currentMonMech.megaStone))) && !usedMechanics.mega && !activeMonHasMechanic;
+  const canZ = (Boolean(activeReq?.canZMove && activeReq.canZMove.length > 0) || (currentMonMech?.mechanic === 'zmove' && Boolean(currentMonMech.zCrystal))) && !usedMechanics.zmove;
+  const canDyna = (Boolean(activeReq?.canDynamax) || currentMonMech?.mechanic === 'dynamax') && !usedMechanics.dynamax && !activeMonHasMechanic;
+  // Terastallize is universal: available if Tera hasn't been used in this battle and mon has no other active mechanic
+  const canTera = (Boolean(activeReq?.canTerastallize) || (!usedMechanics.terastallize && !activeMonHasMechanic)) && !usedMechanics.terastallize;
+
+  const availableMechanics = useMemo(() => {
+    return MECHANICS_CONFIG.filter((mec) => {
+      if (mec.key === 'mega') return canMega;
+      if (mec.key === 'zmove') return canZ;
+      if (mec.key === 'dynamax') return canDyna;
+      if (mec.key === 'terastallize') return canTera;
+      return false;
+    });
+  }, [canMega, canZ, canDyna, canTera]);
+
   return (
     <div className="w-full h-full flex flex-col bg-slate-950 font-sans select-none relative min-h-0 overflow-hidden">
       {/* 1. ARENA VIEWPORT (Max 50-52vh to guarantee bottom move controls never get sliced) */}
@@ -399,36 +422,35 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
                 </button>
               </div>
 
-              {/* SPECIAL MECHANICS TOOLBAR (Mega, Tera, Z-Move, Dynamax) */}
-              {menuLevel !== 'pokemon' && (
+              {/* SPECIAL MECHANICS TOOLBAR (Filtered strictly by equipped items or universal Tera) */}
+              {menuLevel !== 'pokemon' && availableMechanics.length > 0 && (
                 <div className="flex gap-1.5 p-1 bg-black/60 rounded-lg border border-slate-800/80 shadow-inner">
-                  {MECHANICS_CONFIG.map((mec) => {
-                    const isUsed = usedMechanics[mec.key];
+                  {availableMechanics.map((mec) => {
                     const isArmed = armedMechanic === mec.key;
-                    const isDisabled = isActionsLocked || isUsed || (activeMonHasMechanic && !isArmed);
+                    const isDisabled = isActionsLocked;
+
+                    let buttonLabel = mec.label;
+                    if (mec.key === 'terastallize') {
+                      const teraType = activeReq?.canTerastallize || currentMonMech?.teraType;
+                      buttonLabel = teraType ? `Teracristalizar (${teraType})` : 'Teracristalización';
+                    }
 
                     return (
                       <button
                         key={mec.key}
                         disabled={isDisabled}
                         onClick={() => onToggleArmedMechanic && onToggleArmedMechanic(mec.key)}
-                        className={`flex-1 py-1 px-1 rounded text-[10px] sm:text-xs font-black transition-all flex items-center justify-center gap-1 border ${
+                        className={`flex-1 py-1 px-1.5 rounded text-[10px] sm:text-xs font-black transition-all flex items-center justify-center gap-1.5 border ${
                           isArmed
-                            ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 border-white shadow-lg scale-[1.02] ring-2 ring-white animate-pulse'
+                            ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 border-white shadow-lg scale-[1.01] ring-2 ring-white animate-pulse'
                             : isDisabled
                             ? 'opacity-30 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
                             : 'bg-slate-800/90 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'
                         }`}
-                        title={
-                          isUsed
-                            ? 'Mecánica ya consumida en este combate'
-                            : activeMonHasMechanic && !isArmed
-                            ? 'Este Pokémon ya tiene una mecánica activa'
-                            : `Armar ${mec.label}`
-                        }
+                        title={`Activar ${mec.label}`}
                       >
                         <span className="text-xs sm:text-sm">{mec.icon}</span>
-                        <span className="truncate">{isArmed ? `¡${mec.label.toUpperCase()}!` : mec.label.split(' ')[0]}</span>
+                        <span className="truncate">{isArmed ? `¡${mec.label.toUpperCase()} ACTIVA!` : buttonLabel}</span>
                       </button>
                     );
                   })}

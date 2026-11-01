@@ -354,6 +354,16 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - **Encuadre Centrado de Arena Showdown:** Escenario contenido en `max-w-[860px] xl:max-w-[940px] mx-auto` con plataformas 3D grounded y perspectiva de proximidad canónica de Showdown.
   - **Rastreador de 6 Pokéballs de Equipo:** Se integró en `ShowdownLifeBar` la icónica barra de 6 Pokéballs (rojo/blanco activas, grises fainted, ámbar con estado), género del Pokémon (`♂`/`♀`), y badges de modificaciones de estadísticas (`+1 Atq`, `-1 Def`).
 
+## 🛡️ Aprendizaje 20: Visibilidad Condicional de Mecánicas Tácticas y Corrección de Recorte en BottomNav (v50.8)
+- **Síntoma:** En la arena de combate aparecían fijas las 4 mecánicas especiales (Mega Evolución, Dinamax, Movimiento Z y Teracristalización) simultáneamente, incluso si el Pokémon activo no portaba la Mega Piedra o el Cristal Z correspondiente; además, en la barra de navegación inferior flotante, la pestaña "Cementerio" aparecía cortada como "Cer" al lado de "Combate", lo que provocaba confusión en el usuario ("¿combate qué?").
+- **Causa Raíz:**
+  1. `ClassicArenaView.tsx` renderizaba `MECHANICS_CONFIG` incondicionalmente sin verificar si el Pokémon activo portaba un objeto habilitador (`canMegaEvo`, `canZMove`, `canDynamax`) recibido en el request de Showdown.
+  2. En el metagame de Pokémon y Showdown Gen 9, la Teracristalización es la única mecánica universal que no requiere ningún objeto equipado. Si el Pokémon no tiene Mega Piedra ni Cristal Z, no debe ver opciones de Mega ni Movimiento Z.
+  3. `BottomNav.tsx` tenía un ancho máximo estricto `max-w-sm` (384px) y botones con `min-w-[64px]`. Al habilitar la pestaña de "Combate" (6 items en total), el ancho disponible era insuficiente y la sexta pestaña quedaba desbordada y truncada como "Cer".
+- **Solución / Regla de Aprendizaje:**
+  - **Mecánicas Filtradas por Equipamiento:** Se evalúa reactivamente el Pokémon activo. Solo se muestran los botones de Mega Evolución, Movimiento Z o Dinamax si el Pokémon tiene el objeto habilitador correspondiente. Si no posee ninguno, la única mecánica que se activa y visualiza es `✦ Teracristalización`.
+  - **Ampliación de `BottomNav`:** Se elevó el contenedor flotante a `max-w-[480px] sm:max-w-xl` y se distribuyeron los botones de forma elástica (`flex-1 min-w-0`), permitiendo que las 6 pestañas (`Inicio`, `Regiones`, `Pokédex`, `Equipo`, `Combate`, `Cementerio`) luzcan amplias, legibles y 100% libres de recortes.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

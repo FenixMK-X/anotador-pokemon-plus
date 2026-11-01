@@ -50,6 +50,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 - [x] **Reestructuración Integral del Motor Showdown e Interfaces (v50.5):** Solución raíz al cuelgue del bot Showdown en turnos 5-10, eliminación de overlay bloqueante "TAKE YOUR TIME", distribución canónica diagonal de HUDs sin tapar sprites, diseño de tarjetas de movimientos por tipo con categoría/poder/precisión/PP, enrutamiento de ClassicArenaView, y botones de Rendirse / Reiniciar.
 - [x] **Unificación Exclusiva a la Interfaz Estándar Oficial Showdown y Purga Total de Temas Gimmick (v50.6):** Eliminación total de temas fragmentados (`persona5/`, `themes/`, `CombatThemeModal.tsx`), creación del HUD oficial `ShowdownLifeBar.tsx` (tarjeta oscura translúcida, PS numéricos y porcentajes exactos, badges minimalistas de Mega/G-Max/Tera), consolidación de `ClassicArenaView.tsx` como el único renderizador oficial, migración de `TERA_ICONS` a `mechanicsHelper.ts`, limpieza de caché local `megalocker-combat-theme` y aligeramiento del bundle.
 - [x] **Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown (v50.7):** Corrección crítica en `handleSend` para modo práctica local, conexión del evaluador inteligente `computeSmartBotChoice(req)`, equipo bot completo 6v6, contenedor de arena centrado `max-w-[860px]` con grounding de plataformas, eliminación del recorte inferior de ataques con `grid-cols-2 grid-rows-2 h-full min-h-0`, e incorporación del rastreador oficial de 6 Pokéballs de equipo, género `♂`/`♀` y stat boosts en `ShowdownLifeBar`.
+- [x] **Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav (v50.8):** Mecánicas (Mega, Z, Dinamax) mostradas estrictamente según objetos equipados, habilitando únicamente Teracristalización por defecto si no hay objetos. Ampliación de BottomNav a `max-w-[480px]` con distribución elástica para mostrar las 6 pestañas sin truncar Cementerio a "Cer".
 
 ---
 
@@ -267,6 +268,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
+
+- [x] **v50.8 - Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav:**
+  - Filtrado dinámico de la barra de mecánicas en `ClassicArenaView`: Mega Evolución, Movimiento Z y Dinamax solo aparecen si el Pokémon activo porta el objeto habilitador.
+  - La Teracristalización (Gen 9) es la única mecánica activa y visible por defecto cuando no se poseen objetos especiales.
+  - Ampliación de `BottomNav.tsx` a `max-w-[480px] sm:max-w-xl` con slots elásticos `flex-1 min-w-0`, eliminando el corte que dejaba "Cementerio" como "Cer".
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 20]].
 
 - [x] **v50.7 - Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown:**
   - Resolución del bug de despacho en `handleSend` que impedía enviar elecciones en combates de práctica offline.

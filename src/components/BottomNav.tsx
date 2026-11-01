@@ -26,7 +26,7 @@ export function BottomNav() {
   });
 
   return (
-    <nav className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))] left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4 pointer-events-auto">
+    <nav className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))] left-1/2 -translate-x-1/2 z-50 w-full max-w-[480px] sm:max-w-xl px-2 sm:px-4 pointer-events-auto">
       <div className="relative mx-auto overflow-hidden rounded-3xl border border-white/10 shadow-2xl glass-card-elevated"
         style={{
           background: 'linear-gradient(180deg, hsl(226 47% 12% / 0.85) 0%, hsl(226 47% 7% / 0.9) 100%)',
@@ -36,7 +36,7 @@ export function BottomNav() {
         {/* Top subtle shine */}
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
         
-        <div className="flex items-center justify-around py-2.5 px-3">
+        <div className="flex items-center justify-around py-2 sm:py-2.5 px-1.5 sm:px-3 gap-0.5">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path || 
               (item.path === '/regions' && location.pathname.startsWith('/region/'));
@@ -47,7 +47,7 @@ export function BottomNav() {
                 to={item.path}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative flex flex-col items-center gap-1 p-2 min-w-[64px] rounded-2xl group transition-all active:scale-95"
+                className="relative flex-1 min-w-0 flex flex-col items-center gap-1 py-1.5 sm:py-2 px-1 sm:px-2 rounded-2xl group transition-all active:scale-95"
               >
                 {isActive && (
                   <motion.div
@@ -57,7 +57,7 @@ export function BottomNav() {
                   />
                 )}
                 <item.icon
-                  size={21}
+                  size={20}
                   className={cn(
                     "relative z-10 transition-all duration-300",
                     isActive ? "text-primary scale-110 drop-shadow-md" : "text-muted-foreground group-hover:text-foreground/80 group-hover:scale-105"
@@ -65,7 +65,7 @@ export function BottomNav() {
                 />
                 <span
                   className={cn(
-                    "relative z-10 text-[11px] font-bold transition-all duration-300 tracking-wide",
+                    "relative z-10 text-[10px] sm:text-[11px] font-bold transition-all duration-300 tracking-tight truncate max-w-full text-center",
                     isActive ? "text-primary" : "text-muted-foreground opacity-70 group-hover:opacity-100"
                   )}
                 >
