@@ -49,6 +49,7 @@ interface MegalockerContextType {
   clearGraveyard: (activeRegion?: string) => Promise<void>;
   exportData: () => Promise<string | null>;
   importData: (jsonString: string) => Promise<boolean>;
+  toggleCombat: (enabled: boolean) => Promise<void>;
   randomizerData: RandomizerData | null;
   loadRandomizerLog: (data: RandomizerData) => Promise<void>;
   toggleRandomizerActive: (active: boolean) => Promise<void>;

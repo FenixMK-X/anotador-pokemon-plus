@@ -1,0 +1,1084 @@
+/* ==========================================================================
+   PERSONA 5 ROYAL - MASTER COMBAT STYLES (1:1 FIDELITY & RESPONSIVE)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Kanit:ital,wght@0,700;0,900;1,700;1,900&family=Luckiest+Guy&family=Montserrat:ital,wght@0,700;0,900;1,900&display=swap');
+
+:root {
+  --p5-red: #df0011;
+  --p5-dark-red: #8a000a;
+  --p5-black: #0d0d0d;
+  --p5-cyan: #00ffcc;
+  --p5-yellow: #ffe600;
+  --p5-white: #ffffff;
+  --p5-font-main: 'Kanit', 'Anton', sans-serif;
+  --p5-font-display: 'Bebas Neue', 'Anton', sans-serif;
+  --p5-font-sub: 'Montserrat', sans-serif;
+}
+
+/* ==========================================================================
+   1. BANNER DE NOTIFICACIÓN DE MECÁNICA ACTIVA
+   ========================================================================== */
+.p5-mechanic-banner {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px) scale(0.9);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.p5-mechanic-banner.active {
+  transform: translateX(-50%) translateY(0) scale(1);
+  opacity: 1;
+}
+
+.p5-banner-cutout {
+  background: var(--p5-black);
+  border: 4px solid #fff;
+  padding: 10px 24px;
+  transform: skewX(-15deg);
+  box-shadow: 6px 6px 0 var(--p5-red), 0 0 20px rgba(223, 0, 17, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.p5-banner-icon {
+  font-size: 24px;
+  color: var(--p5-yellow);
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.p5-banner-text {
+  font-family: var(--p5-font-display);
+  font-size: 24px;
+  color: #fff;
+  letter-spacing: 2px;
+  font-style: italic;
+}
+
+/* ==========================================================================
+   2. CONTENEDOR PRINCIPAL Y SPLIT 70/30
+   ========================================================================== */
+.p5-screen-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--p5-black);
+  font-family: var(--p5-font-main);
+  user-select: none;
+}
+
+.p5-split-left {
+  width: 70%;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+  background: linear-gradient(to bottom, #100018 0%, #300030 50%, #050505 100%);
+  overflow: hidden;
+  transition: transform 0.1s ease;
+}
+
+.p5-split-right {
+  width: 30%;
+  height: 100%;
+  position: relative;
+  background: #000;
+  border-left: 4px solid var(--p5-red);
+  box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 20;
+}
+
+/* SCREEN SHAKES */
+.p5-split-left.shake-screen {
+  animation: p5Shake 0.45s ease-in-out;
+}
+
+@keyframes p5Shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-14px, 10px) rotate(-1.5deg); }
+  30% { transform: translate(16px, -8px) rotate(2deg); }
+  45% { transform: translate(-10px, 7px) rotate(-1deg); }
+  60% { transform: translate(8px, -5px) rotate(0.8deg); }
+  75% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+}
+
+.p5-split-left.shake-critical {
+  animation: p5ShakeCrit 0.6s ease-in-out;
+}
+
+@keyframes p5ShakeCrit {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-20px, 14px) rotate(-2.5deg); }
+  20% { transform: translate(22px, -12px) rotate(3deg); }
+  30% { transform: translate(-16px, 10px) rotate(-2deg); }
+  40% { transform: translate(14px, -8px) rotate(1.5deg); }
+  50% { transform: translate(-10px, 6px) rotate(-1deg); }
+  60% { transform: translate(8px, -4px) rotate(0.8deg); }
+  70% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+}
+
+/* HALFTONE TEXTURE & MANGA SPEED LINES */
+.p5-halftone-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-radial-gradient(circle at 50% 50%, rgba(223, 0, 17, 0.1) 0 2px, transparent 2px 8px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.p5-speed-lines {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.03) 0deg 3deg, transparent 3deg 12deg);
+  animation: p5SpeedLinesRotate 60s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes p5SpeedLinesRotate {
+  to { transform: rotate(360deg); }
+}
+
+.p5-battle-sun {
+  position: absolute;
+  top: 10%;
+  left: 30%;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--p5-red) 0%, transparent 75%);
+  opacity: 0.65;
+  box-shadow: 0 0 120px var(--p5-red);
+  pointer-events: none;
+}
+
+.p5-sun-rays {
+  position: absolute;
+  top: -50px;
+  left: 15%;
+  width: 550px;
+  height: 550px;
+  background: repeating-conic-gradient(from 0deg, rgba(223, 0, 17, 0.14) 0deg 15deg, transparent 15deg 30deg);
+  border-radius: 50%;
+  animation: p5SpinRays 35s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes p5SpinRays {
+  to { transform: rotate(360deg); }
+}
+
+.p5-battle-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 45%;
+  background: linear-gradient(to bottom, transparent 0%, #150000 30%, #000 100%);
+  z-index: 3;
+}
+
+.p5-battle-grid {
+  position: absolute;
+  bottom: 0;
+  left: -20%;
+  width: 140%;
+  height: 50%;
+  background-image: 
+    linear-gradient(to right, rgba(223, 0, 17, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(223, 0, 17, 0.15) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 3D PADS */
+.p5-pad-enemy {
+  position: absolute;
+  top: 36%;
+  right: 18%;
+  width: 200px;
+  height: 65px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #220000 0%, #000 80%);
+  border: 3px solid var(--p5-red);
+  box-shadow: 0 0 25px rgba(223, 0, 17, 0.6);
+  transform: rotate(-5deg);
+  z-index: 5;
+}
+
+.p5-pad-player {
+  position: absolute;
+  bottom: 12%;
+  left: 14%;
+  width: 260px;
+  height: 85px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #001a1a 0%, #000 80%);
+  border: 3px solid var(--p5-cyan);
+  box-shadow: 0 0 35px rgba(0, 255, 204, 0.4);
+  transform: rotate(3deg);
+  z-index: 5;
+}
+
+.p5-pad-inner-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+}
+
+.p5-pad-aura {
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 255, 204, 0.3) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.p5-pad-aura.active {
+  opacity: 1;
+  animation: p5PulseAura 1.5s infinite alternate;
+}
+
+@keyframes p5PulseAura {
+  0% { transform: scale(0.95); opacity: 0.4; }
+  100% { transform: scale(1.1); opacity: 0.9; }
+}
+
+/* SPRITES */
+.p5-char-enemy {
+  position: absolute;
+  top: 18%;
+  right: 16%;
+  width: 180px;
+  height: 180px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transition: transform 0.2s ease;
+}
+
+.p5-char-player {
+  position: absolute;
+  bottom: 10%;
+  left: 12%;
+  width: 230px;
+  height: 230px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transition: transform 0.2s ease;
+}
+
+.p5-sprite-img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 15px rgba(0, 0, 0, 0.7));
+}
+
+/* ==========================================================================
+   3. BARRAS DE VIDA (HUD) - 1:1 PERSONA 5 ROYAL
+   ========================================================================== */
+.p5-life-bar-container {
+  position: absolute;
+  width: 380px;
+  z-index: 50;
+  transition: transform 0.2s ease;
+  transform-origin: center;
+}
+
+.p5-enemy-life-bar {
+  top: 30px;
+  right: 40px;
+}
+
+.p5-user-life-bar {
+  bottom: 40px;
+  left: 40px;
+}
+
+.p5-life-bar-frame {
+  filter: drop-shadow(12px 12px 0 rgba(0,0,0,0.9));
+  position: relative;
+}
+
+.p5-life-bar-bg {
+  background-color: var(--p5-black);
+  padding: 14px 24px 20px 26px;
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  position: relative;
+  z-index: 2;
+}
+
+.p5-life-bar-frame::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  background-color: var(--p5-white);
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  z-index: 1;
+}
+
+.p5-user-life-bar .p5-life-bar-frame::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background-color: var(--p5-cyan);
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  z-index: 0;
+  filter: blur(10px);
+  animation: p5HpBorderGlow 1.5s infinite alternate ease-in-out;
+}
+
+.p5-enemy-life-bar .p5-life-bar-frame::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background-color: var(--p5-red);
+  transform: skewX(-15deg);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 85% 100%, 0 100%);
+  z-index: 0;
+  filter: blur(10px);
+  animation: p5HpBorderGlow 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes p5HpBorderGlow {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.8; }
+}
+
+.p5-life-bar-content {
+  transform: skewX(15deg);
+}
+
+.p5-name-lvl {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.p5-char-name-txt {
+  color: var(--p5-white);
+  font-family: 'Anton', sans-serif;
+  font-size: 32px;
+  font-style: italic;
+  letter-spacing: 1.5px;
+  text-shadow: 3px 3px 0 #000, -1px -1px 0 #000;
+  text-transform: uppercase;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-text-stroke: 1px #000;
+}
+
+.p5-lvl-star {
+  position: relative;
+  width: 55px;
+  height: 55px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.p5-lvl-star svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+.p5-lvl-star span {
+  position: relative;
+  z-index: 2;
+  font-family: 'Luckiest Guy', cursive;
+  font-size: 20px;
+  color: #000;
+  padding-top: 2px;
+}
+
+.p5-hp-track-wrapper {
+  background: #111;
+  border: 3px solid #000;
+  transform: skewX(-20deg);
+  overflow: hidden;
+  height: 18px;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.p5-hp-track {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.p5-hp-fill {
+  height: 100%;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s;
+}
+
+.p5-hp-user-fill {
+  background: linear-gradient(to right, #00ffcc, #00b386);
+}
+
+.p5-hp-enemy-fill {
+  background: linear-gradient(to right, #ff3333, #df0011);
+}
+
+.p5-hp-numbers {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  color: #fff;
+  text-align: right;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* ==========================================================================
+   4. CRITICAL & DAMAGE POPUPS
+   ========================================================================== */
+.p5-critical-flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 230, 0, 0.4);
+  z-index: 800;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.p5-critical-flash-overlay.active {
+  animation: p5FlashCrit 0.4s ease-out;
+}
+
+@keyframes p5FlashCrit {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.p5-critical-text-overlay {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5) rotate(-10deg);
+  z-index: 850;
+  opacity: 0;
+  pointer-events: none;
+  font-family: 'Luckiest Guy', cursive;
+  font-size: 64px;
+  color: var(--p5-yellow);
+  text-shadow: 6px 6px 0 #000, -3px -3px 0 #000;
+  -webkit-text-stroke: 3px #000;
+}
+
+.p5-critical-text-overlay.active {
+  animation: p5CritTextPop 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes p5CritTextPop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(-15deg); }
+  40% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(-8deg); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4) rotate(-5deg); }
+}
+
+.p5-damage-popup {
+  position: absolute;
+  top: 35%;
+  right: 25%;
+  font-family: 'Anton', sans-serif;
+  font-size: 36px;
+  color: var(--p5-yellow);
+  text-shadow: 4px 4px 0 #000;
+  z-index: 900;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0) scale(0.8);
+}
+
+.p5-damage-popup.show {
+  animation: p5DmgPop 0.8s ease-out forwards;
+}
+
+@keyframes p5DmgPop {
+  0% { opacity: 1; transform: translateY(0) scale(1.2); }
+  50% { opacity: 1; transform: translateY(-30px) scale(1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(0.9); }
+}
+
+/* ==========================================================================
+   5. BATTLE UI WRAPPER & RADIAL MENU (70/30 SEAM)
+   ========================================================================== */
+.p5-battle-ui-wrapper {
+  position: absolute;
+  top: 42%;
+  left: 70%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.p5-battle-ui {
+  position: relative;
+  width: 700px;
+  height: 500px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.p5-main-circle {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  z-index: 100;
+  clip-path: circle(50% at 50% 50%);
+  transition: clip-path 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 0 16px rgba(255,255,255,0.95)) drop-shadow(0 10px 24px rgba(0,0,0,0.9));
+}
+
+.p5-main-circle.spiky-ataque {
+  clip-path: polygon(50% 0%, 63% 26%, 98% 12%, 77% 43%, 100% 70%, 70% 76%, 78% 100%, 50% 82%, 22% 100%, 30% 76%, 0% 70%, 23% 43%, 2% 12%, 37% 26%);
+}
+
+.p5-main-circle.shape-pokemon {
+  clip-path: polygon(50% 0%, 100% 32%, 82% 100%, 18% 100%, 0% 32%);
+}
+
+.p5-main-circle.shape-mecanicas {
+  clip-path: polygon(50% 0%, 85% 15%, 100% 50%, 85% 85%, 50% 100%, 15% 85%, 0% 50%, 15% 15%);
+}
+
+.p5-view-split {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 6px solid #fff;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.9), 0 0 25px rgba(223,0,17,0.6);
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.p5-half-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: filter 0.2s;
+  cursor: pointer;
+}
+
+.p5-view-split:hover .p5-half-bg {
+  filter: brightness(1.25);
+}
+
+.p5-top-half-bg {
+  background: repeating-linear-gradient(-45deg, var(--p5-red), var(--p5-red) 8px, var(--p5-dark-red) 8px, var(--p5-dark-red) 16px);
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 65%);
+}
+
+.p5-bottom-half-bg {
+  background: repeating-linear-gradient(-45deg, #1a1a1a, #1a1a1a 8px, #000 8px, #000 16px);
+  clip-path: polygon(0 65%, 100% 35%, 100% 100%, 0 100%);
+}
+
+.p5-click-zone {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  z-index: 30;
+  cursor: pointer;
+}
+
+.p5-click-top { top: 0; }
+.p5-click-bottom { bottom: 0; }
+
+.p5-split-text {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  font-family: var(--p5-font-display);
+  font-size: 36px;
+  color: white;
+  letter-spacing: 2px;
+  text-shadow: 4px 4px 0 #000, -1px -1px 0 #000;
+  pointer-events: none;
+  z-index: 20;
+  font-style: italic;
+}
+
+.p5-top-text { top: 20px; margin-left: 8px; }
+.p5-bottom-text { bottom: 20px; margin-left: -8px; }
+
+.p5-split-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  z-index: 40;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 6px #000);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.p5-split-star:hover {
+  transform: translate(-50%, -50%) scale(1.25) rotate(15deg);
+}
+
+/* BADGES ACTIVAS */
+.p5-view-full {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  cursor: pointer;
+}
+
+.p5-view-full.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.p5-ataque-full { background: var(--p5-red); }
+.p5-pokemon-full { background: #00838f; }
+.p5-mecanicas-full { background: #ffb300; }
+
+.p5-cutout-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-10deg);
+}
+
+.p5-cutout-box {
+  font-family: var(--p5-font-display);
+  font-size: 30px;
+  color: #fff;
+  padding: 2px 12px;
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  text-transform: uppercase;
+}
+
+.p5-box-black { background: #000; color: #fff; }
+.p5-box-red { background: var(--p5-red); font-size: 18px; margin-top: -6px; }
+.p5-box-cyan { background: var(--p5-cyan); color: #000; font-size: 18px; margin-top: -6px; }
+.p5-box-gold { background: var(--p5-yellow); color: #000; font-size: 18px; margin-top: -6px; }
+
+/* ==========================================================================
+   6. SUBMENÚS CON ROTACIÓN EN ABANICO (1:1 ORIGINAL)
+   ========================================================================== */
+.p5-dialogue-frame {
+  position: absolute;
+  inset: -8px -12px;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 4px #000, 0 0 20px #fff;
+  transform: skewX(-20deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 1;
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+}
+
+.p5-attack-wrapper:hover .p5-dialogue-frame,
+.p5-poke-slot:hover .p5-dialogue-frame,
+.p5-mec-wrapper:hover .p5-dialogue-frame {
+  opacity: 1;
+  animation: p5DialogueJitter 0.25s infinite alternate ease-in-out;
+}
+
+@keyframes p5DialogueJitter {
+  0% { transform: skewX(-20deg) translate(-2px, -2px) scale(1.02); }
+  25% { transform: skewX(-22deg) translate(3px, 1px) scale(1.04); }
+  50% { transform: skewX(-18deg) translate(-1px, 3px) scale(1.03); }
+  75% { transform: skewX(-21deg) translate(2px, -3px) scale(1.05); }
+  100% { transform: skewX(-20deg) translate(-2px, -2px) scale(1.02); }
+}
+
+.p5-ataque-menu, .p5-pokemon-menu, .p5-mecanicas-menu {
+  position: absolute;
+  left: calc(50% + 75px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+}
+
+.p5-menu-item-fanned {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0px center;
+  opacity: 0;
+  transform: rotate(0deg) translateY(0px);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+
+.p5-menu-item-fanned:hover {
+  z-index: 99999 !important;
+}
+
+.p5-ataque-menu.active .p5-menu-item-fanned,
+.p5-pokemon-menu.active .p5-menu-item-fanned,
+.p5-mecanicas-menu.active .p5-menu-item-fanned {
+  pointer-events: auto;
+}
+
+/* ATAQUE FAN ANGLES */
+.p5-ataque-menu.active .p5-item-1 { transform: translateY(-70px) rotate(-10deg); opacity: 1; transition-delay: 0.0s; z-index: 4; }
+.p5-ataque-menu.active .p5-item-2 { transform: translateY(-24px) rotate(-3deg); opacity: 1; transition-delay: 0.07s; z-index: 3; }
+.p5-ataque-menu.active .p5-item-3 { transform: translateY(24px) rotate(4deg); opacity: 1; transition-delay: 0.14s; z-index: 2; }
+.p5-ataque-menu.active .p5-item-4 { transform: translateY(70px) rotate(11deg); opacity: 1; transition-delay: 0.21s; z-index: 1; }
+
+.p5-attack-wrapper {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  height: 100%;
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+}
+
+.p5-attack-wrapper:hover {
+  transform: scale(1.14) translateX(18px);
+  z-index: 99999 !important;
+}
+
+.p5-atk-box-small, .p5-atk-box-large {
+  background-color: #1a1a1a;
+  border: 4px solid #000;
+  transform: skewX(-25deg);
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.8);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.p5-atk-box-small { width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; }
+.p5-atk-box-large { width: 260px; height: 50px; display: flex; flex-direction: column; justify-content: center; padding-left: 18px; }
+
+.p5-attack-wrapper:hover .p5-atk-box-small,
+.p5-attack-wrapper:hover .p5-atk-box-large {
+  background-color: var(--p5-red);
+  border-color: #fff;
+}
+
+.p5-icon-unskew, .p5-text-unskew { transform: skewX(25deg); }
+
+.p5-ctrl-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background-color: #000;
+  font-size: 13px;
+  box-shadow: 2px 2px 0 #000;
+  font-weight: bold;
+}
+
+.p5-ctrl-cross { color: #5bc0be; }
+.p5-ctrl-triangle { color: #5bc0be; }
+.p5-ctrl-square { color: #ff0055; }
+.p5-ctrl-circle { color: #ff0055; }
+
+.p5-move-text {
+  font-family: var(--p5-font-display);
+  color: white;
+  font-size: 26px;
+  font-style: italic;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000;
+  display: block;
+  line-height: 1;
+}
+
+.p5-move-subtext {
+  font-family: var(--p5-font-sub);
+  font-weight: 900;
+  font-size: 10px;
+  color: var(--p5-yellow);
+  text-shadow: 1px 1px 0 #000;
+  display: block;
+}
+
+/* POKÉMON BANCA FAN ANGLES & HOVER EXPANSION */
+.p5-pokemon-menu .p5-menu-item-fanned { height: 54px; margin-top: -27px; }
+
+.p5-poke-slot {
+  width: 58px;
+  height: 100%;
+  background-color: #1a1a1a;
+  border: 4px solid #000;
+  border-radius: 10px;
+  transform: skewX(-10deg);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 3px 3px 6px rgba(0,0,0,0.6);
+  position: relative;
+}
+
+.p5-poke-slot:hover {
+  width: 290px;
+  background-color: var(--p5-red);
+  border-color: #fff;
+  transform: skewX(-10deg) scale(1.08) translateX(14px);
+  z-index: 99999 !important;
+  box-shadow: -6px 6px 0 rgba(0,0,0,0.9);
+}
+
+.p5-poke-num {
+  min-width: 58px;
+  text-align: center;
+  font-family: var(--p5-font-display);
+  font-size: 30px;
+  color: white;
+  font-style: italic;
+  text-shadow: 2px 2px 0 #000;
+  transform: skewX(10deg);
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p5-poke-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 215px;
+  padding-left: 10px;
+  padding-right: 16px;
+  opacity: 0;
+  transform: skewX(10deg);
+  color: white;
+  font-family: var(--p5-font-display);
+  font-style: italic;
+  font-size: 24px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 #000;
+  transition: opacity 0.2s;
+  position: relative;
+  z-index: 10;
+}
+
+.p5-poke-slot:hover .p5-poke-info { opacity: 1; transition-delay: 0.1s; }
+.p5-poke-hp { font-family: var(--p5-font-sub); font-size: 13px; color: var(--p5-yellow); font-weight: bold; }
+
+.p5-pokemon-menu.active .p5-poke-1 { transform: translateY(-130px) rotate(-15deg); opacity: 1; transition-delay: 0.0s; z-index: 5; }
+.p5-pokemon-menu.active .p5-poke-2 { transform: translateY(-65px) rotate(-8deg); opacity: 1; transition-delay: 0.07s; z-index: 4; }
+.p5-pokemon-menu.active .p5-poke-3 { transform: translateY(0px) rotate(0deg); opacity: 1; transition-delay: 0.14s; z-index: 3; }
+.p5-pokemon-menu.active .p5-poke-4 { transform: translateY(65px) rotate(8deg); opacity: 1; transition-delay: 0.21s; z-index: 2; }
+.p5-pokemon-menu.active .p5-poke-5 { transform: translateY(130px) rotate(15deg); opacity: 1; transition-delay: 0.28s; z-index: 1; }
+
+/* MECÁNICAS FAN ANGLES */
+.p5-mecanicas-menu .p5-menu-item-fanned { height: 42px; margin-top: -21px; }
+
+.p5-mec-wrapper {
+  display: flex;
+  gap: 4px;
+  height: 100%;
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+  position: relative;
+}
+
+.p5-mec-wrapper:hover {
+  transform: scale(1.1) translateX(14px);
+  z-index: 99999 !important;
+}
+
+.p5-mec-box-small, .p5-mec-box-large {
+  background-color: #1a1a1a;
+  border: 4px solid #000;
+  transform: skewX(-15deg);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.7);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  z-index: 10;
+}
+
+.p5-mec-box-small { width: 42px; display: flex; justify-content: center; align-items: center; }
+.p5-mec-box-large { width: 210px; display: flex; align-items: center; padding-left: 14px; }
+
+.p5-mec-wrapper:hover .p5-mec-box-small,
+.p5-mec-wrapper:hover .p5-mec-box-large {
+  background-color: #fff;
+  border-color: #fff;
+}
+
+.p5-mec-text-unskew { transform: skewX(15deg); }
+.p5-mec-wrapper:hover .p5-mec-text { color: #000; text-shadow: none; }
+.p5-mec-text { font-family: var(--p5-font-display); color: white; font-size: 20px; font-style: italic; letter-spacing: 1px; text-shadow: 1px 1px 0 #000; }
+
+.p5-mecanicas-menu.active .p5-mec-1 { transform: translateY(-70px) rotate(-10deg); opacity: 1; transition-delay: 0.0s; z-index: 4; }
+.p5-mecanicas-menu.active .p5-mec-2 { transform: translateY(-24px) rotate(-5deg); opacity: 1; transition-delay: 0.07s; z-index: 3; }
+.p5-mecanicas-menu.active .p5-mec-3 { transform: translateY(24px) rotate(5deg); opacity: 1; transition-delay: 0.14s; z-index: 2; }
+.p5-mecanicas-menu.active .p5-mec-4 { transform: translateY(70px) rotate(10deg); opacity: 1; transition-delay: 0.28s; z-index: 1; }
+
+/* ==========================================================================
+   7. TOOLTIP "TAKE YOUR TIME"
+   ========================================================================== */
+.p5-move-tooltip {
+  position: absolute;
+  bottom: 25px;
+  left: 35%;
+  transform: translateX(-50%);
+  width: 320px;
+  background: var(--p5-black);
+  border: 3px solid #fff;
+  box-shadow: 8px 8px 0 var(--p5-red), 0 0 20px rgba(0,0,0,0.9);
+  padding: 10px 16px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.p5-tt-watermark {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-family: var(--p5-font-display);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.2);
+  letter-spacing: 1px;
+}
+
+.p5-tt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--p5-red);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.p5-tt-title {
+  font-family: var(--p5-font-main);
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.p5-tt-type {
+  font-family: var(--p5-font-display);
+  font-size: 13px;
+  color: var(--p5-yellow);
+  letter-spacing: 1px;
+}
+
+.p5-tt-body {
+  font-family: var(--p5-font-sub);
+  font-size: 11px;
+  color: #ddd;
+}
+
+.p5-tt-highlight {
+  color: var(--p5-cyan);
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   8. RESPONSIVE ADAPTATIONS (MOBILE & TABLET)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .p5-battle-ui-wrapper {
+    left: 65%;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  .p5-life-bar-container {
+    transform: scale(0.85);
+  }
+}
+
+@media (max-width: 768px) {
+  .p5-screen-container {
+    flex-direction: column;
+  }
+  .p5-split-left {
+    width: 100%;
+    height: 58%;
+  }
+  .p5-split-right {
+    width: 100% !important;
+    height: 42% !important;
+    border-left: none;
+    border-top: 4px solid var(--p5-red);
+  }
+  .p5-battle-ui-wrapper {
+    left: 45%;
+    top: 75%;
+    transform: translate(-50%, -50%) scale(0.68);
+  }
+  .p5-enemy-life-bar {
+    top: 10px;
+    right: 10px;
+    transform: scale(0.68);
+    transform-origin: top right;
+  }
+  .p5-user-life-bar {
+    bottom: 10px;
+    left: 10px;
+    transform: scale(0.68);
+    transform-origin: bottom left;
+  }
+  .p5-move-tooltip {
+    left: 50%;
+    bottom: 10px;
+    width: 280px;
+    transform: translateX(-50%) scale(0.9);
+  }
+}
+
+@media (max-width: 480px) {
+  .p5-battle-ui-wrapper {
+    left: 40%;
+    top: 76%;
+    transform: translate(-50%, -50%) scale(0.58);
+  }
+  .p5-enemy-life-bar {
+    transform: scale(0.58);
+  }
+  .p5-user-life-bar {
+    transform: scale(0.58);
+  }
+}

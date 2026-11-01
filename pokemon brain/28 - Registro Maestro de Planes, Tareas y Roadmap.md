@@ -46,7 +46,8 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ---
 
 ### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
-- [x] **Descartado / Eliminado (v48.4):** Eliminación total del motor de simulación Showdown (`@pkmn/sim`), PeerJS y pantallas de combate por directiva del usuario para aligerar la aplicación y mantener el enfoque en tracking offline.
+- [x] **Restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
+- [ ] *(Opcional / Futuro)* IA local para combates de entrenamiento en solitario.
 
 ---
 
@@ -251,6 +252,16 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
+
+- [x] **v50.4 - Restauración Integral del Motor de Combate Showdown y Vistas Tácticas en `beta-cm-combat`:**
+  - Creación y checkout de rama aislada `beta-cm-combat` garantizando la integridad de `beta` y `main`.
+  - Recuperación completa del motor `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client` y P2P WebRTC (`peerjs`).
+  - Restauración de todas las interfaces de combate: Arena Persona 5 Royal (`P5ArenaView`), HUDs Generacionales (HGSS, BW, XY, SunMoon, Terastal, Universal), y Arena Clásica.
+  - Soporte de mecánicas de combate (Megas, Movimientos Z, Gigamax/Dinamax, Teracristal) y serializador packed (`toPackedShowdownFormat`).
+  - Keyframes y animaciones de batalla en `src/index.css`.
+  - Enrutamiento `/combat` en `GameModeRouter.tsx`, enlace en `BottomNav.tsx` y switch en `SettingsPage.tsx`.
+  - 100% de tests unitarios aprobados (12/12) y build de producción verificado con los 4 testers (Maxi, Valeria, Tomás, Sofi).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 16]].
 
 - [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
   - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.

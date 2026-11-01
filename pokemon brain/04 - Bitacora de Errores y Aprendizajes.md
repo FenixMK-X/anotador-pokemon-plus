@@ -303,6 +303,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - En UniLocke, abre de forma inmediata `WildcardFlipModal` para voltear la carta misteriosa.
   - Todas las recompensas (vidas, huevos, capturas, revivir, milagro nuzlocke) se procesan y persisten de forma atómica en IndexedDB.
 
+## 🛡️ Aprendizaje 16: Restauración y Aislamiento del Motor de Combate Showdown y P2P en Rama Dedicada (`beta-cm-combat`) (v50.4)
+- **Síntoma / Desafío:** El motor de combate Showdown, mecánicas tácticas avanzadas (Megas, Movimientos Z, Gigamax, Teracristal) y modos visuales (Persona 5 Royal, HUDs generacionales HGSS/BW/XY/SM/SV) habían sido eliminados previamente para reducir peso en la rama principal. El usuario requirió recuperarlo de forma aislada en una nueva rama `beta-cm-combat` sin alterar la estabilidad de `beta`.
+- **Solución / Regla de Aprendizaje:**
+  - Aislamiento en rama `beta-cm-combat`: Se extrajeron y restauraron de forma quirúrgica los componentes (`src/components/combat/*`), hooks (`useCombatP2P.ts`), motor Showdown (`LocalBattleEngine.ts`, `mechanicsHelper.ts`, `serializer.ts`) y tests unitarios (`engine.test.ts`).
+  - Compatibilidad de entorno: Se aseguraron guardas `typeof window !== 'undefined' && window.localStorage` en `mechanicsHelper.ts` para que los tests en Node (Vitest) y la compilación no arrojen advertencias ni errores en tiempo de ejecución.
+  - Sincronización completa: Se reincorporaron las animaciones de batalla en `src/index.css`, la ruta `/combat` en `GameModeRouter.tsx`, el toggle en `SettingsPage.tsx` y el acceso dinámico con icono `Swords` en `BottomNav.tsx`.
+  - Verificación total: 100% de tests unitarios aprobados (12/12) y build de producción exitoso con PWA y chunks dinámicos optimizados.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
