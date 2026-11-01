@@ -314,3 +314,44 @@ export function saveTeamMechanicsConfig(config: TeamMechanicsConfig) {
   }
 }
 
+export function isMegaStoneItem(itemNameOrId?: string, speciesId?: number): boolean {
+  if (!itemNameOrId) return false;
+  const clean = itemNameOrId.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!clean) return false;
+
+  if (speciesId && MEGA_STONE_MAP[speciesId]) {
+    return MEGA_STONE_MAP[speciesId].some((s) => {
+      const stoneClean = s.itemShowdown.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const nameClean = s.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return clean === stoneClean || clean === nameClean || clean.includes(stoneClean) || (stoneClean.length > 4 && stoneClean.includes(clean));
+    });
+  }
+
+  return Object.values(MEGA_STONE_MAP).some((stones) =>
+    stones.some((s) => {
+      const stoneClean = s.itemShowdown.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const nameClean = s.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return (
+        (stoneClean && clean === stoneClean) ||
+        (nameClean && clean === nameClean) ||
+        (stoneClean && clean.includes(stoneClean))
+      );
+    })
+  );
+}
+
+export function isZCrystalItem(itemNameOrId?: string): boolean {
+  if (!itemNameOrId) return false;
+  const clean = itemNameOrId.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!clean) return false;
+
+  if (clean.endsWith('iumz') || clean.includes('zcrystal')) {
+    return true;
+  }
+
+  return Object.values(Z_CRYSTAL_MAP).some((crystal) => {
+    const cClean = crystal.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return clean === cClean || clean.includes(cClean);
+  });
+}
+

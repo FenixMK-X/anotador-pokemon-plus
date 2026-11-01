@@ -364,6 +364,23 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - **Mecánicas Filtradas por Equipamiento:** Se evalúa reactivamente el Pokémon activo. Solo se muestran los botones de Mega Evolución, Movimiento Z o Dinamax si el Pokémon tiene el objeto habilitador correspondiente. Si no posee ninguno, la única mecánica que se activa y visualiza es `✦ Teracristalización`.
   - **Ampliación de `BottomNav`:** Se elevó el contenedor flotante a `max-w-[480px] sm:max-w-xl` y se distribuyeron los botones de forma elástica (`flex-1 min-w-0`), permitiendo que las 6 pestañas (`Inicio`, `Regiones`, `Pokédex`, `Equipo`, `Combate`, `Cementerio`) luzcan amplias, legibles y 100% libres de recortes.
 
+## 🛡️ Aprendizaje 21: Detección Profunda de Objetos Equipados, Activación Exclusiva de Mecánicas y Blindaje Anti-Recorte en BottomNav (v50.9)
+- **Síntoma:** En la arena de combate contra el bot o en partidas P2P, los botones de mecánicas especiales aún podían superponerse o activarse de forma inconsistente (ej. Dinamax se mostraba para todos los Pokémon debido a que el formato `gen9customgame` de Showdown envía `canDynamax: true` incondicionalmente en cada turno); además, se requería garantizar que si un Pokémon no porta ningún objeto especial, la ÚNICA mecánica permitida en pantalla sea la Teracristalización; y en pantallas de smartphones con anchos mínimos (320px - 360px), las etiquetas de la barra inferior flotante debían contar con protección total contra saltos de línea y truncamiento de texto ("Cer").
+- **Causa Raíz:**
+  1. Showdown customgame activa dinámicamente `canDynamax: true` en el objeto `active[0]` para todos los Pokémon por defecto, lo que hacía que el botón Dinamax apareciera aunque el usuario no lo hubiera configurado.
+  2. La evaluación de objetos dependía únicamente del request de Showdown sin cruzar el equipo real del guardado (`myTeam` / `mon.heldItemId`) con la configuración pre-combate (`localStorage['megalocker-team-mechanics']`).
+  3. En la barra de navegación `BottomNav`, en dispositivos con viewport móvil muy estrecho, el espaciado horizontal `px-1` y la falta de `whitespace-nowrap` podían provocar que etiquetas largas como "Cementerio" se recortaran si las fuentes del sistema tenían proporciones más anchas.
+- **Solución / Regla de Aprendizaje:**
+  - **Inyección de `myTeam` en Arena:** Se vinculó el equipo activo (`teamData`) directamente a `ClassicArenaView`, cruzando el Pokémon activo tanto por índice de slot como por nombre de especie y mote.
+  - **Detección Profunda Dual (Objeto + Configuración):**
+    - **Mega Evolución:** Requiere activamente Mega Piedra equipada en la partida guardada (ej. Lucarionita, Charizardita Y) o configurada en el modal pre-combate.
+    - **Movimiento Z:** Requiere Cristal Z equipado en el guardado o configurado en el modal pre-combate.
+    - **Dinamax / Gigamax:** Requiere asignación explícita de Dinamax en el modal pre-combate (anulando el fallback global indiscriminado de Showdown).
+    - **Regla de Oro de Teracristalización (Exclusividad Universal):** Si el Pokémon NO tiene Mega Piedra, ni Cristal Z, ni Dinamax asignado, la ÚNICA mecánica táctica que se activa y visualiza es la Teracristalización (`✦ Teracristalizar (Tipo)`).
+  - **Selección Exclusiva 1-a-1:** Jamás se muestran 4 o 6 botones juntos. Solo se renderiza el botón de la mecánica que le corresponde al Pokémon activo.
+  - **Blindaje Tipográfico de `BottomNav`:** Padding elástico `px-0.5 sm:px-2`, tipografía adaptativa `text-[9px] xs:text-[10px] sm:text-[11px]` con `tracking-tight whitespace-nowrap`, eliminando de raíz cualquier recorte o abreviación no deseada.
+  - **Batería de Pruebas Unitarias:** Creado `src/test/mechanicsDetection.test.ts` con 9 pruebas automatizadas garantizando la activación exclusiva de mecánicas por objeto y configuración.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

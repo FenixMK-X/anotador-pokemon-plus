@@ -967,6 +967,7 @@ export default function CombatPage() {
                 usedMechanics={myUsedMechanics}
                 activeMonHasMechanic={currentMonHasMechanic}
                 onToggleArmedMechanic={handleToggleArmedMechanic}
+                myTeam={teamData}
               />
             </ArenaErrorBoundary>
           </div>

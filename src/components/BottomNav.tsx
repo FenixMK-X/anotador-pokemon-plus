@@ -47,7 +47,7 @@ export function BottomNav() {
                 to={item.path}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative flex-1 min-w-0 flex flex-col items-center gap-1 py-1.5 sm:py-2 px-1 sm:px-2 rounded-2xl group transition-all active:scale-95"
+                className="relative flex-1 min-w-0 flex flex-col items-center gap-1 py-1.5 sm:py-2 px-0.5 sm:px-2 rounded-2xl group transition-all active:scale-95"
               >
                 {isActive && (
                   <motion.div
@@ -65,7 +65,7 @@ export function BottomNav() {
                 />
                 <span
                   className={cn(
-                    "relative z-10 text-[10px] sm:text-[11px] font-bold transition-all duration-300 tracking-tight truncate max-w-full text-center",
+                    "relative z-10 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-all duration-300 tracking-tight whitespace-nowrap text-center",
                     isActive ? "text-primary" : "text-muted-foreground opacity-70 group-hover:opacity-100"
                   )}
                 >

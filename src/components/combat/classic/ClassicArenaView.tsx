@@ -10,7 +10,12 @@ import {
   isMoveMatchingTeraType,
   getZCrystalType,
   TERA_ICONS,
+  isMegaStoneItem,
+  isZCrystalItem,
 } from '@/lib/showdown/mechanicsHelper';
+import { ParsedMon } from '@/lib/saveParser';
+import { EN_ITEMS } from '@/data/englishNames';
+import { pokedex } from '@/data/pokedex';
 import { ShowdownLifeBar, TeamBallInfo } from './ShowdownLifeBar';
 import { MOVES } from '@/data/moves';
 
@@ -32,6 +37,7 @@ interface ClassicArenaViewProps {
   usedMechanics?: Record<CombatMechanicType, boolean>;
   activeMonHasMechanic?: boolean;
   onToggleArmedMechanic?: (mechanic: CombatMechanicType) => void;
+  myTeam?: ParsedMon[];
 }
 
 export const MOVE_TYPE_THEMES: Record<
@@ -124,6 +130,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   usedMechanics = { mega: false, terastallize: false, zmove: false, dynamax: false },
   activeMonHasMechanic = false,
   onToggleArmedMechanic,
+  myTeam = [],
 }) => {
   const [mobileTab, setMobileTab] = useState<'actions' | 'log'>('actions');
 
@@ -185,27 +192,94 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
     }));
   }, [oppFaintedNames, oppState]);
 
-  // Active Pokemon Mechanics evaluation
+  // Active Pokemon Mechanics evaluation with item & configuration detection
   const activeReq = battleRequest?.active?.[0];
   const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
   const activeSlotIdx = rawIdx !== undefined && rawIdx >= 0 ? rawIdx : 0;
+  const activeShowdownMon = battleRequest?.side?.pokemon?.[activeSlotIdx];
+
+  // Match corresponding ParsedMon from myTeam if available
+  const matchingParsedMon = useMemo(() => {
+    if (!myTeam || myTeam.length === 0) return null;
+    const slotMon = myTeam[activeSlotIdx];
+    if (slotMon) {
+      const dexEntry = pokedex.find(p => p.id === slotMon.species);
+      const cleanIdent = (activeShowdownMon?.ident || activeShowdownMon?.details || '').toLowerCase();
+      if (
+        cleanIdent.includes((slotMon.name || '').toLowerCase()) ||
+        cleanIdent.includes((slotMon.nickname || '').toLowerCase()) ||
+        cleanIdent.includes((dexEntry?.name || '').toLowerCase())
+      ) {
+        return slotMon;
+      }
+    }
+    const details = (activeShowdownMon?.details || activeShowdownMon?.ident || '').toLowerCase();
+    return myTeam.find(m => {
+      const dexEntry = pokedex.find(p => p.id === m.species);
+      const spName = (dexEntry?.name || '').toLowerCase();
+      const nick = (m.nickname || m.name || '').toLowerCase();
+      return (spName && details.includes(spName)) || (nick && details.includes(nick));
+    }) || slotMon || null;
+  }, [myTeam, activeSlotIdx, activeShowdownMon]);
+
   const teamMechanics = loadTeamMechanicsConfig();
   const currentMonMech = teamMechanics[activeSlotIdx];
 
-  const canMega = (Boolean(activeReq?.canMegaEvo) || (currentMonMech?.mechanic === 'mega' && Boolean(currentMonMech.megaStone))) && !usedMechanics.mega && !activeMonHasMechanic;
-  const canZ = (Boolean(activeReq?.canZMove && activeReq.canZMove.length > 0) || (currentMonMech?.mechanic === 'zmove' && Boolean(currentMonMech.zCrystal))) && !usedMechanics.zmove;
-  const canDyna = (Boolean(activeReq?.canDynamax) || currentMonMech?.mechanic === 'dynamax') && !usedMechanics.dynamax && !activeMonHasMechanic;
-  // Terastallize is universal: available if Tera hasn't been used in this battle and mon has no other active mechanic
-  const canTera = (Boolean(activeReq?.canTerastallize) || (!usedMechanics.terastallize && !activeMonHasMechanic)) && !usedMechanics.terastallize;
+  // Resolve items from Showdown side or save file
+  const showdownItem = activeShowdownMon?.item || '';
+  const savedItem = matchingParsedMon?.heldItemId ? EN_ITEMS[matchingParsedMon.heldItemId] : '';
+  const speciesDexId = matchingParsedMon?.species;
+
+  // 1. MEGA EVOLUTION:
+  // Requires Mega Stone equipped in save/showdown, or explicitly assigned in mechanics config
+  const hasMegaStone =
+    Boolean(activeReq?.canMegaEvo) ||
+    isMegaStoneItem(showdownItem, speciesDexId) ||
+    isMegaStoneItem(savedItem, speciesDexId) ||
+    (currentMonMech?.mechanic === 'mega' && Boolean(currentMonMech.megaStone));
+
+  const canMega = hasMegaStone && !usedMechanics.mega && !activeMonHasMechanic;
+
+  // 2. MOVIMIENTO Z:
+  // Requires Z-Crystal equipped in save/showdown, or explicitly assigned in mechanics config
+  const hasZCrystal =
+    Boolean(activeReq?.canZMove && activeReq.canZMove.length > 0) ||
+    isZCrystalItem(showdownItem) ||
+    isZCrystalItem(savedItem) ||
+    (currentMonMech?.mechanic === 'zmove' && Boolean(currentMonMech.zCrystal));
+
+  const canZ = hasZCrystal && !usedMechanics.zmove;
+
+  // 3. DINAMAX / GIGAMAX:
+  // Showdown in customgame sets canDynamax: true unconditionally.
+  // Therefore, Dynamax ONLY activates if user explicitly configured 'dynamax' for this slot!
+  const hasDynamaxConfig = currentMonMech?.mechanic === 'dynamax';
+  const canDyna = hasDynamaxConfig && !usedMechanics.dynamax && !activeMonHasMechanic;
+
+  // 4. TERACRISTALIZACIÓN (UNIVERSAL DEFAULT):
+  // Rule: "la unica mecanica que se debe activar si no se tiene ninguna de las demas es el tera tipo"
+  // If the mon has NO Mega, NO Z-Move, and NO Dynamax available, OR if Tera was explicitly configured:
+  const hasAnyOtherSpecial = canMega || canZ || canDyna;
+  const isTeraExplicitlyConfigured = currentMonMech?.mechanic === 'terastallize' || Boolean(activeReq?.canTerastallize);
+
+  const canTera = (!hasAnyOtherSpecial || isTeraExplicitlyConfigured) && !usedMechanics.terastallize && !activeMonHasMechanic;
 
   const availableMechanics = useMemo(() => {
-    return MECHANICS_CONFIG.filter((mec) => {
-      if (mec.key === 'mega') return canMega;
-      if (mec.key === 'zmove') return canZ;
-      if (mec.key === 'dynamax') return canDyna;
-      if (mec.key === 'terastallize') return canTera;
-      return false;
-    });
+    // If Pokémon has a specialized mechanic (Mega, Z, or Dyna), show ONLY that mechanic
+    if (canMega) {
+      return MECHANICS_CONFIG.filter(m => m.key === 'mega');
+    }
+    if (canZ) {
+      return MECHANICS_CONFIG.filter(m => m.key === 'zmove');
+    }
+    if (canDyna) {
+      return MECHANICS_CONFIG.filter(m => m.key === 'dynamax');
+    }
+    // Universal default when no specialized mechanic is equipped/configured
+    if (canTera) {
+      return MECHANICS_CONFIG.filter(m => m.key === 'terastallize');
+    }
+    return [];
   }, [canMega, canZ, canDyna, canTera]);
 
   return (
