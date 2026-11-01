@@ -49,6 +49,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 - [x] **Restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
 - [x] **Reestructuración Integral del Motor Showdown e Interfaces (v50.5):** Solución raíz al cuelgue del bot Showdown en turnos 5-10, eliminación de overlay bloqueante "TAKE YOUR TIME", distribución canónica diagonal de HUDs sin tapar sprites, diseño de tarjetas de movimientos por tipo con categoría/poder/precisión/PP, enrutamiento de ClassicArenaView, y botones de Rendirse / Reiniciar.
 - [x] **Unificación Exclusiva a la Interfaz Estándar Oficial Showdown y Purga Total de Temas Gimmick (v50.6):** Eliminación total de temas fragmentados (`persona5/`, `themes/`, `CombatThemeModal.tsx`), creación del HUD oficial `ShowdownLifeBar.tsx` (tarjeta oscura translúcida, PS numéricos y porcentajes exactos, badges minimalistas de Mega/G-Max/Tera), consolidación de `ClassicArenaView.tsx` como el único renderizador oficial, migración de `TERA_ICONS` a `mechanicsHelper.ts`, limpieza de caché local `megalocker-combat-theme` y aligeramiento del bundle.
+- [x] **Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown (v50.7):** Corrección crítica en `handleSend` para modo práctica local, conexión del evaluador inteligente `computeSmartBotChoice(req)`, equipo bot completo 6v6, contenedor de arena centrado `max-w-[860px]` con grounding de plataformas, eliminación del recorte inferior de ataques con `grid-cols-2 grid-rows-2 h-full min-h-0`, e incorporación del rastreador oficial de 6 Pokéballs de equipo, género `♂`/`♀` y stat boosts en `ShowdownLifeBar`.
 
 ---
 
@@ -266,6 +267,15 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
+
+- [x] **v50.7 - Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown:**
+  - Resolución del bug de despacho en `handleSend` que impedía enviar elecciones en combates de práctica offline.
+  - Conexión del motor inteligente `smartBot.ts` con selección no bloqueante de movimientos, Megas, Z-Moves, Tera y force switch.
+  - Expansión del equipo del bot a 6 Pokémon competitivos balanceados (Charizard-Y, Garchomp, Gengar, Blastoise, Tyranitar, Venusaur).
+  - Escenario acotado en contenedor `max-w-[860px] mx-auto` con plataformas de combate grounded y proximidad auténtica de batalla.
+  - Resolución definitiva del recorte de botones de ataque: cuadrícula `grid-cols-2 grid-rows-2 h-full min-h-0` autocalibrada al espacio disponible.
+  - Enriquecimiento de `ShowdownLifeBar` con el rastreador icónico de 6 Pokéballs de equipo (activas, debilitadas, con estado), género y modificaciones de estadísticas.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 19]].
 
 - [x] **v50.6 - Unificación Exclusiva a la Interfaz Oficial Showdown y Purga de Temas Gimmick:**
   - Purga radical de todas las carpetas y componentes de temas alternativos (`persona5/`, `themes/`, `CombatThemeModal.tsx`) que generaban layouts deformados, tipografías rotas y elementos visuales disonantes.

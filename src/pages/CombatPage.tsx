@@ -40,6 +40,7 @@ import { CombatTeamPreviewView } from '@/components/combat/CombatTeamPreviewView
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
 import { CombatMechanicType, normalizeShowdownSpriteSpecies, isMoveCompatibleWithZCrystal, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
+import { computeSmartBotChoice } from '@/lib/showdown/smartBot';
 
 
 
@@ -497,8 +498,11 @@ export default function CombatPage() {
 
   const handleSend = (cmd: string) => {
     if (!cmd.trim()) return;
-    if (isHost && engineRef.current) engineRef.current.sendP1Choice(cmd);
-    else sendMessage({ type: 'CHOICE', payload: cmd });
+    if ((isHost || isLocalPractice) && engineRef.current) {
+      engineRef.current.sendP1Choice(cmd);
+    } else {
+      sendMessage({ type: 'CHOICE', payload: cmd });
+    }
   };
 
   const getSpriteAnimClass = (side: string, isBack: boolean) => {
@@ -561,7 +565,10 @@ export default function CombatPage() {
     setIsLocalPractice(true);
     setOpponentPreviewTeam([
       { species: 'charizard', name: 'Charizard' },
+      { species: 'garchomp', name: 'Garchomp' },
+      { species: 'gengar', name: 'Gengar' },
       { species: 'blastoise', name: 'Blastoise' },
+      { species: 'tyranitar', name: 'Tyranitar' },
       { species: 'venusaur', name: 'Venusaur' }
     ]);
     setIsMyReady(false);
@@ -571,7 +578,14 @@ export default function CombatPage() {
 
   const startPracticeBattleWithTeam = (finalTeam: ParsedMon[], config: any) => {
     const hostTeam = toPackedShowdownFormat(finalTeam, { mechanicsConfig: config });
-    const botTeam = 'Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||||50|,,,Fire]Blastoise||blastoisinite|torrent|hydropump,icebeam,aurasphere,darkpulse|modest|85,85,85,85,85,85||||50|,,,Water]Venusaur||venusaurite|overgrow|gigadrain,sludgebomb,leechseed,sleeppowder|calm|85,85,85,85,85,85||||50|,,,Grass';
+    const botTeam = [
+      'Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||||50|,,,Fire',
+      'Garchomp||rockyhelmet|roughskin|earthquake,dragonclaw,stoneedge,swordsdance|jolly|85,85,85,85,85,85||||50|,,,Ground',
+      'Gengar||lifedew|cursedbody|shadowball,sludgebomb,focusblast,thunderbolt|timid|85,85,85,85,85,85||||50|,,,Ghost',
+      'Blastoise||blastoisinite|torrent|hydropump,icebeam,aurasphere,darkpulse|modest|85,85,85,85,85,85||||50|,,,Water',
+      'Tyranitar||assaultvest|sandstream|stoneedge,crunch,earthquake,icepunch|adamant|85,85,85,85,85,85||||50|,,,Rock',
+      'Venusaur||venusaurite|overgrow|gigadrain,sludgebomb,earthpower,leechseed|modest|85,85,85,85,85,85||||50|,,,Grass'
+    ].join(']');
 
     const engine = new LocalBattleEngine();
     engineRef.current = engine;
@@ -586,19 +600,14 @@ export default function CombatPage() {
           setTimeout(() => {
             try {
               const req = JSON.parse(chunk.substring(chunk.indexOf('|request|') + 9).split('\n')[0]);
-              if (req.forceSwitch) {
-                const pokemonList = req.side?.pokemon || [];
-                const nextIdx = pokemonList.findIndex((p: any) => !p.condition?.includes('fnt') && !p.active);
-                if (nextIdx !== -1) {
-                  engine.sendP2Choice(`switch ${nextIdx + 1}`);
-                }
-              } else if (!req.wait) {
-                engine.sendP2Choice('move 1');
+              const choice = computeSmartBotChoice(req);
+              if (choice) {
+                engine.sendP2Choice(choice);
               }
             } catch (e) {
-              engine.sendP2Choice('move 1');
+              console.error('Error calculando elección del bot:', e);
             }
-          }, 600);
+          }, 400);
         }
       }
     );

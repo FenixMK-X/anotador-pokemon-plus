@@ -340,6 +340,20 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - **Limpieza de Caché Local:** `CombatPage.tsx` purga automáticamente la clave obsoleta `localStorage.removeItem('megalocker-combat-theme')` al montar para sanear navegadores existentes.
   - **Verificación Total:** Compilación sin errores (`npx tsc --noEmit`), 17/17 tests aprobados en Vitest y reducción de 64 kB en el bundle de producción.
 
+## 🛡️ Aprendizaje 19: Blindaje del Canal de Órdenes en Práctica Offline, Bot 6v6 y Rediseño de Layout Canónico Showdown (v50.7)
+- **Síntoma:** En combates de práctica contra el bot, al pulsar un ataque la orden no se ejecutaba y el combate parecía estancado; la fila inferior de movimientos (`Flash Cannon`, `Quick Attack`) aparecía cortada en el borde inferior de la pantalla; en pantallas anchas los dos Pokémon se separaban por más de 1000px de cielo vacío luciendo diminutos; y las barras de vida carecían del indicador de 6 Pokéballs de equipo característico de Pokémon Showdown.
+- **Causa Raíz:**
+  1. `handleSend` en `CombatPage.tsx` verificaba `if (isHost && engineRef.current)`. En modo práctica local contra el bot, `isHost` era `false`, desviando las elecciones del usuario a un WebSocket P2P desconectado en lugar de remitirlas al motor local `engineRef.current.sendP1Choice(cmd)`.
+  2. `startPracticeBattleWithTeam` no estaba invocando `computeSmartBotChoice(req)` de `smartBot.ts`, repitiendo `move 1` hardcodeado y limitando el equipo del bot a 3 Pokémon.
+  3. La cuadrícula de movimientos en `ClassicArenaView.tsx` imponía una altura mínima rígida (`min-h-[76px]`) combinada con una proporción excesiva de la arena (`flex-[6]`), empujando los dos botones inferiores fuera del viewport.
+  4. La arena carecía de un contenedor con ancho máximo acotado, expandiéndose a 100vw en monitores panorámicos.
+- **Solución / Regla de Aprendizaje:**
+  - **Enrutamiento Robusto de Órdenes:** `handleSend` evalúa `(isHost || isLocalPractice) && engineRef.current`, garantizando ejecución inmediata y determinista en combates de práctica offline.
+  - **Bot Táctico Competitivo 6v6:** Conexión completa de `computeSmartBotChoice(req)` con retardo natural de 400ms y equipo bot completo de 6 Pokémon (Mega Charizard Y, Garchomp, Gengar, Blastoise, Tyranitar y Venusaur).
+  - **Cuadrícula Autocalibrada 2x2:** Configurado `grid-cols-2 grid-rows-2 h-full min-h-0` sin min-alturas fijas, garantizando que los 4 movimientos se adapten al 50% exacto de la altura del panel de acciones y jamás se corten en ninguna resolución.
+  - **Encuadre Centrado de Arena Showdown:** Escenario contenido en `max-w-[860px] xl:max-w-[940px] mx-auto` con plataformas 3D grounded y perspectiva de proximidad canónica de Showdown.
+  - **Rastreador de 6 Pokéballs de Equipo:** Se integró en `ShowdownLifeBar` la icónica barra de 6 Pokéballs (rojo/blanco activas, grises fainted, ámbar con estado), género del Pokémon (`♂`/`♀`), y badges de modificaciones de estadísticas (`+1 Atq`, `-1 Def`).
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
