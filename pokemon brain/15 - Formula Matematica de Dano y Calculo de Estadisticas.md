@@ -15,7 +15,7 @@ status: active
 
 #matematicas #combate #stats #formula-dano #showdown
 
-Este nodo detalla los algoritmos matemáticos exactos utilizados por Pokémon Showdown (`@pkmn/sim`) para calcular estadísticas y resolver el daño en cada turno.
+Este nodo detalla los algoritmos matemáticos utilizados para calcular estadísticas y resolver el daño (usados por la Calculadora de Daño del módulo de Equipo).
 
 ---
 
@@ -73,7 +73,5 @@ Showdown ordena las acciones de cada turno siguiendo esta jerarquía:
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[02 - Sistema de Combate y Showdown]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]
 - [[10 - Diccionario y Mapeos Showdown-Espanol]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

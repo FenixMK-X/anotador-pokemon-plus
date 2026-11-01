@@ -149,7 +149,8 @@ export function SaveListModal({ isOpen, onClose, onImport }: SaveListModalProps)
               </div>
               <button
                 onClick={onClose}
-                className="text-slate-400 hover:text-white transition-colors"
+                aria-label="Cerrar"
+                className="text-slate-400 hover:text-white transition-colors active:scale-95"
               >
                 <X size={20} />
               </button>

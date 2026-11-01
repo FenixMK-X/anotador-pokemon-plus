@@ -1,11 +1,12 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Ticket } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
 import { BattleItem } from '@/components/BattleItem';
+import { getEffectiveBossTeam } from '@/lib/randomizerParser';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { 
   BattleCategory, 
@@ -17,6 +18,8 @@ import {
 import { RegionHeader } from '@/components/region/RegionHeader';
 import { ActiveBuffsSection } from '@/components/region/ActiveBuffsSection';
 import { WildcardFlipModal } from '@/components/region/WildcardFlipModal';
+import { RegionRoutesTracker } from '@/components/region/RegionRoutesTracker';
+import confetti from 'canvas-confetti';
 
 export default function RegionDetailPage() {
   const { regionId } = useParams<{ regionId: string }>();
@@ -27,24 +30,51 @@ export default function RegionDetailPage() {
     getBattlesForRegion, 
     toggleBattleComplete, 
     loseLife, 
+    recoverLives,
     tickets,
     buffs,
     useBuff: triggerBuff,
-    isLoading 
+    isLoading,
+    randomizerData
   } = useMegalocker();
   const [showWildcardModal, setShowWildcardModal] = useState(false);
+  const [filterMode, setFilterMode] = useState<'all' | 'pending' | 'gym' | 'league'>('all');
+  const [activeSection, setActiveSection] = useState<'battles' | 'routes'>('battles');
 
   const region = getRegion(regionId || '');
   const battles = getBattlesForRegion(regionId || '');
 
+  // Sincronizar región activa en localStorage y eventos de ventana para el Mini-HUD
+  useEffect(() => {
+    if (regionId) {
+      localStorage.setItem('megalocker-active-region', regionId);
+      window.dispatchEvent(new CustomEvent('megalocker-active-region-changed', { detail: regionId }));
+    }
+  }, [regionId]);
+
+  // Filter battles according to selected chip
+  const filteredBattles = useMemo(() => {
+    switch (filterMode) {
+      case 'pending':
+        return battles.filter(b => !b.completed);
+      case 'gym':
+        return battles.filter(b => b.category === 'gym' || b.category === 'dominant' || b.category === 'kahuna');
+      case 'league':
+        return battles.filter(b => b.category === 'elite' || b.category === 'champion');
+      case 'all':
+      default:
+        return battles;
+    }
+  }, [battles, filterMode]);
+
   // Group battles by category (memoized — avoids re-grouping on every render)
-  const battlesByCategory = useMemo(() => battles.reduce((acc, battle) => {
+  const battlesByCategory = useMemo(() => filteredBattles.reduce((acc, battle) => {
     if (!acc[battle.category]) {
       acc[battle.category] = [];
     }
     acc[battle.category].push(battle);
     return acc;
-  }, {} as Record<BattleCategory, typeof battles>), [battles]);
+  }, {} as Record<BattleCategory, typeof battles>), [filteredBattles]);
 
   const sortedCategories = useMemo(() => {
     const categoryOrder: BattleCategory[] = ['gym', 'dominant', 'kahuna', 'elite', 'champion'];
@@ -88,12 +118,33 @@ export default function RegionDetailPage() {
 
   const nextBattle = battles.find(b => !b.completed);
   const firstUncompletedId = nextBattle?.id;
+  const location = useLocation();
+  const hasAutoScrolledRef = useRef(false);
+
+  useEffect(() => {
+    // Solo auto-scrollear una única vez al montar si se especificó explícitamente en la navegación inicial
+    if (!hasAutoScrolledRef.current && firstUncompletedId && (location.hash === '#next-battle' || (location.state as any)?.scrollToNext)) {
+      hasAutoScrolledRef.current = true;
+      const timer = setTimeout(() => {
+        const el = document.getElementById('next-battle');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        // Limpiar hash para que los clicks posteriores en combates mantengan la cámara 100% estática
+        if (window.location.hash === '#next-battle') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }, 180);
+      return () => clearTimeout(timer);
+    }
+  }, [firstUncompletedId, location.hash, location.state]);
 
   const handleLoseLife = async () => {
+    if (!region) return;
     await loseLife(region.id);
     
     if (isUnilocker && region.remainingLives <= 1) {
-      toast.error(`¡Has perdido el ${globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke'}!`, {
+      toast.error(`¡Has perdido el ${globalState.lockVariant === 'nuzlocke' ? 'Nuzlocke' : 'Randomlocke' }!`, {
         description: 'Has agotado todas tus vidas. Ve a Ajustes para reiniciar.',
         duration: 5000,
       });
@@ -102,40 +153,135 @@ export default function RegionDetailPage() {
         description: 'Has agotado todas tus vidas globales. Ve a Ajustes para reiniciar.',
         duration: 5000,
       });
+    } else {
+      toast.error('Vida descontada', {
+        description: `Se restó 1 vida en ${region.name}.`,
+        action: {
+          label: 'Deshacer',
+          onClick: async () => {
+            await recoverLives(1, region.id);
+            toast.info('Vida restaurada');
+          },
+        },
+        duration: 5000,
+      });
     }
   };
 
   // Stable handler so memoized BattleItem doesn't re-render needlessly
   const handleToggleBattle = useCallback(async (battleId: string) => {
+    const targetBattle = battles.find(b => b.id === battleId);
+    const wasCompleted = targetBattle?.completed;
     const result = await toggleBattleComplete(battleId);
+    if (wasCompleted) {
+      const revokedInfo: string[] = [];
+      if (result.revoked?.ticket) {
+        const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+        revokedInfo.push(`${labels[result.revoked.ticket]} retirado`);
+      }
+      if (result.revoked?.unilockerWildcard) {
+        revokedInfo.push('🃏 1 Comodín retirado');
+      }
+      if (result.revoked?.lives && result.revoked.lives > 0) {
+        revokedInfo.push(`❤️ ${result.revoked.lives} vidas revertidas`);
+      }
+      if (result.revoked?.wildcards && result.revoked.wildcards > 0 && !result.revoked.unilockerWildcard) {
+        revokedInfo.push(`🃏 ${result.revoked.wildcards} comodines retirados`);
+      }
+      toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`, {
+        description: revokedInfo.length > 0 ? revokedInfo.join(' • ') : undefined,
+      });
+      return;
+    }
+    // Consolidate rewards into a single premium toast
+    const rewards: string[] = [];
     if (result.livesRecovered > 0) {
-      toast.success(`❤️ ${result.livesRecovered} vidas recuperadas`, {
-        duration: 4000,
-      });
-    }
-    if (result.unilockerWildcard) {
-      toast.success('🃏 ¡Comodín obtenido! Revivir, captura extra o huevo random', {
-        duration: 4000,
-        description: 'Recompensa por combate importante',
-      });
-    }
-    if (result.championReward) {
-      toast.success('👑 ¡Campeón derrotado! 5 vidas globales y 1 comodín', {
-        duration: 6000,
-        className: 'bg-primary text-primary-foreground border-primary',
-      });
+      rewards.push(`❤️ +${result.livesRecovered} vidas`);
     }
     if (result.ticket) {
       const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
-      toast.success(`¡Has conseguido un ${labels[result.ticket]}!`, { duration: 4000 });
+      rewards.push(labels[result.ticket]);
+    }
+    if (result.unilockerWildcard) {
+      rewards.push('🃏 Comodín añadido al inventario');
+    }
+    if (result.championReward) {
+      rewards.push('👑 +5 vidas globales y 1 comodín');
     }
     if (result.wildcardsAwarded > 0 && !result.championReward) {
-      toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
-        description: `Has recibido ${result.wildcardsAwarded} comodín(es) por superar las 100 vidas`,
-        duration: 5000,
+      rewards.push(`🃏 +${result.wildcardsAwarded} comodines por vidas máximas`);
+    }
+
+    // Celebración triunfal con confeti al vencer al Campeón de la región
+    if (targetBattle?.category === 'champion' || result.championReward) {
+      confetti({
+        particleCount: 150,
+        spread: 90,
+        origin: { y: 0.6 },
+        colors: ['#f59e0b', '#fbbf24', '#38bdf8', '#10b981', '#ec4899', '#8b5cf6'],
       });
     }
-  }, [toggleBattleComplete]);
+
+    const description = rewards.length > 0
+      ? `Recompensas: ${rewards.join(' • ')}`
+      : 'Progreso del reto actualizado';
+
+    toast.success(`¡Combate "${targetBattle?.name || 'Combate'}" completado!`, {
+      description,
+      action: {
+        label: 'Deshacer',
+        onClick: async () => {
+          const undoResult = await toggleBattleComplete(battleId);
+          const revokedInfo: string[] = [];
+          if (undoResult.revoked?.ticket) {
+            const labels = { normal: '🎟️ Ticket Normal', premium: '🌟 Ticket Premium', god: '👑 Ticket God' };
+            revokedInfo.push(`${labels[undoResult.revoked.ticket]} retirado`);
+          }
+          if (undoResult.revoked?.unilockerWildcard) {
+            revokedInfo.push('🃏 1 Comodín retirado');
+          }
+          if (undoResult.revoked?.lives && undoResult.revoked.lives > 0) {
+            revokedInfo.push(`❤️ ${undoResult.revoked.lives} vidas revertidas`);
+          }
+          if (undoResult.revoked?.wildcards && undoResult.revoked.wildcards > 0 && !undoResult.revoked.unilockerWildcard) {
+            revokedInfo.push(`🃏 ${undoResult.revoked.wildcards} comodines retirados`);
+          }
+          toast.info(`Combate "${targetBattle?.name || 'Combate'}" desmarcado`, {
+            description: revokedInfo.length > 0 ? revokedInfo.join(' • ') : undefined,
+          });
+        },
+      },
+      duration: 5000,
+    });
+  }, [toggleBattleComplete, battles]);
+
+  // Atajo de teclado PC: Barra espaciadora para tildar el próximo combate pendiente
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        const nextPending = battles.find(b => !b.completed);
+        if (nextPending) {
+          handleToggleBattle(nextPending.id);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [battles, handleToggleBattle]);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -235,39 +381,123 @@ export default function RegionDetailPage() {
           onUseBuff={handleUseBuff}
         />
 
-        {/* Battles by Category */}
-        {sortedCategories.map((category, catIndex) => (
-          <motion.div
-            key={category}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + catIndex * 0.08 }}
+        {/* Selector de Pestañas: Combates vs Rutas de Captura */}
+        <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+          <button
+            type="button"
+            onClick={() => setActiveSection('battles')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95 ${
+              activeSection === 'battles'
+                ? 'gradient-gold text-primary-foreground shadow-sm'
+                : 'bg-white/5 text-muted-foreground hover:text-white border border-white/5'
+            }`}
           >
-            <div className="category-divider">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                {BATTLE_CATEGORY_LABELS[category]}
-              </h2>
-            </div>
-            <div className="space-y-2">
-              {battlesByCategory[category].map((battle, battleIndex) => (
-                <motion.div
-                  key={battle.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.25 + catIndex * 0.08 + Math.min(battleIndex, 6) * 0.04 }}
-                  id={battle.id === firstUncompletedId ? 'next-battle' : undefined}
-                  className="cv-auto"
+            <span>⚔️ Combates</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+              {battles.filter(b => b.completed).length}/{battles.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSection('routes')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95 ${
+              activeSection === 'routes'
+                ? 'gradient-gold text-primary-foreground shadow-sm'
+                : 'bg-white/5 text-muted-foreground hover:text-white border border-white/5'
+            }`}
+          >
+            <span>🗺️ Rutas de Captura (Nuzlocke)</span>
+          </button>
+        </div>
+
+        {activeSection === 'routes' ? (
+          <RegionRoutesTracker regionId={region.id} regionName={region.name} />
+        ) : (
+          <>
+            {/* Battle Filter Chips - Sticky for Sofi (Mobile) */}
+            <div className="sticky top-14 z-20 -mx-4 px-4 py-2.5 backdrop-blur-xl bg-background/85 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+              {[
+                { id: 'all', label: `Todos (${battles.length})` },
+                { id: 'pending', label: `Pendientes (${battles.filter(b => !b.completed).length})` },
+                { id: 'gym', label: 'Líderes' },
+                { id: 'league', label: 'Liga Pokémon' },
+              ].map(chip => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setFilterMode(chip.id as any)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                    filterMode === chip.id
+                      ? 'gradient-gold text-primary-foreground shadow-sm'
+                      : 'bg-white/5 hover:bg-white/10 text-muted-foreground border border-white/5'
+                  }`}
                 >
-                  <BattleItem 
-                    battle={battle}
-                    difficulty={globalState.difficulty}
-                    onToggle={handleToggleBattle}
-                  />
-                </motion.div>
+                  {chip.label}
+                </button>
               ))}
             </div>
-          </motion.div>
-        ))}
+
+            {sortedCategories.length === 0 && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="p-8 text-center glass-card-elevated rounded-2xl border-primary/20 space-y-2 my-4"
+              >
+                <div className="text-3xl mb-1">🎉</div>
+                <h3 className="font-display font-bold text-base text-primary">
+                  {filterMode === 'pending' ? '¡Todos los combates superados!' : 'No hay combates en este filtro'}
+                </h3>
+                <p className="text-muted-foreground text-xs max-w-xs mx-auto">
+                  {filterMode === 'pending' 
+                    ? 'Has vencido a todos los entrenadores de esta región. ¡Excelente trabajo!'
+                    : 'Cambia a otro filtro para ver los demás enfrentamientos.'}
+                </p>
+              </motion.div>
+            )}
+
+            {/* Battles by Category */}
+            {sortedCategories.map((category, catIndex) => (
+              <motion.div
+                key={category}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 + catIndex * 0.08 }}
+              >
+                <div className="category-divider">
+                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
+                    {BATTLE_CATEGORY_LABELS[category]}
+                  </h2>
+                </div>
+                <div className="space-y-2">
+                  {battlesByCategory[category].map((battle, battleIndex) => (
+                    <motion.div
+                      key={battle.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.25 + catIndex * 0.08 + Math.min(battleIndex, 6) * 0.04 }}
+                      id={battle.id === firstUncompletedId ? 'next-battle' : undefined}
+                      className="cv-auto"
+                    >
+                      {(() => {
+                        const bossTeam = getEffectiveBossTeam(battle, randomizerData);
+                        return (
+                          <BattleItem 
+                            battle={battle}
+                            difficulty={globalState.difficulty}
+                            onToggle={handleToggleBattle}
+                            isNext={battle.id === firstUncompletedId}
+                            trainerTeam={bossTeam}
+                          />
+                        );
+                      })()}
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </>
+        )}
       </div>
 
       {/* Extracted Wildcard Modal */}

@@ -2,13 +2,18 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 
 const isNative = () => Capacitor.isNativePlatform();
 
+export interface FileInfo {
+  name: string;
+  modifiedDate: number;
+}
+
 export interface FileAccessPlugin {
   checkPermission(): Promise<{ hasPermission: boolean }>;
   requestPermission(): Promise<void>;
   writeFile(options: { path: string, data: string }): Promise<void>;
   readFile(options: { path: string }): Promise<{ data: string }>;
   deleteFile(options: { path: string }): Promise<void>;
-  listFiles(options: { path: string }): Promise<{ files: any[] }>;
+  listFiles(options: { path: string }): Promise<{ files: FileInfo[] }>;
 }
 
 const FileAccess = registerPlugin<FileAccessPlugin>('FileAccess');

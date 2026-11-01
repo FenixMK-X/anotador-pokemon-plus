@@ -35,4 +35,3 @@ Catálogo canónico de más de 920 movimientos de todas las generaciones Pokémo
 - [[00 - Hub Principal (MOC)]]
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
-- [[02 - Sistema de Combate y Showdown]]

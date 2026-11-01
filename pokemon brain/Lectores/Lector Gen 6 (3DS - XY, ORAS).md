@@ -34,4 +34,3 @@ status: active
 ## 🔗 Vínculos Relacionados
 - [[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]
 - [[03 - Lectores de Partidas (Save Parsers)]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]

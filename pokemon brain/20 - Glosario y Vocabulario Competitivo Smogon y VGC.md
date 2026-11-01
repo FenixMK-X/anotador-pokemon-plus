@@ -48,6 +48,5 @@ Este nodo contiene la terminología competitiva estándar de Pokémon para conte
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[10 - Diccionario y Mapeos Showdown-Espanol]]
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]

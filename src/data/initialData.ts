@@ -155,6 +155,23 @@ export const INITIAL_BATTLES: Battle[] = [
   { id: 'galar-champion', name: 'Leon', category: 'champion', maxLevel: 98, completed: false, regionId: 'galar' },  // Charizard 65 → 98
 ];
 
+export const BATTLE_ORDER_MAP = new Map<string, number>(
+  INITIAL_BATTLES.map((b, idx) => [b.id, idx])
+);
+
+export function sortBattlesCanonical(battles: Battle[]): Battle[] {
+  return [...battles].sort((a, b) => {
+    const idxA = BATTLE_ORDER_MAP.get(a.id);
+    const idxB = BATTLE_ORDER_MAP.get(b.id);
+    if (idxA !== undefined && idxB !== undefined) {
+      return idxA - idxB;
+    }
+    if (idxA !== undefined) return -1;
+    if (idxB !== undefined) return 1;
+    return a.maxLevel - b.maxLevel;
+  });
+}
+
 export const NATURES: Nature[] = [
   { id: 'hardy', name: 'Hardy', nameEs: 'Fuerte', statUp: null, statDown: null },
   { id: 'lonely', name: 'Lonely', nameEs: 'Huraña', statUp: 'Ataque', statDown: 'Defensa' },

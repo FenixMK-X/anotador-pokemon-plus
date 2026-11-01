@@ -3,7 +3,7 @@ import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Upload, Dice5, Trash2, GitFork } from 'lucide-react';
+import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Upload, Dice5, Trash2, GitFork, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -254,9 +254,15 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         try {
           const parsed = parseRandomizerLog(content);
           await loadRandomizerLog(parsed);
-          toast.success(`Log del Randomizer cargado: ${parsed.wildEncounters.length} Pokémon detectados`, { icon: '🎲' });
-        } catch (err: any) {
-          toast.error(err.message || 'Error al procesar el archivo de log');
+          const trainerCount = Object.keys(parsed.trainersById || {}).length;
+          if (parsed.hasWildRandomized && parsed.wildEncounters.length > 0) {
+            toast.success(`Log Universal cargado: ${parsed.wildEncounters.length} salvajes y ${trainerCount} rivales detectados`, { icon: '🎲' });
+          } else {
+            toast.success(`Log FVX cargado: ${trainerCount} entrenadores y stats tácticos activados`, { icon: '🎲' });
+          }
+        } catch (err: unknown) {
+          const e = err as { message?: string };
+          toast.error(e.message || 'Error al procesar el archivo de log');
         }
       }
     };
@@ -265,7 +271,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   };
 
   const randomizerIds = useMemo(() => {
-    if (randomizerData?.active && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0) {
+    if (randomizerData?.active && randomizerData.hasWildRandomized && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0) {
       return new Set(randomizerData.wildEncounters);
     }
     return null;
@@ -360,13 +366,27 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
 
       <div className="sticky top-[3.5rem] z-40 px-4 py-3 bg-background/90 backdrop-blur-xl border-b border-white/10 mb-2 shadow-sm">
         <div className="relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
           <Input
             placeholder="Buscar por nombre, ID o habilidad..."
             value={searchTerm}
             onChange={handleSearchChange}
-            className="pl-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
+            className="pl-12 pr-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
           />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setVisibleCount(50);
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors active:scale-90"
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -386,7 +406,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               onChange={handleLogImport}
             />
 
-            {randomizerData && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0 ? (
+            {randomizerData ? (
               <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
@@ -401,7 +421,11 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   title={randomizerData.active ? "Pausar filtro de log" : "Activar filtro de log"}
                 >
                   <Dice5 className="h-3 w-3 mr-1.5" />
-                  {randomizerData.active ? `Log (${randomizerData.wildEncounters.length})` : 'Log Pausado'}
+                  {randomizerData.active 
+                    ? (randomizerData.hasWildRandomized && randomizerData.wildEncounters.length > 0 
+                        ? `Log (${randomizerData.wildEncounters.length})` 
+                        : `Log FVX (${Object.keys(randomizerData.trainersById || {}).length} Rivales)`)
+                    : 'Log Pausado'}
                 </Button>
 
                 <Button

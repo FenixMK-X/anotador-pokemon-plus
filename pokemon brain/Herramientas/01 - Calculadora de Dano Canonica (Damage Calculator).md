@@ -39,5 +39,4 @@ Con los siguientes modificadores en serie:
 - [[00 - Hub Principal (MOC)]]
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]

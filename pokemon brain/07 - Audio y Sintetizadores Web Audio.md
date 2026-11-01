@@ -28,5 +28,4 @@ El proyecto utiliza la **Web Audio API** nativa de los navegadores modernos para
 ---
 
 ## 🔗 Vínculos Relacionados
-- [[02 - Sistema de Combate y Showdown]]
 - [[05 - Arquitectura y Persistencia]]

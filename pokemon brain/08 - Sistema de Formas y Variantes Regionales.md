@@ -44,4 +44,3 @@ export const FORMS: Record<number, Record<number, FormDetails>> = {
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[03 - Lectores de Partidas (Save Parsers)]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]

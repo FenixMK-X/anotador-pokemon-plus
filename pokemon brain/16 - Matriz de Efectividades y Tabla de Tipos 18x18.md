@@ -64,6 +64,5 @@ Este nodo contiene la matriz canónica completa de relaciones elementales entre 
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[10 - Diccionario y Mapeos Showdown-Espanol]]
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]

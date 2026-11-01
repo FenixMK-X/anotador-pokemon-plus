@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Upload, X, Skull, Users, Loader2, Copy, FileWarning, Sparkles, 
-  Calculator, ShieldCheck, ChevronLeft, ChevronRight 
+  Calculator, ShieldCheck, ChevronLeft, ChevronRight, HelpCircle, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -16,8 +16,11 @@ import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
-import { TeamWeaknessMatrixModal } from '@/components/team/TeamWeaknessMatrix';
-import { DamageCalculatorModal } from '@/components/tools/DamageCalculatorModal';
+import { getBossAce } from '@/data/bossAces';
+import { getEffectiveBossAce, getEffectiveBossTeam } from '@/lib/randomizerParser';
+import { HudLauncherButton } from '@/components/hud/HudLauncherButton';
+const TeamWeaknessMatrixModal = lazy(() => import('@/components/team/TeamWeaknessMatrix').then(m => ({ default: m.TeamWeaknessMatrixModal })));
+const DamageCalculatorModal = lazy(() => import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal })));
 
 const TEAM_STORAGE_KEY = 'megalocker-team-save';
 
@@ -68,6 +71,7 @@ export default function TeamPage() {
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [showStats, setShowStats] = useState<number | null>(null);
+  const [showSaveGuide, setShowSaveGuide] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -80,6 +84,8 @@ export default function TeamPage() {
   const [battleContext, setBattleContext] = useState('');
   const [calcOpen, setCalcOpen] = useState(false);
   const [calcAttacker, setCalcAttacker] = useState<string | undefined>(undefined);
+  const [calcAttackerLevel, setCalcAttackerLevel] = useState<number | undefined>(undefined);
+  const [calcAttackerMoves, setCalcAttackerMoves] = useState<number[] | undefined>(undefined);
   const [matrixOpen, setMatrixOpen] = useState(false);
 
   // Derive active region
@@ -98,6 +104,15 @@ export default function TeamPage() {
   }, [globalState.selectedRegionId, getRegion, regions, allBattles]);
 
   const activeRegionName = activeRegion?.name;
+
+  const nextBattle = useMemo(() => {
+    if (!activeRegion) return null;
+    const regionBattles = allBattles.filter(b => b.regionId === activeRegion.id);
+    return regionBattles.find(b => !b.completed) || null;
+  }, [activeRegion, allBattles]);
+
+  const bossAce = useMemo(() => getEffectiveBossAce(nextBattle, randomizerData), [nextBattle, randomizerData]);
+  const bossTeam = useMemo(() => getEffectiveBossTeam(nextBattle, randomizerData), [nextBattle, randomizerData]);
 
   const handleKill = (mon: ParsedMon, name: string) => {
     setKillTarget({ mon, name });
@@ -233,6 +248,51 @@ export default function TeamPage() {
               <strong>.main</strong> desencriptado de 3DS/Switch (Gen 6-8). Todo se procesa en tu dispositivo:
               el archivo nunca se sube a ningún lado.
             </p>
+
+            {/* Guía interactiva de rutas de guardado */}
+            <div className="pt-2 border-t border-white/5">
+              <button
+                type="button"
+                onClick={() => setShowSaveGuide(prev => !prev)}
+                className="w-full flex items-center justify-between text-xs font-semibold text-primary hover:text-primary/80 transition-colors py-1 cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5">
+                  <HelpCircle size={14} /> ¿Dónde encuentro mi archivo de guardado?
+                </span>
+                {showSaveGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+
+              <AnimatePresence>
+                {showSaveGuide && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden text-[11px] text-muted-foreground space-y-2 mt-2 pt-2 border-t border-white/5"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-foreground">💻 Emuladores en PC:</p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        <li><strong>mGBA / VBA:</strong> En la misma carpeta que tu ROM con extensión <code className="text-primary font-mono">.sav</code>.</li>
+                        <li><strong>MelonDS / DeSmuME:</strong> Carpeta de la ROM o en <code className="text-primary font-mono">battery/</code>.</li>
+                      </ul>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-foreground">📱 Emuladores en Android:</p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        <li><strong>MyBoy / Pizzaboy / RetroArch:</strong> Carpeta <code className="text-primary font-mono">MyBoy/save</code> o en Descargas.</li>
+                        <li><strong>DraStic:</strong> Almacenamiento &gt; <code className="text-primary font-mono">DraStic/backup</code> (<code className="text-primary font-mono">.dsv</code>).</li>
+                      </ul>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-foreground">🎮 Consolas (3DS / Switch):</p>
+                      <p>Extraé el archivo <code className="text-primary font-mono">main</code> desencriptado usando <strong>Checkpoint</strong> o <strong>JKSV</strong>.</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         )}
 
@@ -270,11 +330,19 @@ export default function TeamPage() {
                     <span className="text-orange-400">📍</span> {activeRegionName}
                   </div>
                 )}
+                {nextBattle && (
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-xs text-primary font-medium" title={`Próximo combate importante: ${nextBattle.name}`}>
+                    <span>🎯 Límite:</span>
+                    <span className="font-bold text-foreground">Nv. {nextBattle.maxLevel}</span>
+                    <span className="text-muted-foreground hidden sm:inline">({nextBattle.name})</span>
+                  </div>
+                )}
                 <Button 
                   variant="ghost" 
                   size="icon" 
                   onClick={clearTeam} 
-                  className="h-7 w-7 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer"
+                  aria-label="Limpiar equipo actual"
+                  className="h-7 w-7 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer active:scale-95"
                   title="Limpiar equipo actual"
                 >
                   <X size={13} />
@@ -298,6 +366,8 @@ export default function TeamPage() {
                 size="sm" 
                 onClick={() => {
                   setCalcAttacker(undefined);
+                  setCalcAttackerLevel(undefined);
+                  setCalcAttackerMoves(undefined);
                   setCalcOpen(true);
                 }} 
                 className="h-8.5 px-2.5 sm:px-3 text-xs font-bold rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 hover:text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.15)] cursor-pointer justify-center"
@@ -318,6 +388,8 @@ export default function TeamPage() {
               >
                 <Copy size={13} className="mr-1.5 opacity-70 shrink-0" /> Showdown
               </Button>
+
+              <HudLauncherButton />
             </div>
           </div>
         )}
@@ -334,6 +406,8 @@ export default function TeamPage() {
                 let isDead = false;
                 let monName = '';
                 let primaryType = 'normal';
+                let monTypes: string[] = [];
+                let spriteId: number = 0;
                 
                 if (mon) {
                   const data = mon.species ? speciesIndex.get(mon.species) : undefined;
@@ -341,6 +415,8 @@ export default function TeamPage() {
                   const formDetails = (mon.species && mon.form !== undefined && FORMS[mon.species]?.[mon.form]) ? FORMS[mon.species][mon.form] : null;
                   const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
                   primaryType = actualTypes[0] || 'normal';
+                  monTypes = actualTypes;
+                  spriteId = formDetails ? formDetails.id : (mon.species || 0);
 
                   isDead = graveyard.some(g => 
                     g.species === monName && 
@@ -383,7 +459,16 @@ export default function TeamPage() {
                     {/* Badge Slot */}
                     <div className="w-full flex items-center justify-between text-[9px] font-mono text-white/50 mb-1">
                       <span className={isSelected ? 'text-orange-400 font-bold' : ''}>SLOT 0{effectiveSlot}</span>
-                      <span className="text-[9px] text-white/60 font-bold">Nv.{mon.level}</span>
+                      <div className="flex items-center gap-1">
+                        {nextBattle && mon.level > nextBattle.maxLevel && (
+                          <span className="text-[8px] font-black text-red-400 bg-red-500/20 border border-red-500/30 px-1 rounded animate-pulse" title={`Supera el límite de ${nextBattle.name} (Nv. ${nextBattle.maxLevel})`}>
+                            ⚠️ Cap
+                          </span>
+                        )}
+                        <span className={`text-[9px] font-bold ${nextBattle && mon.level > nextBattle.maxLevel ? 'text-red-400' : 'text-white/60'}`}>
+                          Nv.{mon.level}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Resplandor del tipo */}
@@ -391,7 +476,7 @@ export default function TeamPage() {
                       <div className={`absolute inset-0 rounded-2xl blur-xl opacity-30 pointer-events-none ${glowColor}`} />
                     )}
 
-                    {/* Pokéball */}
+                    {/* Sprite del Pokémon con Mini-Pokéball */}
                     <motion.div
                       animate={{ 
                         y: isSelected ? -5 : 0,
@@ -401,12 +486,17 @@ export default function TeamPage() {
                       className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center my-auto"
                     >
                       <img
-                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
-                        alt="Pokéball"
-                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-40 grayscale' : isSelected ? 'brightness-125 drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]' : 'opacity-85 drop-shadow-md'}`}
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon.shiny ? 'shiny/' : ''}${spriteId}.png`}
+                        alt={monName}
+                        className={`w-full h-full object-contain transition-all duration-300 ${isDead ? 'opacity-40 grayscale' : isSelected ? 'brightness-110 drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]' : 'opacity-90 drop-shadow-md'}`}
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+                          (e.target as HTMLImageElement).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`;
                         }}
+                      />
+                      <img
+                        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getPokeballName(mon.pokeballId)}.png`}
+                        alt="Ball"
+                        className="absolute -bottom-1 -right-1 w-4 h-4 object-contain opacity-80 drop-shadow pointer-events-none"
                       />
                       {isDead && (
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -415,11 +505,20 @@ export default function TeamPage() {
                       )}
                     </motion.div>
 
-                    {/* Placa con Nombre */}
+                    {/* Placa con Nombre y Tipos */}
                     <div className="w-full text-center truncate pt-1">
                       <span className={`text-[11px] font-bold truncate block ${isDead ? 'text-red-400/80 line-through' : isSelected ? 'text-orange-400' : 'text-white/90'}`}>
                         {mon.nickname || monName}
                       </span>
+                      {monTypes && monTypes.length > 0 && (
+                        <div className="flex items-center justify-center gap-1 mt-0.5">
+                          {monTypes.map(t => (
+                            <span key={t} className={`text-[7px] font-bold uppercase px-1 rounded text-white ${TYPE_COLORS[t] || 'bg-gray-500'}`}>
+                              {TYPE_LABELS[t]?.slice(0, 3) || t.slice(0, 3)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {isSelected && (
@@ -432,9 +531,20 @@ export default function TeamPage() {
           </div>
         ) : (
           !loading && (
-            <div className="text-center py-12 text-muted-foreground space-y-2">
-              <FileWarning className="mx-auto opacity-40" size={40} />
-              <p className="text-sm">Todavía no importaste ninguna partida.</p>
+            <div className="flex flex-col items-center justify-center py-20 text-center space-y-3">
+              <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mb-2 border border-white/5">
+                <FileWarning className="h-10 w-10 text-muted-foreground/50" />
+              </div>
+              <p className="text-muted-foreground font-medium text-lg">Todavía no importaste ninguna partida.</p>
+              <p className="text-sm text-muted-foreground/60 max-w-xs">
+                Importá tu archivo .sav/.dsv/.main para ver tu equipo, sinergias y calcular daño. Todo se procesa en tu dispositivo.
+              </p>
+              <Button
+                onClick={() => inputRef.current?.click()}
+                className="mt-4 px-6 py-2.5 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 transition-colors"
+              >
+                <Upload className="mr-2 h-4 w-4" /> Importar archivo de guardado
+              </Button>
             </div>
           )
         )}
@@ -457,7 +567,6 @@ export default function TeamPage() {
             
           const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
           const primaryType = actualTypes[0] || 'normal';
-          const glowColor = TYPE_COLORS[primaryType] || 'bg-primary';
           const nat = selectedMon.nature ? NATURES.find(n => n.name === selectedMon.nature) : null;
           const isDead = graveyard.some(g =>
             g.species === name &&
@@ -486,11 +595,6 @@ export default function TeamPage() {
                   isDead ? 'grayscale opacity-60 border-red-500/20' : 'border-white/20'
                 }`}
               >
-                {/* Dynamic Glow de fondo */}
-                {!isDead && (
-                  <div className={`absolute -top-24 -left-24 w-80 h-80 rounded-full blur-[100px] opacity-25 pointer-events-none ${glowColor}`} />
-                )}
-
                 {/* Barra Superior del Modal: Navegación entre slots y Cierre */}
                 <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4 relative z-20">
                   {/* Controles de cambio de Pokémon */}
@@ -539,6 +643,8 @@ export default function TeamPage() {
                       size="sm"
                       onClick={() => {
                         setCalcAttacker(name);
+                        setCalcAttackerLevel(selectedMon.level);
+                        setCalcAttackerMoves(selectedMon.moves?.filter(m => typeof m === 'number' && m > 0) as number[]);
                         setCalcOpen(true);
                       }}
                       className="h-8 px-2.5 text-[11px] font-bold rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 cursor-pointer"
@@ -562,7 +668,8 @@ export default function TeamPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => setSelectedSlot(null)}
-                      className="h-8 w-8 rounded-lg bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white/70 ml-1 cursor-pointer border border-white/10"
+                      aria-label="Cerrar ficha"
+                      className="h-8 w-8 rounded-lg bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white/70 ml-1 cursor-pointer border border-white/10 active:scale-95"
                       title="Cerrar ficha (Escape)"
                     >
                       <X size={16} />
@@ -668,10 +775,15 @@ export default function TeamPage() {
                             </div>
                           )}
                         </div>
-                        <div className="text-right shrink-0">
+                        <div className="text-right shrink-0 flex flex-col items-end">
                           <span className="text-xs sm:text-sm font-black text-orange-400">
                             Nv. {selectedMon.level}
                           </span>
+                          {nextBattle && selectedMon.level > nextBattle.maxLevel && (
+                            <span className="text-[9px] font-bold text-red-400 bg-red-500/20 border border-red-500/30 px-1.5 py-0.5 rounded-full mt-0.5 animate-pulse" title={`Supera el límite de ${nextBattle.name} (Nv. ${nextBattle.maxLevel})`}>
+                              ⚠️ Límite ({nextBattle.maxLevel})
+                            </span>
+                          )}
                         </div>
                       </div>
                       
@@ -736,11 +848,11 @@ export default function TeamPage() {
                             const move = MOVES[moveId];
                             if (!move) return null;
                             return (
-                              <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-2 py-1 border border-white/5">
-                                <span className="text-[9px] font-bold text-white/90 uppercase tracking-wide truncate max-w-[70px]" title={move.name}>
+                              <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-2 py-1 border border-white/5 overflow-hidden">
+                                <span className="text-[9px] font-bold text-white/90 uppercase tracking-wide truncate flex-1 min-w-0 pr-1" title={move.name}>
                                   {move.name}
                                 </span>
-                                <span className={`text-[7px] font-bold uppercase px-1 py-0.2 rounded text-white shadow-sm ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>
+                                <span className={`text-[7px] font-bold uppercase px-1 py-0.2 rounded text-white shadow-sm shrink-0 ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>
                                   {TYPE_LABELS[move.type]?.slice(0, 3) || move.type.slice(0, 3)}
                                 </span>
                               </div>
@@ -887,18 +999,30 @@ export default function TeamPage() {
         </div>
       )}
 
-      <DamageCalculatorModal
-        isOpen={calcOpen}
-        onClose={() => setCalcOpen(false)}
-        initialAttackerSpecies={calcAttacker}
-      />
+      {calcOpen && (
+        <Suspense fallback={null}>
+          <DamageCalculatorModal
+            isOpen={calcOpen}
+            onClose={() => setCalcOpen(false)}
+            initialAttackerSpecies={calcAttacker}
+            initialAttackerLevel={calcAttackerLevel}
+            initialAttackerMoves={calcAttackerMoves}
+            pendingBossName={nextBattle?.name}
+            pendingBossPokemon={bossAce?.species}
+            pendingBossLevel={bossAce?.level}
+            pendingBossTeam={bossTeam?.pokemon}
+          />
+        </Suspense>
+      )}
 
       {save && save.team && (
-        <TeamWeaknessMatrixModal
-          isOpen={matrixOpen}
-          onClose={() => setMatrixOpen(false)}
-          team={save.team}
-        />
+        <Suspense fallback={null}>
+          <TeamWeaknessMatrixModal
+            isOpen={matrixOpen}
+            onClose={() => setMatrixOpen(false)}
+            team={save.team}
+          />
+        </Suspense>
       )}
     </Layout>
   );

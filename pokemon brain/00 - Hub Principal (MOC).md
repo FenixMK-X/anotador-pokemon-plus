@@ -42,7 +42,7 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 - 🛡️ **[[Tipos Elementales/00 - Centro de Mando de Tipos Elementales (Types Hub)]]**: *Los 18 tipos elementales y matrices de efectividad.*
 - 🎭 **[[Naturalezas/00 - Centro de Mando de Naturalezas (Natures Hub)]]**: *Las 25 naturalezas y modificadores de stats.*
 - 💾 **[[Lectores/00 - Centro de Mando de Lectores de Guardado (Save Parsers Hub)]]**: *Ingeniería inversa de Gen 3 a 8a.*
-- ⚡ **[[Mecanicas/00 - Centro de Mando de Mecanicas Especiales (Mechanics Hub)]]**: *Controlador de Megas, Z, Tera, Dinamax y Primigenios.*
+- ⚡ ****: *Controlador de Megas, Z, Tera, Dinamax y Primigenios.*
 - 🗺️ **[[Regiones/00 - Centro de Mando de Regiones y Rutas (Regions Hub)]]**: *Las 9 regiones de Pokémon y catálogo de encuentros.*
 
 ---
@@ -90,16 +90,6 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 - [[Lectores/Lector Gen 8a (Switch - BDSP, Legends Arceus)]]
 - [[03 - Lectores de Partidas (Save Parsers)]]
 
-### ⚡ 10. Mecánicas Especiales de Combate (`Mecanicas/`)
-- [[Mecanicas/00 - Centro de Mando de Mecanicas Especiales (Mechanics Hub)]]
-- [[Mecanicas/01 - Mecanica Mega Evolucion (Mega Stones y Formas)]]
-- [[Mecanicas/02 - Mecanica Movimientos Z (Cristales y Reglas Elementales)]]
-- [[Mecanicas/03 - Mecanica Teracristalizacion (Teratipos y STAB Boost)]]
-- [[Mecanicas/04 - Mecanica Dinamax y Gigamax (G-Max Signature Moves)]]
-- [[Mecanicas/05 - Mecanica Formas Primigenias y Regresion (Groudon, Kyogre, Rayquaza)]]
-- [[Mecanicas/06 - Mecanica Ultra Explosion y Formas Especiales (Ultra Necrozma, Ash-Greninja)]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]
-
 ### 🗺️ 11. Guías Regionales y Encuentros (`Regiones/`)
 - [[Regiones/00 - Centro de Mando de Regiones y Rutas (Regions Hub)]]
 - [[Regiones/01 - Region Kanto (Gen 1, 3, 7)]] | [[Regiones/02 - Region Johto (Gen 2, 4)]]
@@ -113,11 +103,8 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 - [[Paginas y Vistas/01 - Vista Dashboard (Resumen del Megalocker)]] | [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Componentes/01 - Componente Header y Navegacion]] | [[Componentes/07 - Componente UniversalLifeBar y Badges de Estado]]
 
-### ⚔️ 13. Motor de Combate y Simulación Showdown
-- [[02 - Sistema de Combate y Showdown]] | [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
-- [[Combate Avanzado/01 - Protocolo Showdown Completo (Mensajes de Entrada y Salida)]]
-- [[Combate Avanzado/02 - Sistema de Estados Alterados y Volatiles (Status Conditions)]]
-- [[Combate Avanzado/03 - Modificadores de Stats (Stages -6 a +6 y Formulas)]]
+### 📐 13. Fórmula de Daño y Estadísticas
+- [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 
 ### 🏛️ 14. Gobernanza, Memoria y Directivas
 - [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[28 - Registro Maestro de Planes, Tareas y Roadmap]] | [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]

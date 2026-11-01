@@ -24,4 +24,3 @@ status: active
 - [[Combates y Lideres/00 - Centro de Mando de Combates y Lideres (Battles Hub)]]
 - [[00 - Hub Principal (MOC)]]
 - [[11 - Modos de Juego y Reglas del Megalocker]]
-- [[02 - Sistema de Combate y Showdown]]

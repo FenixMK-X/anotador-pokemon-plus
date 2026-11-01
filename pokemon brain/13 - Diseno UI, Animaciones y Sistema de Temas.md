@@ -66,6 +66,5 @@ El menú radial organiza las acciones de combate en 3 submenús accesibles media
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[07 - Audio y Sintetizadores Web Audio]]
 - [[04 - Bitacora de Errores y Aprendizajes]]

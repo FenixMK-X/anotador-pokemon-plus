@@ -19,11 +19,9 @@ created: {{date}}
 
 ## 🔬 2. Causa Raíz (Root Cause)
 *¿Por qué ocurrió el error a nivel de código o arquitectura?*
-- 
 
 ## 🛠️ 3. Solución Implementada
 *¿Cómo se resolvió el problema exactamente?*
-- 
 
 ## 🛡️ 4. Regla de Aprendizaje Preventiva
 *Regla obligatoria para que ningún agente o desarrollador repita este error:*

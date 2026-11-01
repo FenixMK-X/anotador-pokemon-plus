@@ -53,3 +53,9 @@ El proyecto dispone de una base de conocimiento viva en formato Obsidian en la c
 1. **Consulta Previa Obligatoria:** Antes de iniciar cualquier cambio, el agente debe verificar las notas de la bóveda (especialmente `pokemon brain/04 - Bitacora de Errores y Aprendizajes.md`) para asegurar que no se cometan errores o regresiones ya solucionados.
 2. **Registro de Aprendizajes:** Tras solucionar un problema o descubrir una restricción técnica no documentada, el agente debe agregar el caso a `04 - Bitacora de Errores y Aprendizajes.md` interconectándolo con los nodos de la bóveda.
 
+## 8. Calidad de Build y Sincronización Brain-Código
+
+1. **Build y Lint Limpios Obligatorios:** Antes de cualquier entrega al usuario, el agente debe ejecutar `npm run build` y `npm run lint` y verificar que no haya errores nuevos en `src/`. Una entrega no se considera lista si el build falla o si aparecen errores de lint que el agente puede corregir.
+
+2. **Sincronización Brain-Código:** Si se elimina o modifica una funcionalidad del código fuente (`src/`), el agente debe revisar `pokemon brain/` para eliminar o actualizar la documentación que haga referencia a esa funcionalidad eliminada, evitando nodos huérfanos y wikilinks rotos. El brain debe reflejar siempre el estado real del proyecto.
+

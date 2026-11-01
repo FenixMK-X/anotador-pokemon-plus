@@ -55,5 +55,3 @@ Este nodo recopila los diccionarios de conversión bidireccional entre los nombr
 ---
 
 ## 🔗 Vínculos Relacionados
-- [[02 - Sistema de Combate y Showdown]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]

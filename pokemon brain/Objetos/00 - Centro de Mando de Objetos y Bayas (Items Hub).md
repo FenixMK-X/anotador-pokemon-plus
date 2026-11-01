@@ -18,4 +18,3 @@ status: active
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
 - [[Datos y Catalogos/04 - Catalogo de Objetos y Objetos Equipables (Items DB)]]
-- [[06 - Mecanicas Especiales y Tablas de Referencia]]

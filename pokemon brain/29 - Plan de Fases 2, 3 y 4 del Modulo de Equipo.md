@@ -177,7 +177,6 @@ export function exportSingleMonToShowdown(mon: ParsedPokemon): string {
 - [[04 - Bitacora de Errores y Aprendizajes]]
 - [[28 - Registro Maestro de Planes, Tareas y Roadmap]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[22 - Serializador Packed de Showdown y Formato de Equipos]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
 - [[Herramientas/02 - Matriz de Coberturas y Sinergia de Equipo (Team Weakness Matrix)]]

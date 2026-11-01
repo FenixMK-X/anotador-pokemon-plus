@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Ticket, Crown, Star, Sparkles, ArrowLeft, Info, X } from 'lucide-react';
+import { Ticket, Crown, Star, Sparkles, Info, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -56,7 +56,8 @@ export default function TicketsPage() {
       const wc = await recoverLives(prize.value, currentRegion?.id);
       toast.success(`¡${prize.value} vidas recuperadas!`, { icon: '❤️' });
       if (wc > 0) {
-        toast('🃏 ¡Vidas al máximo! Reset a 50 y comodín', {
+        toast('¡Vidas al máximo! Reset a 50 y comodín', {
+          icon: '🃏',
           description: `Has recibido ${wc} comodín(es) por superar las 100 vidas`,
           duration: 5000,
         });
@@ -89,7 +90,7 @@ export default function TicketsPage() {
       const revived = activeRegionName ? graveyard.filter(p => p.region === activeRegionName) : [...graveyard];
       setMiracleRevived(revived);
       await clearGraveyard(activeRegionName);
-      toast.success(`🌈 ¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon ${activeRegionName ? `de ${activeRegionName}` : ''} vuelven a la vida`, { duration: 8000 });
+      toast.success(`¡¡MILAGRO DEL NUZLOCKE!! Todos tus Pokémon ${activeRegionName ? `de ${activeRegionName}` : ''} vuelven a la vida`, { icon: '🌈', duration: 8000 });
     }
   };
 
@@ -104,13 +105,7 @@ export default function TicketsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="pt-4"
         >
-          <button 
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4"
-          >
-            <ArrowLeft size={20} />
-            <span>Volver</span>
-          </button>
+          
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-display text-2xl font-bold flex items-center gap-3">

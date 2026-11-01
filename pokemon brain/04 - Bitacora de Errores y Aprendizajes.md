@@ -161,14 +161,152 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 
 ---
 
+---
+## 🧹 Aprendizaje 1: Limpieza de documentación del Motor de Combate eliminado (v48.5)
+- **Síntoma:** El brain (`pokemon brain/`) aún conservaba nodos, wikilinks y canvas que documentaban el motor de combate Showdown (`@pkmn/sim`, PeerJS, P2P, Mega/Tera/Dynamax, Arenas P5/Generacional) que ya fue eliminado del código en `v48.4` (ver nodo 28). Esto generaba referencias rotas y documentación que no coincide con el proyecto.
+- **Causa Raíz:** Al eliminar el motor de combate del código, no se eliminó su documentación correspondiente en Obsidian, dejando nodos huérfanos y enlaces rotos (`[[02 - Sistema de Combate y Showdown]]`, `[[Mecanicas/...]]`, etc.).
+- **Solución / Regla de Aprendizaje:**
+  - Siempre que se elimine una funcionalidad del código, se debe eliminar su documentación asociada en el brain en la misma entrega, y limpiar los wikilinks que apuntan a ella en todo el grafo.
+  - Verificar con búsqueda que queden 0 referencias rotas antes de cerrar la entrega.
+  - Incrementar `APP_VERSION` en `src/lib/version.ts` y registrar el cambio en el nodo 28 y esta bitácora.
+
+## 🧹 Aprendizaje 2: CSS corrupto tolerado por el build (v48.6)
+- **Síntoma:** `src/index.css` compilaba sin error, pero contenía un comentario `/*` sin cerrar que "tragaba" ~135 líneas de CSS duplicado y dejaba una llave `}` sin balancear al final del archivo. Además había 4 archivos huérfanos en la raíz (`fetch_en.mjs`, `fetch_en_abs.mjs`, `index_old.ts`, `old_utils.ts`) que rompían `npm run lint`.
+- **Causa Raíz:** Al pegar/duplicar bloques de estilos se perdió el cierre del comentario y el balance de llaves. El navegador y Vite autocierran el bloque al EOF, por lo que el build no falla y el problema pasa desapercibido. El lint solo revisa `.ts/.tsx`, no el CSS, así que tampoco lo detecta.
+- **Solución / Regla de Aprendizaje:**
+  - Revisar manualmente `index.css` ante comportamientos raros de estilos; un `build` exitoso **no** garantiza CSS bien formado.
+  - Mantener la raíz del repo limpia de archivos sueltos: `npm run lint` corre `eslint .` y los archivos huérfanos generan errores de parsing.
+  - Regla de Hooks de React: **nunca** llamar hooks después de un `return` condicional (caso `useRef` en `SettingsPage.tsx`).
+
+## 📐 Aprendizaje 3: Conflictos de Botones Flotantes y Safe-Areas Móviles (v48.8)
+- **Síntoma:** En dispositivos móviles modernos (iOS notch / Dynamic Island y Android gesture navigation), los botones con posición fija como `fixed top-3 right-3` o `fixed top-4 left-4` colisionaban con los botones `[Volver]` de subpáginas (`RegionDetailPage`, `TicketsPage`) y se tapaban con la barra de gestos inferior (`BottomNav`). En desktop, el contenedor `max-w-lg` (512px) forzaba un ancho innecesariamente angosto en pantallas panorámicas.
+- **Causa Raíz:** Falta de un contenedor de cabecera único centralizado (`AppHeader`) y ausencia de las variables de entorno CSS `env(safe-area-inset-*)` en el layout principal.
+- **Solución / Regla de Aprendizaje:**
+  - Unificar siempre la cabecera en `Layout.tsx` con un `AppHeader` fijo dotado de `pt-[env(safe-area-inset-top,0px)]` y `backdrop-blur`.
+  - La navegación inferior (`BottomNav`) debe respetar `bottom-[max(1rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))]`.
+  - En desktop, expandir el contenedor responsive con `max-w-xl md:max-w-3xl lg:max-w-5xl` y distribuir vistas ricas (como el Dashboard) en grillas equilibradas de dos columnas (`lg:grid-cols-12`).
+  - Las subpáginas nunca deben implementar su propio botón `[Volver]` flotante si el `Layout` ya lo provee en el `AppHeader`.
+
+## 🏆 Aprendizaje 4: Ordenamiento Alfabético de IndexedDB y Fallo de Próximo Combate (v48.9)
+- **Síntoma:** El botón de acción rápida "Ir a Batalla" en el Dashboard y el puntero `#next-battle` en `RegionDetailPage` mostraban siempre al Campeón (último combate de la región, ej. Blue en Kanto) en vez del primer líder de gimnasio pendiente (Brock).
+- **Causa Raíz:** En IndexedDB, la tabla `battles` tiene como clave primaria `keyPath: 'id'`. El método estándar `getAll('battles')` recupera los registros ordenados lexicográficamente por su clave primaria. Debido a que las claves de los campeones son `kanto-champion` y las de los líderes son `kanto-gym-1`, `kanto-champion` queda alfabéticamente antes de `kanto-gym-1`. Al buscar el primer combate pendiente con `list.find(b => !b.completed)`, siempre encontraba al Campeón.
+- **Solución / Regla de Aprendizaje:**
+  - Nunca asumir que `db.getAll()` preserva el orden de inserción de un array inicial en JavaScript.
+  - Implementar siempre una función inmutable de orden canónico (`sortBattlesCanonical`) basada en un mapa de índices (`BATTLE_ORDER_MAP`) que garantice el orden estricto de la historia y niveles independientemente de cómo IndexedDB organice sus claves.
+  - Proteger este comportamiento con pruebas unitarias específicas (`src/test/battleOrder.test.ts`) para prevenir regresiones.
+
+## 🔔 Aprendizaje 5: Consolidación de Toasts y Prevención de Tapado de Acciones (v49.0)
+- **Síntoma:** Al derrotar un líder o combate importante, la aplicación disparaba hasta 3 alertas simultáneas en la esquina inferior derecha (`bottom-right`), tapando la barra flotante de navegación (`BottomNav`) y superponiendo la alerta de recompensa sobre la alerta de combate, lo que ocultaba el botón interactivo de `[Deshacer]`.
+- **Causa Raíz:** Falta de consolidación en los eventos de recompensa (se ejecutaban múltiples llamadas secuenciales a `toast.success`) y configuración por defecto de Sonner en la esquina inferior derecha sin estilo glassmorphism.
+- **Solución / Regla de Aprendizaje:**
+  - En interfaces con barra de navegación flotante inferior, configurar siempre las notificaciones en `top-center` con desenfoque de fondo (`backdrop-blur-xl`) y safe-areas.
+  - Consolidar múltiples recompensas originadas por una misma acción en una sola notificación enriquecida con título claro y descripción resumida (`Recompensas: ...`).
+  - Proteger siempre la visibilidad del botón de acción reversible (`[Deshacer]`), evitando que otras notificaciones lo desplacen o entierren.
+
+## 🃏 Aprendizaje 6: Ghosting 3D y Colisiones de Modales z-index (v49.1)
+- **Síntoma:** En el modal de Comodín Misterioso (`WildcardFlipModal.tsx`), al voltear la carta para revelar el premio ("Revivir Pokémon" o "Captura Extra"), los elementos frontales (el brillo `Sparkles` y el signo `❓`) continuaban viéndose como un "fantasma" o marca de agua detrás del icono y texto revelado. Además, el botón de cierre figuraba como un texto plano sin estilo ("Cerrar") y la barra de navegación flotante inferior (`BottomNav`) se superponía sobre los botones de acción del modal ("Guardar para más tarde").
+- **Causa Raíz:**
+  1. En CSS 3D Transforms de WebKit/Chromium con `preserve-3d`, la propiedad `backface-visibility: hidden` no oculta adecuadamente capas hijas si la cara trasera utiliza fondos translúcidos (`glass-card-elevated`). Al rotar 180 grados, el contenido de la cara frontal sigue reflejándose en el canal alfa.
+  2. Tanto `BottomNav` como `WildcardFlipModal` utilizaban la misma capa de apilamiento (`z-50`), provocando que la barra de navegación montada en el layout raíz se renderizara por encima de los botones inferiores del modal.
+- **Solución / Regla de Aprendizaje:**
+  - En giros de cartas 3D con Framer Motion, aplicar opacidad condicional estricta: la cara oculta debe recibir `opacity-0 pointer-events-none transition-opacity duration-300` tan pronto se active el estado revelado.
+  - Dotar siempre a la cara trasera revelada de un fondo 100% opaco (`bg-slate-900`) con `WebkitBackfaceVisibility: 'hidden'`.
+  - Elevar los modales interactivos a `z-[100]` con `overflow-y-auto` y padding inferior seguro (`pb-16 sm:pb-8`), garantizando que floten por encima de cualquier barra o dock fijo (`z-50`).
+  - Proporcionar botones de cierre claros con iconos accesibles (`[✕]`) y subtítulos descriptivos para cada efecto aleatorio.
+
+## 🛡️ Aprendizaje 7: Traspaso Táctico Contextual y Visibilidad Ofensiva (v49.2)
+- **Síntoma:** Al abrir la Calculadora de Daño desde la ficha de un Pokémon de nivel alto (ej. Glastrier Nv. 75), la calculadora ignoraba el nivel real y los 4 ataques aprendidos del Pokémon, obligando al usuario a reescribirlos manualmente. Asimismo, el modal de Sinergia ('Sinergia y Coberturas') solo mostraba análisis defensivo, ignorando la cobertura ofensiva ya calculada en backend. En la ficha de Pokémon, nombres de movimientos largos (ej. 'Danza Espada') se cortaban como 'DANZA ESPA...' debido a límites CSS rígidos (`max-w-[70px]`), y en los pedestales no existía contexto visual de tipos ni advertencias de Level Cap frente al líder pendiente.
+- **Causa Raíz:**
+  1. `DamageCalculatorModal` no recibía props para `initialAttackerLevel` ni `initialAttackerMoves`.
+  2. `TeamWeaknessMatrix` no exponía en la interfaz el array `coveredOffensiveTypes` y `uncoveredOffensiveTypes` provistos por `analyzeTeamSynergy`.
+  3. Los modales de equipo compartían `z-50` con `BottomNav`, provocando que la barra inferior tapara los controles.
+- **Solución / Regla de Aprendizaje:**
+  - Pasar siempre el contexto completo de combate al invocar calculadoras desde vistas tácticas (nivel, movimientos aprendidos, especie).
+  - En interfaces tácticas, balancear siempre la perspectiva defensiva (a qué eres débil) con la ofensiva (a qué puedes castigar supereficazmente).
+  - Reemplazar topes rígidos de ancho en texto (`max-w-[70px]`) por contenedores elásticos (`flex-1 min-w-0`) con títulos de ayuda (`title`).
+  - Proteger al jugador en retos Nuzlocke mediante alertas reactivas de sobre-nivel (`Overlevel Warning`) vinculadas a la clave canónica de `nextBattle`.
+
+## 🐛 Error 8: Variable monPkm no declarada en el render de pedestales (v49.3)
+- **Síntoma:** Al cargar una partida guardada (`.sav`) o ingresar a la pestaña de Equipo con un guardado activo, la aplicación se rompía con `ReferenceError: monPkm is not defined` en `TeamPage.tsx:496`.
+- **Causa Raíz:** En la función de renderizado de la cuadrícula de pedestales de Pokéballs, se intentó leer `monPkm?.types` para renderizar las píldoras de tipos elementales. Sin embargo, en ese bucle local la variable de la especie se llamaba `data` y los tipos derivados se llamaban `actualTypes` (definidos dentro de `if (mon)`). Al no existir `monPkm`, JavaScript disparó una excepción de referencia no capturada durante el ciclo de reconciliación de React.
+- **Solución / Regla de Aprendizaje:**
+  - Declarar las variables del Pokémon con ámbito superior dentro del slot (`let monTypes: string[] = [];`) y asignar `monTypes = actualTypes;`.
+  - Asegurar siempre que cualquier render condicional use identificadores válidos en el alcance léxico del componente.
+
+## 🛡️ Aprendizaje 9: Trampa de Stacking Context y React Portals en Modales Críticos (v49.4)
+- **Síntoma:** A pesar de asignar `z-[100]` a la Tabla 18x18 (`TeamWeaknessMatrixModal`), `DamageCalculatorModal` y `WildcardFlipModal`, la barra de navegación flotante inferior (`BottomNav`, con `z-50`) tapaba las filas de "Acero" y "Hada" de la tabla y los botones inferiores de los modales.
+- **Causa Raíz:** En `Layout.tsx`, la etiqueta `<main>` contenía la clase `relative z-10`. En las reglas de apilamiento CSS, cualquier elemento posicionado con un `z-index` numérico engendra un **Stacking Context** aislado. En consecuencia, todos sus descendientes (incluso con `z-[100]` o `z-[9999]`) quedan enjaulados en el nivel 10 del contenedor padre, haciéndoles matemáticamente imposible sobrepasar a elementos hermanos con `z-50`.
+- **Solución / Regla de Aprendizaje:**
+  - Eliminar clases de `z-index` superfluas en contenedores estructurales intermedios (`<main>`).
+  - Renderizar siempre los modales globales de pantalla completa en el nodo raíz `document.body` mediante `createPortal(..., document.body)`.
+  - Equipar los contenedores de scroll modal con un padding inferior seguro (`pb-28 sm:pb-16`) para dar holgura a las últimas filas y botones.
+  - Implementar cabecera `sticky top-0 z-20` y columna de tipos `sticky left-0 z-10` en tablas complejas para permitir scroll vertical y horizontal sin perder la referencia del Pokémon o tipo analizado.
+
+## 🐛 Error 9: Variable spriteId fuera de alcance léxico en la cuadrícula de equipo (v49.6)
+- **Síntoma:** Al abrir la pestaña de Equipo (`/team`), la pantalla se rompía con `ReferenceError: spriteId is not defined` en `TeamPage.tsx:1130`.
+- **Causa Raíz:** Al introducir la visualización de sprites reales de Pokémon en los pedestales de los slots en vez de pokéballs genéricas, la constante `const spriteId = ...` se declaró dentro del bloque condicional `if (mon) { ... }`. En consecuencia, al evaluar el componente JSX retornado fuera del bloque `if`, `spriteId` no existía en el alcance léxico de la función.
+- **Solución / Regla de Aprendizaje:**
+  - Declarar las variables del Pokémon con ámbito superior dentro del slot (`let spriteId: number = 0;`) antes del bloque `if (mon)`, asegurando que el renderizado condicional acceda siempre a identificadores válidos con fallback seguro.
+
+## 🛡️ Aprendizaje 10: Tolerancia Universal en Logs UPR y Principio de Superposición Táctica (Overlay) (v49.5)
+- **Síntoma:** Al importar logs generados por el Universal Pokemon Randomizer (UPR) donde los Pokémon salvajes estaban sin alterar (`Wild Pokemon: Unchanged`, como en `Rojo.gba.log`), el analizador lanzaba una excepción irrecuperable: `Error: No se encontró la sección de Pokémon Salvajes (Wild Pokemon) en el archivo de log.`.
+- **Causa Raíz:** El parser original asumía una estructura rígida donde `{WDPK}` era obligatorio. Si una sección no estaba presente, el script se detenía de inmediato en vez de continuar leyendo los bloques presentes (`{PKST}` stats y habilidades, `{PKEI}` evoluciones sin intercambio, `{SRPK}` iniciales, `{LVLC}` level caps y `{TRPK}` equipos completos de entrenadores).
+- **Solución / Regla de Aprendizaje:**
+  - El analizador de logs debe ser 100% modular y tolerante: procesar cada sección de forma independiente y marcar banderas de presencia (`hasWildRandomized`). Si los salvajes no cambiaron, la Pokédex mantiene todas las especies vanilla pero aplica los overrides de stats y habilidades.
+  - **Principio de Superposición Táctica (Overlay):** El log nunca debe reemplazar ni romper la dificultad calculada por el código de la app (+50% en dificultad Marco). En su lugar, actúa como una capa superior (*overlay*): si hay un log activo, el calculador de daño y la lista de combates leen el equipo real del rival desde `{TRPK}` (ej. Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) permitiendo simular contra cualquiera de los Pokémon del líder con sus niveles y habilidades reales.
+
+## 🐛 Error 10: newBattles fuera de alcance léxico al completar combates (v49.9)
+- **Síntoma:** Al hacer click en un combate (por ejemplo Brock) para marcarlo como completado, no se marcaba ni actualizaba en la interfaz.
+- **Causa Raíz:** En `useMegalockerStorage.ts`, al implementar la reversión atómica, la variable `const newBattles` se declaró dentro del bloque `if (!updatedBattle.completed) { ... }`. En la rama de completado (`updatedBattle.completed === true`), la línea 409 (`newBattles.filter(...)`) intentaba acceder a `newBattles` fuera de su bloque de declaración, arrojando `ReferenceError: newBattles is not defined` y abortando la ejecución de la promesa.
+- **Solución / Regla de Aprendizaje:**
+  - Declarar las variables que contienen colecciones actualizadas (`const newBattles = ...`) inmediatamente después de calcular `updatedBattle`, en el ámbito superior de la función, asegurando que tanto la rama de completado como la de desmarcado tengan acceso sin colisiones.
+
+## 🛡️ Aprendizaje 11: Reversibilidad Atómica de Recompensas de Combate (v49.8)
+- **Síntoma:** Al desmarcar un combate previamente completado (o pulsar el botón "Deshacer" del toast), el combate volvía a estado incompleto, pero los tickets (Megalocke), comodines o vidas recuperadas (Unilocke) permanecían en el inventario. Esto permitía un exploit de duplicación infinita marcando y desmarcando repetidamente.
+- **Causa Raíz:** `toggleBattleComplete` ejecutaba una lógica transaccional unidireccional: al completarse entregaba premios, pero al desmarcarse únicamente cambiaba la bandera `completed = false` sin almacenar qué recompensa específica se había otorgado a ese combate ni revertirla.
+- **Solución / Regla de Aprendizaje:**
+  - Todo evento que otorgue recompensas debe ser **atómico y reversible**.
+  - Al completar un combate, se persiste `battle.rewardGranted` detallando el ticket, comodines o vidas exactas otorgadas.
+  - Al desmarcar, si `battle.rewardGranted` existe, se descuenta el ticket correspondiente de `tickets` (con piso en 0), se resta el comodín en Unilocke, se revierten las vidas recuperadas y se limpia `rewardGranted`.
+
+## 🛡️ Aprendizaje 12: Prevención de Scroll Jank Reactivo y Resaltado de Siguiente Combate (v50.0)
+- **Síntoma:** Al marcar o desmarcar un combate en la lista de región (`RegionDetailPage.tsx`), la pantalla saltaba abruptamente hacia abajo ("tirón y bajón de scroll") centrando al siguiente combate, desorientando al jugador y sacando de foco el combate recién marcado.
+- **Causa Raíz:** El hook `useEffect` encargado de enfocar el elemento `#next-battle` contenía `firstUncompletedId` y `location.hash` en sus dependencias. Al completar un combate, `firstUncompletedId` mutaba al siguiente combate (ej. de Brock a Misty). Al persistir `#next-battle` en la URL, el efecto se re-ejecutaba tras cada click disparando `scrollIntoView({ behavior: 'smooth', block: 'center' })`.
+- **Solución / Regla de Aprendizaje:**
+  - Los desplazamientos automáticos de scroll al cargar páginas deben protegerse con banderas de ejecución única (`hasAutoScrolledRef = useRef(false)`) y limpiar el hash mediante `history.replaceState` tras el enfoque inicial.
+  - Para indicar claramente cuál es el siguiente reto sin mover la cámara, se activa un distintivo dinámico con llama encendida (`🔥 Siguiente`) y un resplandor dorado en la tarjeta del próximo rival, manteniendo la posición de lectura del usuario 100% fija.
+
+## 🛡️ Aprendizaje 13: Superposición Táctica para Emuladores: Modo Overlay Flotante Always-on-Top (v50.1)
+- **Síntoma / Desafío:** Los jugadores que juegan en emuladores de PC o móviles en una sola pantalla sufrían fricción constante al tener que hacer Alt+Tab continuamente para consultar el equipo, los HP, el level cap o calcular daño contra el líder.
+- **Solución / Regla de Aprendizaje:**
+  - Implementación del Modo Mini-HUD Gamer con triple compatibilidad:
+    1) Document Picture-in-Picture (`pipManager.ts`): Ventana nativa del sistema operativo Always-on-Top que flota sobre cualquier emulador sin tapar la pantalla del juego. Copia automáticamente estilos de Tailwind para renderizado idéntico vía React Portal.
+    2) Ruta desacoplada `/hud` (`OverlayHudPage.tsx`): Vista compacta y optimizada accesible vía pop-up independiente o subventana de Tauri.
+    3) Widget flotante in-app arrastrable con Framer Motion (`HudLauncherButton.tsx`).
+  - El HUD centraliza vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap` si algún Pokémon excede el nivel límite, y acceso directo a la Calculadora de Daño.
+
+## 🛡️ Aprendizaje 14: Sincronización Dinámica de Región en Mini-HUD Gamer (v50.2)
+- **Síntoma:** Al abrir el Mini-HUD flotante mientras se jugaba o visualizaba Johto, el panel mostraba combates y level caps de Kanto (ej: Brock y Cap Nv. 14) en lugar de los de Johto (Pegaso y Cap Nv. 20).
+- **Causa Raíz:** En `MiniHudContent.tsx`, se intentaba leer `globalState.activeRegionId` (propiedad inexistente, la real es `selectedRegionId`). En Megalocke, `selectedRegionId` es `null`, por lo que caía ciegamente al fallback `regions[0]?.id` ('kanto').
+- **Solución / Regla de Aprendizaje:**
+  - `RegionDetailPage.tsx` ahora persiste automáticamente la región en visita activa (`localStorage.setItem('megalocker-active-region', regionId)`) y emite un evento personalizado `megalocker-active-region-changed`.
+  - `MiniHudContent.tsx` resuelve la región activa priorizando: selección manual en el HUD > `localStorage` de la vista actual > `selectedRegionId` > primera región con combates pendientes > fallback.
+  - Se incorporó un selector interactivo desplegable de región en el Mini-HUD (`📍 Kanto`, `📍 Johto`, `📍 Hoenn`, etc.) permitiendo alternar de región en 1 click sin necesidad de abrir la ventana principal.
+
+## 🛡️ Aprendizaje 15: Uso Interactivo de Tickets y Comodines en Mini-HUD (v50.3)
+- **Síntoma / Limitación:** En el Mini-HUD flotante, los tickets ganados en combates y los comodines de UniLocke se mostraban únicamente como números de texto plano. El usuario no podía usarlos ni girar la ruleta sin cambiar de ventana y volver a la página web completa. Además, se leía `tickets.standard` (inexistente) en vez de `tickets.normal`.
+- **Solución / Regla de Aprendizaje:**
+  - Se corrigió la clave del ticket a `tickets.normal`.
+  - El chip de tickets/comodines en la barra superior se transformó en un botón táctico interactivo con resplandor pulsante cuando hay saldo disponible.
+  - Se agregó el botón `[🎟️ Tickets (X)]` / `[🃏 Comodín (Y)]` en la botonera del HUD.
+  - Al presionar el botón en MegaLocke, se despliega un panel flotante para elegir el tipo de ticket (Normal, Premium, God) y lanzar `RouletteWheel`.
+  - En UniLocke, abre de forma inmediata `WildcardFlipModal` para voltear la carta misteriosa.
+  - Todas las recompensas (vidas, huevos, capturas, revivir, milagro nuzlocke) se procesan y persisten de forma atómica en IndexedDB.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
-- [[02 - Sistema de Combate y Showdown]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
 - [[Paginas y Vistas/08 - Vista de Ajustes, Respaldo y Version (SettingsPage)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
-- [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]
-
-
-
+- [[28 - Registro Maestro de Planes, Tareas y Roadmap]]

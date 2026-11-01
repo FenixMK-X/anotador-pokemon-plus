@@ -17,7 +17,19 @@ interface MegalockerContextType {
   rouletteStats: RouletteStats;
   isLoading: boolean;
   loseLife: (regionId: string) => Promise<void>;
-  toggleBattleComplete: (battleId: string) => Promise<{ ticket: TicketType | null; wildcardsAwarded: number; championReward: boolean; unilockerWildcard: boolean; livesRecovered: number }>;
+  toggleBattleComplete: (battleId: string) => Promise<{
+    ticket: TicketType | null;
+    wildcardsAwarded: number;
+    championReward: boolean;
+    unilockerWildcard: boolean;
+    livesRecovered: number;
+    revoked?: {
+      ticket?: TicketType | null;
+      wildcards?: number;
+      lives?: number;
+      unilockerWildcard?: boolean;
+    } | null;
+  }>;
   getBattlesForRegion: (regionId: string) => Battle[];
   getRegion: (regionId: string) => Region | undefined;
   resetAll: () => Promise<void>;

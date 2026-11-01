@@ -24,7 +24,7 @@ function formatSuffix(suffix: string): string {
 export function toShowdownFormat(team: ParsedMon[], randomizerData?: RandomizerData | null): string {
   if (!team || !Array.isArray(team)) return '';
   return team.filter(Boolean).map(mon => {
-    let lines = [];
+    const lines: string[] = [];
     
     // 1. Title Line
     let speciesName = pokedex.find(p => p && p.id === mon.species)?.name || `Unknown (${mon.species || 0})`;

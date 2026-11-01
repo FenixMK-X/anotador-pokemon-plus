@@ -19,6 +19,7 @@ const PokedexPage = lazy(() => import("@/pages/PokedexPage"));
 const GraveyardPage = lazy(() => import("@/pages/GraveyardPage"));
 const ReferenciaPage = lazy(() => import("@/pages/ReferenciaPage"));
 const TeamPage = lazy(() => import("@/pages/TeamPage"));
+const OverlayHudPage = lazy(() => import("@/pages/OverlayHudPage"));
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -46,6 +47,15 @@ export function GameModeRouter() {
     return <LoadingScreen />;
   }
 
+  // Si la ruta solicitada es /hud (Overlay flotante para emuladores), cargar directo sin requerir modo de juego
+  if (location.pathname === '/hud') {
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <OverlayHudPage />
+      </Suspense>
+    );
+  }
+
   return (
     <Suspense fallback={<LoadingScreen />}>
       {!globalState.gameMode ? (
@@ -65,6 +75,7 @@ export function GameModeRouter() {
             <Route path="/graveyard" element={<PageTransition><GraveyardPage /></PageTransition>} />
             {globalState.gameMode !== 'unilocker' && <Route path="/tickets" element={<PageTransition><TicketsPage /></PageTransition>} />}
             <Route path="/install" element={<PageTransition><InstallPage /></PageTransition>} />
+            <Route path="/hud" element={<OverlayHudPage />} />
             <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
           </Routes>
         </AnimatePresence>

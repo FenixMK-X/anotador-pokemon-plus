@@ -64,7 +64,99 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
-### 📦 Versión 48.x (Octubre 2026)
+### 📦 Versión 49.x (Octubre 2026)
+
+- [x] **v49.4 - Perfeccionamiento Maestro de Tabla 18x18, React Portals, Route Tracker y Atajos Globales (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_maestro_integral_v49_4.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral:**
+    - **Solución Raíz de Stacking Context:** Eliminado `z-10` de `<main>` en `Layout.tsx` y montados los modales críticos (`TeamWeaknessMatrixModal`, `DamageCalculatorModal` y `WildcardFlipModal`) directamente en `document.body` mediante `createPortal`, con padding inferior `pb-28 sm:pb-16`. Cero solapamientos posibles con `BottomNav` (`z-50`).
+    - **Tabla 18x18 Pro:**
+      - Cabecera fija (`sticky top-0 bg-[#0d1322] z-20`) con mini-sprites oficiales de PokéAPI, apodo del Pokémon y badges de tipos elementales.
+      - Columna de tipos fija (`sticky left-0 bg-[#090d16] z-10 border-r border-white/10`) para navegación horizontal fluida.
+      - Interactividad con resaltado de fila activa al hacer clic (`selectedType`) con borde y fondo resaltado.
+    - **Botón "Cargar Rival Pendiente" en Calculadora de Daño:**
+      - Mapeo canónico exhaustivo (`BOSS_ACES_BY_ID` en `src/data/bossAces.ts`) de Pokémon insignia y niveles para los 8 líderes, alto mando y campeones de las 8 generaciones.
+      - Botón de 1-click `[⚔️ Cargar Rival: Líder (Especie)]` en la columna de Defensor que configura al instante la especie y nivel correspondiente.
+    - **Atajos de Teclado Globales (PC):**
+      - Teclas `1`, `2`, `3`, `4`, `5` para saltar instantáneamente entre Inicio, Región/Regiones, Pokédex, Equipo y Cementerio.
+      - Tecla `Espacio` en la vista de región para tildar el siguiente combate importante pendiente.
+    - **Rastreador de Rutas y Encuentros Nuzlocke (Route Tracker):**
+      - Pestaña `[🗺️ Rutas de Captura (Nuzlocke)]` en `RegionDetailPage.tsx`.
+      - Catálogo exhaustivo de rutas canónicas por región (`src/data/regionRoutes.ts`).
+      - Checklist interactivo (`RegionRoutesTracker.tsx`) con estados (`Disponible`, `Capturado`, `Fallido`, `Dupe`), buscador en tiempo real, registro de especie con sugerencias del Pokédex y persistencia offline instantánea en `localStorage`.
+    - **Celebración de Victoria con Confeti:**
+      - Animación de confeti triunfal (`canvas-confetti`) disparada al vencer al Campeón de la región.
+  - Versión de app subida a `49.4` en `src/lib/version.ts`, APK mapeada a `4.9.4` (`40904`) y Tauri a `4.9.4`.
+
+- [x] **v49.3 - Corrección Crítica de Render en Pedestales de Equipo (Rama `beta`):**
+  - **Estado:** Corregido de forma inmediata y verificado (`test` ✅ 4/4 pasando, `build` ✅).
+  - **Corrección:**
+    - Subsanado el error `ReferenceError: monPkm is not defined` al renderizar los pedestales de Pokéballs con partidas cargadas en `TeamPage.tsx`. Se enlazaron correctamente los tipos elementales reales (`monTypes`) preservando las píldoras visuales de tipos bajo el apodo.
+  - Versión de app subida a `49.3` en `src/lib/version.ts`, APK mapeada a `4.9.3` (`40903`) y Tauri a `4.9.3`.
+
+- [x] **v49.2 - Refinamiento Integral de Equipo, Sinergia Ofensiva y Calculadora Táctica (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_maestro_equipo_tactica_ux.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral de Funcionalidades Tácticas y UX:**
+    - **Pestaña de Cobertura Ofensiva en Matriz de Sinergia:** Incorporada vista interactiva `[⚔️ Ofensiva]` en `TeamWeaknessMatrix.tsx` exponiendo los 18 tipos elementales, conteo de efectividad supereficaz (ej. 14/18 cubiertos), avatares de los Pokémon que aportan cada cobertura y aviso de puntos ciegos ofensivos.
+    - **Traspaso Inteligente a la Calculadora de Daño:** Al abrir la calculadora desde la ficha de cualquier Pokémon (`[🧮 Calc]`), se transfieren automáticamente su nivel real y accesos directos de 1-click a sus 4 ataques aprendidos, además de nuevos chips de filtro rápido por tipo elemental en el catálogo de ataques.
+    - **Ergonomía de Capas y Eliminación de Solapamiento:** Elevados los modales de Sinergia y Calculadora a `z-[100]` con contenedor `overflow-y-auto` y margen inferior seguro, eliminando cualquier interferencia de la barra de navegación flotante (`BottomNav`).
+    - **Des-truncado de Ataques:** Eliminada la restricción de 70px en la ficha de Pokémon en `TeamPage.tsx`, permitiendo leer movimientos completos como 'Danza Espada' o 'Terremoto'.
+    - **Detector de Sobre-Nivel (Overlevel Warning) y Level Cap:** Cabecera de equipo sincronizada con el combate importante pendiente (`🎯 Límite: Nv. X - Nombre Líder`) y alertas visuales en pedestales y ficha si un Pokémon supera dicho nivel.
+    - **Píldoras de Tipos en Pedestales:** Visualización instantánea de los tipos elementales de cada miembro del equipo en la vitrina de Pokéballs.
+  - Versión de app subida a `49.2` en `src/lib/version.ts`, APK mapeada a `4.9.2` (`40902`) y Tauri a `4.9.2`.
+
+- [x] **v49.1 - Perfeccionamiento Visual y Corrección 3D del Comodín Misterioso (Rama `beta`):**
+  - **Estado:** Implementado según validación de capturas de usuario y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral del Modal de Comodín:**
+    - **Eliminación Total de Ghosting 3D:** Erradicado el sangrado donde los destellos (`Sparkles`) y el signo (`❓`) de la cara frontal se transparentaban detrás del premio ("Revivir Pokémon" y "Captura Extra"). Se implementó opacidad dinámica condicional (`opacity-0 pointer-events-none`) al revelar, reverso 100% opaco (`bg-slate-900`) y soporte multiplataforma de `WebkitBackfaceVisibility`.
+    - **Resolución de Colisión de Capas (`z-index`):** Elevado el modal a `z-[100]` con contenedor `overflow-y-auto` y `pb-16 sm:pb-8`, garantizando que la barra de navegación inferior flotante (`BottomNav` en `z-50`) no oculte ni obstruya los botones de acción ("Guardar para más tarde").
+    - **Botón de Cierre Profesional:** Sustituido el texto plano e informal "Cerrar" por un botón circular flotante `[✕]` con desenfoque glassmorphism y micro-interacción `active:scale-90`.
+    - **Claridad Didáctica para Principiantes (Tomás):** Incorporados subtítulos descriptivos debajo del nombre de cada premio (`Revivir Pokémon`, `Captura Extra`, `Huevo Random`, `Pokémon Shiny`), detallando exactamente qué hace y dónde se utiliza cada comodín.
+    - **Ergonomía de Botones de Acción:** Botones centrados con ancho máximo controlado (`max-w-xs mx-auto`) y separación táctil cómoda.
+  - Versión de app subida a `49.1` en `src/lib/version.ts`, APK mapeada a `4.9.1` (`40901`) y Tauri a `4.9.1`.
+
+- [x] **v49.0 - Rediseño Integral de Alertas, Toasts y Recompensas (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_sistema_alertas_y_recompensas.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Entrega Integral del Sistema de Notificaciones:**
+    - **Ubicación ergonómica `top-center`:** Reubicación de Sonner a la parte superior central de la pantalla, evitando colisiones con la barra inferior flotante (`BottomNav`) en celular y manteniendo simetría en PC.
+    - **Consolidación de recompensas:** Reemplazo de los 3 toasts simultáneos de victoria por una única alerta estructurada e informativa (`¡Combate superado! • Recompensas: ...`) que mantiene el botón `[Deshacer]` 100% visible y accesible.
+    - **Estilo Glassmorphism Nativo:** Configuración de Sonner con `theme="dark"`, fondo `bg-slate-900/95 backdrop-blur-xl`, bordes suaves `border-white/10` y sombra profunda `shadow-2xl`.
+    - **Limpieza de Toaster:** Eliminado `<Toaster />` residual de Radix en `App.tsx` para dejar un único motor de notificaciones.
+    - **Claridad de Premios:** Estandarización de recompensas en Ruleta (`TicketsPage.tsx`) y Comodines (`WildcardFlipModal.tsx`) indicando inventario y eliminando emojis duplicados.
+  - Versión de app subida a `49.0` en `src/lib/version.ts`.
+
+- [x] **v48.9 - Corrección de Orden Canónico de Combates, Auto-Scroll y Mejoras UX (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_plan_correccion_combates_y_ux_roles.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
+  - **Corrección Fundamental (Bug del Campeón):**
+    - Causa: IndexedDB devuelve `getAll('battles')` ordenado alfabéticamente por `keyPath: 'id'`, provocando que `kanto-champion` (Blue) quedara en el índice 0 antes de `kanto-gym-1` (Brock).
+    - Solución: Implementado `sortBattlesCanonical` en `src/data/initialData.ts` y aplicado en todos los accesos de `useMegalockerStorage.ts`. Nuevo test unitario de regresión en `src/test/battleOrder.test.ts`.
+  - **Segunda Vuelta por Roles de Usuario:**
+    - **Maxi (Speedrunner):** Auto-scroll suave centrado directo a la tarjeta del combate pendiente al pulsar `[Ir a Batalla]` en Dashboard (`#next-battle`); insignia `[⚡ Siguiente]` y borde activo dorado en `BattleItem.tsx`.
+    - **Sofi (Móvil):** Barra de filtros pegajosa translúcida (`sticky top-14 z-20 backdrop-blur-xl bg-background/85`) en `RegionDetailPage.tsx` con margen de scroll seguro (`scroll-mt-28`).
+    - **Valeria (Diseño):** Refinamiento visual en checkboxes, contrastes y micro-interacciones táctiles `active:scale-95`.
+    - **Tomás (Principiante):** Etiqueta explícita `Nv. Límite: X` para clarificar la regla de Level Cap; estado vacío enriquecido con celebración al completar todos los combates de la sección.
+  - Versión de app subida a `48.9` en `src/lib/version.ts`.
+
+- [x] **v48.8 - Rediseño Integral de Interfaz, Safe-Areas y Experiencia Táctica (Rama `beta`):**
+  - **Estado:** Implementado según SDD maestro (`sdd_rediseño_interfaz_general.md`), validado con 6 personalidades de usuario y verificado (`tsc` ✅ 0 errores, `test` ✅ 2/2, `build` ✅).
+  - **Entrega Integral por Personalidades:**
+    - **Valeria (UI/UX Purista):** Reemplazo de botones flotantes superpuestos por cabecera unificada (`AppHeader` en `Layout.tsx`), contenedor adaptativo responsive expandido de `max-w-lg` a `max-w-5xl` en desktop, barras de desplazamiento nativas reemplazadas por scrollbars delgadas y translúcidas de tema oscuro (`::-webkit-scrollbar` en `index.css`).
+    - **Maxi (Speedrunner / Apurado):** Tarjeta "🎯 Siguiente Desafío" en el Dashboard con botón 1-click directo al combate pendiente y nivel cap; filtros rápidos de combates en `RegionDetailPage.tsx` (`[Todos]`, `[Pendientes]`, `[Líderes]`, `[Liga Pokémon]`).
+    - **Tomás (Principiante / "Si no entiendo me voy"):** Renombrado de pestaña ambigua "Referencia" a "Pokédex" en la barra inferior (`BottomNav.tsx`); insignia y resplandor `[📍 En curso]` en la tarjeta de la región activa en `RegionsPage.tsx`.
+    - **Sofi (Jugadora Mobile):** Protección contra notch/isla dinámica (`pt-[env(safe-area-inset-top)]`) y barra de gestos inferior (`bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))]`); eliminación de dobles botones "Volver" redundantes en `RegionHeader.tsx` y `TicketsPage.tsx`.
+    - **Marcos & Lucía (Estratega & Offline Data):** Chip tranquilizador de persistencia local offline ("100% Offline • Guardado local en tu dispositivo IndexedDB"); armonización de buscadores con botón `[✕]` en `NaturesPage.tsx` y `AbilitiesPage.tsx`.
+  - Versión de app subida a `48.8` en `src/lib/version.ts`.
+
+- [x] **v48.7 - Mejora Integral UX, SEO, Accesibilidad y Rendimiento (Rama `beta`):**
+  - **Estado:** Implementado según SDD aprobado y verificado (`tsc` ✅ 0 errores, `test` ✅ 2/2, `build` ✅).
+  - **Entrega por Roles de Usuario y Sistemas:**
+    - **El Apurado y Atolondrado:** Botón de acción `[Deshacer]` (Undo) interactivo en toasts de combate y descuento de vidas (`RegionDetailPage.tsx`). Botón de limpieza rápida `[✕]` en el buscador de Pokédex (`PokedexPage.tsx`).
+    - **El Amante del Diseño:** Reemplazo del `window.confirm()` nativo del navegador en `GraveyardPage.tsx` por un `AlertDialog` estilizado en glassmorphism y tema de advertencia/peligro.
+    - **El que si no entiende se va:** Guía expandible e interactiva de rutas de guardado por emulador (PC: mGBA/MelonDS, Android: MyBoy/Pizzaboy/DraStic, Consolas: Checkpoint/JKSV) en `TeamPage.tsx`. Explicación explícita de "Dificultad Marco (+50% Niveles)" en `ModeSelectionPage.tsx`. Modal interactivo de "Guía rápida del Reto" (`¿Cómo funciona?`) en `Dashboard.tsx`.
+    - **SEO & Accesibilidad:** Corrección de viewport restrictivo (`user-scalable=no`) por viewport accesible estándar en `index.html`. Metadatos OpenGraph, Twitter Cards y Structured Data Schema.org (`SoftwareApplication` en JSON-LD). Limpieza de metadatos residuales de plantilla.
+    - **Rendimiento:** *Code-splitting* con `React.lazy()` y `Suspense` para `DamageCalculatorModal` y `TeamWeaknessMatrixModal` en `TeamPage.tsx`, reduciendo el bundle de Equipo en ~137 kB.
+  - Versión de app subida a `48.7` en `src/lib/version.ts`.
+
 
 - [x] **v48.4 - Eliminación Completa del Motor y Módulo de Combate:**
   - **Estado:** Implementado por solicitud del usuario y verificado (`0 errores`).
@@ -105,6 +197,31 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Creación del nodo maestro de especificación [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]].
   - Conexión del grafo de conocimiento con 0 huérfanos.
 
+- [x] **v48.5 - Limpieza del Brain: eliminación de documentación del Motor de Combate (ya eliminado en v48.4):**
+  - **Estado:** Implementado y verificado (0 referencias rotas).
+  - **Entrega:**
+    - Eliminación de nodos del brain que documentaban el motor de combate inexistente: `02 - Sistema de Combate y Showdown`, carpeta `Combate Avanzado/`, `12 - Protocolo de Red P2P y Sincronizacion WebRTC`, `06 - Mecanicas Especiales y Tablas de Referencia`, carpeta `Mecanicas/`, `Combat Engine & Showdown Flow.canvas` y `SDD_COMBATE_P2P.md` (raíz).
+    - Ajuste de `05 - Arquitectura y Persistencia` (quitada referencia a `@pkmn/sim` & `@pkmn/dex` y diagrama de flujo de combate eliminado).
+    - Ajuste de `15 - Formula Matematica de Dano y Calculo de Estadisticas` (referencia ahora a la Calculadora de Daño del módulo de Equipo).
+    - Eliminación del nodo `22 - Serializador Packed de Showdown` (refería a `mechanicsHelper.ts` / `@pkmn/sim`, ya inexistentes).
+    - Limpieza de wikilinks rotos `[[02 - Sistema de Combate y Showdown]]`, `[[06 - ...]]`, `[[12 - ...]]`, `[[Combate Avanzado/...]]` y `[[Mecanicas/...]]` en todo el grafo (543 archivos, 0 huérfanos).
+    - Ajuste del MOC (`00 - Hub Principal`): se quitó la sección vacía de Mecánicas y la sección 13 se reorientó a Fórmula de Daño.
+    - Limpieza del canvas `Megalocker Knowledge Map` (quitados nodos de combate, mecánicas y P2P).
+  - Versión de app subida a `48.5` en `src/lib/version.ts`.
+
+- [x] **v48.6 - Calidad y Estética: rama `beta` (fixes de lint, CSS corrupto, accesibilidad y estados vacíos):**
+  - **Estado:** Implementado y verificado (`build` ✅, `test` 2/2 ✅, `lint` limpio en `src/` salvo parser intocable).
+  - **Entrega:**
+    - **Bug real corregido:** `SettingsPage.tsx` llamaba `useRef` después de un `return` temprano (violación de las Reglas de Hooks de React). Movido antes del guard de carga.
+    - Eliminados 6 `no-explicit-any` en `nativeSaveManager.ts`, `fileAccess.ts` (nuevo tipo `FileInfo`), `TeamWeaknessMatrix.tsx`, `DamageCalculatorModal.tsx`, `PokedexPage.tsx` y `SettingsPage.tsx`; `prefer-const` en `showdown/serializer.ts`; catch vacío en `ErrorBoundary.tsx`. **No se tocó `src/lib/saveParser/` (Regla de Oro #1).**
+    - **Bug real de CSS corregido:** `src/index.css` tenía un bloque duplicado y corrupto (comentario sin cerrar que "comía" ~135 líneas de CSS duplicado + llave `}` sin balancear al EOF). Se eliminó el bloque muerto y se dejó `.cv-auto` en un `@layer utilities` correcto.
+    - Eliminados archivos huérfanos en la raíz que rompían el lint: `fetch_en.mjs`, `fetch_en_abs.mjs`, `index_old.ts`, `old_utils.ts`.
+    - **Accesibilidad:** `aria-label`/`aria-current` en botones solo-icono (Ajustes, nav inferior, perder vida, usar buff, cerrar modales de Sinergia/Calc. Daño/Reglas/Guardados, limpiar equipo, cerrar ficha) y tarjeta del comodín con `role="button"` + teclado. Foco visible global para navegación por teclado en `index.css`.
+    - **Estética/UX:** estados vacíos pulidos y consistentes en Equipo, Cementerio y Regiones (ilustración + copy + CTA); micro-interacciones `active:scale-95` en nav y botones clave.
+    - **Regla de Oro nueva:** `REGLAS_DE_ORO.md` §8 (Build/Lint limpios obligatorios + sincronización brain-código).
+  - Versión de app subida a `48.6` en `src/lib/version.ts`; APK `4.8.6` (versionCode `40806`) y Tauri `4.8.6`.
+  - Trabajo realizado en rama `beta` para no comprometer `main` hasta validación del usuario.
+
 ### 📦 Versión 47.x (Septiembre 2026)
 
 - [x] **v47.9 - Registro y Documentación de Fases del Rediseño Táctico:**
@@ -134,6 +251,64 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
+
+- [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
+  - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
+  - Corrección de clave `tickets.normal`.
+  - Chip interactivo en la cabecera y botón dedicado en la botonera táctica para gastar tickets (Normal, Premium, God) o voltear cartas misteriosas de UniLocke con procesamiento atómico de recompensas sin abandonar el emulador.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 15]].
+
+- [x] **v50.2 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
+  - Persistencia reactiva de la región visualizada (`localStorage.setItem('megalocker-active-region', regionId)`) en `RegionDetailPage.tsx`.
+  - Incorporación de selector desplegable interactivo de región en `MiniHudContent.tsx` (`📍 Johto`, `📍 Kanto`, etc.) con sincronización instantánea de combates, level caps y jefes sin salir del emulador.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 14]].
+
+- [x] **v50.1 - Modo Overlay Flotante / Mini-HUD Gamer para Emuladores:**
+  - Soporte triple para superposición: Document Picture-in-Picture nativo Always-on-Top (`pipManager.ts`), ventana pop-up desacoplada en `/hud` (`OverlayHudPage.tsx`) y widget flotante arrastrable in-app (`HudLauncherButton.tsx`).
+  - Panel táctico centralizado con vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap`, y acceso directo a la Calculadora de Daño.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 13]].
+
+- [x] **v50.0 - Estabilidad Total de Scroll y Activación con Fueguito del Siguiente Combate:**
+  - Eliminación del tirón y salto de scroll al marcar combates con `hasAutoScrolledRef` y limpieza de hash en `RegionDetailPage.tsx`.
+  - La pantalla permanece 100% estática en el combate interactuado.
+  - Distintivo táctico con fueguito encendido animado (`🔥 Siguiente`) y resplandor dorado activo en la tarjeta del siguiente rival en `BattleItem.tsx`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 12]].
+
+- [x] **v49.9 - Corrección de Alcance de newBattles en Marcado de Combates:**
+  - Corrección de `ReferenceError: newBattles is not defined` en `useMegalockerStorage.ts` declarando `newBattles` en el alcance superior de `toggleBattleComplete`.
+  - Marcado y desmarcado de combates 100% operativo con reversión atómica de premios.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 10]].
+
+- [x] **v49.8 - Reversión Atómica de Recompensas al Desmarcar Combates (Unilocke y Megalocke):**
+  - Implementación de modelo `rewardGranted` en `Battle` para rastreo exacto de premios asignados.
+  - Desasignación automática de Tickets (Normal, Premium, God y Campeón) en Megalocke al desmarcar combate o pulsar 'Deshacer'.
+  - Desasignación automática de Comodines y Vidas recuperadas en Unilocke al desmarcar combate o pulsar 'Deshacer'.
+  - Notificaciones en toast informando qué recompensa fue retirada.
+  - Protección contra saldo negativo si el usuario ya consumió el premio en la ruleta antes de desmarcar.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 11]].
+
+- [x] **v49.7 - Eliminación de Círculo Residual en Modal de Equipo:**
+  - Remoción definitiva del contenedor de resplandor elíptico en `TeamPage.tsx` que provocaba un artefacto visual de disco sólido cortando la tarjeta de detalles del Pokémon.
+  - Mayor nitidez, contraste y rendimiento en escritorio y móviles sin consumo innecesario de GPU.
+
+- [x] **v49.6 - Corrección de Alcance Léxico para spriteId en Equipo Activo:**
+  - Corrección de `ReferenceError: spriteId is not defined` en `TeamPage.tsx` declarando `let spriteId: number = 0;` en el ámbito superior de la función de renderizado de slots.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 9]].
+
+- [x] **v49.5 - Lector Universal de Randomizer UPR y Capa de Superposición Táctica (Overlay):**
+  - **Lector Modular Tolerante:** Analizador universal para UPR que extrae {PKST} (stats/habilidades), {PKEI} (evos), {SRPK} (starters), {LVLC} (level caps) y {TRPK} (742 entrenadores) sin fallar si los salvajes no cambiaron (`Wild Pokemon: Unchanged`, ej: `Rojo.gba.log`).
+  - **Superposición Táctica sin Modificar Balance:** La dificultad calculada (+50%) se preserva de forma canónica; el log superpone las especies, movimientos y habilidades de los rivales directamente en `RegionDetailPage` y `DamageCalculatorModal`.
+  - **Selector de Equipo Rival en Calculadora:** Permite seleccionar individualmente cualquiera de los Pokémon del equipo del rival del log (ej: Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) cargando especie, nivel y habilidad.
+  - **Sprites Reales en Equipo Activo:** La cuadrícula de equipo en `TeamPage` ahora renderiza el sprite real del Pokémon con un mini-distintivo de Pokéball en la esquina inferior.
+  - **Distinción de Modos al Inicio:** Selección inicial ampliada para que tanto Megalocke como Unilocke puedan configurar su variante (Nuzlocke clásico vs Randomlocke con Log).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 10]].
+
+- [x] **v49.4 - Portal Reactivo contra Stacking Context, Tabla 18x18 Sticky y Carga de Rival:**
+  - Resolución definitiva de solapamiento del menú inferior sobre modales mediante `createPortal(..., document.body)`.
+  - Tabla 18x18 con cabecera sticky de mini-sprites y columna izquierda congelada para scroll bi-direccional fluido.
+  - Botón táctico de carga de rival pendiente en la Calculadora de Daño con `bossAces.ts`.
+  - Atajos globales de teclado (1-5 y Espacio) y confeti en victoria contra el Campeón.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 9]].
 
 - [x] **v47.3 - Corrección de Autoría en Commits para Vercel:**
   - Eliminación de banderas `--author` con correos artificiales que provocaban bloqueo de despliegue en Vercel (`shimonenator`).
