@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { P5LifeBar } from '../persona5/P5LifeBar';
+import { Dex } from '@pkmn/dex';
+import { Swords, Users, Loader2, Sparkles, Clock, AlertTriangle } from 'lucide-react';
 import { CombatMechanicType } from '../persona5/P5RadialMenu';
+import { MOVES } from '@/data/moves';
+import {
+  getZMoveName,
+  getMaxMoveName,
+  loadTeamMechanicsConfig,
+  isMoveCompatibleWithZCrystal,
+  isMoveMatchingTeraType,
+  getZCrystalType,
+} from '@/lib/showdown/mechanicsHelper';
+import { UniversalLifeBar, TERA_ICONS } from '../themes/huds/UniversalLifeBar';
+import { CombatThemeId } from '../themes/themeRegistry';
 
 interface ClassicArenaViewProps {
   actionLog: string;
@@ -16,13 +28,44 @@ interface ClassicArenaViewProps {
   handleAction: (action: string) => void;
   getSpriteAnimClass: (side: string, isBack: boolean) => string;
   getTypeIcon: (moveNameRaw: string) => React.ReactNode;
-  themePlayerA?: 'classic' | 'persona5';
-  themePlayerB?: 'classic' | 'persona5';
+  themePlayerA?: CombatThemeId;
+  themePlayerB?: CombatThemeId;
   armedMechanic?: CombatMechanicType | null;
   usedMechanics?: Record<CombatMechanicType, boolean>;
   activeMonHasMechanic?: boolean;
   onToggleArmedMechanic?: (mechanic: CombatMechanicType) => void;
 }
+
+export const MOVE_TYPE_THEMES: Record<
+  string,
+  {
+    bgGradient: string;
+    borderColor: string;
+    badgeBg: string;
+    textColor: string;
+    icon: string;
+    label: string;
+  }
+> = {
+  Normal: { bgGradient: 'from-zinc-600 to-zinc-700', borderColor: 'border-zinc-400', badgeBg: 'bg-zinc-800 text-zinc-100', textColor: 'text-white', icon: '🔘', label: 'Normal' },
+  Fire: { bgGradient: 'from-orange-600 via-amber-600 to-red-600', borderColor: 'border-orange-400', badgeBg: 'bg-red-950 text-orange-200', textColor: 'text-white', icon: '🔥', label: 'Fuego' },
+  Water: { bgGradient: 'from-blue-600 via-cyan-600 to-sky-700', borderColor: 'border-cyan-400', badgeBg: 'bg-blue-950 text-cyan-200', textColor: 'text-white', icon: '💧', label: 'Agua' },
+  Grass: { bgGradient: 'from-emerald-600 via-green-600 to-lime-700', borderColor: 'border-emerald-400', badgeBg: 'bg-emerald-950 text-green-200', textColor: 'text-white', icon: '🌿', label: 'Planta' },
+  Electric: { bgGradient: 'from-amber-400 via-yellow-400 to-amber-500', borderColor: 'border-yellow-200', badgeBg: 'bg-yellow-950 text-amber-200', textColor: 'text-zinc-950 font-black', icon: '⚡', label: 'Eléctrico' },
+  Ice: { bgGradient: 'from-cyan-400 via-teal-400 to-blue-500', borderColor: 'border-cyan-200', badgeBg: 'bg-cyan-950 text-cyan-200', textColor: 'text-zinc-950 font-black', icon: '❄️', label: 'Hielo' },
+  Fighting: { bgGradient: 'from-red-800 via-rose-800 to-amber-900', borderColor: 'border-red-500', badgeBg: 'bg-red-950 text-rose-200', textColor: 'text-white', icon: '🥊', label: 'Lucha' },
+  Poison: { bgGradient: 'from-purple-700 via-fuchsia-800 to-indigo-900', borderColor: 'border-purple-400', badgeBg: 'bg-purple-950 text-purple-200', textColor: 'text-white', icon: '☠️', label: 'Veneno' },
+  Ground: { bgGradient: 'from-amber-700 via-yellow-700 to-stone-800', borderColor: 'border-amber-400', badgeBg: 'bg-amber-950 text-amber-200', textColor: 'text-white', icon: '🏜️', label: 'Tierra' },
+  Flying: { bgGradient: 'from-indigo-500 via-sky-600 to-blue-700', borderColor: 'border-indigo-300', badgeBg: 'bg-indigo-950 text-indigo-200', textColor: 'text-white', icon: '🦅', label: 'Volador' },
+  Psychic: { bgGradient: 'from-pink-600 via-rose-600 to-fuchsia-700', borderColor: 'border-pink-300', badgeBg: 'bg-pink-950 text-pink-200', textColor: 'text-white', icon: '🔮', label: 'Psíquico' },
+  Bug: { bgGradient: 'from-lime-600 via-emerald-600 to-green-800', borderColor: 'border-lime-400', badgeBg: 'bg-lime-950 text-lime-200', textColor: 'text-white', icon: '🐛', label: 'Bicho' },
+  Rock: { bgGradient: 'from-yellow-800 via-amber-800 to-stone-800', borderColor: 'border-yellow-500', badgeBg: 'bg-stone-900 text-yellow-200', textColor: 'text-white', icon: '🪨', label: 'Roca' },
+  Ghost: { bgGradient: 'from-purple-900 via-indigo-950 to-slate-900', borderColor: 'border-purple-400', badgeBg: 'bg-purple-950 text-purple-200', textColor: 'text-white', icon: '👻', label: 'Fantasma' },
+  Dragon: { bgGradient: 'from-indigo-700 via-purple-700 to-violet-900', borderColor: 'border-indigo-400', badgeBg: 'bg-indigo-950 text-indigo-200', textColor: 'text-white', icon: '🐉', label: 'Dragón' },
+  Dark: { bgGradient: 'from-stone-800 via-zinc-900 to-neutral-950', borderColor: 'border-stone-500', badgeBg: 'bg-black text-stone-300', textColor: 'text-white', icon: '🌑', label: 'Siniestro' },
+  Steel: { bgGradient: 'from-slate-500 via-zinc-500 to-stone-600', borderColor: 'border-slate-300', badgeBg: 'bg-slate-800 text-slate-200', textColor: 'text-white', icon: '⚙️', label: 'Acero' },
+  Fairy: { bgGradient: 'from-pink-400 via-rose-400 to-pink-500', borderColor: 'border-pink-200', badgeBg: 'bg-pink-900 text-pink-100', textColor: 'text-zinc-950 font-black', icon: '✨', label: 'Hada' },
+};
 
 const getHpPercent = (hpStr: string) => {
   if (!hpStr) return 100;
@@ -34,29 +77,29 @@ const getHpPercent = (hpStr: string) => {
 
 const getHpColor = (hpStr: string) => {
   const p = getHpPercent(hpStr);
-  if (p > 50) return 'bg-green-500';
-  if (p > 20) return 'bg-yellow-400';
+  if (p > 50) return 'bg-emerald-500';
+  if (p > 20) return 'bg-amber-400';
   return 'bg-red-500';
 };
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'brn': return 'bg-red-500 text-white';
-    case 'par': return 'bg-yellow-400 text-black';
-    case 'slp': return 'bg-gray-400 text-white';
-    case 'frz': return 'bg-blue-300 text-black';
-    case 'psn':
-    case 'tox': return 'bg-purple-500 text-white';
-    case 'fnt': return 'bg-red-900 text-white';
-    default: return 'bg-gray-700 text-white';
+const getCategoryIcon = (category?: string) => {
+  switch (category?.toLowerCase()) {
+    case 'physical':
+      return { label: 'Físico', icon: '💥', bg: 'bg-red-600 text-white' };
+    case 'special':
+      return { label: 'Especial', icon: '🌀', bg: 'bg-indigo-600 text-white' };
+    case 'status':
+      return { label: 'Estado', icon: '🛡️', bg: 'bg-zinc-600 text-white' };
+    default:
+      return { label: 'Ataque', icon: '⚔️', bg: 'bg-gray-600 text-white' };
   }
 };
 
-const MECHANICS_CONFIG: { key: CombatMechanicType; label: string; icon: string }[] = [
-  { key: 'mega', label: 'Mega', icon: '★' },
-  { key: 'terastallize', label: 'Tera', icon: '✦' },
-  { key: 'zmove', label: 'Z-Move', icon: '⚡' },
-  { key: 'dynamax', label: 'D-Max', icon: '♦' },
+const MECHANICS_CONFIG: { key: CombatMechanicType; label: string; icon: string; ringColor: string }[] = [
+  { key: 'mega', label: 'Mega Evolución', icon: '★', ringColor: 'ring-amber-400' },
+  { key: 'terastallize', label: 'Teracristalización', icon: '✦', ringColor: 'ring-fuchsia-400' },
+  { key: 'zmove', label: 'Movimiento Z', icon: '⚡', ringColor: 'ring-yellow-400' },
+  { key: 'dynamax', label: 'Dinamax / Gigamax', icon: '♦', ringColor: 'ring-red-500' },
 ];
 
 export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
@@ -72,7 +115,6 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   setMenuLevel,
   handleAction,
   getSpriteAnimClass,
-  getTypeIcon,
   themePlayerA = 'classic',
   themePlayerB = 'classic',
   armedMechanic = null,
@@ -94,56 +136,70 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   const myState = battleState[myId as 'p1' | 'p2'];
   const oppState = battleState[oppId as 'p1' | 'p2'];
 
-  const oppName = oppState?.name || 'Opponent';
-  const myName = myState?.name || 'Player';
+  const oppName = oppState?.name || 'Rival';
+  const myName = myState?.name || 'Mi Pokémon';
+
+  const isActionsLocked = isBusy || isWait || Boolean(selectedAction);
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-900 font-sans select-none relative min-h-0 overflow-hidden">
-      {/* 55-60% Arena */}
-      <div className="flex-[5] sm:flex-[6] relative overflow-hidden border-b-4 border-gray-800 bg-gradient-to-b from-[#87CEEB] to-[#E0F6FF] min-h-0">
-        <div className="absolute inset-0 opacity-40 bg-[url('https://play.pokemonshowdown.com/sprites/gen5bgs/clearsky.png')] bg-cover bg-center" />
+    <div className="w-full h-full flex flex-col bg-slate-950 font-sans select-none relative min-h-0 overflow-hidden">
+      {/* 55-60% ARENA VIEWPORT */}
+      <div className="flex-[5] sm:flex-[6] relative overflow-hidden border-b-4 border-slate-800 bg-gradient-to-b from-[#3b5998] via-[#6ba5d4] to-[#a0d0ee] min-h-0">
+        {/* Sky / Arena Texture Backdrop */}
+        <div className="absolute inset-0 opacity-40 bg-[url('https://play.pokemonshowdown.com/sprites/gen5bgs/clearsky.png')] bg-cover bg-center pointer-events-none" />
+
+        {/* 3D Battle Floor Grid Effect */}
+        <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-emerald-800/80 via-emerald-700/50 to-transparent pointer-events-none" />
+
+        {/* NON-BLOCKING STATUS BADGE (Top Center) */}
+        {(isWait || isBusy) && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 bg-black/85 border border-amber-400/80 rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.6)] flex items-center gap-2 backdrop-blur-md pointer-events-none animate-fadeIn">
+            {isBusy ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin" />
+                <span className="text-xs font-bold text-amber-300 tracking-wide">
+                  Resolviendo turno...
+                </span>
+              </>
+            ) : (
+              <>
+                <Clock className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+                <span className="text-xs font-bold text-cyan-300 tracking-wide">
+                  Esperando decisión del rival...
+                </span>
+              </>
+            )}
+          </div>
+        )}
 
         {/* OPPONENT (Top Right) */}
         {oppState && (
           <>
-            {themePlayerB === 'persona5' ? (
-              <P5LifeBar
-                name={oppName}
-                level={oppState.level || 50}
-                hp={oppState.hp || '100/100'}
-                status={oppState.status}
-                isOpponent={true}
-              />
-            ) : (
-              <div className="absolute top-[8%] right-[6%] sm:top-[10%] sm:right-[10%] bg-black/75 text-white p-2 sm:p-2.5 rounded-lg shadow-lg border border-gray-700 min-w-[170px] sm:min-w-[200px] z-20 backdrop-blur-sm">
-                <div className="flex justify-between items-center font-bold mb-1">
-                  <span className="truncate max-w-[120px] sm:max-w-[140px] text-xs sm:text-sm">
-                    {oppName} <span className="text-gray-400 text-[10px] sm:text-xs font-normal">Lv{oppState.level || 50}</span>
-                  </span>
-                  {oppState.status && (
-                    <span className={`text-[9px] sm:text-[10px] uppercase px-1.5 py-0.5 rounded font-black shadow-sm tracking-wider ${getStatusColor(oppState.status)}`}>
-                      {oppState.status}
-                    </span>
-                  )}
-                </div>
-                <div className="w-full h-2 sm:h-2.5 bg-gray-800 rounded-full overflow-hidden border border-black mb-1">
-                  <div
-                    className={`h-full transition-all duration-300 ${getHpColor(oppState.hp)}`}
-                    style={{ width: `${getHpPercent(oppState.hp)}%` }}
-                  />
-                </div>
-                <div className="text-right text-[10px] sm:text-xs font-mono">{getHpPercent(oppState.hp).toFixed(1)}%</div>
-              </div>
-            )}
+            {/* OPPONENT LIFEBAR (TOP LEFT: AUTHENTIC POKEMON LAYOUT) */}
+            <UniversalLifeBar
+              theme={themePlayerB}
+              name={oppName}
+              level={oppState.level || 50}
+              hp={oppState.hp || '100/100'}
+              status={oppState.status}
+              isOpponent={true}
+              teraType={oppState.teraType}
+              isMega={oppState.species?.toLowerCase().includes('-mega')}
+              isGmax={oppState.species?.toLowerCase().includes('-gmax')}
+            />
 
-            <div className="absolute top-[16%] right-[16%] sm:top-[20%] sm:right-[20%] z-10 w-36 h-36 sm:w-48 sm:h-48 flex justify-center items-end">
+            {/* Opponent Ground Platform Pad */}
+            <div className="absolute top-[28%] right-[10%] sm:top-[32%] sm:right-[16%] z-0 w-36 h-10 sm:w-52 sm:h-14 bg-emerald-950/60 rounded-[100%] border border-emerald-400/30 blur-[0.5px] shadow-[0_8px_16px_rgba(0,0,0,0.5)] transform rotate-[-3deg]" />
+
+            {/* Opponent Sprite */}
+            <div className="absolute top-[12%] right-[12%] sm:top-[16%] sm:right-[18%] z-10 w-36 h-36 sm:w-48 sm:h-48 flex justify-center items-end pointer-events-none">
               <img
                 src={`https://play.pokemonshowdown.com/sprites/ani/${oppState.species}.gif`}
                 onError={(e) => {
                   e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/gen5/${oppState.species}.png`;
                 }}
-                className={`max-h-full object-contain filter drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)] ${
-                  oppState.hp?.includes('fnt') ? 'opacity-0' : ''
+                className={`max-h-full object-contain filter drop-shadow-[0_12px_12px_rgba(0,0,0,0.65)] ${
+                  oppState.hp?.includes('fnt') ? 'opacity-0 scale-75 transition-all duration-500' : ''
                 } ${getSpriteAnimClass(oppId, true)}`}
                 alt="Opponent"
               />
@@ -154,157 +210,173 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
         {/* PLAYER (Bottom Left) */}
         {myState && (
           <>
-            {themePlayerA === 'persona5' ? (
-              <P5LifeBar
-                name={myName}
-                level={myState.level || 50}
-                hp={myState.hp || '100/100'}
-                status={myState.status}
-                isOpponent={false}
-              />
-            ) : (
-              <div className="absolute bottom-[14%] right-[45%] sm:bottom-[20%] sm:right-[55%] bg-black/75 text-white p-2 sm:p-2.5 rounded-lg shadow-lg border border-gray-700 min-w-[170px] sm:min-w-[200px] z-20 backdrop-blur-sm">
-                <div className="flex justify-between items-center font-bold mb-1">
-                  <span className="truncate max-w-[120px] sm:max-w-[140px] text-xs sm:text-sm">
-                    {myName} <span className="text-gray-400 text-[10px] sm:text-xs font-normal">Lv{myState.level || 50}</span>
-                  </span>
-                  {myState.status && (
-                    <span className={`text-[9px] sm:text-[10px] uppercase px-1.5 py-0.5 rounded font-black shadow-sm tracking-wider ${getStatusColor(myState.status)}`}>
-                      {myState.status}
-                    </span>
-                  )}
-                </div>
-                <div className="w-full h-2 sm:h-2.5 bg-gray-800 rounded-full overflow-hidden border border-black mb-1">
-                  <div
-                    className={`h-full transition-all duration-300 ${getHpColor(myState.hp)}`}
-                    style={{ width: `${getHpPercent(myState.hp)}%` }}
-                  />
-                </div>
-                <div className="text-right text-[10px] sm:text-xs font-mono">
-                  {myState.hp?.includes('fnt') ? '0' : myState.hp?.split('/')[0] || '100'} / {myState.hp?.split('/')[1] || '100'}
-                </div>
-              </div>
-            )}
+            {/* Player Ground Platform Pad */}
+            <div className="absolute bottom-[2%] left-[6%] sm:bottom-[4%] sm:left-[14%] z-10 w-44 h-12 sm:w-64 sm:h-16 bg-emerald-950/70 rounded-[100%] border border-emerald-400/40 blur-[0.5px] shadow-[0_10px_20px_rgba(0,0,0,0.6)] transform rotate-[2deg]" />
 
-            <div className="absolute bottom-[8%] left-[10%] sm:bottom-[10%] sm:left-[20%] z-20 w-40 h-40 sm:w-56 sm:h-56 flex justify-center items-end">
+            {/* Player Back Sprite */}
+            <div className="absolute bottom-[4%] left-[8%] sm:bottom-[6%] sm:left-[16%] z-20 w-40 h-40 sm:w-56 sm:h-56 flex justify-center items-end pointer-events-none">
               <img
                 src={`https://play.pokemonshowdown.com/sprites/ani-back/${myState.species}.gif`}
                 onError={(e) => {
                   e.currentTarget.src = `https://play.pokemonshowdown.com/sprites/dex/${myState.species}.png`;
                 }}
-                className={`max-h-full object-contain filter drop-shadow-[0_15px_15px_rgba(0,0,0,0.6)] ${
-                  myState.hp?.includes('fnt') ? 'opacity-0' : ''
+                className={`max-h-full object-contain filter drop-shadow-[0_16px_16px_rgba(0,0,0,0.7)] ${
+                  myState.hp?.includes('fnt') ? 'opacity-0 scale-75 transition-all duration-500' : ''
                 } ${getSpriteAnimClass(myId, false)}`}
                 alt="Active"
               />
             </div>
+
+            {/* PLAYER LIFEBAR (BOTTOM RIGHT: AUTHENTIC POKEMON LAYOUT) */}
+            <UniversalLifeBar
+              theme={themePlayerA}
+              name={myName}
+              level={myState.level || 50}
+              hp={myState.hp || '100/100'}
+              status={myState.status}
+              isOpponent={false}
+              teraType={myState.teraType}
+              isMega={myState.species?.toLowerCase().includes('-mega')}
+              isGmax={myState.species?.toLowerCase().includes('-gmax')}
+            />
           </>
         )}
       </div>
 
-      {/* Mobile Tab Switcher (< 640px) */}
-      <div className="flex sm:hidden bg-black/90 border-b border-gray-700 text-xs font-bold shrink-0">
+      {/* MOBILE TAB SELECTOR (< 640px) */}
+      <div className="flex sm:hidden bg-slate-900 border-b border-slate-800 text-xs font-bold shrink-0">
         <button
           onClick={() => setMobileTab('actions')}
-          className={`flex-1 py-2 text-center transition-colors ${
-            mobileTab === 'actions' ? 'bg-red-600 text-white font-black' : 'text-gray-400 hover:text-white'
+          className={`flex-1 py-2 text-center transition-colors flex items-center justify-center gap-1.5 ${
+            mobileTab === 'actions'
+              ? 'bg-red-600 text-white font-black shadow-inner'
+              : 'text-slate-400 hover:text-white'
           }`}
         >
-          Acciones de Combate
+          <Swords className="w-3.5 h-3.5" />
+          <span>Acciones</span>
         </button>
         <button
           onClick={() => setMobileTab('log')}
           className={`flex-1 py-2 text-center transition-colors ${
-            mobileTab === 'log' ? 'bg-red-600 text-white font-black' : 'text-gray-400 hover:text-white'
+            mobileTab === 'log'
+              ? 'bg-red-600 text-white font-black shadow-inner'
+              : 'text-slate-400 hover:text-white'
           }`}
         >
-          Registro de Batalla
+          Registro ({actionLog.split('\n').filter(Boolean).length})
         </button>
       </div>
 
-      {/* 45-40% Control Panel - strict containment */}
-      <div className="flex-[5] sm:flex-[4] flex flex-col sm:flex-row bg-gray-800 text-white relative min-h-0 overflow-hidden">
-        {/* Waiting overlay */}
-        {(isWait || isBusy) && !selectedAction && (
-          <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm">
-            <span className="text-lg sm:text-xl font-bold animate-pulse text-white drop-shadow-md">
-              Esperando al rival...
-            </span>
-          </div>
-        )}
-
-        {/* Action Log - isolated scroll */}
+      {/* 45-40% CONTROL PANEL */}
+      <div className="flex-[5] sm:flex-[4] flex flex-col sm:flex-row bg-slate-900 text-white relative min-h-0 overflow-hidden">
+        {/* ACTION LOG PANEL (Left / Tab) */}
         <div
-          className={`flex-1 border-b sm:border-b-0 sm:border-r border-gray-700 p-3 sm:p-4 overflow-y-auto font-mono text-xs sm:text-sm leading-relaxed bg-black/40 text-gray-300 shadow-inner min-h-0 ${
+          className={`flex-1 border-b sm:border-b-0 sm:border-r border-slate-800 p-2.5 sm:p-3 overflow-y-auto font-mono text-xs sm:text-[13px] leading-relaxed bg-black/60 text-slate-300 shadow-inner min-h-0 ${
             mobileTab === 'log' ? 'flex flex-col' : 'hidden sm:block'
           }`}
           id="actionLogContainer"
           ref={logRef}
           style={{ overscrollBehavior: 'contain' }}
         >
-          {actionLog.split('\n').map((l: string, i: number) => (
-            <div key={i} className="mb-1">
-              {l}
-            </div>
-          ))}
+          <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5 flex items-center justify-between border-b border-slate-800 pb-1">
+            <span>Historial de Batalla</span>
+            <span className="text-emerald-400 text-[9px] font-mono">Showdown Engine</span>
+          </div>
+          {actionLog.split('\n').map((l: string, i: number) => {
+            if (!l.trim()) return null;
+            const isFaint = l.toLowerCase().includes('se debilitó') || l.toLowerCase().includes('fainted');
+            const isCrit = l.toLowerCase().includes('crítico') || l.toLowerCase().includes('critical');
+            const isEff = l.toLowerCase().includes('super eficaz') || l.toLowerCase().includes('supereffective');
+            const isTurn = l.startsWith('---') || l.toLowerCase().includes('turno');
+
+            return (
+              <div
+                key={i}
+                className={`mb-1 px-1 rounded ${
+                  isTurn
+                    ? 'text-amber-300 font-bold bg-amber-950/30 border-l-2 border-amber-500 pl-1.5 my-1'
+                    : isFaint
+                    ? 'text-red-400 font-bold bg-red-950/40'
+                    : isCrit
+                    ? 'text-yellow-300 font-semibold'
+                    : isEff
+                    ? 'text-emerald-300 font-semibold'
+                    : 'text-slate-300'
+                }`}
+              >
+                {l}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Action Menus */}
+        {/* INTERACTIVE ACTIONS PANEL (Right / Tab) */}
         <div
-          className={`flex-1 p-2.5 sm:p-3 flex flex-col bg-gray-900 shadow-inner min-h-0 overflow-hidden ${
+          className={`flex-1 p-2 sm:p-3 flex flex-col bg-slate-950 shadow-inner min-h-0 overflow-hidden ${
             mobileTab === 'actions' ? 'flex' : 'hidden sm:flex'
           }`}
         >
+          {/* HEADER: ATACAR / CAMBIAR TOGGLE */}
           {!forceSwitch && (
-            <div className="space-y-2 mb-2 sm:mb-3 shrink-0">
-              {/* Primary Action Buttons */}
+            <div className="space-y-2 mb-2 shrink-0">
               <div className="flex gap-2">
                 <button
-                  className={`flex-1 py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm shadow-sm transition-colors ${
+                  disabled={isActionsLocked}
+                  className={`flex-1 py-1.5 sm:py-2 px-3 rounded-lg font-black text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 ${
                     menuLevel !== 'pokemon'
-                      ? 'bg-blue-600 text-white hover:bg-blue-500'
-                      : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                  }`}
+                      ? 'bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-red-900/40 ring-1 ring-white/20'
+                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                  } ${isActionsLocked ? 'opacity-60 cursor-not-allowed' : ''}`}
                   onClick={() => setMenuLevel('root')}
                 >
-                  Atacar
+                  <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Atacar</span>
                 </button>
                 <button
-                  className={`flex-1 py-1.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm shadow-sm transition-colors ${
+                  disabled={isActionsLocked}
+                  className={`flex-1 py-1.5 sm:py-2 px-3 rounded-lg font-black text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 ${
                     menuLevel === 'pokemon'
-                      ? 'bg-green-600 text-white hover:bg-green-500'
-                      : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                  }`}
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-emerald-900/40 ring-1 ring-white/20'
+                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                  } ${isActionsLocked ? 'opacity-60 cursor-not-allowed' : ''}`}
                   onClick={() => setMenuLevel('pokemon')}
                 >
-                  Pokémon
+                  <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>Equipo</span>
                 </button>
               </div>
 
-              {/* Mechanics Toolbar (Mega, Tera, Z-Move, Dynamax) */}
+              {/* SPECIAL MECHANICS TOOLBAR (Mega, Tera, Z-Move, Dynamax) */}
               {menuLevel !== 'pokemon' && (
-                <div className="flex gap-1.5 p-1 bg-black/50 rounded-lg border border-gray-700">
+                <div className="flex gap-1.5 p-1 bg-black/60 rounded-lg border border-slate-800 shadow-inner">
                   {MECHANICS_CONFIG.map((mec) => {
                     const isUsed = usedMechanics[mec.key];
                     const isArmed = armedMechanic === mec.key;
-                    const isDisabled = isUsed || (activeMonHasMechanic && !isArmed);
+                    const isDisabled = isActionsLocked || isUsed || (activeMonHasMechanic && !isArmed);
 
                     return (
                       <button
                         key={mec.key}
                         disabled={isDisabled}
                         onClick={() => onToggleArmedMechanic && onToggleArmedMechanic(mec.key)}
-                        className={`flex-1 py-1 px-1 rounded text-[10px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 ${
+                        className={`flex-1 py-1 px-1 rounded text-[10px] sm:text-xs font-black transition-all flex items-center justify-center gap-1 border ${
                           isArmed
-                            ? 'bg-amber-400 text-black shadow-md font-black scale-105 ring-2 ring-white'
+                            ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 border-white shadow-lg scale-[1.02] ring-2 ring-white animate-pulse'
                             : isDisabled
-                            ? 'opacity-30 bg-gray-800 text-gray-500 cursor-not-allowed'
-                            : 'bg-gray-800 text-gray-200 hover:bg-gray-700 hover:text-white'
+                            ? 'opacity-30 bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
+                            : 'bg-slate-800/90 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'
                         }`}
-                        title={isUsed ? 'Mecánica ya usada en esta partida' : activeMonHasMechanic && !isArmed ? 'El Pokémon ya tiene una mecánica activa' : `Armar ${mec.label}`}
+                        title={
+                          isUsed
+                            ? 'Mecánica ya consumida en este combate'
+                            : activeMonHasMechanic && !isArmed
+                            ? 'Este Pokémon ya tiene una mecánica activa'
+                            : `Armar ${mec.label}`
+                        }
                       >
-                        <span>{mec.icon}</span>
-                        <span>{mec.label}</span>
+                        <span className="text-xs sm:text-sm">{mec.icon}</span>
+                        <span className="truncate">{isArmed ? `¡${mec.label.toUpperCase()}!` : mec.label.split(' ')[0]}</span>
                       </button>
                     );
                   })}
@@ -313,51 +385,138 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto pr-1 min-h-0" style={{ overscrollBehavior: 'contain' }}>
+          {/* FORCE SWITCH PROMPT */}
+          {forceSwitch && (
+            <div className="mb-2 p-2 bg-amber-500/15 border border-amber-500/40 rounded-lg flex items-center gap-2 text-amber-300 text-xs font-bold animate-pulse shrink-0">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>Tu Pokémon cayó. ¡Seleccioná un sustituto para ingresar!</span>
+            </div>
+          )}
+
+          {/* MAIN ACTIONS CONTAINER */}
+          <div className="flex-1 overflow-y-auto pr-0.5 min-h-0" style={{ overscrollBehavior: 'contain' }}>
+            {/* 1. MOVES GRID (2x2) */}
             {menuLevel !== 'pokemon' && !forceSwitch && (
               <div className="grid grid-cols-2 gap-2 h-full content-start">
                 {battleRequest?.active?.[0]?.moves?.map((move: any, idx: number) => {
                   const actionName = `move ${idx + 1}`;
                   const isSelected = selectedAction === actionName;
-                  const isDisabled = move.disabled;
+                  const isMoveDisabled = move.disabled || isActionsLocked;
+
+                  const dexMove = Dex.moves.get(move.move || '');
+                  const moveType =
+                    dexMove?.type ||
+                    Object.values(MOVES).find((m) => m.name.toLowerCase() === (move.move || '').toLowerCase())?.type ||
+                    'Normal';
+
+                  const typeTheme = MOVE_TYPE_THEMES[moveType] || MOVE_TYPE_THEMES.Normal;
+                  const catInfo = getCategoryIcon(dexMove?.category);
+
+                  // Specialized Mechanic Transformations
+                  const activeReq = battleRequest?.active?.[0];
+                  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
+                  const activeSlotIdx = rawIdx !== undefined && rawIdx >= 0 ? rawIdx : 0;
+                  const teamMechanics = loadTeamMechanicsConfig();
+                  const currentMonMech = teamMechanics[activeSlotIdx];
+                  const zCrystal = currentMonMech?.zCrystal;
+                  const teraType = activeReq?.canTerastallize || currentMonMech?.teraType;
+                  const isZCompatible = isMoveCompatibleWithZCrystal(moveType, zCrystal, activeReq?.canZMove);
+                  const isTeraMatch = isMoveMatchingTeraType(moveType, teraType);
+
+                  let displayName = move.move;
+                  let mechanicPill: { text: string; bg: string } | null = null;
+
+                  if (armedMechanic === 'zmove') {
+                    if (isZCompatible) {
+                      displayName = `⚡ ${getZMoveName(moveType)}`;
+                      mechanicPill = { text: 'PODER Z', bg: 'bg-yellow-400 text-slate-950 font-black' };
+                    } else {
+                      mechanicPill = { text: `NO ${getZCrystalType(zCrystal) || 'Z'}`, bg: 'bg-zinc-800 text-zinc-400' };
+                    }
+                  } else if (armedMechanic === 'dynamax') {
+                    displayName = `♦ ${getMaxMoveName(moveType)}`;
+                    mechanicPill = { text: 'D-MAX', bg: 'bg-red-600 text-white font-black' };
+                  } else if (armedMechanic === 'mega') {
+                    displayName = `★ ${move.move}`;
+                    mechanicPill = { text: 'MEGA', bg: 'bg-amber-400 text-slate-950 font-black' };
+                  } else if (armedMechanic === 'terastallize') {
+                    displayName = isTeraMatch ? `✦ ${move.move} (TERA)` : `✦ ${move.move}`;
+                    mechanicPill = { text: isTeraMatch ? 'BOOST' : 'TERA', bg: 'bg-fuchsia-500 text-white font-black' };
+                  }
+
+                  const ppCurrent = move.pp ?? 0;
+                  const ppMax = move.maxpp ?? ppCurrent;
+                  const isLowPP = ppCurrent <= 2;
 
                   return (
                     <button
                       key={idx}
-                      disabled={isDisabled}
+                      disabled={isMoveDisabled}
                       onClick={() => handleAction(actionName)}
-                      className={`relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-lg border-2 min-h-[52px] sm:min-h-[64px] transition-all ${
+                      className={`relative flex flex-col justify-between p-2 sm:p-2.5 rounded-xl border-2 min-h-[64px] sm:min-h-[76px] transition-all shadow-md overflow-hidden text-left ${
                         isSelected
-                          ? 'border-yellow-400 bg-gray-700 shadow-lg scale-95'
-                          : isDisabled
-                          ? 'opacity-50 cursor-not-allowed border-gray-600 bg-gray-800'
-                          : 'border-gray-600 hover:border-gray-400 bg-gray-800 shadow hover:shadow-md'
+                          ? 'border-yellow-400 ring-4 ring-yellow-400/30 scale-95 shadow-2xl brightness-110'
+                          : isMoveDisabled
+                          ? 'opacity-40 grayscale cursor-not-allowed border-slate-800 bg-slate-900'
+                          : `bg-gradient-to-br ${typeTheme.bgGradient} ${typeTheme.borderColor} hover:brightness-110 hover:scale-[1.02] active:scale-95`
                       }`}
                     >
-                      <span className="font-bold text-sm sm:text-base text-white truncate max-w-full">
-                        {isSelected ? '...' : move.move}
-                      </span>
-                      <span className="mt-0.5 sm:mt-1 flex items-center gap-1">
-                        <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-white/80">
-                          {getTypeIcon(move.move)}
+                      {/* Top: Move Name + Mechanic Badge */}
+                      <div className="flex items-start justify-between gap-1 w-full">
+                        <span
+                          className={`font-black text-xs sm:text-sm leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] truncate ${
+                            typeTheme.textColor
+                          }`}
+                        >
+                          {isSelected ? 'Cargando orden...' : displayName}
                         </span>
-                        {typeof move.pp === 'number' && (
-                          <span className="text-[9px] sm:text-[10px] text-gray-400">
-                            PP {move.pp}/{move.maxpp ?? move.pp}
+                        {mechanicPill && (
+                          <span
+                            className={`shrink-0 text-[8px] sm:text-[9px] px-1.5 py-0.5 rounded shadow ${mechanicPill.bg}`}
+                          >
+                            {mechanicPill.text}
                           </span>
                         )}
-                        {armedMechanic && (
-                          <span className="text-[9px] font-black text-amber-400 bg-black/60 px-1 rounded">
-                            +{armedMechanic.toUpperCase().slice(0, 4)}
+                      </div>
+
+                      {/* Middle: Power & Accuracy Details */}
+                      <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-white/90 font-mono drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] mt-0.5">
+                        <span>Pot: <strong className="font-bold">{dexMove?.basePower || '—'}</strong></span>
+                        <span>Prec: <strong className="font-bold">{dexMove?.accuracy === true ? '—' : `${dexMove?.accuracy ?? 100}%`}</strong></span>
+                      </div>
+
+                      {/* Bottom Row: Type + Category + PP Badge */}
+                      <div className="flex items-center justify-between gap-1 w-full mt-1 pt-1 border-t border-black/20 text-[9px] sm:text-[10px]">
+                        <div className="flex items-center gap-1">
+                          <span
+                            className={`px-1.5 py-0.2 rounded font-black uppercase tracking-wider text-[8px] sm:text-[9px] shadow-sm ${typeTheme.badgeBg}`}
+                          >
+                            {typeTheme.icon} {typeTheme.label}
                           </span>
-                        )}
-                      </span>
+                          <span
+                            className={`px-1 py-0.2 rounded font-bold text-[8px] sm:text-[9px] ${catInfo.bg}`}
+                            title={catInfo.label}
+                          >
+                            {catInfo.icon}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-mono font-bold px-1.5 py-0.2 rounded ${
+                            isLowPP
+                              ? 'bg-red-950 text-red-200 border border-red-500 animate-pulse'
+                              : 'bg-black/50 text-white'
+                          }`}
+                        >
+                          PP {ppCurrent}/{ppMax}
+                        </span>
+                      </div>
                     </button>
                   );
                 })}
               </div>
             )}
 
+            {/* 2. POKÉMON SWITCH DRAWER */}
             {(menuLevel === 'pokemon' || forceSwitch) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
@@ -365,38 +524,94 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
                   const isSelected = selectedAction === actionName;
                   const isFainted = poke.condition === '0 fnt';
                   const isCurrentActive = poke.active && !isFainted;
+                  const isSwitchDisabled = isActionsLocked || isCurrentActive || isFainted;
+
+                  const speciesRaw = poke.details?.split(',')[0]?.trim() || '';
+                  const dexMon = Dex.species.get(speciesRaw);
+                  const monTypes = dexMon?.types || ['Normal'];
+
+                  const hpPct = getHpPercent(poke.condition);
+                  const hpCol = getHpColor(poke.condition);
 
                   return (
                     <button
                       key={idx}
-                      disabled={isCurrentActive || isFainted}
+                      disabled={isSwitchDisabled}
                       onClick={() => handleAction(actionName)}
-                      className={`flex items-center gap-2 p-2 rounded-lg border-2 text-left transition-all min-h-[48px] ${
+                      className={`flex items-center gap-2.5 p-2 sm:p-2.5 rounded-xl border-2 text-left transition-all min-h-[56px] shadow-md ${
                         isSelected
-                          ? 'border-yellow-400 bg-gray-700 shadow-lg scale-95'
+                          ? 'border-yellow-400 bg-slate-800 shadow-xl ring-2 ring-yellow-400/40 scale-95'
                           : isCurrentActive
-                          ? 'border-blue-500 bg-blue-900/40 cursor-default'
+                          ? 'border-cyan-500 bg-cyan-950/40 cursor-default ring-1 ring-cyan-500/40'
                           : isFainted
-                          ? 'border-red-900/50 opacity-50 bg-red-900/10 cursor-not-allowed'
-                          : 'border-gray-600 hover:border-gray-400 bg-gray-800 shadow hover:shadow-md'
+                          ? 'border-red-950 bg-red-950/20 opacity-40 cursor-not-allowed grayscale'
+                          : isActionsLocked
+                          ? 'border-slate-800 bg-slate-900 opacity-60 cursor-not-allowed'
+                          : 'border-slate-700 hover:border-slate-400 bg-slate-900 hover:bg-slate-800 hover:shadow-lg'
                       }`}
                     >
-                      <img
-                        src={`https://play.pokemonshowdown.com/sprites/dex/${poke.details
-                          ?.split(',')[0]
-                          .toLowerCase()
-                          .replace(/[^a-z0-9-]/g, '')}.png`}
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).hidden = true;
-                        }}
-                        className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
-                        alt="poke"
-                      />
-                      <div className="flex-1 overflow-hidden">
-                        <div className="font-bold truncate text-xs sm:text-sm text-white">
-                          {poke.ident?.substring(4)}
+                      {/* Pokemon Icon */}
+                      <div className="relative w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center bg-black/40 rounded-lg border border-slate-700">
+                        <img
+                          src={`https://play.pokemonshowdown.com/sprites/dex/${speciesRaw
+                            .toLowerCase()
+                            .replace(/[^a-z0-9-]/g, '')}.png`}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).hidden = true;
+                          }}
+                          className={`w-9 h-9 sm:w-11 sm:h-11 object-contain ${
+                            isFainted ? 'opacity-30' : ''
+                          }`}
+                          alt={speciesRaw}
+                        />
+                        {isCurrentActive && (
+                          <span className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-cyan-400 ring-2 ring-slate-950 animate-ping" />
+                        )}
+                      </div>
+
+                      {/* Details & Health */}
+                      <div className="flex-1 overflow-hidden min-w-0">
+                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                          <span className="font-extrabold text-xs sm:text-sm text-white truncate">
+                            {speciesRaw}
+                          </span>
+                          {isCurrentActive ? (
+                            <span className="text-[9px] font-black text-cyan-300 bg-cyan-950 border border-cyan-500/50 px-1.5 py-0.2 rounded">
+                              EN COMBATE
+                            </span>
+                          ) : isFainted ? (
+                            <span className="text-[9px] font-black text-red-300 bg-red-950 border border-red-500/50 px-1.5 py-0.2 rounded">
+                              DEBILITADO
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-mono text-slate-400">
+                              {hpPct.toFixed(0)}%
+                            </span>
+                          )}
                         </div>
-                        <div className="text-[10px] sm:text-xs text-gray-400 truncate">{poke.condition}</div>
+
+                        {/* Types pills */}
+                        <div className="flex items-center gap-1 mb-1">
+                          {monTypes.map((t) => {
+                            const th = MOVE_TYPE_THEMES[t] || MOVE_TYPE_THEMES.Normal;
+                            return (
+                              <span
+                                key={t}
+                                className={`text-[8px] font-bold px-1 py-0.1 rounded ${th.badgeBg}`}
+                              >
+                                {th.icon} {th.label}
+                              </span>
+                            );
+                          })}
+                        </div>
+
+                        {/* Health Bar */}
+                        <div className="w-full h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden border border-black/50">
+                          <div
+                            className={`h-full transition-all duration-300 ${hpCol}`}
+                            style={{ width: `${hpPct}%` }}
+                          />
+                        </div>
                       </div>
                     </button>
                   );

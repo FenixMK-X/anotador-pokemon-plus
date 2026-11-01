@@ -305,12 +305,12 @@
 
 .p5-enemy-life-bar {
   top: 30px;
-  right: 40px;
+  left: 30px;
 }
 
 .p5-user-life-bar {
   bottom: 40px;
-  left: 40px;
+  right: 30px;
 }
 
 .p5-life-bar-frame {
@@ -1051,15 +1051,15 @@
   }
   .p5-enemy-life-bar {
     top: 10px;
-    right: 10px;
+    left: 10px;
     transform: scale(0.68);
-    transform-origin: top right;
+    transform-origin: top left;
   }
   .p5-user-life-bar {
     bottom: 10px;
-    left: 10px;
+    right: 10px;
     transform: scale(0.68);
-    transform-origin: bottom left;
+    transform-origin: bottom right;
   }
   .p5-move-tooltip {
     left: 50%;

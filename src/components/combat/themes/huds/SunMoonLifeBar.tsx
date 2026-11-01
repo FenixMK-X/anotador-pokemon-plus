@@ -36,8 +36,8 @@ export const SunMoonLifeBar: React.FC<LifeBarProps> = ({
     <div
       className={`absolute z-30 transition-all duration-300 pointer-events-none select-none ${
         isOpponent
-          ? 'top-[6%] right-[5%] sm:top-[8%] sm:right-[8%]'
-          : 'bottom-[12%] left-[4%] sm:bottom-[16%] sm:left-[8%]'
+          ? 'top-[6%] left-[4%] sm:top-[8%] sm:left-[6%]'
+          : 'bottom-[8%] right-[4%] sm:bottom-[10%] sm:right-[6%]'
       }`}
     >
       <div className="relative min-w-[210px] sm:min-w-[270px] max-w-[320px] rounded-3xl p-3 bg-gradient-to-r from-orange-950/90 via-amber-900/85 to-teal-950/90 border-2 border-amber-400/80 shadow-[0_8px_25px_rgba(249,115,22,0.4)] backdrop-blur-md">

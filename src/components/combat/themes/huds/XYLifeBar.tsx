@@ -36,8 +36,8 @@ export const XYLifeBar: React.FC<LifeBarProps> = ({
     <div
       className={`absolute z-30 transition-all duration-300 pointer-events-none select-none ${
         isOpponent
-          ? 'top-[6%] right-[5%] sm:top-[8%] sm:right-[8%]'
-          : 'bottom-[12%] left-[4%] sm:bottom-[16%] sm:left-[8%]'
+          ? 'top-[6%] left-[4%] sm:top-[8%] sm:left-[6%]'
+          : 'bottom-[8%] right-[4%] sm:bottom-[10%] sm:right-[6%]'
       }`}
     >
       <div className="relative min-w-[210px] sm:min-w-[280px] max-w-[320px] p-3 bg-gradient-to-br from-slate-900/90 via-cyan-950/80 to-blue-950/90 border border-cyan-400/80 shadow-[0_0_20px_rgba(6,182,212,0.4)] backdrop-blur-md clip-hex">

@@ -119,10 +119,11 @@ export const P5ArenaView: React.FC<P5ArenaViewProps> = ({
       </div>
 
       {/* Waiting overlay */}
-      {(isWait || isBusy) && !selectedAction && (
-        <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm">
-          <span className="text-2xl sm:text-3xl font-black italic tracking-widest animate-pulse text-amber-400 drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)]">
-            TAKE YOUR TIME...
+      {(isWait || isBusy) && (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-4 py-1.5 bg-black/85 border-2 border-amber-400 rounded-full shadow-[0_0_15px_rgba(251,191,36,0.6)] flex items-center gap-2 pointer-events-none backdrop-blur-md">
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+          <span className="text-xs sm:text-sm font-black italic tracking-wider text-amber-300 drop-shadow">
+            {isBusy ? 'RESOLVIENDO TURNO...' : 'ESPERANDO AL RIVAL...'}
           </span>
         </div>
       )}

@@ -624,11 +624,56 @@ export default function CombatPage() {
     setPhase('battle');
   };
 
+  const lastPracticeTeamRef = useRef<{ team: ParsedMon[]; config: any } | null>(null);
+
+  const handleRestartPracticeBattle = () => {
+    if (!lastPracticeTeamRef.current) return;
+    if (engineRef.current) {
+      engineRef.current.destroy();
+      engineRef.current = null;
+    }
+    setActionLog('');
+    setLogQueue([]);
+    setSelectedAction(null);
+    setArmedMechanic(null);
+    setBattleRequest(null);
+    setUsedMechanics({
+      p1: { mega: false, terastallize: false, zmove: false, dynamax: false },
+      p2: { mega: false, terastallize: false, zmove: false, dynamax: false },
+    });
+    setActiveMonMechanic({ p1: null, p2: null });
+    startPracticeBattleWithTeam(lastPracticeTeamRef.current.team, lastPracticeTeamRef.current.config);
+    toast.success('¡Combate reiniciado con bot rival!');
+  };
+
+  const handleForfeitBattle = () => {
+    if (isLocalPractice) {
+      if (engineRef.current) {
+        engineRef.current.destroy();
+        engineRef.current = null;
+      }
+      setIsLocalPractice(false);
+      setBattleRequest(null);
+      setActionLog('');
+      setLogQueue([]);
+      setSelectedAction(null);
+      setPhase('lobby');
+      toast.info('Te has rendido. Fin del combate.');
+    } else {
+      sendMessage({ type: 'BATTLE_ACTION', payload: 'forfeit' });
+      disconnect();
+      setBattleRequest(null);
+      setPhase('lobby');
+      toast.info('Te has rendido de la partida.');
+    }
+  };
+
   const handleConfirmReady = (finalTeam: ParsedMon[], config: any) => {
     setTeamData(finalTeam);
     setIsMyReady(true);
 
     if (isLocalPractice) {
+      lastPracticeTeamRef.current = { team: finalTeam, config };
       startPracticeBattleWithTeam(finalTeam, config);
     } else {
       const myPacked = toPackedShowdownFormat(finalTeam, { mechanicsConfig: config });
@@ -673,27 +718,54 @@ export default function CombatPage() {
             Interfaz
           </Button>
 
-          {(status === 'connected' || status === 'hosting' || isLocalPractice) && (
-            <div className="flex gap-2 sm:gap-4 items-center">
-              {!isLocalPractice && (
-                <span className="hidden sm:inline text-xs text-gray-400 font-mono">
-                  Sala: {roomId} ({isHost ? 'Host' : 'Client'})
-                </span>
+          {phase === 'battle' ? (
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {isLocalPractice && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRestartPracticeBattle}
+                  className="h-8 px-2 sm:px-3 text-xs border-amber-500/50 text-amber-400 hover:bg-amber-500/20 font-bold flex items-center gap-1"
+                  title="Reiniciar combate contra el bot"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Reiniciar</span>
+                </Button>
               )}
               <Button
                 variant="destructive"
                 size="sm"
-                className="h-8 px-3"
-                onClick={() => {
-                  disconnect();
-                  setIsLocalPractice(false);
-                  setBattleRequest(null);
-                  if (engineRef.current) engineRef.current.destroy();
-                }}
+                className="h-8 px-2 sm:px-3 text-xs font-bold flex items-center gap-1"
+                onClick={handleForfeitBattle}
+                title="Rendirse y regresar al lobby"
               >
-                Salir
+                <span>🏳️</span>
+                <span className="hidden sm:inline">Rendirse</span>
               </Button>
             </div>
+          ) : (
+            (status === 'connected' || status === 'hosting' || isLocalPractice) && (
+              <div className="flex gap-2 sm:gap-4 items-center">
+                {!isLocalPractice && (
+                  <span className="hidden sm:inline text-xs text-gray-400 font-mono">
+                    Sala: {roomId} ({isHost ? 'Host' : 'Client'})
+                  </span>
+                )}
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="h-8 px-3"
+                  onClick={() => {
+                    disconnect();
+                    setIsLocalPractice(false);
+                    setBattleRequest(null);
+                    if (engineRef.current) engineRef.current.destroy();
+                  }}
+                >
+                  Salir
+                </Button>
+              </div>
+            )
           )}
         </div>
       </div>
@@ -913,6 +985,28 @@ export default function CombatPage() {
                   forceSwitch={forceSwitch}
                   handleAction={handleAction}
                   getSpriteAnimClass={getSpriteAnimClass}
+                  armedMechanic={armedMechanic}
+                  usedMechanics={myUsedMechanics}
+                  activeMonHasMechanic={currentMonHasMechanic}
+                  onToggleArmedMechanic={handleToggleArmedMechanic}
+                />
+              ) : themeConfig.arenaTheme === 'classic' ? (
+                <ClassicArenaView
+                  actionLog={actionLog}
+                  logRef={logRef}
+                  battleRequest={battleRequest}
+                  battleState={battleState}
+                  isWait={isWait}
+                  isBusy={isBusy}
+                  selectedAction={selectedAction}
+                  menuLevel={menuLevel}
+                  forceSwitch={forceSwitch}
+                  setMenuLevel={setMenuLevel}
+                  handleAction={handleAction}
+                  getSpriteAnimClass={getSpriteAnimClass}
+                  getTypeIcon={getTypeIcon}
+                  themePlayerA={themeConfig.playerATheme}
+                  themePlayerB={themeConfig.playerBTheme}
                   armedMechanic={armedMechanic}
                   usedMechanics={myUsedMechanics}
                   activeMonHasMechanic={currentMonHasMechanic}

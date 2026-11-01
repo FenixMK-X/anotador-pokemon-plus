@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dex } from '@pkmn/dex';
-import { p5Audio } from '@/lib/audio/p5Audio';
+
 import { MOVES } from '@/data/moves';
 import { getZMoveName, getMaxMoveName, loadTeamMechanicsConfig, isMoveCompatibleWithZCrystal, isMoveMatchingTeraType } from '@/lib/showdown/mechanicsHelper';
 import { playMenuBlip, playSelectSound, playAttackSound } from './p5Audio';

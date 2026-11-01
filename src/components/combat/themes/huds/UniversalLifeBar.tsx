@@ -169,8 +169,8 @@ export const UniversalLifeBar: React.FC<UniversalLifeBarProps> = ({
     <div
       className={`absolute z-20 pointer-events-none select-none ${
         isOpponent
-          ? 'top-[8%] right-[6%] sm:top-[10%] sm:right-[10%]'
-          : 'bottom-[14%] right-[45%] sm:bottom-[20%] sm:right-[55%]'
+          ? 'top-[6%] left-[4%] sm:top-[8%] sm:left-[6%]'
+          : 'bottom-[8%] right-[4%] sm:bottom-[10%] sm:right-[6%]'
       }`}
     >
       <div className="bg-black/75 text-white p-2 sm:p-2.5 rounded-lg shadow-lg border border-gray-700 min-w-[170px] sm:min-w-[200px] backdrop-blur-sm">

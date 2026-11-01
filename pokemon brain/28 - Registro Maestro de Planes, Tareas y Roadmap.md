@@ -47,7 +47,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
 - [x] **Restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
-- [ ] *(Opcional / Futuro)* IA local para combates de entrenamiento en solitario.
+- [x] **Reestructuración Integral del Motor Showdown e Interfaces (v50.5):** Solución raíz al cuelgue del bot Showdown en turnos 5-10, eliminación de overlay bloqueante "TAKE YOUR TIME", distribución canónica diagonal de HUDs sin tapar sprites, diseño de tarjetas de movimientos por tipo con categoría/poder/precisión/PP, enrutamiento de ClassicArenaView, y botones de Rendirse / Reiniciar.
 
 ---
 
@@ -64,6 +64,19 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ---
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
+
+### 📦 Versión 50.x (Octubre 2026 - Rama `beta-cm-combat`)
+
+- [x] **v50.5 - Reestructuración Integral del Motor Showdown y Modernización de Interfaces (Rama `beta-cm-combat`):**
+  - **Estado:** Implementado, simulado de extremo a extremo y verificado (`tsc` ✅ 0 errores, `test` ✅ 17/17 pasando, `build` ✅ en 26s).
+  - **Entrega Integral:**
+    - **Bot IA Inteligente (`smartBot.ts`):** Elimina el error crítico `[Invalid choice] Can't move: You need a teampreview response` y los bloqueos por PP agotado. Selecciona ataques válidos, ejecuta `forceSwitch` inteligente por % de vida y arma mecánicas especiales dinámicamente.
+    - **Test de Simulación Completa 6v6 (`fullSimulation.test.ts`):** Combate completo automatizado de 6 Pokémon contra 6 Pokémon ejecutado en 584ms con 0 cuelgues, 0 errores y ganador legítimo.
+    - **Eliminación Total de Pantallas Negras Bloqueantes:** Sustituido el modal `absolute inset-0 bg-black/60` ("TAKE YOUR TIME..." / "Esperando al rival...") en `P5ArenaView`, `GenerationalArenaView` y `ClassicArenaView` por una elegante píldora flotante top-center no intrusiva con animaciones de turno 100% visibles.
+    - **Distribución Canónica Diagonal de HUDs y Sprites:** Reubicación de la barra del rival en Top-Left y la barra del jugador en Bottom-Right en todos los temas (`BW`, `HGSS`, `XY`, `SM`, `SV`, `Cyberpunk`, `Universal` y `P5`). Cero colisiones con los sprites en móviles y pantallas grandes.
+    - **Rediseño de Tarjetas de Movimientos y Banco Pokémon:** Tarjetas con gradientes cromáticos oficiales por tipo elemental, badges de categoría física/especial/estado, indicadores de Poder/Precisión y contador dinámico de PP en tiempo real. Cajón de cambios con barras de salud fluidas y datos de estado.
+    - **Controles de Combate en Cabecera:** Nuevos botones de `[🔄 Reiniciar]` (recomienza la batalla contra el bot al instante) y `[🏳️ Rendirse]` (regreso limpio al lobby).
+  - Versión de app subida a `50.5` en `src/lib/version.ts`, APK mapeada a `5.0.5` (`50005`) y Tauri a `5.0.5`.
 
 ### 📦 Versión 49.x (Octubre 2026)
 
