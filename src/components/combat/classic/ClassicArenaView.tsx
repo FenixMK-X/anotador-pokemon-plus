@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Dex } from '@pkmn/dex';
 import { Swords, Users, Loader2, Sparkles, Clock, AlertTriangle } from 'lucide-react';
-import { CombatMechanicType } from '../persona5/P5RadialMenu';
-import { MOVES } from '@/data/moves';
 import {
+  CombatMechanicType,
   getZMoveName,
   getMaxMoveName,
   loadTeamMechanicsConfig,
   isMoveCompatibleWithZCrystal,
   isMoveMatchingTeraType,
   getZCrystalType,
+  TERA_ICONS,
 } from '@/lib/showdown/mechanicsHelper';
-import { UniversalLifeBar, TERA_ICONS } from '../themes/huds/UniversalLifeBar';
-import { CombatThemeId } from '../themes/themeRegistry';
+import { ShowdownLifeBar } from './ShowdownLifeBar';
 
 interface ClassicArenaViewProps {
   actionLog: string;
@@ -28,8 +27,6 @@ interface ClassicArenaViewProps {
   handleAction: (action: string) => void;
   getSpriteAnimClass: (side: string, isBack: boolean) => string;
   getTypeIcon: (moveNameRaw: string) => React.ReactNode;
-  themePlayerA?: CombatThemeId;
-  themePlayerB?: CombatThemeId;
   armedMechanic?: CombatMechanicType | null;
   usedMechanics?: Record<CombatMechanicType, boolean>;
   activeMonHasMechanic?: boolean;
@@ -115,8 +112,6 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   setMenuLevel,
   handleAction,
   getSpriteAnimClass,
-  themePlayerA = 'classic',
-  themePlayerB = 'classic',
   armedMechanic = null,
   usedMechanics = { mega: false, terastallize: false, zmove: false, dynamax: false },
   activeMonHasMechanic = false,
@@ -176,8 +171,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
         {oppState && (
           <>
             {/* OPPONENT LIFEBAR (TOP LEFT: AUTHENTIC POKEMON LAYOUT) */}
-            <UniversalLifeBar
-              theme={themePlayerB}
+            <ShowdownLifeBar
               name={oppName}
               level={oppState.level || 50}
               hp={oppState.hp || '100/100'}
@@ -228,8 +222,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
             </div>
 
             {/* PLAYER LIFEBAR (BOTTOM RIGHT: AUTHENTIC POKEMON LAYOUT) */}
-            <UniversalLifeBar
-              theme={themePlayerA}
+            <ShowdownLifeBar
               name={myName}
               level={myState.level || 50}
               hp={myState.hp || '100/100'}

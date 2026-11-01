@@ -1,6 +1,28 @@
 // Helper para resolución y configuración de mecánicas especiales (Mega, Z-Move, Tera, Dynamax)
 
+export type CombatMechanicType = 'mega' | 'terastallize' | 'zmove' | 'dynamax';
 export type MonSpecialMechanic = 'none' | 'mega' | 'zmove' | 'terastallize' | 'dynamax';
+
+export const TERA_ICONS: Record<string, { icon: string; bg: string; text: string }> = {
+  Water: { icon: '💧', bg: 'bg-blue-600 text-white', text: 'Tera Agua' },
+  Fire: { icon: '🔥', bg: 'bg-red-600 text-white', text: 'Tera Fuego' },
+  Grass: { icon: '🌿', bg: 'bg-emerald-600 text-white', text: 'Tera Planta' },
+  Electric: { icon: '⚡', bg: 'bg-yellow-500 text-black', text: 'Tera Eléctrico' },
+  Ice: { icon: '❄️', bg: 'bg-cyan-400 text-black', text: 'Tera Hielo' },
+  Fighting: { icon: '🥊', bg: 'bg-amber-700 text-white', text: 'Tera Lucha' },
+  Poison: { icon: '☠️', bg: 'bg-purple-700 text-white', text: 'Tera Veneno' },
+  Ground: { icon: '🏜️', bg: 'bg-amber-600 text-white', text: 'Tera Tierra' },
+  Flying: { icon: '🦅', bg: 'bg-indigo-400 text-white', text: 'Tera Volador' },
+  Psychic: { icon: '🔮', bg: 'bg-pink-600 text-white', text: 'Tera Psíquico' },
+  Bug: { icon: '🐛', bg: 'bg-lime-600 text-white', text: 'Tera Bicho' },
+  Rock: { icon: '🪨', bg: 'bg-amber-800 text-white', text: 'Tera Roca' },
+  Ghost: { icon: '👻', bg: 'bg-purple-900 text-white', text: 'Tera Fantasma' },
+  Dragon: { icon: '🐉', bg: 'bg-indigo-700 text-white', text: 'Tera Dragón' },
+  Dark: { icon: '🌑', bg: 'bg-neutral-800 text-white', text: 'Tera Siniestro' },
+  Steel: { icon: '⚙️', bg: 'bg-slate-500 text-black', text: 'Tera Acero' },
+  Fairy: { icon: '✨', bg: 'bg-pink-400 text-black', text: 'Tera Hada' },
+  Stellar: { icon: '🌟', bg: 'bg-gradient-to-r from-red-500 via-green-500 to-blue-500 text-white', text: 'Tera Estelar' },
+};
 
 export interface MonMechanicConfig {
   mechanic: MonSpecialMechanic;

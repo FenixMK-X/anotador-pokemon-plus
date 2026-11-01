@@ -48,6 +48,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
 - [x] **Restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
 - [x] **Reestructuración Integral del Motor Showdown e Interfaces (v50.5):** Solución raíz al cuelgue del bot Showdown en turnos 5-10, eliminación de overlay bloqueante "TAKE YOUR TIME", distribución canónica diagonal de HUDs sin tapar sprites, diseño de tarjetas de movimientos por tipo con categoría/poder/precisión/PP, enrutamiento de ClassicArenaView, y botones de Rendirse / Reiniciar.
+- [x] **Unificación Exclusiva a la Interfaz Estándar Oficial Showdown y Purga Total de Temas Gimmick (v50.6):** Eliminación total de temas fragmentados (`persona5/`, `themes/`, `CombatThemeModal.tsx`), creación del HUD oficial `ShowdownLifeBar.tsx` (tarjeta oscura translúcida, PS numéricos y porcentajes exactos, badges minimalistas de Mega/G-Max/Tera), consolidación de `ClassicArenaView.tsx` como el único renderizador oficial, migración de `TERA_ICONS` a `mechanicsHelper.ts`, limpieza de caché local `megalocker-combat-theme` y aligeramiento del bundle.
 
 ---
 
@@ -265,6 +266,23 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
+
+- [x] **v50.6 - Unificación Exclusiva a la Interfaz Oficial Showdown y Purga de Temas Gimmick:**
+  - Purga radical de todas las carpetas y componentes de temas alternativos (`persona5/`, `themes/`, `CombatThemeModal.tsx`) que generaban layouts deformados, tipografías rotas y elementos visuales disonantes.
+  - Creación de `ShowdownLifeBar.tsx` con diseño fiel a Pokémon Showdown: tarjeta oscura estilizada, barras fluidas verde/amarillo/rojo, PS exactos + porcentaje, estados oficiales (`QUE`, `PAR`, `TOX`, etc.) y distintivos limpios (`★ MEGA`, `♦ G-MAX`, `✦ TERA`).
+  - Estandarización de `ClassicArenaView.tsx` como la única arena de combate activa con grilla de movimientos por tipo elemental y banquillo nítido.
+  - Desacoplamiento de `TERA_ICONS` en `mechanicsHelper.ts` y purga preventiva de `megalocker-combat-theme` en `localStorage`.
+  - Verificación total: 17/17 tests passing en Vitest, compilación limpia sin advertencias y reducción de 64 kB en el bundle.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 18]].
+
+- [x] **v50.5 - Reestructuración Integral del Motor Showdown e Interfaces:**
+  - Solución al cuelgue de turnos del bot de práctica mediante `smartBot.ts` con selección inteligente y soporte de TeamPreview.
+  - Eliminación de pantalla negra "TAKE YOUR TIME" reemplazada por píldora flotante minimalista no bloqueante.
+  - Posicionamiento diagonal canónico de HUDs y Sprites eliminando solapamientos.
+  - Tarjetas de movimiento rediseñadas con colores elementales, iconos de categoría, poder, precisión y PP dinámicos.
+  - Adición de botones de Rendirse y Reiniciar combate.
+  - Suite de test completa 6v6 de extremo a extremo `fullSimulation.test.ts`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 17]].
 
 - [x] **v50.4 - Restauración Integral del Motor de Combate Showdown y Vistas Tácticas en `beta-cm-combat`:**
   - Creación y checkout de rama aislada `beta-cm-combat` garantizando la integridad de `beta` y `main`.

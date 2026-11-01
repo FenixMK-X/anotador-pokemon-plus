@@ -15,7 +15,7 @@ import {
   loadTeamMechanicsConfig,
   saveTeamMechanicsConfig,
 } from '@/lib/showdown/mechanicsHelper';
-import { TERA_ICONS } from './themes/huds/UniversalLifeBar';
+import { TERA_ICONS } from '@/lib/showdown/mechanicsHelper';
 
 interface TeamMechanicsModalProps {
   open: boolean;

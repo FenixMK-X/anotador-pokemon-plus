@@ -326,6 +326,20 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - **Tarjetas de Movimientos y Banco Rediseñadas:** Tarjetas de ataque con gradientes cromáticos oficiales por tipo elemental (Fuego, Agua, Planta, Eléctrico, etc.), iconos de categoría (Físico 💥, Especial 🌀, Estado 🛡️), indicador de Poder, Precisión y contador dinámico de PP (verde/amarillo/rojo). Panel de cambios con barras de vida de alto contraste, porcentajes reales, estados alterados y tipos elementales.
   - **Control de Flujo:** Botones accesibles de `[🔄 Reiniciar]` (recomienza la batalla de prueba con 1 click) y `[🏳️ Rendirse]` en la cabecera.
 
+## 🛡️ Aprendizaje 18: Unificación Exclusiva a la Interfaz Estándar Oficial de Pokémon Showdown y Purga Total de Temas Gimmick (v50.6)
+- **Síntoma:** Al abrir el simulador de combate, la interfaz aparecía deformada con tipografías sesgadas sobredimensionadas, insignias gigantescas en forma de estrella, menús radiales y paneles diagonales rotos (tema Persona 5 Royal y temas generacionales fragmentados) que destruían la legibilidad, arruinaban la experiencia en móviles y generaban rechazo visual absoluto en el usuario.
+- **Causa Raíz:**
+  1. `CombatPage.tsx` tenía configurado por defecto el tema `'persona5'`, guardándolo además en `localStorage['megalocker-combat-theme']`.
+  2. Los temas visuales acumulaban más de 15 componentes fragmentados (`persona5/`, `themes/`, `BWLifeBar`, `HGSSLifeBar`, `XYLifeBar`, `SunMoonLifeBar`, `TerastalLifeBar`, `CyberpunkLifeBar`, `UniversalLifeBar`, `P5RadialMenu`, etc.) con transformaciones CSS agresivas (`skew-x-[-12deg]`, rotaciones, filtros agresivos) que no escalaban en distintas resoluciones.
+  3. `TeamMechanicsModal.tsx` dependía de un subcomponente de tema eliminado (`UniversalLifeBar`) para exportar `TERA_ICONS`.
+- **Solución / Regla de Aprendizaje:**
+  - **Purga Radical de Temas Gimmick:** Se eliminaron por completo las carpetas `src/components/combat/persona5` y `src/components/combat/themes`, así como el selector `CombatThemeModal.tsx`.
+  - **Desacoplamiento de Mecánicas Tácticas:** Se definió `CombatMechanicType` y se reubicó `TERA_ICONS` directamente en `src/lib/showdown/mechanicsHelper.ts`, eliminando cualquier dependencia de componentes visuales.
+  - **Componente Showdown Canónico (`ShowdownLifeBar.tsx`):** Creado un componente de HUD oficial inspirado fielmente en Pokémon Showdown: tarjeta oscura semitransparente con borde sutil, tipografía limpia y sin sesgos, visualización dual de PS exactos (`164 / 164`) y porcentaje dinámico (`100%`), barra de salud suave con transición cromática verde/ámbar/rojo, píldoras oficiales de estados alterados (`QUE`, `PAR`, `TOX`, `DOR`, `CON`) e insignias minimalistas de mecánicas tácticas (`★ MEGA`, `♦ G-MAX`, `✦ TERA`).
+  - **Estandarización de `ClassicArenaView.tsx`:** Consolidada como la única vista de arena de combate. Distribución diagonal ergonómica (rival superior izquierda, jugador inferior derecha), parrilla de movimientos 2x2 con colores de tipo elemental y contadores dinámicos de PP, y banquillo accesible con estados en tiempo real.
+  - **Limpieza de Caché Local:** `CombatPage.tsx` purga automáticamente la clave obsoleta `localStorage.removeItem('megalocker-combat-theme')` al montar para sanear navegadores existentes.
+  - **Verificación Total:** Compilación sin errores (`npx tsc --noEmit`), 17/17 tests aprobados en Vitest y reducción de 64 kB en el bundle de producción.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

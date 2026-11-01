@@ -36,20 +36,12 @@ import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
 import { parseSaveFile, ParsedMon } from '@/lib/saveParser';
 import { toast } from 'sonner';
 import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
-import { P5ArenaView } from '@/components/combat/persona5/P5ArenaView';
-import { GenerationalArenaView } from '@/components/combat/themes/arenas/GenerationalArenaView';
 import { CombatTeamPreviewView } from '@/components/combat/CombatTeamPreviewView';
-import { CombatThemeModal, type CombatThemeConfig } from '@/components/combat/CombatThemeModal';
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
-import { CombatMechanicType } from '@/components/combat/persona5/P5RadialMenu';
-import { normalizeShowdownSpriteSpecies, isMoveCompatibleWithZCrystal, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
+import { CombatMechanicType, normalizeShowdownSpriteSpecies, isMoveCompatibleWithZCrystal, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
 
-const DEFAULT_THEME_CONFIG: CombatThemeConfig = {
-  arenaTheme: 'persona5',
-  playerATheme: 'persona5',
-  playerBTheme: 'persona5',
-};
+
 
 export default function CombatPage() {
   const navigate = useNavigate();
@@ -83,16 +75,14 @@ export default function CombatPage() {
     isWinner: false,
   });
 
-  const [themeConfig, setThemeConfig] = useState<CombatThemeConfig>(() => {
-    try {
-      const saved = localStorage.getItem('megalocker-combat-theme');
-      return saved ? JSON.parse(saved) : DEFAULT_THEME_CONFIG;
-    } catch {
-      return DEFAULT_THEME_CONFIG;
-    }
-  });
-  const [themeModalOpen, setThemeModalOpen] = useState(false);
+
   const [teamMechanicsModalOpen, setTeamMechanicsModalOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem('megalocker-combat-theme');
+    } catch {}
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -143,14 +133,7 @@ export default function CombatPage() {
     toast.success('¡Equipo competitivo predeterminado cargado!');
   };
 
-  const handleUpdateThemeConfig = (newConfig: CombatThemeConfig) => {
-    setThemeConfig(newConfig);
-    try {
-      localStorage.setItem('megalocker-combat-theme', JSON.stringify(newConfig));
-    } catch (e) {
-      console.error(e);
-    }
-  };
+
 
   const pushLog = (line: string) => {
     setActionLog(prev => {
@@ -701,22 +684,12 @@ export default function CombatPage() {
               COMBATE {isLocalPractice ? 'PRÁCTICA (BOT)' : 'P2P'}
             </h1>
             <span className="text-[10px] text-gray-400 font-medium">
-              Tema: {themeConfig.arenaTheme === 'persona5' ? 'Persona 5 Royal' : 'Clásica Showdown'}
+              Motor: Pokémon Showdown Competitivo
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Theme customizer button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setThemeModalOpen(true)}
-            className="h-8 px-2 text-xs border-red-500/40 text-red-400 hover:bg-red-500/20"
-          >
-            <Sparkles className="w-3.5 h-3.5 mr-1 text-amber-400" />
-            Interfaz
-          </Button>
 
           {phase === 'battle' ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -770,13 +743,7 @@ export default function CombatPage() {
         </div>
       </div>
 
-      {/* Theme Modal */}
-      <CombatThemeModal
-        open={themeModalOpen}
-        onClose={() => setThemeModalOpen(false)}
-        config={themeConfig}
-        onChangeConfig={handleUpdateThemeConfig}
-      />
+
 
       {/* Battle End Modal */}
       <BattleEndModal
@@ -973,69 +940,25 @@ export default function CombatPage() {
         {phase === 'battle' && (
           <div className="w-full h-full flex flex-col relative min-h-0 overflow-hidden">
             <ArenaErrorBoundary>
-              {themeConfig.arenaTheme === 'persona5' ? (
-                <P5ArenaView
-                  actionLog={actionLog}
-                  logRef={logRef}
-                  battleRequest={battleRequest}
-                  battleState={battleState}
-                  isWait={isWait}
-                  isBusy={isBusy}
-                  selectedAction={selectedAction}
-                  forceSwitch={forceSwitch}
-                  handleAction={handleAction}
-                  getSpriteAnimClass={getSpriteAnimClass}
-                  armedMechanic={armedMechanic}
-                  usedMechanics={myUsedMechanics}
-                  activeMonHasMechanic={currentMonHasMechanic}
-                  onToggleArmedMechanic={handleToggleArmedMechanic}
-                />
-              ) : themeConfig.arenaTheme === 'classic' ? (
-                <ClassicArenaView
-                  actionLog={actionLog}
-                  logRef={logRef}
-                  battleRequest={battleRequest}
-                  battleState={battleState}
-                  isWait={isWait}
-                  isBusy={isBusy}
-                  selectedAction={selectedAction}
-                  menuLevel={menuLevel}
-                  forceSwitch={forceSwitch}
-                  setMenuLevel={setMenuLevel}
-                  handleAction={handleAction}
-                  getSpriteAnimClass={getSpriteAnimClass}
-                  getTypeIcon={getTypeIcon}
-                  themePlayerA={themeConfig.playerATheme}
-                  themePlayerB={themeConfig.playerBTheme}
-                  armedMechanic={armedMechanic}
-                  usedMechanics={myUsedMechanics}
-                  activeMonHasMechanic={currentMonHasMechanic}
-                  onToggleArmedMechanic={handleToggleArmedMechanic}
-                />
-              ) : (
-                <GenerationalArenaView
-                  actionLog={actionLog}
-                  logRef={logRef}
-                  battleRequest={battleRequest}
-                  battleState={battleState}
-                  isWait={isWait}
-                  isBusy={isBusy}
-                  selectedAction={selectedAction}
-                  menuLevel={menuLevel}
-                  forceSwitch={forceSwitch}
-                  setMenuLevel={setMenuLevel}
-                  handleAction={handleAction}
-                  getSpriteAnimClass={getSpriteAnimClass}
-                  getTypeIcon={getTypeIcon}
-                  themeArena={themeConfig.arenaTheme}
-                  themePlayerA={themeConfig.playerATheme}
-                  themePlayerB={themeConfig.playerBTheme}
-                  armedMechanic={armedMechanic}
-                  usedMechanics={myUsedMechanics}
-                  activeMonHasMechanic={currentMonHasMechanic}
-                  onToggleArmedMechanic={handleToggleArmedMechanic}
-                />
-              )}
+              <ClassicArenaView
+                actionLog={actionLog}
+                logRef={logRef}
+                battleRequest={battleRequest}
+                battleState={battleState}
+                isWait={isWait}
+                isBusy={isBusy}
+                selectedAction={selectedAction}
+                menuLevel={menuLevel}
+                forceSwitch={forceSwitch}
+                setMenuLevel={setMenuLevel}
+                handleAction={handleAction}
+                getSpriteAnimClass={getSpriteAnimClass}
+                getTypeIcon={getTypeIcon}
+                armedMechanic={armedMechanic}
+                usedMechanics={myUsedMechanics}
+                activeMonHasMechanic={currentMonHasMechanic}
+                onToggleArmedMechanic={handleToggleArmedMechanic}
+              />
             </ArenaErrorBoundary>
           </div>
         )}
