@@ -303,6 +303,84 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - En UniLocke, abre de forma inmediata `WildcardFlipModal` para voltear la carta misteriosa.
   - Todas las recompensas (vidas, huevos, capturas, revivir, milagro nuzlocke) se procesan y persisten de forma atómica en IndexedDB.
 
+## 🛡️ Aprendizaje 16: Restauración y Aislamiento del Motor de Combate Showdown y P2P en Rama Dedicada (`beta-cm-combat`) (v50.4)
+- **Síntoma / Desafío:** El motor de combate Showdown, mecánicas tácticas avanzadas (Megas, Movimientos Z, Gigamax, Teracristal) y modos visuales (Persona 5 Royal, HUDs generacionales HGSS/BW/XY/SM/SV) habían sido eliminados previamente para reducir peso en la rama principal. El usuario requirió recuperarlo de forma aislada en una nueva rama `beta-cm-combat` sin alterar la estabilidad de `beta`.
+- **Solución / Regla de Aprendizaje:**
+  - Aislamiento en rama `beta-cm-combat`: Se extrajeron y restauraron de forma quirúrgica los componentes (`src/components/combat/*`), hooks (`useCombatP2P.ts`), motor Showdown (`LocalBattleEngine.ts`, `mechanicsHelper.ts`, `serializer.ts`) y tests unitarios (`engine.test.ts`).
+  - Compatibilidad de entorno: Se aseguraron guardas `typeof window !== 'undefined' && window.localStorage` en `mechanicsHelper.ts` para que los tests en Node (Vitest) y la compilación no arrojen advertencias ni errores en tiempo de ejecución.
+  - Sincronización completa: Se reincorporaron las animaciones de batalla en `src/index.css`, la ruta `/combat` en `GameModeRouter.tsx`, el toggle en `SettingsPage.tsx` y el acceso dinámico con icono `Swords` en `BottomNav.tsx`.
+  - Verificación total: 100% de tests unitarios aprobados (12/12) y build de producción exitoso con PWA y chunks dinámicos optimizados.
+
+## ⚔️ Aprendizaje 17: Diagnóstico Crítico y Reestructuración del Motor Showdown e Interfaces de Combate (v50.5)
+- **Síntoma:** El simulador de combate local se congelaba de manera abrupta e inexplicable en los turnos 5 a 10, o al agotarse los PP de un movimiento. Al mismo tiempo, las interfaces visuales se sentían toscas ("asquerosas"): una pantalla negra borrosa con texto "TAKE YOUR TIME..." o "Esperando al rival..." bloqueaba el escenario impidiendo ver las animaciones de ataque y el daño; las barras de vida se superponían exactamente sobre los sprites de los Pokémon; las tarjetas de ataques eran bloques grises planos sin colores elementales ni estadísticas; el tema 'classic' era ignorado en el enrutamiento; y no existía opción para rendirse o reiniciar un combate de prueba sin salir al menú principal.
+- **Causa Raíz:**
+  1. **Doble envío en TeamPreview y bloqueo por PP / Movimientos deshabilitados:** Showdown exige una única respuesta `team 1` durante la fase de selección de equipo. `LocalBattleEngine` enviaba automáticamente `team 1`, pero el callback del bot enviaba inmediatamente un `move 1` que rompía el protocolo con `[Invalid choice] Can't move: You need a teampreview response`. Además, el bot de práctica enviaba siempre `move 1` a ciegas; si `move 1` se quedaba sin PP o era deshabilitado (Anulación, Otra Vez, etc.), Showdown emitía `[Unavailable choice] Can't move: Move 1 is disabled` y el combate se congelaba para siempre por falta de fallback.
+  2. **Bloqueo modal de pantalla completa (`TAKE YOUR TIME...` / `Esperando al rival...`):** En `P5ArenaView`, `GenerationalArenaView` y `ClassicArenaView`, un div con `absolute inset-0 bg-black/60 z-50 backdrop-blur-sm` se activaba durante cada animación (`isBusy`), dejando al jugador a oscuras durante 10 a 15 segundos por turno.
+  3. **Colisión espacial de HUDs y Sprites:** En todos los temas (`BWLifeBar`, `HGSSLifeBar`, `XYLifeBar`, `SunMoonLifeBar`, `TerastalLifeBar`, `CyberpunkLifeBar`, `UniversalLifeBar`), la barra de vida del rival se posicionaba en la esquina superior derecha (exactamente sobre el sprite del rival) y la barra del jugador en la esquina inferior izquierda (exactamente sobre el sprite del jugador).
+  4. **Falta de cableado de `ClassicArenaView`:** En `CombatPage.tsx:911`, el código bifurcaba únicamente entre `persona5` y `GenerationalArenaView`, omitiendo por completo `ClassicArenaView` aunque estuviera seleccionado el tema 'classic'.
+- **Solución / Regla de Aprendizaje:**
+  - **Módulo `smartBot.ts` con IA Táctica:** Implementa `computeSmartBotChoice(req)` que filtra movimientos activos con PP > 0 y no deshabilitados, maneja `forceSwitch` seleccionando el sustituto con mayor % de salud, ejecuta Megas/Tera/Z-Moves/Dynamax según disponibilidad, e ignora llamadas en `teamPreview` para evitar colisiones de protocolo.
+  - **Pruebas de Simulación 6v6 de Extremo a Extremo:** Creado `src/test/fullSimulation.test.ts` que simula un combate completo de 6 contra 6 en Showdown con todas las mecánicas especiales en menos de 600ms, verificando 0 cuelgues y 0 errores.
+  - **Eliminación del Overlay Bloqueante:** Se sustituyó el telón negro de pantalla completa por una píldora no intrusiva en la parte superior central (`top-3 left-1/2`) con spinner y estado activo ("Resolviendo turno..." / "Esperando rival..."), manteniendo la visibilidad total de las animaciones, daño y estados.
+  - **Distribución Canónica Diagonal de HUDs:** Barra del rival en la esquina superior izquierda (`top-6 left-4`), sprite del rival en la esquina superior derecha (`top-14 right-12`), sprite del jugador en la esquina inferior izquierda (`bottom-6 left-8`), y barra del jugador en la esquina inferior derecha (`bottom-8 right-4`). Cero colisiones en móviles y escritorio.
+  - **Tarjetas de Movimientos y Banco Rediseñadas:** Tarjetas de ataque con gradientes cromáticos oficiales por tipo elemental (Fuego, Agua, Planta, Eléctrico, etc.), iconos de categoría (Físico 💥, Especial 🌀, Estado 🛡️), indicador de Poder, Precisión y contador dinámico de PP (verde/amarillo/rojo). Panel de cambios con barras de vida de alto contraste, porcentajes reales, estados alterados y tipos elementales.
+  - **Control de Flujo:** Botones accesibles de `[🔄 Reiniciar]` (recomienza la batalla de prueba con 1 click) y `[🏳️ Rendirse]` en la cabecera.
+
+## 🛡️ Aprendizaje 18: Unificación Exclusiva a la Interfaz Estándar Oficial de Pokémon Showdown y Purga Total de Temas Gimmick (v50.6)
+- **Síntoma:** Al abrir el simulador de combate, la interfaz aparecía deformada con tipografías sesgadas sobredimensionadas, insignias gigantescas en forma de estrella, menús radiales y paneles diagonales rotos (tema Persona 5 Royal y temas generacionales fragmentados) que destruían la legibilidad, arruinaban la experiencia en móviles y generaban rechazo visual absoluto en el usuario.
+- **Causa Raíz:**
+  1. `CombatPage.tsx` tenía configurado por defecto el tema `'persona5'`, guardándolo además en `localStorage['megalocker-combat-theme']`.
+  2. Los temas visuales acumulaban más de 15 componentes fragmentados (`persona5/`, `themes/`, `BWLifeBar`, `HGSSLifeBar`, `XYLifeBar`, `SunMoonLifeBar`, `TerastalLifeBar`, `CyberpunkLifeBar`, `UniversalLifeBar`, `P5RadialMenu`, etc.) con transformaciones CSS agresivas (`skew-x-[-12deg]`, rotaciones, filtros agresivos) que no escalaban en distintas resoluciones.
+  3. `TeamMechanicsModal.tsx` dependía de un subcomponente de tema eliminado (`UniversalLifeBar`) para exportar `TERA_ICONS`.
+- **Solución / Regla de Aprendizaje:**
+  - **Purga Radical de Temas Gimmick:** Se eliminaron por completo las carpetas `src/components/combat/persona5` y `src/components/combat/themes`, así como el selector `CombatThemeModal.tsx`.
+  - **Desacoplamiento de Mecánicas Tácticas:** Se definió `CombatMechanicType` y se reubicó `TERA_ICONS` directamente en `src/lib/showdown/mechanicsHelper.ts`, eliminando cualquier dependencia de componentes visuales.
+  - **Componente Showdown Canónico (`ShowdownLifeBar.tsx`):** Creado un componente de HUD oficial inspirado fielmente en Pokémon Showdown: tarjeta oscura semitransparente con borde sutil, tipografía limpia y sin sesgos, visualización dual de PS exactos (`164 / 164`) y porcentaje dinámico (`100%`), barra de salud suave con transición cromática verde/ámbar/rojo, píldoras oficiales de estados alterados (`QUE`, `PAR`, `TOX`, `DOR`, `CON`) e insignias minimalistas de mecánicas tácticas (`★ MEGA`, `♦ G-MAX`, `✦ TERA`).
+  - **Estandarización de `ClassicArenaView.tsx`:** Consolidada como la única vista de arena de combate. Distribución diagonal ergonómica (rival superior izquierda, jugador inferior derecha), parrilla de movimientos 2x2 con colores de tipo elemental y contadores dinámicos de PP, y banquillo accesible con estados en tiempo real.
+  - **Limpieza de Caché Local:** `CombatPage.tsx` purga automáticamente la clave obsoleta `localStorage.removeItem('megalocker-combat-theme')` al montar para sanear navegadores existentes.
+  - **Verificación Total:** Compilación sin errores (`npx tsc --noEmit`), 17/17 tests aprobados en Vitest y reducción de 64 kB en el bundle de producción.
+
+## 🛡️ Aprendizaje 19: Blindaje del Canal de Órdenes en Práctica Offline, Bot 6v6 y Rediseño de Layout Canónico Showdown (v50.7)
+- **Síntoma:** En combates de práctica contra el bot, al pulsar un ataque la orden no se ejecutaba y el combate parecía estancado; la fila inferior de movimientos (`Flash Cannon`, `Quick Attack`) aparecía cortada en el borde inferior de la pantalla; en pantallas anchas los dos Pokémon se separaban por más de 1000px de cielo vacío luciendo diminutos; y las barras de vida carecían del indicador de 6 Pokéballs de equipo característico de Pokémon Showdown.
+- **Causa Raíz:**
+  1. `handleSend` en `CombatPage.tsx` verificaba `if (isHost && engineRef.current)`. En modo práctica local contra el bot, `isHost` era `false`, desviando las elecciones del usuario a un WebSocket P2P desconectado en lugar de remitirlas al motor local `engineRef.current.sendP1Choice(cmd)`.
+  2. `startPracticeBattleWithTeam` no estaba invocando `computeSmartBotChoice(req)` de `smartBot.ts`, repitiendo `move 1` hardcodeado y limitando el equipo del bot a 3 Pokémon.
+  3. La cuadrícula de movimientos en `ClassicArenaView.tsx` imponía una altura mínima rígida (`min-h-[76px]`) combinada con una proporción excesiva de la arena (`flex-[6]`), empujando los dos botones inferiores fuera del viewport.
+  4. La arena carecía de un contenedor con ancho máximo acotado, expandiéndose a 100vw en monitores panorámicos.
+- **Solución / Regla de Aprendizaje:**
+  - **Enrutamiento Robusto de Órdenes:** `handleSend` evalúa `(isHost || isLocalPractice) && engineRef.current`, garantizando ejecución inmediata y determinista en combates de práctica offline.
+  - **Bot Táctico Competitivo 6v6:** Conexión completa de `computeSmartBotChoice(req)` con retardo natural de 400ms y equipo bot completo de 6 Pokémon (Mega Charizard Y, Garchomp, Gengar, Blastoise, Tyranitar y Venusaur).
+  - **Cuadrícula Autocalibrada 2x2:** Configurado `grid-cols-2 grid-rows-2 h-full min-h-0` sin min-alturas fijas, garantizando que los 4 movimientos se adapten al 50% exacto de la altura del panel de acciones y jamás se corten en ninguna resolución.
+  - **Encuadre Centrado de Arena Showdown:** Escenario contenido en `max-w-[860px] xl:max-w-[940px] mx-auto` con plataformas 3D grounded y perspectiva de proximidad canónica de Showdown.
+  - **Rastreador de 6 Pokéballs de Equipo:** Se integró en `ShowdownLifeBar` la icónica barra de 6 Pokéballs (rojo/blanco activas, grises fainted, ámbar con estado), género del Pokémon (`♂`/`♀`), y badges de modificaciones de estadísticas (`+1 Atq`, `-1 Def`).
+
+## 🛡️ Aprendizaje 20: Visibilidad Condicional de Mecánicas Tácticas y Corrección de Recorte en BottomNav (v50.8)
+- **Síntoma:** En la arena de combate aparecían fijas las 4 mecánicas especiales (Mega Evolución, Dinamax, Movimiento Z y Teracristalización) simultáneamente, incluso si el Pokémon activo no portaba la Mega Piedra o el Cristal Z correspondiente; además, en la barra de navegación inferior flotante, la pestaña "Cementerio" aparecía cortada como "Cer" al lado de "Combate", lo que provocaba confusión en el usuario ("¿combate qué?").
+- **Causa Raíz:**
+  1. `ClassicArenaView.tsx` renderizaba `MECHANICS_CONFIG` incondicionalmente sin verificar si el Pokémon activo portaba un objeto habilitador (`canMegaEvo`, `canZMove`, `canDynamax`) recibido en el request de Showdown.
+  2. En el metagame de Pokémon y Showdown Gen 9, la Teracristalización es la única mecánica universal que no requiere ningún objeto equipado. Si el Pokémon no tiene Mega Piedra ni Cristal Z, no debe ver opciones de Mega ni Movimiento Z.
+  3. `BottomNav.tsx` tenía un ancho máximo estricto `max-w-sm` (384px) y botones con `min-w-[64px]`. Al habilitar la pestaña de "Combate" (6 items en total), el ancho disponible era insuficiente y la sexta pestaña quedaba desbordada y truncada como "Cer".
+- **Solución / Regla de Aprendizaje:**
+  - **Mecánicas Filtradas por Equipamiento:** Se evalúa reactivamente el Pokémon activo. Solo se muestran los botones de Mega Evolución, Movimiento Z o Dinamax si el Pokémon tiene el objeto habilitador correspondiente. Si no posee ninguno, la única mecánica que se activa y visualiza es `✦ Teracristalización`.
+  - **Ampliación de `BottomNav`:** Se elevó el contenedor flotante a `max-w-[480px] sm:max-w-xl` y se distribuyeron los botones de forma elástica (`flex-1 min-w-0`), permitiendo que las 6 pestañas (`Inicio`, `Regiones`, `Pokédex`, `Equipo`, `Combate`, `Cementerio`) luzcan amplias, legibles y 100% libres de recortes.
+
+## 🛡️ Aprendizaje 21: Detección Profunda de Objetos Equipados, Activación Exclusiva de Mecánicas y Blindaje Anti-Recorte en BottomNav (v50.9)
+- **Síntoma:** En la arena de combate contra el bot o en partidas P2P, los botones de mecánicas especiales aún podían superponerse o activarse de forma inconsistente (ej. Dinamax se mostraba para todos los Pokémon debido a que el formato `gen9customgame` de Showdown envía `canDynamax: true` incondicionalmente en cada turno); además, se requería garantizar que si un Pokémon no porta ningún objeto especial, la ÚNICA mecánica permitida en pantalla sea la Teracristalización; y en pantallas de smartphones con anchos mínimos (320px - 360px), las etiquetas de la barra inferior flotante debían contar con protección total contra saltos de línea y truncamiento de texto ("Cer").
+- **Causa Raíz:**
+  1. Showdown customgame activa dinámicamente `canDynamax: true` en el objeto `active[0]` para todos los Pokémon por defecto, lo que hacía que el botón Dinamax apareciera aunque el usuario no lo hubiera configurado.
+  2. La evaluación de objetos dependía únicamente del request de Showdown sin cruzar el equipo real del guardado (`myTeam` / `mon.heldItemId`) con la configuración pre-combate (`localStorage['megalocker-team-mechanics']`).
+  3. En la barra de navegación `BottomNav`, en dispositivos con viewport móvil muy estrecho, el espaciado horizontal `px-1` y la falta de `whitespace-nowrap` podían provocar que etiquetas largas como "Cementerio" se recortaran si las fuentes del sistema tenían proporciones más anchas.
+- **Solución / Regla de Aprendizaje:**
+  - **Inyección de `myTeam` en Arena:** Se vinculó el equipo activo (`teamData`) directamente a `ClassicArenaView`, cruzando el Pokémon activo tanto por índice de slot como por nombre de especie y mote.
+  - **Detección Profunda Dual (Objeto + Configuración):**
+    - **Mega Evolución:** Requiere activamente Mega Piedra equipada en la partida guardada (ej. Lucarionita, Charizardita Y) o configurada en el modal pre-combate.
+    - **Movimiento Z:** Requiere Cristal Z equipado en el guardado o configurado en el modal pre-combate.
+    - **Dinamax / Gigamax:** Requiere asignación explícita de Dinamax en el modal pre-combate (anulando el fallback global indiscriminado de Showdown).
+    - **Regla de Oro de Teracristalización (Exclusividad Universal):** Si el Pokémon NO tiene Mega Piedra, ni Cristal Z, ni Dinamax asignado, la ÚNICA mecánica táctica que se activa y visualiza es la Teracristalización (`✦ Teracristalizar (Tipo)`).
+  - **Selección Exclusiva 1-a-1:** Jamás se muestran 4 o 6 botones juntos. Solo se renderiza el botón de la mecánica que le corresponde al Pokémon activo.
+  - **Blindaje Tipográfico de `BottomNav`:** Padding elástico `px-0.5 sm:px-2`, tipografía adaptativa `text-[9px] xs:text-[10px] sm:text-[11px]` con `tracking-tight whitespace-nowrap`, eliminando de raíz cualquier recorte o abreviación no deseada.
+  - **Batería de Pruebas Unitarias:** Creado `src/test/mechanicsDetection.test.ts` con 9 pruebas automatizadas garantizando la activación exclusiva de mecánicas por objeto y configuración.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

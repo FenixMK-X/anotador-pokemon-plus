@@ -11,6 +11,7 @@ export interface GlobalState {
   selectedRegionId: string | null;
   difficulty: Difficulty;
   lockVariant: LockVariant;
+  enableCombat?: boolean;
 }
 
 export interface Region {

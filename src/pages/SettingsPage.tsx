@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw, Dice5, Trash2 } from 'lucide-react';
+import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw, Dice5, Trash2, Swords } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { Layout } from '@/components/Layout';
@@ -32,7 +32,7 @@ import {
 import { SaveListModal } from '@/components/SaveListModal';
 
 export default function SettingsPage() {
-  const { globalState, regions, battles, resetAll, isLoading, exportData, importData, randomizerData, toggleRandomizerActive, clearRandomizerLog } = useMegalocker();
+  const { globalState, regions, battles, resetAll, isLoading, exportData, importData, toggleCombat, randomizerData, toggleRandomizerActive, clearRandomizerLog } = useMegalocker();
   const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -186,6 +186,33 @@ export default function SettingsPage() {
 
 
 
+
+        {/* Combat Setting */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card p-4 space-y-4"
+        >
+          <h2 className="font-display font-semibold text-lg flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Swords size={18} className="text-primary" />
+              Motor de Combate (Showdown / P2P)
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input 
+                type="checkbox" 
+                className="sr-only peer" 
+                checked={globalState.enableCombat !== false}
+                onChange={(e) => toggleCombat(e.target.checked)}
+              />
+              <div className="w-11 h-6 bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary border border-white/10"></div>
+            </label>
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Habilita la pestaña de Combate con simulador local Showdown, modos Persona 5 Royal / Generacionales y batallas P2P.
+          </p>
+        </motion.div>
 
         {/* Randomizer Log Settings */}
         {randomizerData && (

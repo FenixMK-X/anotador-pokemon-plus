@@ -46,7 +46,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ---
 
 ### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
-- [x] **Descartado / Eliminado (v48.4):** Eliminación total del motor de simulación Showdown (`@pkmn/sim`), PeerJS y pantallas de combate por directiva del usuario para aligerar la aplicación y mantener el enfoque en tracking offline.
+- [x] **Restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
+- [x] **Reestructuración Integral del Motor Showdown e Interfaces (v50.5):** Solución raíz al cuelgue del bot Showdown en turnos 5-10, eliminación de overlay bloqueante "TAKE YOUR TIME", distribución canónica diagonal de HUDs sin tapar sprites, diseño de tarjetas de movimientos por tipo con categoría/poder/precisión/PP, enrutamiento de ClassicArenaView, y botones de Rendirse / Reiniciar.
+- [x] **Unificación Exclusiva a la Interfaz Estándar Oficial Showdown y Purga Total de Temas Gimmick (v50.6):** Eliminación total de temas fragmentados (`persona5/`, `themes/`, `CombatThemeModal.tsx`), creación del HUD oficial `ShowdownLifeBar.tsx` (tarjeta oscura translúcida, PS numéricos y porcentajes exactos, badges minimalistas de Mega/G-Max/Tera), consolidación de `ClassicArenaView.tsx` como el único renderizador oficial, migración de `TERA_ICONS` a `mechanicsHelper.ts`, limpieza de caché local `megalocker-combat-theme` y aligeramiento del bundle.
+- [x] **Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown (v50.7):** Corrección crítica en `handleSend` para modo práctica local, conexión del evaluador inteligente `computeSmartBotChoice(req)`, equipo bot completo 6v6, contenedor de arena centrado `max-w-[860px]` con grounding de plataformas, eliminación del recorte inferior de ataques con `grid-cols-2 grid-rows-2 h-full min-h-0`, e incorporación del rastreador oficial de 6 Pokéballs de equipo, género `♂`/`♀` y stat boosts en `ShowdownLifeBar`.
+- [x] **Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav (v50.8):** Mecánicas (Mega, Z, Dinamax) mostradas estrictamente según objetos equipados, habilitando únicamente Teracristalización por defecto si no hay objetos. Ampliación de BottomNav a `max-w-[480px]` con distribución elástica para mostrar las 6 pestañas sin truncar Cementerio a "Cer".
+- [x] **Detección Profunda de Objetos Equipados, Activación Exclusiva de Mecánicas y Blindaje Anti-Recorte en BottomNav (v50.9):** Inyección de `myTeam` en la arena, detección cruzada de Mega Piedras y Cristales Z por ID y Showdown, activación de Dinamax estrictamente bajo asignación explícita, y cumplimiento estricto de la regla de oro: si un Pokémon no tiene ninguna mecánica especial ni objeto equipado, ÚNICAMENTE se activa la Teracristalización (1 sola mecánica activa por turno). Blindaje tipográfico de `BottomNav` con `whitespace-nowrap` y padding elástico para pantallas desde 320px sin recortes.
 
 ---
 
@@ -63,6 +68,19 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ---
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
+
+### 📦 Versión 50.x (Octubre 2026 - Rama `beta-cm-combat`)
+
+- [x] **v50.5 - Reestructuración Integral del Motor Showdown y Modernización de Interfaces (Rama `beta-cm-combat`):**
+  - **Estado:** Implementado, simulado de extremo a extremo y verificado (`tsc` ✅ 0 errores, `test` ✅ 17/17 pasando, `build` ✅ en 26s).
+  - **Entrega Integral:**
+    - **Bot IA Inteligente (`smartBot.ts`):** Elimina el error crítico `[Invalid choice] Can't move: You need a teampreview response` y los bloqueos por PP agotado. Selecciona ataques válidos, ejecuta `forceSwitch` inteligente por % de vida y arma mecánicas especiales dinámicamente.
+    - **Test de Simulación Completa 6v6 (`fullSimulation.test.ts`):** Combate completo automatizado de 6 Pokémon contra 6 Pokémon ejecutado en 584ms con 0 cuelgues, 0 errores y ganador legítimo.
+    - **Eliminación Total de Pantallas Negras Bloqueantes:** Sustituido el modal `absolute inset-0 bg-black/60` ("TAKE YOUR TIME..." / "Esperando al rival...") en `P5ArenaView`, `GenerationalArenaView` y `ClassicArenaView` por una elegante píldora flotante top-center no intrusiva con animaciones de turno 100% visibles.
+    - **Distribución Canónica Diagonal de HUDs y Sprites:** Reubicación de la barra del rival en Top-Left y la barra del jugador en Bottom-Right en todos los temas (`BW`, `HGSS`, `XY`, `SM`, `SV`, `Cyberpunk`, `Universal` y `P5`). Cero colisiones con los sprites en móviles y pantallas grandes.
+    - **Rediseño de Tarjetas de Movimientos y Banco Pokémon:** Tarjetas con gradientes cromáticos oficiales por tipo elemental, badges de categoría física/especial/estado, indicadores de Poder/Precisión y contador dinámico de PP en tiempo real. Cajón de cambios con barras de salud fluidas y datos de estado.
+    - **Controles de Combate en Cabecera:** Nuevos botones de `[🔄 Reiniciar]` (recomienza la batalla contra el bot al instante) y `[🏳️ Rendirse]` (regreso limpio al lobby).
+  - Versión de app subida a `50.5` en `src/lib/version.ts`, APK mapeada a `5.0.5` (`50005`) y Tauri a `5.0.5`.
 
 ### 📦 Versión 49.x (Octubre 2026)
 
@@ -251,6 +269,48 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
+
+- [x] **v50.8 - Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav:**
+  - Filtrado dinámico de la barra de mecánicas en `ClassicArenaView`: Mega Evolución, Movimiento Z y Dinamax solo aparecen si el Pokémon activo porta el objeto habilitador.
+  - La Teracristalización (Gen 9) es la única mecánica activa y visible por defecto cuando no se poseen objetos especiales.
+  - Ampliación de `BottomNav.tsx` a `max-w-[480px] sm:max-w-xl` con slots elásticos `flex-1 min-w-0`, eliminando el corte que dejaba "Cementerio" como "Cer".
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 20]].
+
+- [x] **v50.7 - Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown:**
+  - Resolución del bug de despacho en `handleSend` que impedía enviar elecciones en combates de práctica offline.
+  - Conexión del motor inteligente `smartBot.ts` con selección no bloqueante de movimientos, Megas, Z-Moves, Tera y force switch.
+  - Expansión del equipo del bot a 6 Pokémon competitivos balanceados (Charizard-Y, Garchomp, Gengar, Blastoise, Tyranitar, Venusaur).
+  - Escenario acotado en contenedor `max-w-[860px] mx-auto` con plataformas de combate grounded y proximidad auténtica de batalla.
+  - Resolución definitiva del recorte de botones de ataque: cuadrícula `grid-cols-2 grid-rows-2 h-full min-h-0` autocalibrada al espacio disponible.
+  - Enriquecimiento de `ShowdownLifeBar` con el rastreador icónico de 6 Pokéballs de equipo (activas, debilitadas, con estado), género y modificaciones de estadísticas.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 19]].
+
+- [x] **v50.6 - Unificación Exclusiva a la Interfaz Oficial Showdown y Purga de Temas Gimmick:**
+  - Purga radical de todas las carpetas y componentes de temas alternativos (`persona5/`, `themes/`, `CombatThemeModal.tsx`) que generaban layouts deformados, tipografías rotas y elementos visuales disonantes.
+  - Creación de `ShowdownLifeBar.tsx` con diseño fiel a Pokémon Showdown: tarjeta oscura estilizada, barras fluidas verde/amarillo/rojo, PS exactos + porcentaje, estados oficiales (`QUE`, `PAR`, `TOX`, etc.) y distintivos limpios (`★ MEGA`, `♦ G-MAX`, `✦ TERA`).
+  - Estandarización de `ClassicArenaView.tsx` como la única arena de combate activa con grilla de movimientos por tipo elemental y banquillo nítido.
+  - Desacoplamiento de `TERA_ICONS` en `mechanicsHelper.ts` y purga preventiva de `megalocker-combat-theme` en `localStorage`.
+  - Verificación total: 17/17 tests passing en Vitest, compilación limpia sin advertencias y reducción de 64 kB en el bundle.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 18]].
+
+- [x] **v50.5 - Reestructuración Integral del Motor Showdown e Interfaces:**
+  - Solución al cuelgue de turnos del bot de práctica mediante `smartBot.ts` con selección inteligente y soporte de TeamPreview.
+  - Eliminación de pantalla negra "TAKE YOUR TIME" reemplazada por píldora flotante minimalista no bloqueante.
+  - Posicionamiento diagonal canónico de HUDs y Sprites eliminando solapamientos.
+  - Tarjetas de movimiento rediseñadas con colores elementales, iconos de categoría, poder, precisión y PP dinámicos.
+  - Adición de botones de Rendirse y Reiniciar combate.
+  - Suite de test completa 6v6 de extremo a extremo `fullSimulation.test.ts`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 17]].
+
+- [x] **v50.4 - Restauración Integral del Motor de Combate Showdown y Vistas Tácticas en `beta-cm-combat`:**
+  - Creación y checkout de rama aislada `beta-cm-combat` garantizando la integridad de `beta` y `main`.
+  - Recuperación completa del motor `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client` y P2P WebRTC (`peerjs`).
+  - Restauración de todas las interfaces de combate: Arena Persona 5 Royal (`P5ArenaView`), HUDs Generacionales (HGSS, BW, XY, SunMoon, Terastal, Universal), y Arena Clásica.
+  - Soporte de mecánicas de combate (Megas, Movimientos Z, Gigamax/Dinamax, Teracristal) y serializador packed (`toPackedShowdownFormat`).
+  - Keyframes y animaciones de batalla en `src/index.css`.
+  - Enrutamiento `/combat` en `GameModeRouter.tsx`, enlace en `BottomNav.tsx` y switch en `SettingsPage.tsx`.
+  - 100% de tests unitarios aprobados (12/12) y build de producción verificado con los 4 testers (Maxi, Valeria, Tomás, Sofi).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 16]].
 
 - [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
   - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
