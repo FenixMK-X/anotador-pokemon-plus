@@ -387,6 +387,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
+## 🛡️ Aprendizaje 23: Hallazgos de Auditoría de v50.9 (pendientes de corrección)
+- **Hallazgos:**
+  1. `MEGA_STONE_MAP[384]` representa la Mega Evolución de Rayquaza mediante Dragon Ascent con `itemShowdown: ''`. `isMegaStoneItem()` compara `clean.includes(stoneClean)` sin descartar el identificador vacío; como cualquier texto incluye `''`, cualquier objeto no vacío equipado por Rayquaza se clasifica como Mega Piedra.
+  2. `.github/scripts/set-apk-version.cjs` calcula `versionCode` con el segundo dígito de la versión APK multiplicado por `1000`, pero la convención documentada usa centenas (`3.1.4` → `30104`). La versión actual `5.0.9` no revela el error porque ese dígito es cero; al llegar a `5.1.0` generaría `51000` en vez de `50100`.
+  3. `ClassicArenaView.tsx` consulta `name` en objetos `ParsedMon`, pero el tipo exportado por `saveParser/index.ts` no declara esa propiedad. También se añadió `(p: any)` en una línea nueva, que suma un error de lint.
+- **Regla preventiva:** Las entradas de mapas de mecánicas que representan movimientos, como Dragon Ascent, no deben pasar por validadores de objetos. Al calcular códigos de versión, usar ponderaciones alineadas con la convención documentada y cubrir un caso con segundo dígito distinto de cero. Los componentes deben usar únicamente campos declarados en los tipos compartidos y evitar introducir nuevos `any`.
+- **Estado de verificación:** `npm run build` pasa. `npm run lint` falla con deuda previa del repositorio y un error nuevo en `ClassicArenaView.tsx`. `npx tsc --project tsconfig.app.json --noEmit` queda impedido por errores sintácticos preexistentes en `src/lib/saveParser/parsers/gen4_charset.ts`, archivo dentro del área protegida de parsers.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

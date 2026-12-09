@@ -40,5 +40,5 @@ El parser de texto (`src/lib/showdown/`) utiliza expresiones regulares para extr
 
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
-- [[22 - Serializador Packed de Showdown y Formato de Equipos]]
+- [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]
 - [[03 - Lectores de Partidas (Save Parsers)]]

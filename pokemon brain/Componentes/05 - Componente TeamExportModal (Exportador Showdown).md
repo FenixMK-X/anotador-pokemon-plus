@@ -6,10 +6,13 @@ tags:
   - pokepaste
 type: component-doc
 updated: 2026-09-03
-status: active
+status: obsolete
 ---
 
 # 📤 Componente TeamExportModal (Exportador Showdown)
+
+> [!WARNING]
+> **OBSOLETO:** `src/components/combat/TeamExportModal.tsx` no existe en ninguna rama actual. La exportación a Showdown se hace con `toShowdownFormat` (`src/lib/showdown/serializer.ts`) desde `TeamPage.tsx` y el Mini-HUD. Ver [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]].
 
 #component #team-export #pokepaste
 

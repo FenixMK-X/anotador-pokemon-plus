@@ -8,7 +8,7 @@ tags:
   - tracking
   - governance
 type: tracker
-updated: 2026-09-04
+updated: 2026-12-04
 status: active
 ---
 
@@ -36,6 +36,10 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## 🎯 Planes y Fases Pendientes (Backlog & Roadmap)
 
+### 🎲 Randomizer y Modos de Juego
+- [ ] **Log obligatorio al iniciar un Randomlocke (propuesta 2026-12-04, pendiente de validación):** paso nuevo en `ModeSelectionPage.tsx` que pide el `.log` antes de empezar, muestra un resumen (juego, semilla, entrenadores, habilidades cambiadas), no deja avanzar sin un log válido y avisa si el juego del log no coincide con la región. El log sigue pudiendo reemplazarse después desde la Pokédex o Ajustes. Va en la rama de mejoras (no en `beta-cm-combat`). Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
+
+
 ### 👥 Módulo de Equipo y Guardados (`/team`)
 - [ ] *Fases de expansión futura documentadas para consulta en [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]:*
   - Modo Dual de tarjetas tácticas completas.
@@ -46,12 +50,29 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ---
 
 ### ⚔️ Módulo de Combate y Simulación Showdown (`/combat`)
-- [x] **Restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
+> [!IMPORTANT]
+> **Nueva dirección (2026-12-04, pendiente de validación):** combates con un amigo en un **servidor propio de Pokémon Showdown que solo se enciende cuando el usuario lo decide**, con el módulo de combate **apagado por defecto**. Plan completo en [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]. Reemplaza al SDD original `SDD_COMBATE_P2P.md`.
+
+- [ ] **Fase 0 – Prueba de concepto:** servidor Showdown local + túnel de Cloudflare + combate entre dos redes distintas.
+- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (hoy `enableCombat !== false` lo deja encendido), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
+- [ ] **Fase 2 – Formato "Megalocker" desde el log:** tipos, estadísticas y habilidades random reales, level cap y reglas del reto.
+- [ ] **Decisiones pendientes del usuario:** ¿mismo log para ambos jugadores o uno cada uno? ¿Conservar o quitar el motor propio (`@pkmn/sim` + PeerJS) y el bot de práctica?
+
+**Historial del módulo:**
+- [x] **Eliminado en v48.4 y restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
 - [x] **Reestructuración Integral del Motor Showdown e Interfaces (v50.5):** Solución raíz al cuelgue del bot Showdown en turnos 5-10, eliminación de overlay bloqueante "TAKE YOUR TIME", distribución canónica diagonal de HUDs sin tapar sprites, diseño de tarjetas de movimientos por tipo con categoría/poder/precisión/PP, enrutamiento de ClassicArenaView, y botones de Rendirse / Reiniciar.
 - [x] **Unificación Exclusiva a la Interfaz Estándar Oficial Showdown y Purga Total de Temas Gimmick (v50.6):** Eliminación total de temas fragmentados (`persona5/`, `themes/`, `CombatThemeModal.tsx`), creación del HUD oficial `ShowdownLifeBar.tsx` (tarjeta oscura translúcida, PS numéricos y porcentajes exactos, badges minimalistas de Mega/G-Max/Tera), consolidación de `ClassicArenaView.tsx` como el único renderizador oficial, migración de `TERA_ICONS` a `mechanicsHelper.ts`, limpieza de caché local `megalocker-combat-theme` y aligeramiento del bundle.
 - [x] **Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown (v50.7):** Corrección crítica en `handleSend` para modo práctica local, conexión del evaluador inteligente `computeSmartBotChoice(req)`, equipo bot completo 6v6, contenedor de arena centrado `max-w-[860px]` con grounding de plataformas, eliminación del recorte inferior de ataques con `grid-cols-2 grid-rows-2 h-full min-h-0`, e incorporación del rastreador oficial de 6 Pokéballs de equipo, género `♂`/`♀` y stat boosts en `ShowdownLifeBar`.
 - [x] **Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav (v50.8):** Mecánicas (Mega, Z, Dinamax) mostradas estrictamente según objetos equipados, habilitando únicamente Teracristalización por defecto si no hay objetos. Ampliación de BottomNav a `max-w-[480px]` con distribución elástica para mostrar las 6 pestañas sin truncar Cementerio a "Cer".
 - [x] **Detección Profunda de Objetos Equipados, Activación Exclusiva de Mecánicas y Blindaje Anti-Recorte en BottomNav (v50.9):** Inyección de `myTeam` en la arena, detección cruzada de Mega Piedras y Cristales Z por ID y Showdown, activación de Dinamax estrictamente bajo asignación explícita, y cumplimiento estricto de la regla de oro: si un Pokémon no tiene ninguna mecánica especial ni objeto equipado, ÚNICAMENTE se activa la Teracristalización (1 sola mecánica activa por turno). Blindaje tipográfico de `BottomNav` con `whitespace-nowrap` y padding elástico para pantallas desde 320px sin recortes.
+- [ ] **Corregir hallazgos de auditoría v50.9:** Evitar que el mapeo de Dragon Ascent detecte cualquier objeto como Mega Piedra de Rayquaza; corregir la ponderación de `versionCode` para versiones APK con segundo dígito distinto de cero; quitar accesos a `ParsedMon.name` no declarados y no sumar nuevos `any` en `ClassicArenaView.tsx`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]] y [[30 - Auditorias de Codigo y Revision de Entregas]].
+
+### 💡 Sugerencias del auditor para v50.9
+- **Separar objeto y movimiento para Rayquaza:** No tratar la entrada vacía de Dragon Ascent como nombre de objeto. La megaevolución de Rayquaza debe habilitarse por la condición del combate/movimiento correspondiente; agregar un caso negativo con un objeto normal equipado y un caso positivo con Dragon Ascent.
+- **Alinear y validar `versionCode`:** Usar la ponderación documentada (`X * 10000 + Y * 100 + Z`) y verificar al menos `5.0.9 → 50009` y `5.1.0 → 50100`. Hacer que el script falle si no puede leer `APP_VERSION` o si no encuentra ambas propiedades Gradle para reemplazar.
+- **Respetar el modelo `ParsedMon`:** Resolver especie y apodo con los campos ya declarados; no ampliar ni alterar los lectores base para acomodar esta vista. Tipar de forma explícita el Pokémon del `battleRequest` en lugar de introducir `any`.
+- **Probar la lógica de producción:** Extraer la selección de mecánicas a una función pura compartida entre la arena y las pruebas. Así los tests verifican el mismo código que decide qué botón mostrar y pueden cubrir objetos normales, Rayquaza, mecánicas ya consumidas y configuraciones explícitas.
+- **Desbloquear la verificación por separado:** Mantener documentado el error sintáctico preexistente de `gen4_charset.ts` como bloqueo del chequeo TypeScript; respetar la regla de parsers protegidos y verificar este cambio con una comprobación dirigida que no modifique esos lectores.
 
 ---
 
@@ -69,7 +90,41 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
-### 📦 Versión 50.x (Octubre 2026 - Rama `beta-cm-combat`)
+### 📦 Versión 51.x (Diciembre 2026)
+
+- [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
+  - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 22]] y [[03 - Lectores de Partidas (Save Parsers)]].
+
+### 📦 Versión 50.x (Octubre 2026; v50.4–v50.9 en rama `beta-cm-combat`)
+
+- [x] **v50.9 - Detección Profunda de Objetos Equipados y Activación Exclusiva de Mecánicas (Rama `beta-cm-combat`):**
+  - Inyección de `myTeam` en la arena y detección de Mega Piedras / Cristales Z por objeto equipado; Teracristalización como única mecánica por defecto.
+  - Blindaje anti-recorte de `BottomNav` desde 320px y versionado dinámico del APK en GitHub Actions.
+  - Con hallazgos de auditoría abiertos: ver [[30 - Auditorias de Codigo y Revision de Entregas]].
+
+- [x] **v50.8 - Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav:**
+  - Filtrado dinámico de la barra de mecánicas en `ClassicArenaView`: Mega Evolución, Movimiento Z y Dinamax solo aparecen si el Pokémon activo porta el objeto habilitador.
+  - La Teracristalización (Gen 9) es la única mecánica activa y visible por defecto cuando no se poseen objetos especiales.
+  - Ampliación de `BottomNav.tsx` a `max-w-[480px] sm:max-w-xl` con slots elásticos `flex-1 min-w-0`, eliminando el corte que dejaba "Cementerio" como "Cer".
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 20]].
+
+- [x] **v50.7 - Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown:**
+  - Resolución del bug de despacho en `handleSend` que impedía enviar elecciones en combates de práctica offline.
+  - Conexión del motor inteligente `smartBot.ts` con selección no bloqueante de movimientos, Megas, Z-Moves, Tera y force switch.
+  - Expansión del equipo del bot a 6 Pokémon competitivos balanceados (Charizard-Y, Garchomp, Gengar, Blastoise, Tyranitar, Venusaur).
+  - Escenario acotado en contenedor `max-w-[860px] mx-auto` con plataformas de combate grounded y proximidad auténtica de batalla.
+  - Resolución definitiva del recorte de botones de ataque: cuadrícula `grid-cols-2 grid-rows-2 h-full min-h-0` autocalibrada al espacio disponible.
+  - Enriquecimiento de `ShowdownLifeBar` con el rastreador icónico de 6 Pokéballs de equipo (activas, debilitadas, con estado), género y modificaciones de estadísticas.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 19]].
+
+- [x] **v50.6 - Unificación Exclusiva a la Interfaz Oficial Showdown y Purga de Temas Gimmick:**
+  - Purga radical de todas las carpetas y componentes de temas alternativos (`persona5/`, `themes/`, `CombatThemeModal.tsx`) que generaban layouts deformados, tipografías rotas y elementos visuales disonantes.
+  - Creación de `ShowdownLifeBar.tsx` con diseño fiel a Pokémon Showdown: tarjeta oscura estilizada, barras fluidas verde/amarillo/rojo, PS exactos + porcentaje, estados oficiales (`QUE`, `PAR`, `TOX`, etc.) y distintivos limpios (`★ MEGA`, `♦ G-MAX`, `✦ TERA`).
+  - Estandarización de `ClassicArenaView.tsx` como la única arena de combate activa con grilla de movimientos por tipo elemental y banquillo nítido.
+  - Desacoplamiento de `TERA_ICONS` en `mechanicsHelper.ts` y purga preventiva de `megalocker-combat-theme` en `localStorage`.
+  - Verificación total: 17/17 tests passing en Vitest, compilación limpia sin advertencias y reducción de 64 kB en el bundle.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 18]].
 
 - [x] **v50.5 - Reestructuración Integral del Motor Showdown y Modernización de Interfaces (Rama `beta-cm-combat`):**
   - **Estado:** Implementado, simulado de extremo a extremo y verificado (`tsc` ✅ 0 errores, `test` ✅ 17/17 pasando, `build` ✅ en 26s).
@@ -82,7 +137,68 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
     - **Controles de Combate en Cabecera:** Nuevos botones de `[🔄 Reiniciar]` (recomienza la batalla contra el bot al instante) y `[🏳️ Rendirse]` (regreso limpio al lobby).
   - Versión de app subida a `50.5` en `src/lib/version.ts`, APK mapeada a `5.0.5` (`50005`) y Tauri a `5.0.5`.
 
+- [x] **v50.4 - Restauración Integral del Motor de Combate Showdown y Vistas Tácticas en `beta-cm-combat`** *(los temas Persona 5 y Generacionales se purgaron después, en v50.6)*:
+  - Creación y checkout de rama aislada `beta-cm-combat` garantizando la integridad de `beta` y `main`.
+  - Recuperación completa del motor `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client` y P2P WebRTC (`peerjs`).
+  - Restauración de todas las interfaces de combate: Arena Persona 5 Royal (`P5ArenaView`), HUDs Generacionales (HGSS, BW, XY, SunMoon, Terastal, Universal), y Arena Clásica.
+  - Soporte de mecánicas de combate (Megas, Movimientos Z, Gigamax/Dinamax, Teracristal) y serializador packed (`toPackedShowdownFormat`).
+  - Keyframes y animaciones de batalla en `src/index.css`.
+  - Enrutamiento `/combat` en `GameModeRouter.tsx`, enlace en `BottomNav.tsx` y switch en `SettingsPage.tsx`.
+  - 100% de tests unitarios aprobados (12/12) y build de producción verificado con los 4 testers (Maxi, Valeria, Tomás, Sofi).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 16]].
+
+- [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
+  - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
+  - Corrección de clave `tickets.normal`.
+  - Chip interactivo en la cabecera y botón dedicado en la botonera táctica para gastar tickets (Normal, Premium, God) o voltear cartas misteriosas de UniLocke con procesamiento atómico de recompensas sin abandonar el emulador.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 15]].
+
+- [x] **v50.2 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
+  - Persistencia reactiva de la región visualizada (`localStorage.setItem('megalocker-active-region', regionId)`) en `RegionDetailPage.tsx`.
+  - Incorporación de selector desplegable interactivo de región en `MiniHudContent.tsx` (`📍 Johto`, `📍 Kanto`, etc.) con sincronización instantánea de combates, level caps y jefes sin salir del emulador.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 14]].
+
+- [x] **v50.1 - Modo Overlay Flotante / Mini-HUD Gamer para Emuladores:**
+  - Soporte triple para superposición: Document Picture-in-Picture nativo Always-on-Top (`pipManager.ts`), ventana pop-up desacoplada en `/hud` (`OverlayHudPage.tsx`) y widget flotante arrastrable in-app (`HudLauncherButton.tsx`).
+  - Panel táctico centralizado con vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap`, y acceso directo a la Calculadora de Daño.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 13]].
+
+- [x] **v50.0 - Estabilidad Total de Scroll y Activación con Fueguito del Siguiente Combate:**
+  - Eliminación del tirón y salto de scroll al marcar combates con `hasAutoScrolledRef` y limpieza de hash en `RegionDetailPage.tsx`.
+  - La pantalla permanece 100% estática en el combate interactuado.
+  - Distintivo táctico con fueguito encendido animado (`🔥 Siguiente`) y resplandor dorado activo en la tarjeta del siguiente rival en `BattleItem.tsx`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 12]].
+
 ### 📦 Versión 49.x (Octubre 2026)
+
+- [x] **v49.9 - Corrección de Alcance de newBattles en Marcado de Combates:**
+  - Corrección de `ReferenceError: newBattles is not defined` en `useMegalockerStorage.ts` declarando `newBattles` en el alcance superior de `toggleBattleComplete`.
+  - Marcado y desmarcado de combates 100% operativo con reversión atómica de premios.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 10]].
+
+- [x] **v49.8 - Reversión Atómica de Recompensas al Desmarcar Combates (Unilocke y Megalocke):**
+  - Implementación de modelo `rewardGranted` en `Battle` para rastreo exacto de premios asignados.
+  - Desasignación automática de Tickets (Normal, Premium, God y Campeón) en Megalocke al desmarcar combate o pulsar 'Deshacer'.
+  - Desasignación automática de Comodines y Vidas recuperadas en Unilocke al desmarcar combate o pulsar 'Deshacer'.
+  - Notificaciones en toast informando qué recompensa fue retirada.
+  - Protección contra saldo negativo si el usuario ya consumió el premio en la ruleta antes de desmarcar.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 11]].
+
+- [x] **v49.7 - Eliminación de Círculo Residual en Modal de Equipo:**
+  - Remoción definitiva del contenedor de resplandor elíptico en `TeamPage.tsx` que provocaba un artefacto visual de disco sólido cortando la tarjeta de detalles del Pokémon.
+  - Mayor nitidez, contraste y rendimiento en escritorio y móviles sin consumo innecesario de GPU.
+
+- [x] **v49.6 - Corrección de Alcance Léxico para spriteId en Equipo Activo:**
+  - Corrección de `ReferenceError: spriteId is not defined` en `TeamPage.tsx` declarando `let spriteId: number = 0;` en el ámbito superior de la función de renderizado de slots.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 9]].
+
+- [x] **v49.5 - Lector Universal de Randomizer UPR y Capa de Superposición Táctica (Overlay):**
+  - **Lector Modular Tolerante:** Analizador universal para UPR que extrae {PKST} (stats/habilidades), {PKEI} (evos), {SRPK} (starters), {LVLC} (level caps) y {TRPK} (742 entrenadores) sin fallar si los salvajes no cambiaron (`Wild Pokemon: Unchanged`, ej: `Rojo.gba.log`).
+  - **Superposición Táctica sin Modificar Balance:** La dificultad calculada (+50%) se preserva de forma canónica; el log superpone las especies, movimientos y habilidades de los rivales directamente en `RegionDetailPage` y `DamageCalculatorModal`.
+  - **Selector de Equipo Rival en Calculadora:** Permite seleccionar individualmente cualquiera de los Pokémon del equipo del rival del log (ej: Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) cargando especie, nivel y habilidad.
+  - **Sprites Reales en Equipo Activo:** La cuadrícula de equipo en `TeamPage` ahora renderiza el sprite real del Pokémon con un mini-distintivo de Pokéball en la esquina inferior.
+  - **Distinción de Modos al Inicio:** Selección inicial ampliada para que tanto Megalocke como Unilocke puedan configurar su variante (Nuzlocke clásico vs Randomlocke con Log).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 10]].
 
 - [x] **v49.4 - Perfeccionamiento Maestro de Tabla 18x18, React Portals, Route Tracker y Atajos Globales (Rama `beta`):**
   - **Estado:** Implementado según SDD maestro (`sdd_plan_maestro_integral_v49_4.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
@@ -143,6 +259,8 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
     - **Claridad de Premios:** Estandarización de recompensas en Ruleta (`TicketsPage.tsx`) y Comodines (`WildcardFlipModal.tsx`) indicando inventario y eliminando emojis duplicados.
   - Versión de app subida a `49.0` en `src/lib/version.ts`.
 
+### 📦 Versión 48.x (Septiembre–Octubre 2026)
+
 - [x] **v48.9 - Corrección de Orden Canónico de Combates, Auto-Scroll y Mejoras UX (Rama `beta`):**
   - **Estado:** Implementado según SDD maestro (`sdd_plan_correccion_combates_y_ux_roles.md`) y verificado (`tsc` ✅ 0 errores, `test` ✅ 4/4 pasando, `build` ✅).
   - **Corrección Fundamental (Bug del Campeón):**
@@ -176,7 +294,32 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Versión de app subida a `48.7` en `src/lib/version.ts`.
 
 
-- [x] **v48.4 - Eliminación Completa del Motor y Módulo de Combate:**
+- [x] **v48.6 - Calidad y Estética: rama `beta` (fixes de lint, CSS corrupto, accesibilidad y estados vacíos):**
+  - **Estado:** Implementado y verificado (`build` ✅, `test` 2/2 ✅, `lint` limpio en `src/` salvo parser intocable).
+  - **Entrega:**
+    - **Bug real corregido:** `SettingsPage.tsx` llamaba `useRef` después de un `return` temprano (violación de las Reglas de Hooks de React). Movido antes del guard de carga.
+    - Eliminados 6 `no-explicit-any` en `nativeSaveManager.ts`, `fileAccess.ts` (nuevo tipo `FileInfo`), `TeamWeaknessMatrix.tsx`, `DamageCalculatorModal.tsx`, `PokedexPage.tsx` y `SettingsPage.tsx`; `prefer-const` en `showdown/serializer.ts`; catch vacío en `ErrorBoundary.tsx`. **No se tocó `src/lib/saveParser/` (Regla de Oro #1).**
+    - **Bug real de CSS corregido:** `src/index.css` tenía un bloque duplicado y corrupto (comentario sin cerrar que "comía" ~135 líneas de CSS duplicado + llave `}` sin balancear al EOF). Se eliminó el bloque muerto y se dejó `.cv-auto` en un `@layer utilities` correcto.
+    - Eliminados archivos huérfanos en la raíz que rompían el lint: `fetch_en.mjs`, `fetch_en_abs.mjs`, `index_old.ts`, `old_utils.ts`.
+    - **Accesibilidad:** `aria-label`/`aria-current` en botones solo-icono (Ajustes, nav inferior, perder vida, usar buff, cerrar modales de Sinergia/Calc. Daño/Reglas/Guardados, limpiar equipo, cerrar ficha) y tarjeta del comodín con `role="button"` + teclado. Foco visible global para navegación por teclado en `index.css`.
+    - **Estética/UX:** estados vacíos pulidos y consistentes en Equipo, Cementerio y Regiones (ilustración + copy + CTA); micro-interacciones `active:scale-95` en nav y botones clave.
+    - **Regla de Oro nueva:** `REGLAS_DE_ORO.md` §8 (Build/Lint limpios obligatorios + sincronización brain-código).
+  - Versión de app subida a `48.6` en `src/lib/version.ts`; APK `4.8.6` (versionCode `40806`) y Tauri `4.8.6`.
+  - Trabajo realizado en rama `beta` para no comprometer `main` hasta validación del usuario.
+
+- [x] **v48.5 - Limpieza del Brain: eliminación de documentación del Motor de Combate (ya eliminado en v48.4):**
+  - **Estado:** Implementado y verificado (0 referencias rotas).
+  - **Entrega:**
+    - Eliminación de nodos del brain que documentaban el motor de combate inexistente: `02 - Sistema de Combate y Showdown`, carpeta `Combate Avanzado/`, `12 - Protocolo de Red P2P y Sincronizacion WebRTC`, `06 - Mecanicas Especiales y Tablas de Referencia`, carpeta `Mecanicas/`, `Combat Engine & Showdown Flow.canvas` y `SDD_COMBATE_P2P.md` (raíz).
+    - Ajuste de `05 - Arquitectura y Persistencia` (quitada referencia a `@pkmn/sim` & `@pkmn/dex` y diagrama de flujo de combate eliminado).
+    - Ajuste de `15 - Formula Matematica de Dano y Calculo de Estadisticas` (referencia ahora a la Calculadora de Daño del módulo de Equipo).
+    - Eliminación del nodo `22 - Serializador Packed de Showdown` (refería a `mechanicsHelper.ts` / `@pkmn/sim`, ya inexistentes).
+    - Limpieza de wikilinks rotos `[[02 - Sistema de Combate y Showdown]]`, `[[06 - ...]]`, `[[12 - ...]]`, `[[Combate Avanzado/...]]` y `[[Mecanicas/...]]` en todo el grafo (543 archivos, 0 huérfanos).
+    - Ajuste del MOC (`00 - Hub Principal`): se quitó la sección vacía de Mecánicas y la sección 13 se reorientó a Fórmula de Daño.
+    - Limpieza del canvas `Megalocker Knowledge Map` (quitados nodos de combate, mecánicas y P2P).
+  - Versión de app subida a `48.5` en `src/lib/version.ts`.
+
+- [x] **v48.4 - Eliminación Completa del Motor y Módulo de Combate** *(revertido en v50.4 dentro de la rama `beta-cm-combat`)*:
   - **Estado:** Implementado por solicitud del usuario y verificado (`0 errores`).
   - **Entrega:**
     - Eliminación de todo el código de simulación de batallas Showdown (`LocalBattleEngine.ts`, `mechanicsHelper.ts`, `testSim.ts`, `engine.test.ts`).
@@ -215,31 +358,6 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Creación del nodo maestro de especificación [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]].
   - Conexión del grafo de conocimiento con 0 huérfanos.
 
-- [x] **v48.5 - Limpieza del Brain: eliminación de documentación del Motor de Combate (ya eliminado en v48.4):**
-  - **Estado:** Implementado y verificado (0 referencias rotas).
-  - **Entrega:**
-    - Eliminación de nodos del brain que documentaban el motor de combate inexistente: `02 - Sistema de Combate y Showdown`, carpeta `Combate Avanzado/`, `12 - Protocolo de Red P2P y Sincronizacion WebRTC`, `06 - Mecanicas Especiales y Tablas de Referencia`, carpeta `Mecanicas/`, `Combat Engine & Showdown Flow.canvas` y `SDD_COMBATE_P2P.md` (raíz).
-    - Ajuste de `05 - Arquitectura y Persistencia` (quitada referencia a `@pkmn/sim` & `@pkmn/dex` y diagrama de flujo de combate eliminado).
-    - Ajuste de `15 - Formula Matematica de Dano y Calculo de Estadisticas` (referencia ahora a la Calculadora de Daño del módulo de Equipo).
-    - Eliminación del nodo `22 - Serializador Packed de Showdown` (refería a `mechanicsHelper.ts` / `@pkmn/sim`, ya inexistentes).
-    - Limpieza de wikilinks rotos `[[02 - Sistema de Combate y Showdown]]`, `[[06 - ...]]`, `[[12 - ...]]`, `[[Combate Avanzado/...]]` y `[[Mecanicas/...]]` en todo el grafo (543 archivos, 0 huérfanos).
-    - Ajuste del MOC (`00 - Hub Principal`): se quitó la sección vacía de Mecánicas y la sección 13 se reorientó a Fórmula de Daño.
-    - Limpieza del canvas `Megalocker Knowledge Map` (quitados nodos de combate, mecánicas y P2P).
-  - Versión de app subida a `48.5` en `src/lib/version.ts`.
-
-- [x] **v48.6 - Calidad y Estética: rama `beta` (fixes de lint, CSS corrupto, accesibilidad y estados vacíos):**
-  - **Estado:** Implementado y verificado (`build` ✅, `test` 2/2 ✅, `lint` limpio en `src/` salvo parser intocable).
-  - **Entrega:**
-    - **Bug real corregido:** `SettingsPage.tsx` llamaba `useRef` después de un `return` temprano (violación de las Reglas de Hooks de React). Movido antes del guard de carga.
-    - Eliminados 6 `no-explicit-any` en `nativeSaveManager.ts`, `fileAccess.ts` (nuevo tipo `FileInfo`), `TeamWeaknessMatrix.tsx`, `DamageCalculatorModal.tsx`, `PokedexPage.tsx` y `SettingsPage.tsx`; `prefer-const` en `showdown/serializer.ts`; catch vacío en `ErrorBoundary.tsx`. **No se tocó `src/lib/saveParser/` (Regla de Oro #1).**
-    - **Bug real de CSS corregido:** `src/index.css` tenía un bloque duplicado y corrupto (comentario sin cerrar que "comía" ~135 líneas de CSS duplicado + llave `}` sin balancear al EOF). Se eliminó el bloque muerto y se dejó `.cv-auto` en un `@layer utilities` correcto.
-    - Eliminados archivos huérfanos en la raíz que rompían el lint: `fetch_en.mjs`, `fetch_en_abs.mjs`, `index_old.ts`, `old_utils.ts`.
-    - **Accesibilidad:** `aria-label`/`aria-current` en botones solo-icono (Ajustes, nav inferior, perder vida, usar buff, cerrar modales de Sinergia/Calc. Daño/Reglas/Guardados, limpiar equipo, cerrar ficha) y tarjeta del comodín con `role="button"` + teclado. Foco visible global para navegación por teclado en `index.css`.
-    - **Estética/UX:** estados vacíos pulidos y consistentes en Equipo, Cementerio y Regiones (ilustración + copy + CTA); micro-interacciones `active:scale-95` en nav y botones clave.
-    - **Regla de Oro nueva:** `REGLAS_DE_ORO.md` §8 (Build/Lint limpios obligatorios + sincronización brain-código).
-  - Versión de app subida a `48.6` en `src/lib/version.ts`; APK `4.8.6` (versionCode `40806`) y Tauri `4.8.6`.
-  - Trabajo realizado en rama `beta` para no comprometer `main` hasta validación del usuario.
-
 ### 📦 Versión 47.x (Septiembre 2026)
 
 - [x] **v47.9 - Registro y Documentación de Fases del Rediseño Táctico:**
@@ -269,110 +387,6 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - `ErrorBoundary.tsx` ahora muestra siempre el mensaje de error técnico exacto, el stack trace y un botón "Copiar Error".
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
-
-- [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
-  - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 22]] y [[03 - Lectores de Partidas (Save Parsers)]].
-
-- [x] **v50.8 - Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav:**
-  - Filtrado dinámico de la barra de mecánicas en `ClassicArenaView`: Mega Evolución, Movimiento Z y Dinamax solo aparecen si el Pokémon activo porta el objeto habilitador.
-  - La Teracristalización (Gen 9) es la única mecánica activa y visible por defecto cuando no se poseen objetos especiales.
-  - Ampliación de `BottomNav.tsx` a `max-w-[480px] sm:max-w-xl` con slots elásticos `flex-1 min-w-0`, eliminando el corte que dejaba "Cementerio" como "Cer".
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 20]].
-
-- [x] **v50.7 - Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown:**
-  - Resolución del bug de despacho en `handleSend` que impedía enviar elecciones en combates de práctica offline.
-  - Conexión del motor inteligente `smartBot.ts` con selección no bloqueante de movimientos, Megas, Z-Moves, Tera y force switch.
-  - Expansión del equipo del bot a 6 Pokémon competitivos balanceados (Charizard-Y, Garchomp, Gengar, Blastoise, Tyranitar, Venusaur).
-  - Escenario acotado en contenedor `max-w-[860px] mx-auto` con plataformas de combate grounded y proximidad auténtica de batalla.
-  - Resolución definitiva del recorte de botones de ataque: cuadrícula `grid-cols-2 grid-rows-2 h-full min-h-0` autocalibrada al espacio disponible.
-  - Enriquecimiento de `ShowdownLifeBar` con el rastreador icónico de 6 Pokéballs de equipo (activas, debilitadas, con estado), género y modificaciones de estadísticas.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 19]].
-
-- [x] **v50.6 - Unificación Exclusiva a la Interfaz Oficial Showdown y Purga de Temas Gimmick:**
-  - Purga radical de todas las carpetas y componentes de temas alternativos (`persona5/`, `themes/`, `CombatThemeModal.tsx`) que generaban layouts deformados, tipografías rotas y elementos visuales disonantes.
-  - Creación de `ShowdownLifeBar.tsx` con diseño fiel a Pokémon Showdown: tarjeta oscura estilizada, barras fluidas verde/amarillo/rojo, PS exactos + porcentaje, estados oficiales (`QUE`, `PAR`, `TOX`, etc.) y distintivos limpios (`★ MEGA`, `♦ G-MAX`, `✦ TERA`).
-  - Estandarización de `ClassicArenaView.tsx` como la única arena de combate activa con grilla de movimientos por tipo elemental y banquillo nítido.
-  - Desacoplamiento de `TERA_ICONS` en `mechanicsHelper.ts` y purga preventiva de `megalocker-combat-theme` en `localStorage`.
-  - Verificación total: 17/17 tests passing en Vitest, compilación limpia sin advertencias y reducción de 64 kB en el bundle.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 18]].
-
-- [x] **v50.5 - Reestructuración Integral del Motor Showdown e Interfaces:**
-  - Solución al cuelgue de turnos del bot de práctica mediante `smartBot.ts` con selección inteligente y soporte de TeamPreview.
-  - Eliminación de pantalla negra "TAKE YOUR TIME" reemplazada por píldora flotante minimalista no bloqueante.
-  - Posicionamiento diagonal canónico de HUDs y Sprites eliminando solapamientos.
-  - Tarjetas de movimiento rediseñadas con colores elementales, iconos de categoría, poder, precisión y PP dinámicos.
-  - Adición de botones de Rendirse y Reiniciar combate.
-  - Suite de test completa 6v6 de extremo a extremo `fullSimulation.test.ts`.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 17]].
-
-- [x] **v50.4 - Restauración Integral del Motor de Combate Showdown y Vistas Tácticas en `beta-cm-combat`:**
-  - Creación y checkout de rama aislada `beta-cm-combat` garantizando la integridad de `beta` y `main`.
-  - Recuperación completa del motor `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client` y P2P WebRTC (`peerjs`).
-  - Restauración de todas las interfaces de combate: Arena Persona 5 Royal (`P5ArenaView`), HUDs Generacionales (HGSS, BW, XY, SunMoon, Terastal, Universal), y Arena Clásica.
-  - Soporte de mecánicas de combate (Megas, Movimientos Z, Gigamax/Dinamax, Teracristal) y serializador packed (`toPackedShowdownFormat`).
-  - Keyframes y animaciones de batalla en `src/index.css`.
-  - Enrutamiento `/combat` en `GameModeRouter.tsx`, enlace en `BottomNav.tsx` y switch en `SettingsPage.tsx`.
-  - 100% de tests unitarios aprobados (12/12) y build de producción verificado con los 4 testers (Maxi, Valeria, Tomás, Sofi).
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 16]].
-
-- [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
-  - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
-  - Corrección de clave `tickets.normal`.
-  - Chip interactivo en la cabecera y botón dedicado en la botonera táctica para gastar tickets (Normal, Premium, God) o voltear cartas misteriosas de UniLocke con procesamiento atómico de recompensas sin abandonar el emulador.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 15]].
-
-- [x] **v50.2 - Sincronización Dinámica de Región en Mini-HUD Gamer:**
-  - Persistencia reactiva de la región visualizada (`localStorage.setItem('megalocker-active-region', regionId)`) en `RegionDetailPage.tsx`.
-  - Incorporación de selector desplegable interactivo de región en `MiniHudContent.tsx` (`📍 Johto`, `📍 Kanto`, etc.) con sincronización instantánea de combates, level caps y jefes sin salir del emulador.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 14]].
-
-- [x] **v50.1 - Modo Overlay Flotante / Mini-HUD Gamer para Emuladores:**
-  - Soporte triple para superposición: Document Picture-in-Picture nativo Always-on-Top (`pipManager.ts`), ventana pop-up desacoplada en `/hud` (`OverlayHudPage.tsx`) y widget flotante arrastrable in-app (`HudLauncherButton.tsx`).
-  - Panel táctico centralizado con vidas/recursos, selector de transparencia (100%/85%/65%), alerta del siguiente rival con fueguito animado y level cap, botón de victoria en 1 click, barras de vida exactas de los 6 Pokémon, advertencias `⚠️ Cap`, y acceso directo a la Calculadora de Daño.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 13]].
-
-- [x] **v50.0 - Estabilidad Total de Scroll y Activación con Fueguito del Siguiente Combate:**
-  - Eliminación del tirón y salto de scroll al marcar combates con `hasAutoScrolledRef` y limpieza de hash en `RegionDetailPage.tsx`.
-  - La pantalla permanece 100% estática en el combate interactuado.
-  - Distintivo táctico con fueguito encendido animado (`🔥 Siguiente`) y resplandor dorado activo en la tarjeta del siguiente rival en `BattleItem.tsx`.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 12]].
-
-- [x] **v49.9 - Corrección de Alcance de newBattles en Marcado de Combates:**
-  - Corrección de `ReferenceError: newBattles is not defined` en `useMegalockerStorage.ts` declarando `newBattles` en el alcance superior de `toggleBattleComplete`.
-  - Marcado y desmarcado de combates 100% operativo con reversión atómica de premios.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 10]].
-
-- [x] **v49.8 - Reversión Atómica de Recompensas al Desmarcar Combates (Unilocke y Megalocke):**
-  - Implementación de modelo `rewardGranted` en `Battle` para rastreo exacto de premios asignados.
-  - Desasignación automática de Tickets (Normal, Premium, God y Campeón) en Megalocke al desmarcar combate o pulsar 'Deshacer'.
-  - Desasignación automática de Comodines y Vidas recuperadas en Unilocke al desmarcar combate o pulsar 'Deshacer'.
-  - Notificaciones en toast informando qué recompensa fue retirada.
-  - Protección contra saldo negativo si el usuario ya consumió el premio en la ruleta antes de desmarcar.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 11]].
-
-- [x] **v49.7 - Eliminación de Círculo Residual en Modal de Equipo:**
-  - Remoción definitiva del contenedor de resplandor elíptico en `TeamPage.tsx` que provocaba un artefacto visual de disco sólido cortando la tarjeta de detalles del Pokémon.
-  - Mayor nitidez, contraste y rendimiento en escritorio y móviles sin consumo innecesario de GPU.
-
-- [x] **v49.6 - Corrección de Alcance Léxico para spriteId en Equipo Activo:**
-  - Corrección de `ReferenceError: spriteId is not defined` en `TeamPage.tsx` declarando `let spriteId: number = 0;` en el ámbito superior de la función de renderizado de slots.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Error 9]].
-
-- [x] **v49.5 - Lector Universal de Randomizer UPR y Capa de Superposición Táctica (Overlay):**
-  - **Lector Modular Tolerante:** Analizador universal para UPR que extrae {PKST} (stats/habilidades), {PKEI} (evos), {SRPK} (starters), {LVLC} (level caps) y {TRPK} (742 entrenadores) sin fallar si los salvajes no cambiaron (`Wild Pokemon: Unchanged`, ej: `Rojo.gba.log`).
-  - **Superposición Táctica sin Modificar Balance:** La dificultad calculada (+50%) se preserva de forma canónica; el log superpone las especies, movimientos y habilidades de los rivales directamente en `RegionDetailPage` y `DamageCalculatorModal`.
-  - **Selector de Equipo Rival en Calculadora:** Permite seleccionar individualmente cualquiera de los Pokémon del equipo del rival del log (ej: Brock con Geodude, Rhyhorn, Aron, Lileep, Onix) cargando especie, nivel y habilidad.
-  - **Sprites Reales en Equipo Activo:** La cuadrícula de equipo en `TeamPage` ahora renderiza el sprite real del Pokémon con un mini-distintivo de Pokéball en la esquina inferior.
-  - **Distinción de Modos al Inicio:** Selección inicial ampliada para que tanto Megalocke como Unilocke puedan configurar su variante (Nuzlocke clásico vs Randomlocke con Log).
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 10]].
-
-- [x] **v49.4 - Portal Reactivo contra Stacking Context, Tabla 18x18 Sticky y Carga de Rival:**
-  - Resolución definitiva de solapamiento del menú inferior sobre modales mediante `createPortal(..., document.body)`.
-  - Tabla 18x18 con cabecera sticky de mini-sprites y columna izquierda congelada para scroll bi-direccional fluido.
-  - Botón táctico de carga de rival pendiente en la Calculadora de Daño con `bossAces.ts`.
-  - Atajos globales de teclado (1-5 y Espacio) y confeti en victoria contra el Campeón.
-  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 9]].
 
 - [x] **v47.3 - Corrección de Autoría en Commits para Vercel:**
   - Eliminación de banderas `--author` con correos artificiales que provocaban bloqueo de despliegue en Vercel (`shimonenator`).
@@ -406,5 +420,6 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
 - [[Herramientas/02 - Matriz de Coberturas y Sinergia de Equipo (Team Weakness Matrix)]]
 - [[13 - Diseno UI, Animaciones y Sistema de Temas]]
-- [[22 - Serializador Packed de Showdown y Formato de Equipos]]
+- [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]]
+- [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]
 - [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]]
