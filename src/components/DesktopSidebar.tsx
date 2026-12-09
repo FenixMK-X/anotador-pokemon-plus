@@ -39,7 +39,7 @@ export function DesktopSidebar({ onOpenAccount }: DesktopSidebarProps) {
     { path: regionPath, icon: Map, label: isUnilocker ? 'Mi Región' : 'Regiones', shortcut: '2', visible: true },
     { path: '/referencia', icon: BookOpen, label: 'Pokédex', shortcut: '3', visible: true },
     { path: '/team', icon: Users, label: 'Equipo', shortcut: '4', visible: true },
-    { path: '/combat', icon: Swords, label: 'Combate', shortcut: '5', visible: globalState.enableCombat !== false },
+    { path: '/combat', icon: Swords, label: 'Combate', shortcut: '5', visible: globalState.enableCombat === true },
     { path: '/graveyard', icon: Ghost, label: 'Cementerio', shortcut: '6', visible: true },
     { path: '/friends', icon: UserCheck, label: 'Amigos', shortcut: '7', visible: true },
     { path: '/settings', icon: Settings, label: 'Ajustes', shortcut: '', visible: true },
@@ -130,7 +130,7 @@ export function DesktopSidebar({ onOpenAccount }: DesktopSidebarProps) {
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <Layers size={15} className="text-primary" />
-          <span>Mis Partidas (Cambiar / Nueva)</span>
+          <span>Volver a Lobby / Partidas</span>
         </button>
 
         <div className="flex items-center justify-between gap-2 px-1">

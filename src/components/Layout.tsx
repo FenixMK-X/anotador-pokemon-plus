@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Settings, ArrowLeft, Zap, UserCheck, Cloud, CloudOff, RefreshCw, LogIn } from 'lucide-react';
+import { Settings, ArrowLeft, Zap, UserCheck, Cloud, CloudOff, RefreshCw, LogIn, Layers } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { DesktopSidebar } from './DesktopSidebar';
 import { AccountModal } from './account/AccountModal';
@@ -29,7 +29,7 @@ export function Layout({
   const location = useLocation();
   const navigate = useNavigate();
   const { globalState } = useMegalocker();
-  const { user, isOnline, syncStatus } = useAuth();
+  const { user, isOnline, syncStatus, returnToSlotHub } = useAuth();
   const [accountModalOpen, setAccountModalOpen] = useState(false);
 
   const isSubRoute = showBack ?? (
@@ -71,7 +71,7 @@ export function Layout({
         navigate('/team');
       } else if (e.key === '5') {
         e.preventDefault();
-        navigate(globalState.enableCombat !== false ? '/combat' : '/graveyard');
+        navigate(globalState.enableCombat === true ? '/combat' : '/graveyard');
       } else if (e.key === '6') {
         e.preventDefault();
         navigate('/graveyard');
@@ -143,9 +143,19 @@ export function Layout({
             )}
           </div>
 
-          {/* Lado Derecho: Estado Online + Amigos (móvil) + Cuenta/Nube + Mini-HUD + Ajustes (móvil) */}
+          {/* Lado Derecho: Estado Online + Lobby + Amigos (móvil) + Cuenta/Nube + Mini-HUD + Ajustes (móvil) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <OnlineStatusIndicator className="relative" />
+            <button
+              type="button"
+              onClick={returnToSlotHub}
+              aria-label="Volver a la Lobby de partidas"
+              title="Volver a la Lobby (cambiar o crear partida sin reiniciar)"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-primary/15 hover:border-primary/35 text-muted-foreground hover:text-primary transition-all duration-200 text-xs font-semibold active:scale-95 cursor-pointer"
+            >
+              <Layers size={14} />
+              <span className="hidden sm:inline">Lobby</span>
+            </button>
             <div className="lg:hidden">
               <HudLauncherButton />
             </div>
