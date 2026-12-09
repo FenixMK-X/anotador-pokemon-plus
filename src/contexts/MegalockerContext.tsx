@@ -90,7 +90,13 @@ export function MegalockerProvider({ children }: { children: ReactNode }) {
         ? activeRegion?.remainingLives ?? 0
         : storage.globalState.totalLives;
 
+    const autoName =
+      storage.globalState.gameMode === 'unilocker'
+        ? `Unilocker · ${activeRegion?.name || 'Región'}${storage.globalState.alolaVariant === 'expanded' && activeRegion?.id === 'alola' ? ' (Expandida)' : ''}`
+        : `Megalocker · ${activeRegion?.name || 'Aventura'}`;
+
     updateSlotSummary(activeSlotId, {
+      name: autoName,
       gameMode: storage.globalState.gameMode,
       regionId: activeRegion?.id ?? null,
       regionName: activeRegion?.name ?? null,

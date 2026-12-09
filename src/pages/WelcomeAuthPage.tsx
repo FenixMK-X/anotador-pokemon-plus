@@ -45,8 +45,6 @@ export default function WelcomeAuthPage() {
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [newSlotName, setNewSlotName] = useState('');
-  const [showNewSlotInput, setShowNewSlotInput] = useState(false);
 
   const isInSlotHub = Boolean(user || guestModeEntered);
 
@@ -71,11 +69,8 @@ export default function WelcomeAuthPage() {
     }
   };
 
-  const handleStartNewGame = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    createNewSlot(newSlotName || undefined);
-    setNewSlotName('');
-    setShowNewSlotInput(false);
+  const handleStartNewGame = () => {
+    createNewSlot();
   };
 
   const handleDeleteSlot = async (slotId: string, slotName: string) => {
@@ -328,51 +323,22 @@ export default function WelcomeAuthPage() {
             </div>
           </div>
 
-          {/* Botón Nueva Partida */}
+          {/* Botón Nueva Partida: 1 click directo a elegir MegaLocke / UniLocke */}
           <div className="glass-card rounded-3xl p-5 border border-primary/25 bg-primary/[0.04]">
-            {showNewSlotInput ? (
-              <form onSubmit={handleStartNewGame} className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="text"
-                  value={newSlotName}
-                  onChange={(e) => setNewSlotName(e.target.value)}
-                  placeholder="Nombre de la partida (ej. Alola Expandida, MegaLocke #2...)"
-                  autoFocus
-                  className="flex-1 rounded-xl bg-black/40 border border-white/15 px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary"
-                />
-                <div className="flex gap-2">
-                  <Button
-                    type="submit"
-                    className="rounded-xl gradient-gold text-primary-foreground font-bold gap-1.5 px-5 cursor-pointer"
-                  >
-                    <Sparkles size={15} /> Crear y elegir modo
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setShowNewSlotInput(false)}
-                    className="rounded-xl text-muted-foreground cursor-pointer"
-                  >
-                    Cancelar
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display font-bold text-base text-foreground">Iniciar una nueva aventura</h2>
-                  <p className="text-xs text-muted-foreground">
-                    Creá un slot independiente para elegir MegaLocke o UniLocke sin borrar tus otras partidas.
-                  </p>
-                </div>
-                <Button
-                  onClick={() => setShowNewSlotInput(true)}
-                  className="rounded-2xl gradient-gold text-primary-foreground font-bold gap-2 px-5 py-5 cursor-pointer shrink-0"
-                >
-                  <Plus size={18} /> Iniciar nueva partida
-                </Button>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display font-bold text-base text-foreground">Iniciar nueva partida</h2>
+                <p className="text-xs text-muted-foreground">
+                  Elegí MegaLocke o UniLocke, dificultad, tipo de reto y región como siempre (sin borrar tus otras partidas).
+                </p>
               </div>
-            )}
+              <Button
+                onClick={handleStartNewGame}
+                className="rounded-2xl gradient-gold text-primary-foreground font-bold gap-2 px-6 py-5 cursor-pointer shrink-0"
+              >
+                <Plus size={18} /> Iniciar nueva partida
+              </Button>
+            </div>
           </div>
 
           {/* Lista de partidas guardadas (Continuar partida) */}

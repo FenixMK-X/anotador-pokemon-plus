@@ -177,7 +177,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const createNewSlot = useCallback((customName?: string) => {
     const accountId = user?.id ?? null;
     const current = listSaveSlots(accountId);
-    const slotId = current.length === 0 ? 'default' : `slot-${Date.now().toString(36)}`;
+    // Usar siempre un ID único nuevo para evitar pisar una partida previa en 'default'
+    const slotId = `slot-${Date.now().toString(36)}`;
     const newSlot: SaveSlotSummary = {
       id: slotId,
       name: customName?.trim() || `Partida #${current.length + 1}`,
