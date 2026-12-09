@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Region, GlobalState, INITIAL_GLOBAL_LIVES } from '@/types/megalocker';
+import { useMegalocker } from '@/contexts/MegalockerContext';
 
 interface RegionHeaderProps {
   region: Region;
@@ -36,6 +37,8 @@ export function RegionHeader({
   disabled
 }: RegionHeaderProps) {
   const [showLoseLifeDialog, setShowLoseLifeDialog] = useState(false);
+  const { setAlolaVariant } = useMegalocker();
+  const alolaVariant = globalState.alolaVariant ?? 'normal';
 
   const handleLoseLife = async () => {
     setShowLoseLifeDialog(false);
@@ -56,7 +59,37 @@ export function RegionHeader({
           </div>
           <div className="flex-1">
             <h1 className="font-display text-2xl font-extrabold">{region.name}</h1>
-            <p className="text-muted-foreground text-sm">{region.game}</p>
+            <p className="text-muted-foreground text-sm">
+              {region.id === 'alola' && alolaVariant === 'expanded'
+                ? 'Pokémon US/UL Expandido (Gen 8–9)'
+                : region.game}
+            </p>
+            {region.id === 'alola' && (
+              <div className="mt-2 inline-flex items-center rounded-xl bg-secondary/80 p-0.5 border border-border/40 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setAlolaVariant('normal')}
+                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                    alolaVariant === 'normal'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Normal (Gen 7)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAlolaVariant('expanded')}
+                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                    alolaVariant === 'expanded'
+                      ? 'bg-accent text-accent-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Expandida (Gen 8–9)
+                </button>
+              </div>
+            )}
             <div className="mt-2 flex items-center gap-2">
               <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                 <motion.div

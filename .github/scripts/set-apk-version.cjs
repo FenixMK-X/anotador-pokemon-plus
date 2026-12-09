@@ -12,7 +12,7 @@ const minor = parts[1] || '0';
 const m1 = major.length > 1 ? major[0] : '0';
 const m2 = major.length > 1 ? major[1] : major[0];
 const apkVer = `${m1}.${m2}.${minor}`;
-const vCode = parseInt(m1, 10) * 10000 + parseInt(m2, 10) * 1000 + parseInt(minor, 10);
+const vCode = parseInt(m1, 10) * 10000 + parseInt(m2, 10) * 100 + parseInt(minor, 10);
 const apkName = `Megalocker-Tracker-v${apkVer}.apk`;
 
 console.log(`Web Version: ${webVer}`);

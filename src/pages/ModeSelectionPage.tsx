@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Swords, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { INITIAL_REGIONS } from '@/data/initialData';
-import { GameMode, Difficulty, LockVariant } from '@/types/megalocker';
+import { GameMode, Difficulty, LockVariant, AlolaVariant } from '@/types/megalocker';
 import { ModeCard } from '@/components/mode-selection/ModeCard';
 import { SetupOptionsPanel, SetupOption } from '@/components/mode-selection/SetupOptionsPanel';
 
@@ -13,6 +13,7 @@ export default function ModeSelectionPage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
   const [selectedVariant, setSelectedVariant] = useState<LockVariant>('randomlocke');
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const [selectedAlolaVariant, setSelectedAlolaVariant] = useState<AlolaVariant>('normal');
   const [step, setStep] = useState<'mode' | 'difficulty' | 'variant' | 'region'>('mode');
 
   const handleModeSelect = (mode: GameMode) => {
@@ -34,7 +35,13 @@ export default function ModeSelectionPage() {
 
   const handleConfirmRegion = () => {
     if (selectedRegion) {
-      setGameMode('unilocker', selectedRegion, selectedDifficulty, selectedVariant);
+      setGameMode(
+        'unilocker',
+        selectedRegion,
+        selectedDifficulty,
+        selectedVariant,
+        selectedRegion === 'alola' ? selectedAlolaVariant : undefined
+      );
     }
   };
 
@@ -54,7 +61,15 @@ export default function ModeSelectionPage() {
           <VariantStep key="variant" selected={selectedVariant} onSelect={setSelectedVariant} onConfirm={handleVariantConfirm} onBack={() => setStep('difficulty')} />
         )}
         {step === 'region' && (
-          <RegionStep key="region" selectedRegion={selectedRegion} onSelect={setSelectedRegion} onConfirm={handleConfirmRegion} onBack={() => setStep('variant')} />
+          <RegionStep
+            key="region"
+            selectedRegion={selectedRegion}
+            alolaVariant={selectedAlolaVariant}
+            onSelect={setSelectedRegion}
+            onSelectAlolaVariant={setSelectedAlolaVariant}
+            onConfirm={handleConfirmRegion}
+            onBack={() => setStep('variant')}
+          />
         )}
       </AnimatePresence>
     </div>
@@ -166,7 +181,21 @@ function VariantStep({ selected, onSelect, onConfirm, onBack }: { selected: Lock
 }
 
 /* ── Region Step ── */
-function RegionStep({ selectedRegion, onSelect, onConfirm, onBack }: { selectedRegion: string | null; onSelect: (id: string) => void; onConfirm: () => void; onBack: () => void }) {
+function RegionStep({
+  selectedRegion,
+  alolaVariant,
+  onSelect,
+  onSelectAlolaVariant,
+  onConfirm,
+  onBack,
+}: {
+  selectedRegion: string | null;
+  alolaVariant: AlolaVariant;
+  onSelect: (id: string) => void;
+  onSelectAlolaVariant: (variant: AlolaVariant) => void;
+  onConfirm: () => void;
+  onBack: () => void;
+}) {
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: -20 }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="w-full max-w-md space-y-6 relative z-10">
       <div className="text-center space-y-2">
@@ -176,16 +205,47 @@ function RegionStep({ selectedRegion, onSelect, onConfirm, onBack }: { selectedR
 
       <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-2 custom-scrollbar p-1">
         {INITIAL_REGIONS.map((region, i) => (
-          <motion.button key={region.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }} onClick={() => onSelect(region.id)} className={`w-full text-left rounded-2xl border p-4 transition-all glass-card group ${selectedRegion === region.id ? 'border-accent/50 ring-1 ring-accent/30 bg-accent/5' : 'border-white/5 hover:bg-white/5'}`}>
-            <div className="flex items-center gap-4">
-              <span className="text-3xl drop-shadow-md group-hover:scale-110 transition-transform">{region.icon}</span>
-              <div className="flex-1">
-                <h3 className={`font-display text-lg font-bold transition-colors ${selectedRegion === region.id ? 'text-accent' : 'text-foreground'}`}>{region.name}</h3>
-                <p className="text-muted-foreground text-xs">{region.game}</p>
+          <div key={region.id} className="space-y-2">
+            <motion.button initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }} onClick={() => onSelect(region.id)} className={`w-full text-left rounded-2xl border p-4 transition-all glass-card group ${selectedRegion === region.id ? 'border-accent/50 ring-1 ring-accent/30 bg-accent/5' : 'border-white/5 hover:bg-white/5'}`}>
+              <div className="flex items-center gap-4">
+                <span className="text-3xl drop-shadow-md group-hover:scale-110 transition-transform">{region.icon}</span>
+                <div className="flex-1">
+                  <h3 className={`font-display text-lg font-bold transition-colors ${selectedRegion === region.id ? 'text-accent' : 'text-foreground'}`}>{region.name}</h3>
+                  <p className="text-muted-foreground text-xs">{region.game}</p>
+                </div>
+                {selectedRegion === region.id && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-accent flex items-center justify-center shadow-lg"><Shield size={14} className="text-accent-foreground" /></motion.div>}
               </div>
-              {selectedRegion === region.id && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-accent flex items-center justify-center shadow-lg"><Shield size={14} className="text-accent-foreground" /></motion.div>}
-            </div>
-          </motion.button>
+            </motion.button>
+            {region.id === 'alola' && selectedRegion === 'alola' && (
+              <div className="rounded-xl border border-accent/30 bg-accent/5 p-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground">Versión de ROM:</span>
+                <div className="inline-flex rounded-lg bg-black/40 p-0.5 border border-white/10 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => onSelectAlolaVariant('normal')}
+                    className={`px-2.5 py-1 rounded-md transition-all ${
+                      alolaVariant === 'normal'
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Normal (Gen 7)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectAlolaVariant('expanded')}
+                    className={`px-2.5 py-1 rounded-md transition-all ${
+                      alolaVariant === 'expanded'
+                        ? 'bg-accent text-accent-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Expandida (Gen 8–9)
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         ))}
       </div>
 

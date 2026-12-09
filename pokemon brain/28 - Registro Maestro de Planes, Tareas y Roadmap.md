@@ -270,6 +270,10 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
+  - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 22]] y [[03 - Lectores de Partidas (Save Parsers)]].
+
 - [x] **v50.8 - Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav:**
   - Filtrado dinámico de la barra de mecánicas en `ClassicArenaView`: Mega Evolución, Movimiento Z y Dinamax solo aparecen si el Pokémon activo porta el objeto habilitador.
   - La Teracristalización (Gen 9) es la única mecánica activa y visible por defecto cuando no se poseen objetos especiales.

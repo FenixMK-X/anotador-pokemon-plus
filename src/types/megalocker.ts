@@ -3,6 +3,7 @@
 export type GameMode = 'megalocker' | 'unilocker' | null;
 export type Difficulty = 'normal' | 'marco';
 export type LockVariant = 'nuzlocke' | 'randomlocke';
+export type AlolaVariant = 'normal' | 'expanded';
 
 export interface GlobalState {
   totalLives: number;
@@ -12,6 +13,7 @@ export interface GlobalState {
   difficulty: Difficulty;
   lockVariant: LockVariant;
   enableCombat?: boolean;
+  alolaVariant?: AlolaVariant;
 }
 
 export interface Region {

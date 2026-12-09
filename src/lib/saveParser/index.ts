@@ -3,11 +3,24 @@ import { decodeGen4 } from './parsers/gen4';
 import { decodeGen5 } from './parsers/gen5';
 import { decodeGen6 } from './parsers/gen6';
 import { decodeGen7 } from './parsers/gen7';
+import { decodeGen7Expanded } from './parsers/gen7_expanded';
 import { decodeGen8 } from './parsers/gen8';
 import { decodeGen8a } from './parsers/gen8a';
 import { PERMS, sum16, cryptBlocks, unshuffle, readUtf16 } from './utils';
 
-export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen8' | 'gen8a';
+export type SaveFormat = 'gen3' | 'gen4' | 'gen5' | 'gen6' | 'gen7' | 'gen7_expanded' | 'gen8' | 'gen8a';
+
+export type AlolaVariant = 'normal' | 'expanded';
+
+export interface ParseSaveOptions {
+  /**
+   * Variante de Alola seleccionada por el usuario.
+   * - `'expanded'`: prioriza el lector `gen7_expanded` (USUM Expansion 1.42 Gen 8-9).
+   * - `'normal'`: usa el lector clásico `gen7` (USUM vanilla).
+   * - `undefined`: autodetección (usa `gen7_expanded` si detecta especies > 807, habilidades > 255 o movimientos > 728).
+   */
+  alolaVariant?: AlolaVariant;
+}
 
 export interface ParsedMon {
   slot: number;
@@ -42,6 +55,7 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
   gen5: 'Gen 5 (NDS)',
   gen6: 'Gen 6 (3DS)',
   gen7: 'Gen 7 (3DS)',
+  gen7_expanded: 'Gen 7 (USUM Expandido Gen 8-9)',
   gen8: 'Gen 8 (SwSh/BDSP)',
   gen8a: 'Gen 8 (LA)',
 };
@@ -57,10 +71,17 @@ interface FormatSpec {
   /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array, force?: boolean) => { species: number; nickname: string; shiny: boolean; pokeballId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; stats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string } | null;
+  decode: (view: Uint8Array, force?: boolean) => { species: number; form?: number; nickname: string; shiny: boolean; pokeballId?: number; heldItemId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; stats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string; abilityId?: number; moves?: number[] } | null;
 }
 
-
+const GEN7_EXPANDED_SPEC: FormatSpec = {
+  format: 'gen7_expanded',
+  boxSize: 232,
+  partySize: 260,
+  levelOffset: -1,
+  maxSpecies: 1025,
+  decode: decodeGen7Expanded,
+};
 
 const SPECS: FormatSpec[] = [
   { format: 'gen4',  boxSize: 136, partySize: 236, levelOffset: -1,   maxSpecies: 493, decode: decodeGen4 },
@@ -94,10 +115,21 @@ interface Candidate {
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   stats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ability?: string;
+  abilityId?: number;
   moves?: number[];
 }
 
-export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
+function hasUsumExpansionMarkers(run: Candidate[]): boolean {
+  return run.some(
+    (c) =>
+      c.species > 807 ||
+      (c.abilityId !== undefined && c.abilityId > 255) ||
+      (c.moves !== undefined && c.moves.some((m) => m > 728)) ||
+      (c.heldItemId !== undefined && c.heldItemId >= 960 && c.heldItemId <= 1023)
+  );
+}
+
+export function parseSaveFile(buffer: ArrayBuffer, options?: ParseSaveOptions): ParsedSave | null {
   const bytes = new Uint8Array(buffer);
   const byFormat = new Map<SaveFormat, Candidate[]>();
 
@@ -194,7 +226,14 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
     decryptSCBlock(gen8Bytes, 0x0D66012C); // KBox
   }
 
-  for (const spec of SPECS) {
+  const activeSpecs: FormatSpec[] =
+    options?.alolaVariant === 'expanded'
+      ? [GEN7_EXPANDED_SPEC, ...SPECS.filter((s) => s.format !== 'gen7')]
+      : options?.alolaVariant === 'normal'
+        ? SPECS
+        : [...SPECS, GEN7_EXPANDED_SPEC];
+
+  for (const spec of activeSpecs) {
     const found: Candidate[] = [];
     
     // IMPORTANTE: Los lectores de Gen 3, 4, 5, 6 y 7 usan "bytes" crudos e inalterados.
@@ -226,7 +265,7 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
       // Eliminada la validación estricta if (level < 0 || level > 100) continue;
       // para evitar rechazar Pokémon legales que tengan datos de combate peculiares.
 
-      found.push({ offset: off, spec, level, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, heldItemId: decoded.heldItemId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, stats: decoded.stats, ability: decoded.ability, moves: decoded.moves });
+      found.push({ offset: off, spec, level, species: decoded.species, form: decoded.form, nickname: decoded.nickname, shiny: decoded.shiny, pokeballId: decoded.pokeballId, heldItemId: decoded.heldItemId, nature: decoded.nature, gender: decoded.gender, currentHp: decoded.currentHp, maxHp: decoded.maxHp, evs: decoded.evs, ivs: decoded.ivs, stats: decoded.stats, ability: decoded.ability, abilityId: decoded.abilityId, moves: decoded.moves });
     }
     if (found.length) byFormat.set(spec.format, found);
   }
@@ -244,8 +283,18 @@ export function parseSaveFile(buffer: ArrayBuffer): ParsedSave | null {
         j++;
       }
       // El equipo tiene como máximo 6; runs más largos son cajas / datos sueltos.
-      if (run.length <= 6 && (!best || run.length > best.run.length)) {
-        best = { spec, run };
+      if (run.length <= 6) {
+        if (!best || run.length > best.run.length) {
+          best = { spec, run };
+        } else if (
+          run.length === best.run.length &&
+          spec.format === 'gen7_expanded' &&
+          (best.spec.format === 'gen7' || best.spec.format === 'gen6') &&
+          hasUsumExpansionMarkers(run)
+        ) {
+          // En modo automático, si gen7_expanded empata con gen7 pero detecta especies/habilidades/movimientos/objetos de la expansión, gana gen7_expanded.
+          best = { spec, run };
+        }
       }
       i = j;
     }
