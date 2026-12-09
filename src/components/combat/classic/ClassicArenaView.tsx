@@ -18,12 +18,13 @@ import { EN_ITEMS } from '@/data/englishNames';
 import { pokedex } from '@/data/pokedex';
 import { ShowdownLifeBar, TeamBallInfo } from './ShowdownLifeBar';
 import { MOVES } from '@/data/moves';
+import type { BattleRequest, BattleRequestMove, BattleRequestPokemon, BattleState } from '@/lib/showdown/battleTypes';
 
 interface ClassicArenaViewProps {
   actionLog: string;
   logRef: React.RefObject<HTMLDivElement>;
-  battleRequest: any;
-  battleState: { p1: any; p2: any };
+  battleRequest: BattleRequest | null;
+  battleState: BattleState;
   isWait: boolean;
   isBusy: boolean;
   selectedAction: string | null;
@@ -152,14 +153,14 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
   const isActionsLocked = isBusy || isWait || Boolean(selectedAction);
 
   // Parse Genders
-  const myGender = parseGender(myState?.rawDetails || battleRequest?.side?.pokemon?.find((p: any) => p.active)?.details);
+  const myGender = parseGender(myState?.rawDetails || battleRequest?.side?.pokemon?.find((p: BattleRequestPokemon) => p.active)?.details);
   const oppGender = parseGender(oppState?.rawDetails);
 
   // Player 6-Pokeball Team Status
   const myTeamBalls: TeamBallInfo[] = useMemo(() => {
     const list = battleRequest?.side?.pokemon || [];
     if (list.length === 0) return Array.from({ length: 6 }, () => ({ fainted: false }));
-    return list.slice(0, 6).map((p: any) => ({
+    return list.slice(0, 6).map((p: BattleRequestPokemon) => ({
       fainted: p.condition?.includes('fnt'),
       status: p.condition?.includes(' ') ? p.condition.split(' ')[1] : undefined,
       active: Boolean(p.active),
@@ -194,7 +195,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
 
   // Active Pokemon Mechanics evaluation with item & configuration detection
   const activeReq = battleRequest?.active?.[0];
-  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
+  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: BattleRequestPokemon) => p.active);
   const activeSlotIdx = rawIdx !== undefined && rawIdx >= 0 ? rawIdx : 0;
   const activeShowdownMon = battleRequest?.side?.pokemon?.[activeSlotIdx];
 
@@ -205,11 +206,11 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
     if (slotMon) {
       const dexEntry = pokedex.find(p => p.id === slotMon.species);
       const cleanIdent = (activeShowdownMon?.ident || activeShowdownMon?.details || '').toLowerCase();
-      if (
-        cleanIdent.includes((slotMon.name || '').toLowerCase()) ||
-        cleanIdent.includes((slotMon.nickname || '').toLowerCase()) ||
-        cleanIdent.includes((dexEntry?.name || '').toLowerCase())
-      ) {
+      // Solo se comparan nombres no vacíos: includes('') siempre es true (hallazgo de auditoría v50.9).
+      const candidates = [slotMon.nickname, dexEntry?.name]
+        .map(n => (n || '').trim().toLowerCase())
+        .filter(Boolean);
+      if (candidates.some(n => cleanIdent.includes(n))) {
         return slotMon;
       }
     }
@@ -217,7 +218,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
     return myTeam.find(m => {
       const dexEntry = pokedex.find(p => p.id === m.species);
       const spName = (dexEntry?.name || '').toLowerCase();
-      const nick = (m.nickname || m.name || '').toLowerCase();
+      const nick = (m.nickname || '').toLowerCase();
       return (spName && details.includes(spName)) || (nick && details.includes(nick));
     }) || slotMon || null;
   }, [myTeam, activeSlotIdx, activeShowdownMon]);
@@ -492,7 +493,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
                   onClick={() => setMenuLevel('pokemon')}
                 >
                   <Users className="w-3.5 h-3.5" />
-                  <span>Equipo ({battleRequest?.side?.pokemon?.filter((p: any) => !p.condition?.includes('fnt')).length || 0})</span>
+                  <span>Equipo ({battleRequest?.side?.pokemon?.filter((p: BattleRequestPokemon) => !p.condition?.includes('fnt')).length || 0})</span>
                 </button>
               </div>
 
@@ -546,10 +547,10 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
             {/* 1. MOVES GRID (2x2 Auto-balanced) */}
             {menuLevel !== 'pokemon' && !forceSwitch && (
               <div className="grid grid-cols-2 grid-rows-2 gap-2 h-full min-h-0">
-                {battleRequest?.active?.[0]?.moves?.map((move: any, idx: number) => {
+                {battleRequest?.active?.[0]?.moves?.map((move: BattleRequestMove, idx: number) => {
                   const actionName = `move ${idx + 1}`;
                   const isSelected = selectedAction === actionName;
-                  const isMoveDisabled = move.disabled || isActionsLocked;
+                  const isMoveDisabled = Boolean(move.disabled) || isActionsLocked;
 
                   const dexMove = Dex.moves.get(move.move || '');
                   const moveType =
@@ -562,7 +563,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
 
                   // Specialized Mechanic Transformations
                   const activeReq = battleRequest?.active?.[0];
-                  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: any) => p.active);
+                  const rawIdx = battleRequest?.side?.pokemon?.findIndex((p: BattleRequestPokemon) => p.active);
                   const activeSlotIdx = rawIdx !== undefined && rawIdx >= 0 ? rawIdx : 0;
                   const teamMechanics = loadTeamMechanicsConfig();
                   const currentMonMech = teamMechanics[activeSlotIdx];
@@ -672,7 +673,7 @@ export const ClassicArenaView: React.FC<ClassicArenaViewProps> = ({
             {/* 2. POKÉMON SWITCH DRAWER */}
             {(menuLevel === 'pokemon' || forceSwitch) && (
               <div className="flex-1 overflow-y-auto pr-0.5 grid grid-cols-1 sm:grid-cols-2 gap-2 content-start">
-                {battleRequest?.side?.pokemon?.map((poke: any, idx: number) => {
+                {battleRequest?.side?.pokemon?.map((poke: BattleRequestPokemon, idx: number) => {
                   const actionName = `switch ${idx + 1}`;
                   const isSelected = selectedAction === actionName;
                   const isFainted = poke.condition === '0 fnt';

@@ -101,7 +101,7 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
                 <div 
                   key={pIdx} 
                   className="flex items-center gap-1 bg-black/40 border border-amber-500/25 px-1.5 py-0.5 rounded text-[10px] shrink-0"
-                  title={`${p.species} Nv.${p.level} • Habilidad: ${p.ability || 'N/A'}${p.heldItem ? ` • Objeto: ${p.heldItem}` : ''}`}
+                  title={`${p.species} Nv.${p.level} • Habilidad: ${p.ability || 'N/A'}${p.item ? ` • Objeto: ${p.item}` : ''}`}
                 >
                   <span className="font-semibold text-white/90">{p.species}</span>
                   <span className="text-[9px] text-amber-400 font-mono font-bold">Nv.{p.level}</span>

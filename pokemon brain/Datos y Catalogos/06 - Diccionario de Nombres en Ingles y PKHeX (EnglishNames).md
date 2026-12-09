@@ -22,4 +22,4 @@ Mapeo exhaustivo de nombres en español a inglés para compatibilidad perfecta c
 ## 🔗 Vínculos Relacionados
 - [[00 - Hub Principal (MOC)]]
 - [[10 - Diccionario y Mapeos Showdown-Espanol]]
-- [[22 - Serializador Packed de Showdown y Formato de Equipos]]
+- [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]]

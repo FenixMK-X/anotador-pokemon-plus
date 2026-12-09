@@ -1,8 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.lovable.pokedex_buddy_offline.twa",
-    "sha256_cert_fingerprints": ["A3:95:40:BE:05:20:B4:7E:C6:78:E0:EC:0D:AD:D2:65:F7:90:B2:A4:89:BB:1C:22:B3:89:2E:6A:C4:6B:EC:52"]
-  }
-}]

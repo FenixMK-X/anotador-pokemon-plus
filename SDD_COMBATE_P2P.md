@@ -1,5 +1,14 @@
 # Software Design Document (SDD) - Combate P2P Local (Fase 2)
 
+> **ESTADO: HISTÓRICO / REEMPLAZADO (2026-12-04).**
+> Este SDD describe el motor propio en el navegador (`@pkmn/sim` + PeerJS), implementado en la rama `beta-cm-combat`.
+> El plan vigente del módulo de combate es un **servidor propio de Pokémon Showdown que solo se enciende cuando el usuario lo decide**, con el combate apagado por defecto: ver `pokemon brain/31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda).md`.
+>
+> Diferencias con lo que realmente se construyó y con el plan nuevo:
+> - El punto 1 descartaba usar Showdown; el plan nuevo vuelve a Showdown, pero con un **servidor propio**, no con el público.
+> - Los equipos no se generan al azar (`@pkmn/randoms`): se leen del equipo cargado en la app (`megalocker-team-save`), y el bot de práctica usa un equipo fijo de 6.
+> - La interfaz final no es una consola de texto: es `ClassicArenaView.tsx` con la interfaz estándar de Showdown (los temas Persona 5 / Generacionales se purgaron en v50.6).
+
 ## 1. Objetivo
 Implementar un sistema de combates Pokémon offline-first (peer-to-peer real) dentro de la aplicación, descartando por completo la dependencia del servidor público de Pokémon Showdown (`play.pokemonshowdown.com`) para evitar bloqueos por Cloudflare, CORS y restricciones de cuentas de usuario.
 

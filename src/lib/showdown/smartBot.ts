@@ -4,7 +4,9 @@
  * movimientos deshabilitados o bloqueos de switch.
  */
 
-export function computeSmartBotChoice(req: any): string {
+import type { BattleRequest, BattleRequestMove, BattleRequestPokemon } from './battleTypes';
+
+export function computeSmartBotChoice(req: BattleRequest | null): string {
   if (!req || req.wait) return '';
 
   // 0. Team Preview (LocalBattleEngine ya lo responde automáticamente como 'team 1')
@@ -17,7 +19,7 @@ export function computeSmartBotChoice(req: any): string {
     const list = req.side?.pokemon || [];
     const validSwitches: number[] = [];
 
-    list.forEach((p: any, idx: number) => {
+    list.forEach((p: BattleRequestPokemon, idx: number) => {
       // Condición de vida: no debilitado (fnt) y no activo actualmente
       if (!p.condition?.includes('fnt') && !p.active) {
         validSwitches.push(idx + 1);
@@ -46,8 +48,8 @@ export function computeSmartBotChoice(req: any): string {
 
     // Filtrar solo movimientos que tengan PP disponible y no estén deshabilitados
     const validMoves = moves
-      .map((m: any, idx: number) => ({ ...m, idx: idx + 1 }))
-      .filter((m: any) => !m.disabled && (m.pp === undefined || m.pp > 0));
+      .map((m: BattleRequestMove, idx: number) => ({ ...m, idx: idx + 1 }))
+      .filter((m) => !m.disabled && (m.pp === undefined || m.pp > 0));
 
     if (validMoves.length === 0) {
       // Si todos los movimientos están bloqueados/sin PP, Showdown resuelve con Struggle automáticamente

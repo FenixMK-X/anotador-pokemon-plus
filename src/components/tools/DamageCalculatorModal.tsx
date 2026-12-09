@@ -10,6 +10,7 @@ import { DETAILED_MOVES, findMoveByName, type DetailedMove } from '@/lib/calcula
 import { OFFENSIVE_ITEMS, DEFENSIVE_ITEMS } from '@/lib/calculator/itemData';
 import { MOVES } from '@/data/moves';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 import type { RandomizerTrainerPokemon } from '@/types/randomizer';
 
@@ -101,14 +102,16 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
         if (!m) return null;
         const detailed = findMoveByName(m.name);
         if (detailed) return detailed;
-        return {
-          id: String(id),
+        // MOVES solo guarda nombre y tipo: sin datos de poder, se usa un fallback neutro.
+        const fallback: DetailedMove = {
+          id,
           name: m.name,
           nameEn: m.name,
-          power: m.basePower || 0,
+          power: 0,
           type: m.type || 'normal',
-          category: m.category === 'Status' ? 'special' : (m.category?.toLowerCase() as 'physical' | 'special' || 'physical'),
-        } as DetailedMove;
+          category: 'physical',
+        };
+        return fallback;
       })
       .filter(Boolean) as DetailedMove[];
   }, [initialAttackerMoves]);
@@ -619,17 +622,17 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
             <div>
               <label className="text-[10px] text-white/50 block mb-0.5">Clima:</label>
               <div className="grid grid-cols-3 gap-1">
-                {[
+                {([
                   { id: 'none', label: 'Limpio' },
                   { id: 'sun', label: '☀️ Sol' },
                   { id: 'rain', label: '🌧️ Lluvia' },
                   { id: 'sandstorm', label: '🌪️ Arena' },
                   { id: 'snow', label: '❄️ Nieve' },
-                ].map(w => (
+                ] as const).map(w => (
                   <button
                     key={w.id}
                     type="button"
-                    onClick={() => setWeather(w.id as any)}
+                    onClick={() => setWeather(w.id)}
                     className={`py-1 rounded text-[10px] font-medium transition-colors cursor-pointer ${
                       weather === w.id ? 'bg-yellow-400 text-yellow-950 font-bold' : 'bg-black/30 text-white/60 hover:text-white'
                     }`}
@@ -671,7 +674,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                           setDefenderQuery(p.species);
                           setDefenderLevel(p.level);
                           toast.success(`Defensor cargado: ${p.species} (Nv. ${p.level})`, {
-                            description: `Habilidad: ${p.ability || 'N/A'}${p.heldItem ? ` • Objeto: ${p.heldItem}` : ''}`,
+                            description: `Habilidad: ${p.ability || 'N/A'}${p.item ? ` • Objeto: ${p.item}` : ''}`,
                             icon: '🎯',
                           });
                         }}
@@ -768,7 +771,7 @@ export const DamageCalculatorModal: React.FC<DamageCalculatorModalProps> = ({
                 className="w-full bg-black/50 border border-white/15 rounded-lg p-1.5 text-xs text-white font-medium"
               >
                 <optgroup label="Objetos Generales" className="bg-[#0f172a]">
-                  {DEFENSIVE_ITEMS.filter(i => i.category === 'general').map(item => (
+                  {DEFENSIVE_ITEMS.filter(i => i.category !== 'berry').map(item => (
                     <option key={item.id} value={item.id} className="bg-[#0f172a] text-white font-normal">
                       {item.name}
                     </option>

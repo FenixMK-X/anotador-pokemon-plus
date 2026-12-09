@@ -276,7 +276,7 @@ export const TYPE_TRANSLATIONS: Record<string, string> = {
   acero: 'steel', steel: 'steel', hada: 'fairy', fairy: 'fairy', estelar: 'stellar', stellar: 'stellar'
 };
 
-export function isMoveCompatibleWithZCrystal(moveType: string, zCrystal?: string, canZMoveList?: any[]): boolean {
+export function isMoveCompatibleWithZCrystal(moveType: string, zCrystal?: string, canZMoveList?: unknown[]): boolean {
   if (!zCrystal && (!canZMoveList || canZMoveList.length === 0)) return true;
   const crystalTypeEs = getZCrystalType(zCrystal);
   if (!crystalTypeEs) return true;
@@ -322,6 +322,9 @@ export function isMegaStoneItem(itemNameOrId?: string, speciesId?: number): bool
   if (speciesId && MEGA_STONE_MAP[speciesId]) {
     return MEGA_STONE_MAP[speciesId].some((s) => {
       const stoneClean = s.itemShowdown.toLowerCase().replace(/[^a-z0-9]/g, '');
+      // Entradas sin objeto (Rayquaza mega-evoluciona con el movimiento Dragon Ascent):
+      // no son una Mega Piedra; esa mega la habilita el simulador con canMegaEvo.
+      if (!stoneClean) return false;
       const nameClean = s.name.toLowerCase().replace(/[^a-z0-9]/g, '');
       return clean === stoneClean || clean === nameClean || clean.includes(stoneClean) || (stoneClean.length > 4 && stoneClean.includes(clean));
     });

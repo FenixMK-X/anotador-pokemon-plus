@@ -6,10 +6,13 @@ tags:
   - persona5
 type: component-doc
 updated: 2026-09-03
-status: active
+status: obsolete
 ---
 
 # 🔍 Componente P5MoveDetails (Detalle de Ataques)
+
+> [!WARNING]
+> **OBSOLETO:** la carpeta `src/components/combat/persona5/` se eliminó en la purga de temas de v50.6. Los detalles de cada ataque ahora se muestran en las tarjetas de movimientos de `ClassicArenaView.tsx` (rama `beta-cm-combat`).
 
 #component #move-details #persona5
 

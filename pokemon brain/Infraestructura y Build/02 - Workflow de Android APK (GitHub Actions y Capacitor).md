@@ -1,4 +1,4 @@
-﻿---
+---
 title: Workflow de Android APK (GitHub Actions y Capacitor)
 tags:
   - apk

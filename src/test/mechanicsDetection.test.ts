@@ -24,6 +24,12 @@ describe('Mechanics Detection & Exclusive Activation Suite (v50.9)', () => {
       expect(isMegaStoneItem('')).toBe(false);
       expect(isMegaStoneItem(undefined)).toBe(false);
     });
+
+    it('Rayquaza: un objeto normal no cuenta como Mega Piedra (auditoría v50.9)', () => {
+      expect(isMegaStoneItem('Leftovers', 384)).toBe(false);
+      expect(isMegaStoneItem('Life Orb', 384)).toBe(false);
+      expect(isMegaStoneItem('Dragon Ascent', 384)).toBe(false);
+    });
   });
 
   describe('isZCrystalItem', () => {

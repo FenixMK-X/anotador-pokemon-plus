@@ -25,6 +25,11 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error('Uncaught error in React component:', error, errorInfo);
   }
 
+  private handleReset = () => {
+    this.setState({ hasError: false, error: null });
+    window.location.reload();
+  };
+
   private handleClearTeamAndReset = () => {
     try {
       localStorage.removeItem('megalocker-team-save');

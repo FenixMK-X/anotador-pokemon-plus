@@ -23,3 +23,17 @@ dist-ssr
 *.sln
 *.sw?
 .obsidian
+
+# Variables de entorno locales (claves de Supabase opcionales; ver .env.example)
+.env
+.env.*
+!.env.example
+
+# Builds de PWA / pruebas locales
+dev-dist
+dist_test
+
+# Material de referencia y pruebas locales (no forman parte de la app)
+pkhex/
+pkhex.zip
+scratch/

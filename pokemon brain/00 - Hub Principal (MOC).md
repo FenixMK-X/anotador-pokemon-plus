@@ -27,7 +27,7 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 - 💾 **[[Save Readers Architecture.canvas]]**: Arquitectura de bajo nivel de lectores de partidas de Gen 3 a 8a.
 - ⚡ **[[Mechanics Master Flow.canvas]]**: Flujo interactivo de Mecánicas Especiales (Megas, Z, Tera, Dinamax, Primigenios).
 - 🗺️ **[[Regions & Routes Master Map.canvas]]**: Mapa interactivo de las 9 regiones de Pokémon (Kanto a Paldea).
-- ⚔️ **[[Combat Engine & Showdown Flow.canvas]]**: Máquina de estados de combate Showdown, red P2P y daño.
+- ⚔️ **[[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]**: Plan vigente del módulo de combate (servidor Showdown propio, encendido bajo demanda). *(El canvas `Combat Engine & Showdown Flow` se eliminó en v48.5.)*
 - 🖥️ **[[Full System & UI Architecture.canvas]]**: Mapa de componentes UI, páginas y pipeline de build.
 
 ---
@@ -101,10 +101,10 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 
 ### 🖥️ 12. Páginas, Vistas y Componentes UI
 - [[Paginas y Vistas/01 - Vista Dashboard (Resumen del Megalocker)]] | [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
-- [[Componentes/01 - Componente Header y Navegacion]] | [[Componentes/07 - Componente UniversalLifeBar y Badges de Estado]]
+- [[Componentes/01 - Componente Header y Navegacion]] | [[Componentes/07 - Componente UniversalLifeBar y Badges de Estado]] *(obsoleto desde v50.6)*
 
 ### 📐 13. Fórmula de Daño y Estadísticas
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 
 ### 🏛️ 14. Gobernanza, Memoria y Directivas
-- [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[28 - Registro Maestro de Planes, Tareas y Roadmap]] | [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]]
+- [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[28 - Registro Maestro de Planes, Tareas y Roadmap]] | [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]] | [[30 - Auditorias de Codigo y Revision de Entregas]] | [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]

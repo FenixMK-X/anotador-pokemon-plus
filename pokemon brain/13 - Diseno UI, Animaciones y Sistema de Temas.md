@@ -18,6 +18,9 @@ status: active
 
 Este nodo describe los principios estéticos, hojas de estilo CSS y componentes modulares del sistema visual de **Megalocker Tracker**.
 
+> [!WARNING]
+> **Secciones 1, 2 y 3 obsoletas (históricas):** la estética Persona 5, el menú radial y `UniversalLifeBar.tsx` pertenecían a los temas de combate, que se **purgaron en v50.6** (rama `beta-cm-combat`). Hoy el combate usa solo la interfaz estándar de Showdown (`ClassicArenaView.tsx` + `ShowdownLifeBar.tsx`), y el plan vigente lleva los combates a un servidor Showdown propio: ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]. La sección 4 (diseño responsivo) sigue vigente.
+
 ---
 
 ## 🎨 1. Estética Persona 5 (Phantom Thieves Theme)

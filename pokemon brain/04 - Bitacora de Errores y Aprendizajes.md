@@ -387,7 +387,24 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
-## 🛡️ Aprendizaje 23: Arquitectura Offline-First Multi-Cuenta (Supabase), Amigos y UI Dual PC/Celular en rama `beta-cloud-sync` (v51.1)
+## 🛡️ Aprendizaje 23: Hallazgos de Auditoría de v50.9 (pendientes de corrección)
+- **Hallazgos:**
+  1. `MEGA_STONE_MAP[384]` representa la Mega Evolución de Rayquaza mediante Dragon Ascent con `itemShowdown: ''`. `isMegaStoneItem()` compara `clean.includes(stoneClean)` sin descartar el identificador vacío; como cualquier texto incluye `''`, cualquier objeto no vacío equipado por Rayquaza se clasifica como Mega Piedra.
+  2. `.github/scripts/set-apk-version.cjs` calcula `versionCode` con el segundo dígito de la versión APK multiplicado por `1000`, pero la convención documentada usa centenas (`3.1.4` → `30104`). La versión actual `5.0.9` no revela el error porque ese dígito es cero; al llegar a `5.1.0` generaría `51000` en vez de `50100`.
+  3. `ClassicArenaView.tsx` consulta `name` en objetos `ParsedMon`, pero el tipo exportado por `saveParser/index.ts` no declara esa propiedad. También se añadió `(p: any)` en una línea nueva, que suma un error de lint.
+- **Regla preventiva:** Las entradas de mapas de mecánicas que representan movimientos, como Dragon Ascent, no deben pasar por validadores de objetos. Al calcular códigos de versión, usar ponderaciones alineadas con la convención documentada y cubrir un caso con segundo dígito distinto de cero. Los componentes deben usar únicamente campos declarados en los tipos compartidos y evitar introducir nuevos `any`.
+- **Estado de verificación:** `npm run build` pasa. `npm run lint` falla con deuda previa del repositorio y un error nuevo en `ClassicArenaView.tsx`. `npx tsc --project tsconfig.app.json --noEmit` queda impedido por errores sintácticos preexistentes en `src/lib/saveParser/parsers/gen4_charset.ts`, archivo dentro del área protegida de parsers.
+
+## 🛡️ Aprendizaje 24: Un archivo roto puede ocultar bugs reales al typecheck (v51.5)
+- **Síntoma:** `tsc` y ESLint fallaban en `src/lib/saveParser/parsers/gen4_charset.ts` (texto sin comillas) y se daban por "bloqueados". Ese archivo no lo importa nadie.
+- **Causa raíz:** con un error de sintaxis, `tsc` no reporta los errores de tipos del resto del proyecto. Debajo había bugs en ejecución: el Mini-HUD leía `globalState.lives` y `globalState.wildcards` (no existen; el arreglo de v50.3 nunca funcionó), `ErrorBoundary` llamaba a un `handleReset` inexistente, a la Calculadora le faltaba importar `cn` y la rendición online enviaba un tipo de mensaje (`BATTLE_ACTION`) que el rival no procesaba.
+- **Regla de aprendizaje:**
+  - Si un archivo protegido rompe la verificación y no se usa, se **excluye** en `tsconfig.app.json` y `eslint.config.js`, sin editarlo.
+  - Antes de entregar: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` en verde. El workflow `quality.yml` lo verifica en GitHub.
+  - Al leer un campo de estado, comprobar que exista en `src/types/megalocker.ts` (vidas: `globalState.totalLives` o `region.remainingLives`; comodines: `buffs.wildcards`).
+  - Cada tipo de mensaje P2P que se envía debe existir en `P2PMessageType` y tener su rama en el receptor.
+
+## 🛡️ Aprendizaje 25: Arquitectura Offline-First Multi-Cuenta (Supabase), Amigos y UI Dual PC/Celular en rama `beta-cloud-sync` (v51.1)
 - **Aislamiento estricto:** Desarrollado en la rama experimental `beta-cloud-sync` sin alterar `main` (100% offline).
 - **Multi-cuenta sin mezcla de datos:** `megalockerDb.ts` asigna `megalocker-db` al modo invitado y `megalocker-db-<userId>` (junto con `megalocker-team-save-<userId>`) a cada cuenta autenticada.
 - **Degradación elegante:** `src/lib/supabase.ts` detecta `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`; si no están presentes o no hay conexión, la app funciona 100% offline con soporte multi-cuenta local y vista previa de amigos.

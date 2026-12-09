@@ -4,24 +4,27 @@ import { ArrowLeft, Sparkles, Swords, Zap, Upload, Crown, Users, RefreshCw } fro
 import { Dex } from '@pkmn/dex';
 import React, { Component } from 'react';
 
-class ArenaErrorBoundary extends Component {
-  constructor(props: any) {
+interface ArenaErrorBoundaryProps { children?: React.ReactNode }
+interface ArenaErrorBoundaryState { hasError: boolean; error: unknown }
+
+class ArenaErrorBoundary extends Component<ArenaErrorBoundaryProps, ArenaErrorBoundaryState> {
+  constructor(props: ArenaErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false, error: null };
   }
-  static getDerivedStateFromError(error: any) {
+  static getDerivedStateFromError(error: unknown): ArenaErrorBoundaryState {
     return { hasError: true, error };
   }
   render() {
-    if ((this.state as any).hasError) {
+    if (this.state.hasError) {
       return (
         <div style={{ position: 'absolute', inset: 0, zIndex: 9999, backgroundColor: 'black', color: 'red', padding: '2rem', overflow: 'auto', fontFamily: 'monospace' }}>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>CRASH EN BATTLE ARENA</h2>
-          <p style={{ marginBottom: '1rem' }}>{(this.state as any).error?.toString()}</p>
+          <p style={{ marginBottom: '1rem' }}>{String(this.state.error ?? '')}</p>
         </div>
       );
     }
-    return (this.props as any).children;
+    return this.props.children;
   }
 }
 
@@ -39,8 +42,9 @@ import { ClassicArenaView } from '@/components/combat/classic/ClassicArenaView';
 import { CombatTeamPreviewView } from '@/components/combat/CombatTeamPreviewView';
 import { BattleEndModal } from '@/components/combat/BattleEndModal';
 import { TeamMechanicsModal } from '@/components/combat/TeamMechanicsModal';
-import { CombatMechanicType, normalizeShowdownSpriteSpecies, isMoveCompatibleWithZCrystal, loadTeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
+import { CombatMechanicType, normalizeShowdownSpriteSpecies, isMoveCompatibleWithZCrystal, loadTeamMechanicsConfig, type TeamMechanicsConfig } from '@/lib/showdown/mechanicsHelper';
 import { computeSmartBotChoice } from '@/lib/showdown/smartBot';
+import type { BattleRequest, BattleState } from '@/lib/showdown/battleTypes';
 
 
 
@@ -49,8 +53,8 @@ export default function CombatPage() {
   const { status, error, roomId, isHost, hostGame, joinGame, sendMessage, setOnMessage, disconnect } = useCombatP2P();
 
   const [inputRoom, setInputRoom] = useState('');
-  const [battleRequest, setBattleRequest] = useState<any>(null);
-  const [battleState, setBattleState] = useState<{ p1: any; p2: any }>({ p1: null, p2: null });
+  const [battleRequest, setBattleRequest] = useState<BattleRequest | null>(null);
+  const [battleState, setBattleState] = useState<BattleState>({ p1: null, p2: null });
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [actionLog, setActionLog] = useState<string>('');
   const [isLocalPractice, setIsLocalPractice] = useState(false);
@@ -82,7 +86,9 @@ export default function CombatPage() {
   useEffect(() => {
     try {
       localStorage.removeItem('megalocker-combat-theme');
-    } catch {}
+    } catch {
+      // localStorage puede no estar disponible (modo privado); no es crítico.
+    }
   }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,12 +128,12 @@ export default function CombatPage() {
 
   const handleLoadDefaultTeam = () => {
     const defaultTeam: ParsedMon[] = [
-      { species: 448, nickname: 'Lucario', level: 50, ability: 'Fuerza Mental', moves: [237, 370, 430, 98], nature: 'Alegre', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
-      { species: 6, nickname: 'Charizard', level: 50, ability: 'Mar Llamas', moves: [126, 337, 89, 349], nature: 'Firme', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
-      { species: 713, nickname: 'Avalugg', level: 50, ability: 'Cuerpo Puro', moves: [157, 423, 362, 105], nature: 'Cauta', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
-      { species: 94, nickname: 'Gengar', level: 50, ability: 'Cuerpo Maldito', moves: [247, 188, 585, 109], nature: 'Miedosa', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
-      { species: 248, nickname: 'Tyranitar', level: 50, ability: 'Chorro Arena', moves: [444, 242, 89, 334], nature: 'Firme', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
-      { species: 9, nickname: 'Blastoise', level: 50, ability: 'Torrente', moves: [430, 57, 399, 240], nature: 'Modesta', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' }
+      { slot: 0, shiny: false, format: 'gen8', species: 448, nickname: 'Lucario', level: 50, ability: 'Fuerza Mental', moves: [237, 370, 430, 98], nature: 'Alegre', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { slot: 1, shiny: false, format: 'gen8', species: 6, nickname: 'Charizard', level: 50, ability: 'Mar Llamas', moves: [126, 337, 89, 349], nature: 'Firme', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { slot: 2, shiny: false, format: 'gen8', species: 713, nickname: 'Avalugg', level: 50, ability: 'Cuerpo Puro', moves: [157, 423, 362, 105], nature: 'Cauta', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { slot: 3, shiny: false, format: 'gen8', species: 94, nickname: 'Gengar', level: 50, ability: 'Cuerpo Maldito', moves: [247, 188, 585, 109], nature: 'Miedosa', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { slot: 4, shiny: false, format: 'gen8', species: 248, nickname: 'Tyranitar', level: 50, ability: 'Chorro Arena', moves: [444, 242, 89, 334], nature: 'Firme', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' },
+      { slot: 5, shiny: false, format: 'gen8', species: 9, nickname: 'Blastoise', level: 50, ability: 'Torrente', moves: [430, 57, 399, 240], nature: 'Modesta', evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }, ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, gender: 'M' }
     ];
     localStorage.setItem('megalocker-team-save', JSON.stringify({ team: defaultTeam, formatLabel: 'Equipo Predeterminado' }));
     setTeamData(defaultTeam);
@@ -206,7 +212,7 @@ export default function CombatPage() {
       if (!trimmed) continue;
       if (trimmed.startsWith('|request|')) {
         try {
-          const req = JSON.parse(trimmed.substring(9));
+          const req = JSON.parse(trimmed.substring(9)) as BattleRequest;
           setBattleRequest(req);
           setSelectedAction(null);
           setArmedMechanic(null);
@@ -486,6 +492,16 @@ export default function CombatPage() {
         if (isHost && hostPackedTeamRef.current) {
           startShowdownBattle(hostPackedTeamRef.current, clientTeam);
         }
+      } else if (msg.type === 'FORFEIT') {
+        if (engineRef.current) {
+          engineRef.current.destroy();
+          engineRef.current = null;
+        }
+        setBattleRequest(null);
+        pushLog('Tu rival se ha rendido.');
+        setBattleResult({ open: true, winner: 'Tú', isWinner: true });
+        toast.success('¡Tu rival se rindió! Ganaste el combate.', { icon: '🏆' });
+        disconnect();
       } else if (msg.type === 'ERROR') {
         const errorMsg = String(msg.payload || 'Error en la conexión de combate');
         pushLog(errorMsg);
@@ -544,7 +560,7 @@ export default function CombatPage() {
 
   const isBusy = isAnimating || logQueue.length > 0;
   const isWait = battleRequest?.wait;
-  const forceSwitch = battleRequest?.forceSwitch;
+  const forceSwitch = Boolean(battleRequest?.forceSwitch?.some(Boolean));
 
   useEffect(() => {
     if (forceSwitch && menuLevel !== 'pokemon') {
@@ -576,7 +592,7 @@ export default function CombatPage() {
     setPhase('team_preview');
   };
 
-  const startPracticeBattleWithTeam = (finalTeam: ParsedMon[], config: any) => {
+  const startPracticeBattleWithTeam = (finalTeam: ParsedMon[], config: TeamMechanicsConfig) => {
     const hostTeam = toPackedShowdownFormat(finalTeam, { mechanicsConfig: config });
     const botTeam = [
       'Charizard||charizarditey|blaze|flamethrower,solarbeam,airslash,roost|modest|85,85,85,85,85,85||||50|,,,Fire',
@@ -616,7 +632,7 @@ export default function CombatPage() {
     setPhase('battle');
   };
 
-  const lastPracticeTeamRef = useRef<{ team: ParsedMon[]; config: any } | null>(null);
+  const lastPracticeTeamRef = useRef<{ team: ParsedMon[]; config: TeamMechanicsConfig } | null>(null);
 
   const handleRestartPracticeBattle = () => {
     if (!lastPracticeTeamRef.current) return;
@@ -652,15 +668,17 @@ export default function CombatPage() {
       setPhase('lobby');
       toast.info('Te has rendido. Fin del combate.');
     } else {
-      sendMessage({ type: 'BATTLE_ACTION', payload: 'forfeit' });
-      disconnect();
+      // Antes se enviaba 'BATTLE_ACTION', que el rival nunca procesaba: no se enteraba de la rendición.
+      sendMessage({ type: 'FORFEIT', payload: null });
+      // Pequeña espera para que el mensaje salga antes de cerrar la conexión.
+      setTimeout(() => disconnect(), 300);
       setBattleRequest(null);
       setPhase('lobby');
       toast.info('Te has rendido de la partida.');
     }
   };
 
-  const handleConfirmReady = (finalTeam: ParsedMon[], config: any) => {
+  const handleConfirmReady = (finalTeam: ParsedMon[], config: TeamMechanicsConfig) => {
     setTeamData(finalTeam);
     setIsMyReady(true);
 

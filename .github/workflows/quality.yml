@@ -1,0 +1,40 @@
+name: Calidad (lint, tipos, tests y build)
+
+# Regla de Oro §8: nada llega a main sin lint, tipos, tests y build en verde.
+# No compila APK ni EXE (Regla de Oro §6); solo verifica el código.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'beta*'
+
+jobs:
+  quality:
+    name: Verificar calidad
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

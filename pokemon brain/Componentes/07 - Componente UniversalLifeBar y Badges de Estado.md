@@ -7,10 +7,13 @@ tags:
   - status-badges
 type: component-doc
 updated: 2026-09-03
-status: active
+status: obsolete
 ---
 
 # 📊 Componente UniversalLifeBar y Badges de Estado
+
+> [!WARNING]
+> **OBSOLETO:** el archivo `src/components/combat/themes/huds/UniversalLifeBar.tsx` se eliminó en la purga de temas de v50.6. Hoy la barra de PS es `src/components/combat/classic/ShowdownLifeBar.tsx` (rama `beta-cm-combat`). Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 18]].
 
 #component #lifebar #hud #status-badges
 

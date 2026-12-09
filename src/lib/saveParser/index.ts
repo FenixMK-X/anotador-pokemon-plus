@@ -64,6 +64,9 @@ const FORMAT_LABEL: Record<SaveFormat, string> = {
 // Decodificadores por formato (devuelven null si el bloque no es un Pokémon)
 // ---------------------------------------------------------------------------
 
+/** Datos que devuelve cada lector de generación (gen3–gen8a) por Pokémon. */
+export type PokemonData = { baseStats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; species: number; form?: number; nickname: string; shiny: boolean; pokeballId?: number; heldItemId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; stats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string; abilityId?: number; moves?: number[] };
+
 interface FormatSpec {
   format: SaveFormat;
   boxSize: number;
@@ -71,7 +74,7 @@ interface FormatSpec {
   /** Offset del nivel en los datos brutos. -1 si el nivel está encriptado y viene del decoder. */
   levelOffset: number;
   maxSpecies: number;
-  decode: (view: Uint8Array, force?: boolean) => { species: number; form?: number; nickname: string; shiny: boolean; pokeballId?: number; heldItemId?: number; level?: number; nature?: string; gender?: 'M' | 'F' | 'N'; currentHp?: number; maxHp?: number; evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; stats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number }; ability?: string; abilityId?: number; moves?: number[] } | null;
+  decode: (view: Uint8Array, force?: boolean) => PokemonData | null;
 }
 
 const GEN7_EXPANDED_SPEC: FormatSpec = {

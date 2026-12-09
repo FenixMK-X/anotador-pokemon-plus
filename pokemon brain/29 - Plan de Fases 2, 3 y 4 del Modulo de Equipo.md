@@ -159,6 +159,8 @@ export function exportSingleMonToShowdown(mon: ParsedPokemon): string {
 > 3. **Navegación nativa:** El acceso a `/combat` ya existe a través de la barra de navegación principal (`BottomNav`).
 > 
 > *Ver [[04 - Bitacora de Errores y Aprendizajes#Error 14]].*
+>
+> **Actualización 2026-12-04:** el descarte se mantiene. Con el nuevo plan de combate, el equipo se pasa a Showdown con el botón *Copiar mi equipo* de la pestaña Combate, no desde Equipo. Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 
 ---
 
@@ -177,6 +179,6 @@ export function exportSingleMonToShowdown(mon: ParsedPokemon): string {
 - [[04 - Bitacora de Errores y Aprendizajes]]
 - [[28 - Registro Maestro de Planes, Tareas y Roadmap]]
 - [[Paginas y Vistas/02 - Vista de Equipo y Anotador (TeamPage)]]
-- [[22 - Serializador Packed de Showdown y Formato de Equipos]]
+- [[23 - Sistema de Importacion y Exportacion de Equipos (Showdown Text vs SAV)]]
 - [[Herramientas/01 - Calculadora de Dano Canonica (Damage Calculator)]]
 - [[Herramientas/02 - Matriz de Coberturas y Sinergia de Equipo (Team Weakness Matrix)]]

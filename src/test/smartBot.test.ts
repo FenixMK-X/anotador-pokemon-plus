@@ -1,10 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { computeSmartBotChoice } from '@/lib/showdown/smartBot';
+import type { BattleRequest } from '@/lib/showdown/battleTypes';
+
+// Las peticiones de prueba solo traen los campos que el bot lee.
+const asReq = (r: unknown) => r as BattleRequest;
 
 describe('Smart Bot AI Engine', () => {
   it('no emite orden si req.wait es true', () => {
     const req = { wait: true };
-    expect(computeSmartBotChoice(req)).toBe('');
+    expect(computeSmartBotChoice(asReq(req))).toBe('');
   });
 
   it('cambia al Pokémon vivo con más vida cuando hay forceSwitch', () => {
@@ -19,7 +23,7 @@ describe('Smart Bot AI Engine', () => {
       }
     };
     // Venusaur (índice 3) tiene 90% vs Blastoise con 40%
-    expect(computeSmartBotChoice(req)).toBe('switch 3');
+    expect(computeSmartBotChoice(asReq(req))).toBe('switch 3');
   });
 
   it('evita movimientos con PP agotado o deshabilitados', () => {
@@ -35,7 +39,7 @@ describe('Smart Bot AI Engine', () => {
       side: { pokemon: [{ ident: 'p2: Charizard', condition: '100/100', active: true }] }
     };
     // Solo Roost (índice 4) tiene PP > 0 y no está disabled
-    expect(computeSmartBotChoice(req)).toBe('move 4');
+    expect(computeSmartBotChoice(asReq(req))).toBe('move 4');
   });
 
   it('agrega mega o terastallize si están disponibles en active', () => {
@@ -46,7 +50,7 @@ describe('Smart Bot AI Engine', () => {
       }],
       side: { pokemon: [{ ident: 'p2: Lucario', condition: '100/100', active: true }] }
     };
-    expect(computeSmartBotChoice(reqMega)).toBe('move 1 mega');
+    expect(computeSmartBotChoice(asReq(reqMega))).toBe('move 1 mega');
 
     const reqTera = {
       active: [{
@@ -55,6 +59,6 @@ describe('Smart Bot AI Engine', () => {
       }],
       side: { pokemon: [{ ident: 'p2: Blastoise', condition: '100/100', active: true }] }
     };
-    expect(computeSmartBotChoice(reqTera)).toBe('move 1 terastallize');
+    expect(computeSmartBotChoice(asReq(reqTera))).toBe('move 1 terastallize');
   });
 });

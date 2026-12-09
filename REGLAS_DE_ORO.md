@@ -55,7 +55,7 @@ El proyecto dispone de una base de conocimiento viva en formato Obsidian en la c
 
 ## 8. Calidad de Build y Sincronización Brain-Código
 
-1. **Build y Lint Limpios Obligatorios:** Antes de cualquier entrega al usuario, el agente debe ejecutar `npm run build` y `npm run lint` y verificar que no haya errores nuevos en `src/`. Una entrega no se considera lista si el build falla o si aparecen errores de lint que el agente puede corregir.
+1. **Build, Lint, Tipos y Tests Limpios Obligatorios:** Antes de cualquier entrega o merge a `main`, el agente debe ejecutar `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`, todos en verde. Ningún cambio se mergea a `main` con errores. El workflow `.github/workflows/quality.yml` lo verifica en cada push y PR.
 
 2. **Sincronización Brain-Código:** Si se elimina o modifica una funcionalidad del código fuente (`src/`), el agente debe revisar `pokemon brain/` para eliminar o actualizar la documentación que haga referencia a esa funcionalidad eliminada, evitando nodos huérfanos y wikilinks rotos. El brain debe reflejar siempre el estado real del proyecto.
 
