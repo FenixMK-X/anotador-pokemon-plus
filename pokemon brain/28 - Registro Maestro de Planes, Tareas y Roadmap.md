@@ -36,6 +36,17 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## 🎯 Planes y Fases Pendientes (Backlog & Roadmap)
 
+> [!IMPORTANT]
+> **Escala de prioridades (definida por el usuario, 2026-12-09):** cada tarea pendiente lleva una etiqueta **`P0`–`P10`**. **`P0` es la prioridad máxima** (se hace antes que cualquier otra cosa) y **`P10` la mínima**. Las tareas sin etiqueta todavía no tienen prioridad asignada por el usuario.
+
+### 🔥 Prioridad P0
+- [ ] **`P0` · Rediseño del login y la pantalla de bienvenida adaptado a cada dispositivo (pedido del usuario, 2026-12-09):** la pantalla actual (`WelcomeAuthPage.tsx`, rama `beta-cloud-sync`) se ve sosa, genérica y pensada para PC; en celular es la misma tarjeta de escritorio apretada.
+  - **Problemas detectados:** sin identidad Pokémon (parece un login genérico de cualquier app); en celular el título y la etiqueta "Local Multi-Cuenta" se parten en dos líneas, desaparece la explicación de las funciones y la opción más usada sin internet ("Iniciar sin cuenta") queda al final; jerga técnica visible ("Supabase", "Local Multi-Cuenta", número de versión destacado); los errores se muestran como avisos flotantes en vez de junto al campo.
+  - **Celular (Android / APK):** pantalla completa sin tarjeta, marca compacta arriba con ilustración Pokémon, botones grandes en la zona del pulgar ("Jugar ahora" y "Iniciar sesión / Crear cuenta"), formulario en una hoja que sube desde abajo, teclado de correo, mostrar/ocultar contraseña, respeto de la muesca y la barra de gestos, y "Continuar como @usuario" si ya hubo sesión.
+  - **PC:** dos columnas con un panel ilustrado grande (sprites animados, colores por región) y el formulario a la derecha, foco automático en el primer campo y Enter para enviar.
+  - **Detección de dispositivo:** combinar el tamaño de pantalla, el tipo de puntero (táctil o mouse) y `Capacitor.isNativePlatform()` para el APK.
+  - **Verificación:** capturas en 375×812 (celular), 768×1024 (tablet) y 1366×768 (PC); prueba de modo sin cuenta, cuenta local y errores.
+
 ### 🎲 Randomizer y Modos de Juego
 - [ ] **Log obligatorio al iniciar un Randomlocke (propuesta 2026-12-04, pendiente de validación):** paso nuevo en `ModeSelectionPage.tsx` que pide el `.log` antes de empezar, muestra un resumen (juego, semilla, entrenadores, habilidades cambiadas), no deja avanzar sin un log válido y avisa si el juego del log no coincide con la región. El log sigue pudiendo reemplazarse después desde la Pokédex o Ajustes. Va en la rama de mejoras (no en `beta-cm-combat`). Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 
