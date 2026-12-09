@@ -535,15 +535,16 @@ export function useMegalockerStorage() {
   }, [db]);
 
   // Set game mode
-  const setGameMode = useCallback(async (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco', lockVariant: 'nuzlocke' | 'randomlocke' = 'randomlocke') => {
+  const setGameMode = useCallback(async (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty: 'normal' | 'marco' = 'marco', lockVariant: 'nuzlocke' | 'randomlocke' = 'randomlocke', alolaVariant?: 'normal' | 'expanded') => {
     if (!db) return;
     const currentGlobalState = await db.get('globalState', 'main');
     const newGlobalState: GlobalState = {
-      ...(currentGlobalState ?? { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' }),
+      ...(currentGlobalState ?? { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke', alolaVariant: 'normal' }),
       gameMode: mode,
       selectedRegionId: regionId,
       difficulty,
       lockVariant,
+      ...(alolaVariant ? { alolaVariant } : {}),
     };
     await db.put('globalState', newGlobalState, 'main');
     setGlobalState(newGlobalState);
@@ -654,6 +655,18 @@ export function useMegalockerStorage() {
     setRandomizerData(null);
   }, [db]);
 
+  // Set Alola ROM variant (Normal Gen 7 vs USUM Expansion Gen 8-9)
+  const setAlolaVariant = useCallback(async (alolaVariant: 'normal' | 'expanded') => {
+    if (!db) return;
+    const currentGlobalState = await db.get('globalState', 'main');
+    const newGlobalState: GlobalState = {
+      ...(currentGlobalState ?? { totalLives: INITIAL_GLOBAL_LIVES, isMegalockerLost: false, gameMode: null, selectedRegionId: null, difficulty: 'marco', lockVariant: 'randomlocke' }),
+      alolaVariant,
+    };
+    await db.put('globalState', newGlobalState, 'main');
+    setGlobalState(newGlobalState);
+  }, [db]);
+
   return {
     globalState,
     regions,
@@ -673,6 +686,7 @@ export function useMegalockerStorage() {
     ...inventory,
     recoverLives,
     setGameMode,
+    setAlolaVariant,
     graveyard,
     ...graveyardActions,
     exportData,

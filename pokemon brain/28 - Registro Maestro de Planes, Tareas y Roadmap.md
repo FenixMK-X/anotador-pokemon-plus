@@ -252,6 +252,13 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Se incorporó un botón "Limpiar Equipo Guardado" para resetear `localStorage` ante datos corruptos.
   - Componente: `src/components/ErrorBoundary.tsx`.
 
+- [x] **v50.5 - Soporte USUM Expansion 1.42 (Gen 8–9) en rama `beta-usum-expansion`:**
+  - Lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` (especies `#1..#1025`, movimientos `#1..#920`, habilidades 9 bits `#1..#316`, objetos `#505..#520` y `#960..#1023`) sin tocar los lectores base `gen3.ts..gen8a.ts`.
+  - Catálogo `src/data/pokedex.ts` ampliado con `#899..#1025` (Hisui y Paldea), más `abilitiesExpanded.ts` y `usumExpansionData.ts`.
+  - Selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** en `RegionHeader`, `ModeSelectionPage` y `TeamPage`, con autodetección en `parseSaveFile`.
+  - Corrección de fórmula `versionCode` en `.github/scripts/set-apk-version.cjs` y disparo de build APK para `beta-usum-expansion` en `.github/workflows/build-apk.yml`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 16]] y [[03 - Lectores de Partidas (Save Parsers)]].
+
 - [x] **v50.3 - Uso Interactivo de Tickets y Comodines en Mini-HUD:**
   - Integración completa de `RouletteWheel` y `WildcardFlipModal` en el Mini-HUD flotante.
   - Corrección de clave `tickets.normal`.

@@ -237,7 +237,10 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
 
     try {
       const buffer = await file.arrayBuffer();
-      const parsed = parseSaveFile(buffer);
+      const parsed = parseSaveFile(
+        buffer,
+        globalState.alolaVariant === 'expanded' ? { alolaVariant: 'expanded' } : undefined
+      );
       if (parsed) {
         localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(parsed));
         setSave(parsed);

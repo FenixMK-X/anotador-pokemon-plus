@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
-import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult, FallenPokemon } from '@/types/megalocker';
+import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, AlolaVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult, FallenPokemon } from '@/types/megalocker';
 import { RandomizerData } from '@/types/randomizer';
 import { App as CapacitorApp } from '@capacitor/app';
 import { bubble } from '@/lib/floatingBubble';
@@ -40,7 +40,8 @@ interface MegalockerContextType {
   useWildcard: () => Promise<WildcardResult | null>;
   pickRandomStarter: () => Promise<string | null>;
   removeStarterFromQueue: (starterId: string) => Promise<void>;
-  setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant) => Promise<void>;
+  setGameMode: (mode: 'megalocker' | 'unilocker', regionId: string | null, difficulty?: Difficulty, lockVariant?: LockVariant, alolaVariant?: AlolaVariant) => Promise<void>;
+  setAlolaVariant: (variant: AlolaVariant) => Promise<void>;
   recordPrize: (prize: PrizeResult) => Promise<void>;
   graveyard: FallenPokemon[];
   addFallenPokemon: (pokemon: Omit<FallenPokemon, 'id' | 'timestamp'>) => Promise<void>;

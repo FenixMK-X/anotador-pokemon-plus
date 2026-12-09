@@ -303,6 +303,12 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - En UniLocke, abre de forma inmediata `WildcardFlipModal` para voltear la carta misteriosa.
   - Todas las recompensas (vidas, huevos, capturas, revivir, milagro nuzlocke) se procesan y persisten de forma atómica en IndexedDB.
 
+## 🛡️ Aprendizaje 16: Lector Dedicado USUM Expansion 1.42 (Gen 8–9) y Fórmula `versionCode` APK (v50.5)
+- **Contexto:** La ROM hack *Pokémon Ultra Sun / Ultra Moon Expansion 1.42* amplía Gen 7 hasta la especie `#1025` (Pecharunt), movimientos hasta `#920`, objetos custom (`505..520` y `960..1023`) y habilidades hasta `#316`, pero mantiene el tamaño de guardado (`445,440` bytes) y la estructura PK7 (`232/260` bytes) de 3DS.
+- **Hallazgo Binario Clave:** En `PK7`, el 9.º bit de habilidad (`0x100`) se almacena en el bit `0x10` de `Data[0x15]` (`body[0x0D]`), de modo que `abilityId = body[0x0C] | ((body[0x0D] & 0x10) << 4)`.
+- **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
+- **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0`.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

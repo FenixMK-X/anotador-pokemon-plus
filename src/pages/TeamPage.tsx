@@ -12,6 +12,7 @@ import { toShowdownFormat } from '@/lib/showdown/serializer';
 import { getEffectiveMonAbility } from '@/lib/pokemonAbilities';
 import { FORMS } from '@/data/forms';
 import { ITEMS } from '@/data/items';
+import { resolveItemInfo } from '@/data/usumExpansionData';
 import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
@@ -66,7 +67,7 @@ function loadStoredTeam(): ParsedSave | null {
 }
 
 export default function TeamPage() {
-  const { addFallenPokemon, graveyard, globalState, getRegion, regions, battles: allBattles, loseLife, randomizerData } = useMegalocker();
+  const { addFallenPokemon, graveyard, globalState, setAlolaVariant, getRegion, regions, battles: allBattles, loseLife, randomizerData } = useMegalocker();
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -151,12 +152,19 @@ export default function TeamPage() {
     try {
       const buffer = await file.arrayBuffer();
       await new Promise((r) => setTimeout(r, 30));
-      const parsed = parseSaveFile(buffer);
+      const parseOpts =
+        globalState.alolaVariant === 'expanded'
+          ? { alolaVariant: 'expanded' as const }
+          : undefined;
+      const parsed = parseSaveFile(buffer, parseOpts);
       if (!parsed) {
         toast.error('No se pudo leer el equipo de ese archivo', {
-          description: 'Formatos soportados: .sav / .dsv (Gen 3-5) y .main (Gen 6-8) sin encriptar.',
+          description: 'Formatos soportados: .sav / .dsv (Gen 3-5) y .main (Gen 6-8 / USUM Expandido) sin encriptar.',
         });
         return;
+      }
+      if (parsed.format === 'gen7_expanded' && globalState.alolaVariant !== 'expanded') {
+        void setAlolaVariant('expanded');
       }
       setSave(parsed);
       setSelectedSlot(null);
@@ -167,7 +175,7 @@ export default function TeamPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [globalState.alolaVariant, setAlolaVariant]);
 
   const clearTeam = () => {
     localStorage.removeItem(TEAM_STORAGE_KEY);
@@ -248,6 +256,35 @@ export default function TeamPage() {
               <strong>.main</strong> desencriptado de 3DS/Switch (Gen 6-8). Todo se procesa en tu dispositivo:
               el archivo nunca se sube a ningún lado.
             </p>
+
+            {/* Selector rápido de lector Alola (Normal vs Expandida Gen 8-9) */}
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2">
+              <span className="text-[11px] font-semibold text-muted-foreground">Alola (3DS):</span>
+              <div className="inline-flex rounded-lg bg-black/40 p-0.5 border border-white/10 text-[10px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setAlolaVariant('normal')}
+                  className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                    (globalState.alolaVariant ?? 'normal') === 'normal'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Normal (Gen 7)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAlolaVariant('expanded')}
+                  className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                    globalState.alolaVariant === 'expanded'
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Expandida (Gen 8–9)
+                </button>
+              </div>
+            </div>
 
             {/* Guía interactiva de rutas de guardado */}
             <div className="pt-2 border-t border-white/5">
@@ -731,20 +768,23 @@ export default function TeamPage() {
                           <div className="flex items-center justify-center gap-1 bg-black/40 rounded-full px-2 py-0.5 mx-auto w-fit border border-white/5">
                             {selectedMon.heldItemId === 0 ? (
                               <span className="text-[10px] text-white/50">Sin objeto</span>
-                            ) : (
-                              <>
-                                {ITEMS[selectedMon.heldItemId]?.sprite && (
-                                  <img 
-                                    src={ITEMS[selectedMon.heldItemId].sprite} 
-                                    className="w-3.5 h-3.5 object-contain filter drop-shadow-sm"
-                                    alt="item" 
-                                  />
-                                )}
-                                <span className="text-[10px] font-medium text-white/90 truncate max-w-[85px]" title={ITEMS[selectedMon.heldItemId]?.name}>
-                                  {ITEMS[selectedMon.heldItemId]?.name || `#${selectedMon.heldItemId}`}
-                                </span>
-                              </>
-                            )}
+                            ) : (() => {
+                              const itemInfo = resolveItemInfo(selectedMon.heldItemId, save?.format) ?? ITEMS[selectedMon.heldItemId];
+                              return (
+                                <>
+                                  {itemInfo?.sprite && (
+                                    <img 
+                                      src={itemInfo.sprite} 
+                                      className="w-3.5 h-3.5 object-contain filter drop-shadow-sm"
+                                      alt="item" 
+                                    />
+                                  )}
+                                  <span className="text-[10px] font-medium text-white/90 truncate max-w-[85px]" title={itemInfo?.name}>
+                                    {itemInfo?.name || `#${selectedMon.heldItemId}`}
+                                  </span>
+                                </>
+                              );
+                            })()}
                           </div>
                         ) : (
                           <span className="text-[9px] text-white/40 italic">Reimportar partida</span>

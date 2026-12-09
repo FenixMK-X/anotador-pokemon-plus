@@ -25183,5 +25183,3443 @@ export const pokedex: PokemonFullData[] = [
         "isHidden": false
       }
     ]
+  },
+  {
+    "id": 899,
+    "name": "Wyrdeer",
+    "generation": 8,
+    "types": [
+      "normal",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 103,
+      "atk": 105,
+      "def": 72,
+      "spa": 105,
+      "spd": 75,
+      "spe": 65
+    },
+    "abilities": [
+      {
+        "name": "intimidate",
+        "isHidden": false
+      },
+      {
+        "name": "frisk",
+        "isHidden": false
+      },
+      {
+        "name": "sap-sipper",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 900,
+    "name": "Kleavor",
+    "generation": 8,
+    "types": [
+      "bug",
+      "rock"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 135,
+      "def": 95,
+      "spa": 45,
+      "spd": 70,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "swarm",
+        "isHidden": false
+      },
+      {
+        "name": "sheer-force",
+        "isHidden": false
+      },
+      {
+        "name": "sharpness",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 901,
+    "name": "Ursaluna",
+    "generation": 8,
+    "types": [
+      "ground",
+      "normal"
+    ],
+    "stats": {
+      "hp": 130,
+      "atk": 140,
+      "def": 105,
+      "spa": 45,
+      "spd": 80,
+      "spe": 50
+    },
+    "abilities": [
+      {
+        "name": "guts",
+        "isHidden": false
+      },
+      {
+        "name": "bulletproof",
+        "isHidden": false
+      },
+      {
+        "name": "unnerve",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 902,
+    "name": "Basculegion",
+    "generation": 8,
+    "types": [
+      "water",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 120,
+      "atk": 112,
+      "def": 65,
+      "spa": 80,
+      "spd": 75,
+      "spe": 78
+    },
+    "abilities": [
+      {
+        "name": "swift-swim",
+        "isHidden": false
+      },
+      {
+        "name": "adaptability",
+        "isHidden": false
+      },
+      {
+        "name": "mold-breaker",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 903,
+    "name": "Sneasler",
+    "generation": 8,
+    "types": [
+      "fighting",
+      "poison"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 130,
+      "def": 60,
+      "spa": 40,
+      "spd": 80,
+      "spe": 120
+    },
+    "abilities": [
+      {
+        "name": "pressure",
+        "isHidden": false
+      },
+      {
+        "name": "unburden",
+        "isHidden": false
+      },
+      {
+        "name": "poison-touch",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 904,
+    "name": "Overqwil",
+    "generation": 8,
+    "types": [
+      "dark",
+      "poison"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 115,
+      "def": 95,
+      "spa": 65,
+      "spd": 65,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "poison-point",
+        "isHidden": false
+      },
+      {
+        "name": "swift-swim",
+        "isHidden": false
+      },
+      {
+        "name": "intimidate",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 905,
+    "name": "Enamorus",
+    "generation": 8,
+    "types": [
+      "fairy",
+      "flying"
+    ],
+    "stats": {
+      "hp": 74,
+      "atk": 115,
+      "def": 70,
+      "spa": 135,
+      "spd": 80,
+      "spe": 106
+    },
+    "abilities": [
+      {
+        "name": "cute-charm",
+        "isHidden": false
+      },
+      {
+        "name": "contrary",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 906,
+    "name": "Sprigatito",
+    "generation": 9,
+    "types": [
+      "grass"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 61,
+      "def": 54,
+      "spa": 45,
+      "spd": 45,
+      "spe": 65
+    },
+    "abilities": [
+      {
+        "name": "overgrow",
+        "isHidden": false
+      },
+      {
+        "name": "protean",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 907,
+    "name": "Floragato",
+    "generation": 9,
+    "types": [
+      "grass"
+    ],
+    "stats": {
+      "hp": 61,
+      "atk": 80,
+      "def": 63,
+      "spa": 60,
+      "spd": 63,
+      "spe": 83
+    },
+    "abilities": [
+      {
+        "name": "overgrow",
+        "isHidden": false
+      },
+      {
+        "name": "protean",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 908,
+    "name": "Meowscarada",
+    "generation": 9,
+    "types": [
+      "grass",
+      "dark"
+    ],
+    "stats": {
+      "hp": 76,
+      "atk": 110,
+      "def": 70,
+      "spa": 81,
+      "spd": 70,
+      "spe": 123
+    },
+    "abilities": [
+      {
+        "name": "overgrow",
+        "isHidden": false
+      },
+      {
+        "name": "protean",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 909,
+    "name": "Fuecoco",
+    "generation": 9,
+    "types": [
+      "fire"
+    ],
+    "stats": {
+      "hp": 67,
+      "atk": 45,
+      "def": 59,
+      "spa": 63,
+      "spd": 40,
+      "spe": 36
+    },
+    "abilities": [
+      {
+        "name": "blaze",
+        "isHidden": false
+      },
+      {
+        "name": "unaware",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 910,
+    "name": "Crocalor",
+    "generation": 9,
+    "types": [
+      "fire"
+    ],
+    "stats": {
+      "hp": 81,
+      "atk": 55,
+      "def": 78,
+      "spa": 90,
+      "spd": 58,
+      "spe": 49
+    },
+    "abilities": [
+      {
+        "name": "blaze",
+        "isHidden": false
+      },
+      {
+        "name": "unaware",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 911,
+    "name": "Skeledirge",
+    "generation": 9,
+    "types": [
+      "fire",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 104,
+      "atk": 75,
+      "def": 100,
+      "spa": 110,
+      "spd": 75,
+      "spe": 66
+    },
+    "abilities": [
+      {
+        "name": "blaze",
+        "isHidden": false
+      },
+      {
+        "name": "unaware",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 912,
+    "name": "Quaxly",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 55,
+      "atk": 65,
+      "def": 45,
+      "spa": 50,
+      "spd": 45,
+      "spe": 50
+    },
+    "abilities": [
+      {
+        "name": "torrent",
+        "isHidden": false
+      },
+      {
+        "name": "moxie",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 913,
+    "name": "Quaxwell",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 85,
+      "def": 65,
+      "spa": 65,
+      "spd": 60,
+      "spe": 65
+    },
+    "abilities": [
+      {
+        "name": "torrent",
+        "isHidden": false
+      },
+      {
+        "name": "moxie",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 914,
+    "name": "Quaquaval",
+    "generation": 9,
+    "types": [
+      "water",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 120,
+      "def": 80,
+      "spa": 85,
+      "spd": 75,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "torrent",
+        "isHidden": false
+      },
+      {
+        "name": "moxie",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 915,
+    "name": "Lechonk",
+    "generation": 9,
+    "types": [
+      "normal"
+    ],
+    "stats": {
+      "hp": 54,
+      "atk": 45,
+      "def": 40,
+      "spa": 35,
+      "spd": 45,
+      "spe": 35
+    },
+    "abilities": [
+      {
+        "name": "aroma-veil",
+        "isHidden": false
+      },
+      {
+        "name": "gluttony",
+        "isHidden": false
+      },
+      {
+        "name": "thick-fat",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 916,
+    "name": "Oinkologne",
+    "generation": 9,
+    "types": [
+      "normal"
+    ],
+    "stats": {
+      "hp": 110,
+      "atk": 100,
+      "def": 75,
+      "spa": 59,
+      "spd": 80,
+      "spe": 65
+    },
+    "abilities": [
+      {
+        "name": "lingering-aroma",
+        "isHidden": false
+      },
+      {
+        "name": "gluttony",
+        "isHidden": false
+      },
+      {
+        "name": "thick-fat",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 917,
+    "name": "Tarountula",
+    "generation": 9,
+    "types": [
+      "bug"
+    ],
+    "stats": {
+      "hp": 35,
+      "atk": 41,
+      "def": 45,
+      "spa": 29,
+      "spd": 40,
+      "spe": 20
+    },
+    "abilities": [
+      {
+        "name": "insomnia",
+        "isHidden": false
+      },
+      {
+        "name": "stakeout",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 918,
+    "name": "Spidops",
+    "generation": 9,
+    "types": [
+      "bug"
+    ],
+    "stats": {
+      "hp": 60,
+      "atk": 79,
+      "def": 92,
+      "spa": 52,
+      "spd": 86,
+      "spe": 35
+    },
+    "abilities": [
+      {
+        "name": "insomnia",
+        "isHidden": false
+      },
+      {
+        "name": "stakeout",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 919,
+    "name": "Nymble",
+    "generation": 9,
+    "types": [
+      "bug"
+    ],
+    "stats": {
+      "hp": 33,
+      "atk": 46,
+      "def": 40,
+      "spa": 21,
+      "spd": 25,
+      "spe": 45
+    },
+    "abilities": [
+      {
+        "name": "swarm",
+        "isHidden": false
+      },
+      {
+        "name": "tinted-lens",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 920,
+    "name": "Lokix",
+    "generation": 9,
+    "types": [
+      "bug",
+      "dark"
+    ],
+    "stats": {
+      "hp": 71,
+      "atk": 102,
+      "def": 78,
+      "spa": 52,
+      "spd": 55,
+      "spe": 92
+    },
+    "abilities": [
+      {
+        "name": "swarm",
+        "isHidden": false
+      },
+      {
+        "name": "tinted-lens",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 921,
+    "name": "Pawmi",
+    "generation": 9,
+    "types": [
+      "electric"
+    ],
+    "stats": {
+      "hp": 45,
+      "atk": 50,
+      "def": 20,
+      "spa": 40,
+      "spd": 25,
+      "spe": 60
+    },
+    "abilities": [
+      {
+        "name": "static",
+        "isHidden": false
+      },
+      {
+        "name": "natural-cure",
+        "isHidden": false
+      },
+      {
+        "name": "iron-fist",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 922,
+    "name": "Pawmo",
+    "generation": 9,
+    "types": [
+      "electric",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 60,
+      "atk": 75,
+      "def": 40,
+      "spa": 50,
+      "spd": 40,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "volt-absorb",
+        "isHidden": false
+      },
+      {
+        "name": "natural-cure",
+        "isHidden": false
+      },
+      {
+        "name": "iron-fist",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 923,
+    "name": "Pawmot",
+    "generation": 9,
+    "types": [
+      "electric",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 115,
+      "def": 70,
+      "spa": 70,
+      "spd": 60,
+      "spe": 105
+    },
+    "abilities": [
+      {
+        "name": "volt-absorb",
+        "isHidden": false
+      },
+      {
+        "name": "natural-cure",
+        "isHidden": false
+      },
+      {
+        "name": "iron-fist",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 924,
+    "name": "Tandemaus",
+    "generation": 9,
+    "types": [
+      "normal"
+    ],
+    "stats": {
+      "hp": 50,
+      "atk": 50,
+      "def": 45,
+      "spa": 40,
+      "spd": 45,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "run-away",
+        "isHidden": false
+      },
+      {
+        "name": "pickup",
+        "isHidden": false
+      },
+      {
+        "name": "own-tempo",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 925,
+    "name": "Maushold",
+    "generation": 9,
+    "types": [
+      "normal"
+    ],
+    "stats": {
+      "hp": 74,
+      "atk": 75,
+      "def": 70,
+      "spa": 65,
+      "spd": 75,
+      "spe": 111
+    },
+    "abilities": [
+      {
+        "name": "friend-guard",
+        "isHidden": false
+      },
+      {
+        "name": "cheek-pouch",
+        "isHidden": false
+      },
+      {
+        "name": "technician",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 926,
+    "name": "Fidough",
+    "generation": 9,
+    "types": [
+      "fairy"
+    ],
+    "stats": {
+      "hp": 37,
+      "atk": 55,
+      "def": 70,
+      "spa": 30,
+      "spd": 55,
+      "spe": 65
+    },
+    "abilities": [
+      {
+        "name": "own-tempo",
+        "isHidden": false
+      },
+      {
+        "name": "klutz",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 927,
+    "name": "Dachsbun",
+    "generation": 9,
+    "types": [
+      "fairy"
+    ],
+    "stats": {
+      "hp": 57,
+      "atk": 80,
+      "def": 115,
+      "spa": 50,
+      "spd": 80,
+      "spe": 95
+    },
+    "abilities": [
+      {
+        "name": "well-baked-body",
+        "isHidden": false
+      },
+      {
+        "name": "aroma-veil",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 928,
+    "name": "Smoliv",
+    "generation": 9,
+    "types": [
+      "grass",
+      "normal"
+    ],
+    "stats": {
+      "hp": 41,
+      "atk": 35,
+      "def": 45,
+      "spa": 58,
+      "spd": 51,
+      "spe": 30
+    },
+    "abilities": [
+      {
+        "name": "early-bird",
+        "isHidden": false
+      },
+      {
+        "name": "harvest",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 929,
+    "name": "Dolliv",
+    "generation": 9,
+    "types": [
+      "grass",
+      "normal"
+    ],
+    "stats": {
+      "hp": 52,
+      "atk": 53,
+      "def": 60,
+      "spa": 78,
+      "spd": 78,
+      "spe": 33
+    },
+    "abilities": [
+      {
+        "name": "early-bird",
+        "isHidden": false
+      },
+      {
+        "name": "harvest",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 930,
+    "name": "Arboliva",
+    "generation": 9,
+    "types": [
+      "grass",
+      "normal"
+    ],
+    "stats": {
+      "hp": 78,
+      "atk": 69,
+      "def": 90,
+      "spa": 125,
+      "spd": 109,
+      "spe": 39
+    },
+    "abilities": [
+      {
+        "name": "seed-sower",
+        "isHidden": false
+      },
+      {
+        "name": "harvest",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 931,
+    "name": "Squawkabilly",
+    "generation": 9,
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "stats": {
+      "hp": 82,
+      "atk": 96,
+      "def": 51,
+      "spa": 45,
+      "spd": 51,
+      "spe": 92
+    },
+    "abilities": [
+      {
+        "name": "intimidate",
+        "isHidden": false
+      },
+      {
+        "name": "hustle",
+        "isHidden": false
+      },
+      {
+        "name": "guts",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 932,
+    "name": "Nacli",
+    "generation": 9,
+    "types": [
+      "rock"
+    ],
+    "stats": {
+      "hp": 55,
+      "atk": 55,
+      "def": 75,
+      "spa": 35,
+      "spd": 35,
+      "spe": 25
+    },
+    "abilities": [
+      {
+        "name": "purifying-salt",
+        "isHidden": false
+      },
+      {
+        "name": "sturdy",
+        "isHidden": false
+      },
+      {
+        "name": "clear-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 933,
+    "name": "Naclstack",
+    "generation": 9,
+    "types": [
+      "rock"
+    ],
+    "stats": {
+      "hp": 60,
+      "atk": 60,
+      "def": 100,
+      "spa": 35,
+      "spd": 65,
+      "spe": 35
+    },
+    "abilities": [
+      {
+        "name": "purifying-salt",
+        "isHidden": false
+      },
+      {
+        "name": "sturdy",
+        "isHidden": false
+      },
+      {
+        "name": "clear-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 934,
+    "name": "Garganacl",
+    "generation": 9,
+    "types": [
+      "rock"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 100,
+      "def": 130,
+      "spa": 45,
+      "spd": 90,
+      "spe": 35
+    },
+    "abilities": [
+      {
+        "name": "purifying-salt",
+        "isHidden": false
+      },
+      {
+        "name": "sturdy",
+        "isHidden": false
+      },
+      {
+        "name": "clear-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 935,
+    "name": "Charcadet",
+    "generation": 9,
+    "types": [
+      "fire"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 50,
+      "def": 40,
+      "spa": 50,
+      "spd": 40,
+      "spe": 35
+    },
+    "abilities": [
+      {
+        "name": "flash-fire",
+        "isHidden": false
+      },
+      {
+        "name": "flame-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 936,
+    "name": "Armarouge",
+    "generation": 9,
+    "types": [
+      "fire",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 60,
+      "def": 100,
+      "spa": 125,
+      "spd": 80,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "flash-fire",
+        "isHidden": false
+      },
+      {
+        "name": "weak-armor",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 937,
+    "name": "Ceruledge",
+    "generation": 9,
+    "types": [
+      "fire",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 75,
+      "atk": 125,
+      "def": 80,
+      "spa": 60,
+      "spd": 100,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "flash-fire",
+        "isHidden": false
+      },
+      {
+        "name": "weak-armor",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 938,
+    "name": "Tadbulb",
+    "generation": 9,
+    "types": [
+      "electric"
+    ],
+    "stats": {
+      "hp": 61,
+      "atk": 31,
+      "def": 41,
+      "spa": 59,
+      "spd": 35,
+      "spe": 45
+    },
+    "abilities": [
+      {
+        "name": "own-tempo",
+        "isHidden": false
+      },
+      {
+        "name": "static",
+        "isHidden": false
+      },
+      {
+        "name": "damp",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 939,
+    "name": "Bellibolt",
+    "generation": 9,
+    "types": [
+      "electric"
+    ],
+    "stats": {
+      "hp": 109,
+      "atk": 64,
+      "def": 91,
+      "spa": 103,
+      "spd": 83,
+      "spe": 45
+    },
+    "abilities": [
+      {
+        "name": "electromorphosis",
+        "isHidden": false
+      },
+      {
+        "name": "static",
+        "isHidden": false
+      },
+      {
+        "name": "damp",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 940,
+    "name": "Wattrel",
+    "generation": 9,
+    "types": [
+      "electric",
+      "flying"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 40,
+      "def": 35,
+      "spa": 55,
+      "spd": 40,
+      "spe": 70
+    },
+    "abilities": [
+      {
+        "name": "wind-power",
+        "isHidden": false
+      },
+      {
+        "name": "volt-absorb",
+        "isHidden": false
+      },
+      {
+        "name": "competitive",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 941,
+    "name": "Kilowattrel",
+    "generation": 9,
+    "types": [
+      "electric",
+      "flying"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 70,
+      "def": 60,
+      "spa": 105,
+      "spd": 60,
+      "spe": 125
+    },
+    "abilities": [
+      {
+        "name": "wind-power",
+        "isHidden": false
+      },
+      {
+        "name": "volt-absorb",
+        "isHidden": false
+      },
+      {
+        "name": "competitive",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 942,
+    "name": "Maschiff",
+    "generation": 9,
+    "types": [
+      "dark"
+    ],
+    "stats": {
+      "hp": 60,
+      "atk": 78,
+      "def": 60,
+      "spa": 40,
+      "spd": 51,
+      "spe": 51
+    },
+    "abilities": [
+      {
+        "name": "intimidate",
+        "isHidden": false
+      },
+      {
+        "name": "run-away",
+        "isHidden": false
+      },
+      {
+        "name": "stakeout",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 943,
+    "name": "Mabosstiff",
+    "generation": 9,
+    "types": [
+      "dark"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 90,
+      "spa": 60,
+      "spd": 70,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "intimidate",
+        "isHidden": false
+      },
+      {
+        "name": "guard-dog",
+        "isHidden": false
+      },
+      {
+        "name": "stakeout",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 944,
+    "name": "Shroodle",
+    "generation": 9,
+    "types": [
+      "poison",
+      "normal"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 65,
+      "def": 35,
+      "spa": 40,
+      "spd": 35,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "unburden",
+        "isHidden": false
+      },
+      {
+        "name": "pickpocket",
+        "isHidden": false
+      },
+      {
+        "name": "prankster",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 945,
+    "name": "Grafaiai",
+    "generation": 9,
+    "types": [
+      "poison",
+      "normal"
+    ],
+    "stats": {
+      "hp": 63,
+      "atk": 95,
+      "def": 65,
+      "spa": 80,
+      "spd": 72,
+      "spe": 110
+    },
+    "abilities": [
+      {
+        "name": "unburden",
+        "isHidden": false
+      },
+      {
+        "name": "poison-touch",
+        "isHidden": false
+      },
+      {
+        "name": "prankster",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 946,
+    "name": "Bramblin",
+    "generation": 9,
+    "types": [
+      "grass",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 65,
+      "def": 30,
+      "spa": 45,
+      "spd": 35,
+      "spe": 60
+    },
+    "abilities": [
+      {
+        "name": "wind-rider",
+        "isHidden": false
+      },
+      {
+        "name": "infiltrator",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 947,
+    "name": "Brambleghast",
+    "generation": 9,
+    "types": [
+      "grass",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 55,
+      "atk": 115,
+      "def": 70,
+      "spa": 80,
+      "spd": 70,
+      "spe": 90
+    },
+    "abilities": [
+      {
+        "name": "wind-rider",
+        "isHidden": false
+      },
+      {
+        "name": "infiltrator",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 948,
+    "name": "Toedscool",
+    "generation": 9,
+    "types": [
+      "ground",
+      "grass"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 40,
+      "def": 35,
+      "spa": 50,
+      "spd": 100,
+      "spe": 70
+    },
+    "abilities": [
+      {
+        "name": "mycelium-might",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 949,
+    "name": "Toedscruel",
+    "generation": 9,
+    "types": [
+      "ground",
+      "grass"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 70,
+      "def": 65,
+      "spa": 80,
+      "spd": 120,
+      "spe": 100
+    },
+    "abilities": [
+      {
+        "name": "mycelium-might",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 950,
+    "name": "Klawf",
+    "generation": 9,
+    "types": [
+      "rock"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 100,
+      "def": 115,
+      "spa": 35,
+      "spd": 55,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "anger-shell",
+        "isHidden": false
+      },
+      {
+        "name": "shell-armor",
+        "isHidden": false
+      },
+      {
+        "name": "regenerator",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 951,
+    "name": "Capsakid",
+    "generation": 9,
+    "types": [
+      "grass"
+    ],
+    "stats": {
+      "hp": 50,
+      "atk": 62,
+      "def": 40,
+      "spa": 62,
+      "spd": 40,
+      "spe": 50
+    },
+    "abilities": [
+      {
+        "name": "chlorophyll",
+        "isHidden": false
+      },
+      {
+        "name": "insomnia",
+        "isHidden": false
+      },
+      {
+        "name": "klutz",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 952,
+    "name": "Scovillain",
+    "generation": 9,
+    "types": [
+      "grass",
+      "fire"
+    ],
+    "stats": {
+      "hp": 65,
+      "atk": 108,
+      "def": 65,
+      "spa": 108,
+      "spd": 65,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "chlorophyll",
+        "isHidden": false
+      },
+      {
+        "name": "insomnia",
+        "isHidden": false
+      },
+      {
+        "name": "moody",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 953,
+    "name": "Rellor",
+    "generation": 9,
+    "types": [
+      "bug"
+    ],
+    "stats": {
+      "hp": 41,
+      "atk": 50,
+      "def": 60,
+      "spa": 31,
+      "spd": 58,
+      "spe": 30
+    },
+    "abilities": [
+      {
+        "name": "compound-eyes",
+        "isHidden": false
+      },
+      {
+        "name": "shed-skin",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 954,
+    "name": "Rabsca",
+    "generation": 9,
+    "types": [
+      "bug",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 75,
+      "atk": 50,
+      "def": 85,
+      "spa": 115,
+      "spd": 100,
+      "spe": 45
+    },
+    "abilities": [
+      {
+        "name": "synchronize",
+        "isHidden": false
+      },
+      {
+        "name": "telepathy",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 955,
+    "name": "Flittle",
+    "generation": 9,
+    "types": [
+      "psychic"
+    ],
+    "stats": {
+      "hp": 30,
+      "atk": 35,
+      "def": 30,
+      "spa": 55,
+      "spd": 30,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "anticipation",
+        "isHidden": false
+      },
+      {
+        "name": "frisk",
+        "isHidden": false
+      },
+      {
+        "name": "speed-boost",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 956,
+    "name": "Espathra",
+    "generation": 9,
+    "types": [
+      "psychic"
+    ],
+    "stats": {
+      "hp": 95,
+      "atk": 60,
+      "def": 60,
+      "spa": 101,
+      "spd": 60,
+      "spe": 105
+    },
+    "abilities": [
+      {
+        "name": "opportunist",
+        "isHidden": false
+      },
+      {
+        "name": "frisk",
+        "isHidden": false
+      },
+      {
+        "name": "speed-boost",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 957,
+    "name": "Tinkatink",
+    "generation": 9,
+    "types": [
+      "fairy",
+      "steel"
+    ],
+    "stats": {
+      "hp": 50,
+      "atk": 45,
+      "def": 45,
+      "spa": 35,
+      "spd": 64,
+      "spe": 58
+    },
+    "abilities": [
+      {
+        "name": "mold-breaker",
+        "isHidden": false
+      },
+      {
+        "name": "own-tempo",
+        "isHidden": false
+      },
+      {
+        "name": "pickpocket",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 958,
+    "name": "Tinkatuff",
+    "generation": 9,
+    "types": [
+      "fairy",
+      "steel"
+    ],
+    "stats": {
+      "hp": 65,
+      "atk": 55,
+      "def": 55,
+      "spa": 45,
+      "spd": 82,
+      "spe": 78
+    },
+    "abilities": [
+      {
+        "name": "mold-breaker",
+        "isHidden": false
+      },
+      {
+        "name": "own-tempo",
+        "isHidden": false
+      },
+      {
+        "name": "pickpocket",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 959,
+    "name": "Tinkaton",
+    "generation": 9,
+    "types": [
+      "fairy",
+      "steel"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 75,
+      "def": 77,
+      "spa": 70,
+      "spd": 105,
+      "spe": 94
+    },
+    "abilities": [
+      {
+        "name": "mold-breaker",
+        "isHidden": false
+      },
+      {
+        "name": "own-tempo",
+        "isHidden": false
+      },
+      {
+        "name": "pickpocket",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 960,
+    "name": "Wiglett",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 10,
+      "atk": 55,
+      "def": 25,
+      "spa": 35,
+      "spd": 25,
+      "spe": 95
+    },
+    "abilities": [
+      {
+        "name": "gooey",
+        "isHidden": false
+      },
+      {
+        "name": "rattled",
+        "isHidden": false
+      },
+      {
+        "name": "sand-veil",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 961,
+    "name": "Wugtrio",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 35,
+      "atk": 100,
+      "def": 50,
+      "spa": 50,
+      "spd": 70,
+      "spe": 120
+    },
+    "abilities": [
+      {
+        "name": "gooey",
+        "isHidden": false
+      },
+      {
+        "name": "rattled",
+        "isHidden": false
+      },
+      {
+        "name": "sand-veil",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 962,
+    "name": "Bombirdier",
+    "generation": 9,
+    "types": [
+      "flying",
+      "dark"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 103,
+      "def": 85,
+      "spa": 60,
+      "spd": 85,
+      "spe": 82
+    },
+    "abilities": [
+      {
+        "name": "big-pecks",
+        "isHidden": false
+      },
+      {
+        "name": "keen-eye",
+        "isHidden": false
+      },
+      {
+        "name": "rocky-payload",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 963,
+    "name": "Finizen",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 45,
+      "def": 40,
+      "spa": 45,
+      "spd": 40,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "water-veil",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 964,
+    "name": "Palafin",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 70,
+      "def": 72,
+      "spa": 53,
+      "spd": 62,
+      "spe": 100
+    },
+    "abilities": [
+      {
+        "name": "zero-to-hero",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 965,
+    "name": "Varoom",
+    "generation": 9,
+    "types": [
+      "steel",
+      "poison"
+    ],
+    "stats": {
+      "hp": 45,
+      "atk": 70,
+      "def": 63,
+      "spa": 30,
+      "spd": 45,
+      "spe": 47
+    },
+    "abilities": [
+      {
+        "name": "overcoat",
+        "isHidden": false
+      },
+      {
+        "name": "slow-start",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 966,
+    "name": "Revavroom",
+    "generation": 9,
+    "types": [
+      "steel",
+      "poison"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 119,
+      "def": 90,
+      "spa": 54,
+      "spd": 67,
+      "spe": 90
+    },
+    "abilities": [
+      {
+        "name": "overcoat",
+        "isHidden": false
+      },
+      {
+        "name": "filter",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 967,
+    "name": "Cyclizar",
+    "generation": 9,
+    "types": [
+      "dragon",
+      "normal"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 95,
+      "def": 65,
+      "spa": 85,
+      "spd": 65,
+      "spe": 121
+    },
+    "abilities": [
+      {
+        "name": "shed-skin",
+        "isHidden": false
+      },
+      {
+        "name": "regenerator",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 968,
+    "name": "Orthworm",
+    "generation": 9,
+    "types": [
+      "steel"
+    ],
+    "stats": {
+      "hp": 70,
+      "atk": 85,
+      "def": 145,
+      "spa": 60,
+      "spd": 55,
+      "spe": 65
+    },
+    "abilities": [
+      {
+        "name": "earth-eater",
+        "isHidden": false
+      },
+      {
+        "name": "sand-veil",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 969,
+    "name": "Glimmet",
+    "generation": 9,
+    "types": [
+      "rock",
+      "poison"
+    ],
+    "stats": {
+      "hp": 48,
+      "atk": 35,
+      "def": 42,
+      "spa": 105,
+      "spd": 60,
+      "spe": 60
+    },
+    "abilities": [
+      {
+        "name": "toxic-debris",
+        "isHidden": false
+      },
+      {
+        "name": "corrosion",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 970,
+    "name": "Glimmora",
+    "generation": 9,
+    "types": [
+      "rock",
+      "poison"
+    ],
+    "stats": {
+      "hp": 83,
+      "atk": 55,
+      "def": 90,
+      "spa": 130,
+      "spd": 81,
+      "spe": 86
+    },
+    "abilities": [
+      {
+        "name": "toxic-debris",
+        "isHidden": false
+      },
+      {
+        "name": "corrosion",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 971,
+    "name": "Greavard",
+    "generation": 9,
+    "types": [
+      "ghost"
+    ],
+    "stats": {
+      "hp": 50,
+      "atk": 61,
+      "def": 60,
+      "spa": 30,
+      "spd": 55,
+      "spe": 34
+    },
+    "abilities": [
+      {
+        "name": "pickup",
+        "isHidden": false
+      },
+      {
+        "name": "fluffy",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 972,
+    "name": "Houndstone",
+    "generation": 9,
+    "types": [
+      "ghost"
+    ],
+    "stats": {
+      "hp": 72,
+      "atk": 101,
+      "def": 100,
+      "spa": 50,
+      "spd": 97,
+      "spe": 68
+    },
+    "abilities": [
+      {
+        "name": "sand-rush",
+        "isHidden": false
+      },
+      {
+        "name": "fluffy",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 973,
+    "name": "Flamigo",
+    "generation": 9,
+    "types": [
+      "flying",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 82,
+      "atk": 115,
+      "def": 74,
+      "spa": 75,
+      "spd": 64,
+      "spe": 90
+    },
+    "abilities": [
+      {
+        "name": "scrappy",
+        "isHidden": false
+      },
+      {
+        "name": "tangled-feet",
+        "isHidden": false
+      },
+      {
+        "name": "costar",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 974,
+    "name": "Cetoddle",
+    "generation": 9,
+    "types": [
+      "ice"
+    ],
+    "stats": {
+      "hp": 108,
+      "atk": 68,
+      "def": 45,
+      "spa": 30,
+      "spd": 40,
+      "spe": 43
+    },
+    "abilities": [
+      {
+        "name": "thick-fat",
+        "isHidden": false
+      },
+      {
+        "name": "snow-cloak",
+        "isHidden": false
+      },
+      {
+        "name": "sheer-force",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 975,
+    "name": "Cetitan",
+    "generation": 9,
+    "types": [
+      "ice"
+    ],
+    "stats": {
+      "hp": 170,
+      "atk": 113,
+      "def": 65,
+      "spa": 45,
+      "spd": 55,
+      "spe": 73
+    },
+    "abilities": [
+      {
+        "name": "thick-fat",
+        "isHidden": false
+      },
+      {
+        "name": "slush-rush",
+        "isHidden": false
+      },
+      {
+        "name": "sheer-force",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 976,
+    "name": "Veluza",
+    "generation": 9,
+    "types": [
+      "water",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 102,
+      "def": 73,
+      "spa": 78,
+      "spd": 65,
+      "spe": 70
+    },
+    "abilities": [
+      {
+        "name": "mold-breaker",
+        "isHidden": false
+      },
+      {
+        "name": "sharpness",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 977,
+    "name": "Dondozo",
+    "generation": 9,
+    "types": [
+      "water"
+    ],
+    "stats": {
+      "hp": 150,
+      "atk": 100,
+      "def": 115,
+      "spa": 65,
+      "spd": 65,
+      "spe": 35
+    },
+    "abilities": [
+      {
+        "name": "unaware",
+        "isHidden": false
+      },
+      {
+        "name": "oblivious",
+        "isHidden": false
+      },
+      {
+        "name": "water-veil",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 978,
+    "name": "Tatsugiri",
+    "generation": 9,
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "stats": {
+      "hp": 68,
+      "atk": 50,
+      "def": 60,
+      "spa": 120,
+      "spd": 95,
+      "spe": 82
+    },
+    "abilities": [
+      {
+        "name": "commander",
+        "isHidden": false
+      },
+      {
+        "name": "storm-drain",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 979,
+    "name": "Annihilape",
+    "generation": 9,
+    "types": [
+      "fighting",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 110,
+      "atk": 115,
+      "def": 80,
+      "spa": 50,
+      "spd": 90,
+      "spe": 90
+    },
+    "abilities": [
+      {
+        "name": "vital-spirit",
+        "isHidden": false
+      },
+      {
+        "name": "inner-focus",
+        "isHidden": false
+      },
+      {
+        "name": "defiant",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 980,
+    "name": "Clodsire",
+    "generation": 9,
+    "types": [
+      "poison",
+      "ground"
+    ],
+    "stats": {
+      "hp": 130,
+      "atk": 75,
+      "def": 60,
+      "spa": 45,
+      "spd": 100,
+      "spe": 20
+    },
+    "abilities": [
+      {
+        "name": "poison-point",
+        "isHidden": false
+      },
+      {
+        "name": "water-absorb",
+        "isHidden": false
+      },
+      {
+        "name": "unaware",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 981,
+    "name": "Farigiraf",
+    "generation": 9,
+    "types": [
+      "normal",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 120,
+      "atk": 90,
+      "def": 70,
+      "spa": 110,
+      "spd": 70,
+      "spe": 60
+    },
+    "abilities": [
+      {
+        "name": "cud-chew",
+        "isHidden": false
+      },
+      {
+        "name": "armor-tail",
+        "isHidden": false
+      },
+      {
+        "name": "sap-sipper",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 982,
+    "name": "Dudunsparce",
+    "generation": 9,
+    "types": [
+      "normal"
+    ],
+    "stats": {
+      "hp": 125,
+      "atk": 100,
+      "def": 80,
+      "spa": 85,
+      "spd": 75,
+      "spe": 55
+    },
+    "abilities": [
+      {
+        "name": "serene-grace",
+        "isHidden": false
+      },
+      {
+        "name": "run-away",
+        "isHidden": false
+      },
+      {
+        "name": "rattled",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 983,
+    "name": "Kingambit",
+    "generation": 9,
+    "types": [
+      "dark",
+      "steel"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 135,
+      "def": 120,
+      "spa": 60,
+      "spd": 85,
+      "spe": 50
+    },
+    "abilities": [
+      {
+        "name": "defiant",
+        "isHidden": false
+      },
+      {
+        "name": "supreme-overlord",
+        "isHidden": false
+      },
+      {
+        "name": "pressure",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 984,
+    "name": "Great Tusk",
+    "generation": 9,
+    "types": [
+      "ground",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 115,
+      "atk": 131,
+      "def": 131,
+      "spa": 53,
+      "spd": 53,
+      "spe": 87
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 985,
+    "name": "Scream Tail",
+    "generation": 9,
+    "types": [
+      "fairy",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 115,
+      "atk": 65,
+      "def": 99,
+      "spa": 65,
+      "spd": 115,
+      "spe": 111
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 986,
+    "name": "Brute Bonnet",
+    "generation": 9,
+    "types": [
+      "grass",
+      "dark"
+    ],
+    "stats": {
+      "hp": 111,
+      "atk": 127,
+      "def": 99,
+      "spa": 79,
+      "spd": 99,
+      "spe": 55
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 987,
+    "name": "Flutter Mane",
+    "generation": 9,
+    "types": [
+      "ghost",
+      "fairy"
+    ],
+    "stats": {
+      "hp": 55,
+      "atk": 55,
+      "def": 55,
+      "spa": 135,
+      "spd": 135,
+      "spe": 135
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 988,
+    "name": "Slither Wing",
+    "generation": 9,
+    "types": [
+      "bug",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 135,
+      "def": 79,
+      "spa": 85,
+      "spd": 105,
+      "spe": 81
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 989,
+    "name": "Sandy Shocks",
+    "generation": 9,
+    "types": [
+      "electric",
+      "ground"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 81,
+      "def": 97,
+      "spa": 121,
+      "spd": 85,
+      "spe": 101
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 990,
+    "name": "Iron Treads",
+    "generation": 9,
+    "types": [
+      "ground",
+      "steel"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 112,
+      "def": 120,
+      "spa": 72,
+      "spd": 70,
+      "spe": 106
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 991,
+    "name": "Iron Bundle",
+    "generation": 9,
+    "types": [
+      "ice",
+      "water"
+    ],
+    "stats": {
+      "hp": 56,
+      "atk": 80,
+      "def": 114,
+      "spa": 124,
+      "spd": 60,
+      "spe": 136
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 992,
+    "name": "Iron Hands",
+    "generation": 9,
+    "types": [
+      "fighting",
+      "electric"
+    ],
+    "stats": {
+      "hp": 154,
+      "atk": 140,
+      "def": 108,
+      "spa": 50,
+      "spd": 68,
+      "spe": 50
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 993,
+    "name": "Iron Jugulis",
+    "generation": 9,
+    "types": [
+      "dark",
+      "flying"
+    ],
+    "stats": {
+      "hp": 94,
+      "atk": 80,
+      "def": 86,
+      "spa": 122,
+      "spd": 80,
+      "spe": 108
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 994,
+    "name": "Iron Moth",
+    "generation": 9,
+    "types": [
+      "fire",
+      "poison"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 70,
+      "def": 60,
+      "spa": 140,
+      "spd": 110,
+      "spe": 110
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 995,
+    "name": "Iron Thorns",
+    "generation": 9,
+    "types": [
+      "rock",
+      "electric"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 134,
+      "def": 110,
+      "spa": 70,
+      "spd": 84,
+      "spe": 72
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 996,
+    "name": "Frigibax",
+    "generation": 9,
+    "types": [
+      "dragon",
+      "ice"
+    ],
+    "stats": {
+      "hp": 65,
+      "atk": 75,
+      "def": 45,
+      "spa": 35,
+      "spd": 45,
+      "spe": 55
+    },
+    "abilities": [
+      {
+        "name": "thermal-exchange",
+        "isHidden": false
+      },
+      {
+        "name": "ice-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 997,
+    "name": "Arctibax",
+    "generation": 9,
+    "types": [
+      "dragon",
+      "ice"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 95,
+      "def": 66,
+      "spa": 45,
+      "spd": 65,
+      "spe": 62
+    },
+    "abilities": [
+      {
+        "name": "thermal-exchange",
+        "isHidden": false
+      },
+      {
+        "name": "ice-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 998,
+    "name": "Baxcalibur",
+    "generation": 9,
+    "types": [
+      "dragon",
+      "ice"
+    ],
+    "stats": {
+      "hp": 115,
+      "atk": 145,
+      "def": 92,
+      "spa": 75,
+      "spd": 86,
+      "spe": 87
+    },
+    "abilities": [
+      {
+        "name": "thermal-exchange",
+        "isHidden": false
+      },
+      {
+        "name": "ice-body",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 999,
+    "name": "Gimmighoul",
+    "generation": 9,
+    "types": [
+      "ghost"
+    ],
+    "stats": {
+      "hp": 45,
+      "atk": 30,
+      "def": 70,
+      "spa": 75,
+      "spd": 70,
+      "spe": 10
+    },
+    "abilities": [
+      {
+        "name": "rattled",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1000,
+    "name": "Gholdengo",
+    "generation": 9,
+    "types": [
+      "steel",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 87,
+      "atk": 60,
+      "def": 95,
+      "spa": 133,
+      "spd": 91,
+      "spe": 84
+    },
+    "abilities": [
+      {
+        "name": "good-as-gold",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1001,
+    "name": "Wo-Chien",
+    "generation": 9,
+    "types": [
+      "dark",
+      "grass"
+    ],
+    "stats": {
+      "hp": 85,
+      "atk": 85,
+      "def": 100,
+      "spa": 95,
+      "spd": 135,
+      "spe": 70
+    },
+    "abilities": [
+      {
+        "name": "tablets-of-ruin",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1002,
+    "name": "Chien-Pao",
+    "generation": 9,
+    "types": [
+      "dark",
+      "ice"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 80,
+      "spa": 90,
+      "spd": 65,
+      "spe": 135
+    },
+    "abilities": [
+      {
+        "name": "sword-of-ruin",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1003,
+    "name": "Ting-Lu",
+    "generation": 9,
+    "types": [
+      "dark",
+      "ground"
+    ],
+    "stats": {
+      "hp": 155,
+      "atk": 110,
+      "def": 125,
+      "spa": 55,
+      "spd": 80,
+      "spe": 45
+    },
+    "abilities": [
+      {
+        "name": "vessel-of-ruin",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1004,
+    "name": "Chi-Yu",
+    "generation": 9,
+    "types": [
+      "dark",
+      "fire"
+    ],
+    "stats": {
+      "hp": 55,
+      "atk": 80,
+      "def": 80,
+      "spa": 135,
+      "spd": 120,
+      "spe": 100
+    },
+    "abilities": [
+      {
+        "name": "beads-of-ruin",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1005,
+    "name": "Roaring Moon",
+    "generation": 9,
+    "types": [
+      "dragon",
+      "dark"
+    ],
+    "stats": {
+      "hp": 105,
+      "atk": 139,
+      "def": 71,
+      "spa": 55,
+      "spd": 101,
+      "spe": 119
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1006,
+    "name": "Iron Valiant",
+    "generation": 9,
+    "types": [
+      "fairy",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 74,
+      "atk": 130,
+      "def": 90,
+      "spa": 120,
+      "spd": 60,
+      "spe": 116
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1007,
+    "name": "Koraidon",
+    "generation": 9,
+    "types": [
+      "fighting",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 135,
+      "def": 115,
+      "spa": 85,
+      "spd": 100,
+      "spe": 135
+    },
+    "abilities": [
+      {
+        "name": "orichalcum-pulse",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1008,
+    "name": "Miraidon",
+    "generation": 9,
+    "types": [
+      "electric",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 85,
+      "def": 100,
+      "spa": 135,
+      "spd": 115,
+      "spe": 135
+    },
+    "abilities": [
+      {
+        "name": "hadron-engine",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1009,
+    "name": "Walking Wake",
+    "generation": 9,
+    "types": [
+      "water",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 99,
+      "atk": 83,
+      "def": 91,
+      "spa": 125,
+      "spd": 83,
+      "spe": 109
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1010,
+    "name": "Iron Leaves",
+    "generation": 9,
+    "types": [
+      "grass",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 130,
+      "def": 88,
+      "spa": 70,
+      "spd": 108,
+      "spe": 104
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1011,
+    "name": "Dipplin",
+    "generation": 9,
+    "types": [
+      "grass",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 80,
+      "def": 110,
+      "spa": 95,
+      "spd": 80,
+      "spe": 40
+    },
+    "abilities": [
+      {
+        "name": "supersweet-syrup",
+        "isHidden": false
+      },
+      {
+        "name": "gluttony",
+        "isHidden": false
+      },
+      {
+        "name": "sticky-hold",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1012,
+    "name": "Poltchageist",
+    "generation": 9,
+    "types": [
+      "grass",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 45,
+      "spa": 74,
+      "spd": 54,
+      "spe": 50
+    },
+    "abilities": [
+      {
+        "name": "hospitality",
+        "isHidden": false
+      },
+      {
+        "name": "heatproof",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1013,
+    "name": "Sinistcha",
+    "generation": 9,
+    "types": [
+      "grass",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 71,
+      "atk": 60,
+      "def": 106,
+      "spa": 121,
+      "spd": 80,
+      "spe": 70
+    },
+    "abilities": [
+      {
+        "name": "hospitality",
+        "isHidden": false
+      },
+      {
+        "name": "heatproof",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1014,
+    "name": "Okidogi",
+    "generation": 9,
+    "types": [
+      "poison",
+      "fighting"
+    ],
+    "stats": {
+      "hp": 88,
+      "atk": 128,
+      "def": 115,
+      "spa": 58,
+      "spd": 86,
+      "spe": 80
+    },
+    "abilities": [
+      {
+        "name": "toxic-chain",
+        "isHidden": false
+      },
+      {
+        "name": "guard-dog",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1015,
+    "name": "Munkidori",
+    "generation": 9,
+    "types": [
+      "poison",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 88,
+      "atk": 75,
+      "def": 66,
+      "spa": 130,
+      "spd": 90,
+      "spe": 106
+    },
+    "abilities": [
+      {
+        "name": "toxic-chain",
+        "isHidden": false
+      },
+      {
+        "name": "frisk",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1016,
+    "name": "Fezandipiti",
+    "generation": 9,
+    "types": [
+      "poison",
+      "fairy"
+    ],
+    "stats": {
+      "hp": 88,
+      "atk": 91,
+      "def": 82,
+      "spa": 70,
+      "spd": 125,
+      "spe": 99
+    },
+    "abilities": [
+      {
+        "name": "toxic-chain",
+        "isHidden": false
+      },
+      {
+        "name": "technician",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1017,
+    "name": "Ogerpon",
+    "generation": 9,
+    "types": [
+      "grass"
+    ],
+    "stats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 84,
+      "spa": 60,
+      "spd": 96,
+      "spe": 110
+    },
+    "abilities": [
+      {
+        "name": "defiant",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1018,
+    "name": "Archaludon",
+    "generation": 9,
+    "types": [
+      "steel",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 105,
+      "def": 130,
+      "spa": 125,
+      "spd": 65,
+      "spe": 85
+    },
+    "abilities": [
+      {
+        "name": "stamina",
+        "isHidden": false
+      },
+      {
+        "name": "sturdy",
+        "isHidden": false
+      },
+      {
+        "name": "stalwart",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1019,
+    "name": "Hydrapple",
+    "generation": 9,
+    "types": [
+      "grass",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 106,
+      "atk": 80,
+      "def": 110,
+      "spa": 120,
+      "spd": 80,
+      "spe": 44
+    },
+    "abilities": [
+      {
+        "name": "supersweet-syrup",
+        "isHidden": false
+      },
+      {
+        "name": "regenerator",
+        "isHidden": false
+      },
+      {
+        "name": "sticky-hold",
+        "isHidden": true
+      }
+    ]
+  },
+  {
+    "id": 1020,
+    "name": "Gouging Fire",
+    "generation": 9,
+    "types": [
+      "fire",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 105,
+      "atk": 115,
+      "def": 121,
+      "spa": 65,
+      "spd": 93,
+      "spe": 91
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1021,
+    "name": "Raging Bolt",
+    "generation": 9,
+    "types": [
+      "electric",
+      "dragon"
+    ],
+    "stats": {
+      "hp": 125,
+      "atk": 73,
+      "def": 91,
+      "spa": 137,
+      "spd": 89,
+      "spe": 75
+    },
+    "abilities": [
+      {
+        "name": "protosynthesis",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1022,
+    "name": "Iron Boulder",
+    "generation": 9,
+    "types": [
+      "rock",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 120,
+      "def": 80,
+      "spa": 68,
+      "spd": 108,
+      "spe": 124
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1023,
+    "name": "Iron Crown",
+    "generation": 9,
+    "types": [
+      "steel",
+      "psychic"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 72,
+      "def": 100,
+      "spa": 122,
+      "spd": 108,
+      "spe": 98
+    },
+    "abilities": [
+      {
+        "name": "quark-drive",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1024,
+    "name": "Terapagos",
+    "generation": 9,
+    "types": [
+      "normal"
+    ],
+    "stats": {
+      "hp": 90,
+      "atk": 65,
+      "def": 85,
+      "spa": 65,
+      "spd": 85,
+      "spe": 60
+    },
+    "abilities": [
+      {
+        "name": "tera-shift",
+        "isHidden": false
+      }
+    ]
+  },
+  {
+    "id": 1025,
+    "name": "Pecharunt",
+    "generation": 9,
+    "types": [
+      "poison",
+      "ghost"
+    ],
+    "stats": {
+      "hp": 88,
+      "atk": 88,
+      "def": 160,
+      "spa": 88,
+      "spd": 88,
+      "spe": 88
+    },
+    "abilities": [
+      {
+        "name": "poison-puppeteer",
+        "isHidden": false
+      }
+    ]
   }
 ];
