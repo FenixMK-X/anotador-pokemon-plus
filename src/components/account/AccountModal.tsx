@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Cloud, CloudOff, RefreshCw, LogOut, Copy, Check, Shield, UserPlus, LogIn, Sparkles } from 'lucide-react';
+import { X, Cloud, CloudOff, RefreshCw, LogOut, Copy, Check, Shield, UserPlus, LogIn, Sparkles, Layers } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ interface AccountModalProps {
 }
 
 export function AccountModal({ open, onClose }: AccountModalProps) {
-  const { user, isSupabaseReady, isOnline, syncStatus, lastSyncedAt, signIn, signUp, signOut, updateProfile } = useAuth();
+  const { user, isSupabaseReady, isOnline, syncStatus, lastSyncedAt, signIn, signUp, signOut, updateProfile, returnToSlotHub } = useAuth();
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -166,6 +166,19 @@ export function AccountModal({ open, onClose }: AccountModalProps) {
                 Última sincronización: {new Date(lastSyncedAt).toLocaleString()}
               </p>
             )}
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                returnToSlotHub();
+                onClose();
+              }}
+              className="w-full rounded-2xl border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 gap-2 cursor-pointer"
+            >
+              <Layers size={15} />
+              Mis Partidas (Cambiar / Nueva)
+            </Button>
 
             <Button
               type="button"

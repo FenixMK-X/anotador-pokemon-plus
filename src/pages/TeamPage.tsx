@@ -70,8 +70,8 @@ function loadStoredTeam(storageKey: string): ParsedSave | null {
 
 export default function TeamPage() {
   const { addFallenPokemon, graveyard, globalState, setAlolaVariant, getRegion, regions, battles: allBattles, loseLife, randomizerData } = useMegalocker();
-  const { user } = useAuth();
-  const teamStorageKey = getTeamStorageKey(user?.id ?? null);
+  const { user, activeSlotId } = useAuth();
+  const teamStorageKey = getTeamStorageKey(user?.id ?? null, activeSlotId);
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam(teamStorageKey));
 
   useEffect(() => {

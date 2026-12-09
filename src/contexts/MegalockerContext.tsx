@@ -71,10 +71,44 @@ interface MegalockerContextType {
 const MegalockerContext = createContext<MegalockerContextType | null>(null);
 
 export function MegalockerProvider({ children }: { children: ReactNode }) {
-  const { user, isSupabaseReady, isOnline, setSyncState } = useAuth();
-  const storage = useMegalockerStorage(user?.id ?? null);
+  const { user, activeSlotId, isSupabaseReady, isOnline, setSyncState, updateSlotSummary } = useAuth();
+  const storage = useMegalockerStorage(user?.id ?? null, activeSlotId);
   const syncingRef = useRef(false);
   const hydratedAccountRef = useRef<string | null>(null);
+
+  // Actualizar resumen del slot activo para el Hub de Partidas simultáneas
+  useEffect(() => {
+    if (!activeSlotId || storage.isLoading || !storage.globalState.gameMode) return;
+    const totalBattles = storage.battles.length || 1;
+    const completedBattles = storage.battles.filter((b) => b.completed).length;
+    const activeRegion =
+      storage.regions.find((r) => r.id === storage.globalState.selectedRegionId) ||
+      storage.regions.find((r) => storage.battles.some((b) => b.regionId === r.id && !b.completed)) ||
+      storage.regions[0];
+    const remainingLives =
+      storage.globalState.gameMode === 'unilocker'
+        ? activeRegion?.remainingLives ?? 0
+        : storage.globalState.totalLives;
+
+    updateSlotSummary(activeSlotId, {
+      gameMode: storage.globalState.gameMode,
+      regionId: activeRegion?.id ?? null,
+      regionName: activeRegion?.name ?? null,
+      alolaVariant: storage.globalState.alolaVariant,
+      remainingLives,
+      progressPct: Math.round((completedBattles / totalBattles) * 100),
+    });
+  }, [
+    activeSlotId,
+    storage.isLoading,
+    storage.globalState.gameMode,
+    storage.globalState.selectedRegionId,
+    storage.globalState.totalLives,
+    storage.globalState.alolaVariant,
+    storage.regions,
+    storage.battles,
+    updateSlotSummary,
+  ]);
 
   // Sincronización inicial al iniciar sesión o recuperar conexión (Offline-First)
   useEffect(() => {
@@ -103,7 +137,7 @@ export function MegalockerProvider({ children }: { children: ReactNode }) {
         if (decision === 'pull' && remote?.payload?.appDataJson) {
           const ok = await storage.importData(remote.payload.appDataJson);
           if (ok && remote.payload.teamSaveJson) {
-            localStorage.setItem(getTeamStorageKey(user.id), remote.payload.teamSaveJson);
+            localStorage.setItem(getTeamStorageKey(user.id, activeSlotId), remote.payload.teamSaveJson);
           }
           writeLocalSyncMeta(user.id, {
             revision: remote.revision,
@@ -116,7 +150,7 @@ export function MegalockerProvider({ children }: { children: ReactNode }) {
           if (appDataJson) {
             const nextRev = Math.max(meta.revision, remote?.revision ?? 0) + 1;
             const nowIso = new Date().toISOString();
-            const teamSaveJson = localStorage.getItem(getTeamStorageKey(user.id));
+            const teamSaveJson = localStorage.getItem(getTeamStorageKey(user.id, activeSlotId));
             await pushCloudSave(user.id, {
               appDataJson,
               teamSaveJson,

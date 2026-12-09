@@ -1,11 +1,13 @@
 import { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useMegalocker } from "@/contexts/MegalockerContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { motion, AnimatePresence } from "framer-motion";
 import { prefetchMainRoutes } from "@/lib/prefetchRoutes";
 
 const ModeSelectionPage = lazy(() => import("@/pages/ModeSelectionPage"));
+const WelcomeAuthPage = lazy(() => import("@/pages/WelcomeAuthPage"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const RegionsPage = lazy(() => import("@/pages/RegionsPage"));
 const RegionDetailPage = lazy(() => import("@/pages/RegionDetailPage"));
@@ -37,6 +39,7 @@ const PageTransition = ({ children }: { children: React.ReactNode }) => (
 
 export function GameModeRouter() {
   const { globalState, isLoading } = useMegalocker();
+  const { user, guestModeEntered, activeSlotId, authLoading } = useAuth();
   const location = useLocation();
 
   // Precarga los chunks de las páginas principales en idle-time para que la
@@ -45,10 +48,6 @@ export function GameModeRouter() {
     if (!isLoading) prefetchMainRoutes();
   }, [isLoading]);
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
-
   // Si la ruta solicitada es /hud (Overlay flotante para emuladores), cargar directo sin requerir modo de juego
   if (location.pathname === '/hud') {
     return (
@@ -56,6 +55,23 @@ export function GameModeRouter() {
         <OverlayHudPage />
       </Suspense>
     );
+  }
+
+  if (authLoading) {
+    return <LoadingScreen />;
+  }
+
+  // Paso 1 y 2: Login / Acceso inicial y Hub de Múltiples Partidas ANTES de elegir MegaLocke/UniLocke
+  if ((!user && !guestModeEntered) || !activeSlotId) {
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <WelcomeAuthPage />
+      </Suspense>
+    );
+  }
+
+  if (isLoading) {
+    return <LoadingScreen />;
   }
 
   return (

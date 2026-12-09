@@ -14,6 +14,7 @@ import {
   RefreshCw,
   LogIn,
   Monitor,
+  Layers,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { APP_VERSION } from '@/lib/version';
@@ -28,7 +29,7 @@ interface DesktopSidebarProps {
 export function DesktopSidebar({ onOpenAccount }: DesktopSidebarProps) {
   const location = useLocation();
   const { globalState } = useMegalocker();
-  const { user, isOnline, syncStatus, isSupabaseReady } = useAuth();
+  const { user, isOnline, syncStatus, isSupabaseReady, returnToSlotHub } = useAuth();
 
   const isUnilocker = globalState.gameMode === 'unilocker';
   const regionPath = isUnilocker && globalState.selectedRegionId ? `/region/${globalState.selectedRegionId}` : '/regions';
@@ -121,8 +122,17 @@ export function DesktopSidebar({ onOpenAccount }: DesktopSidebarProps) {
         })}
       </nav>
 
-      {/* Pie del sidebar: Mini-HUD + Tarjeta de Cuenta y Nube */}
+      {/* Pie del sidebar: Cambiar partida + Mini-HUD + Tarjeta de Cuenta y Nube */}
       <div className="p-3.5 border-t border-white/5 space-y-2.5">
+        <button
+          type="button"
+          onClick={returnToSlotHub}
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+        >
+          <Layers size={15} className="text-primary" />
+          <span>Mis Partidas (Cambiar / Nueva)</span>
+        </button>
+
         <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[11px] font-semibold text-muted-foreground">Herramienta PC</span>
           <HudLauncherButton />

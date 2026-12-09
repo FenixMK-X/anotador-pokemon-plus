@@ -1,5 +1,12 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import {
+  listSaveSlots,
+  saveSaveSlots,
+  getDbNameForAccount,
+  getTeamStorageKey,
+  type SaveSlotSummary,
+} from '@/hooks/megalockerDb';
 
 export interface AuthUserProfile {
   id: string;
@@ -14,11 +21,21 @@ export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface AuthContextType {
   user: AuthUserProfile | null;
+  guestModeEntered: boolean;
   authLoading: boolean;
   isSupabaseReady: boolean;
   isOnline: boolean;
   syncStatus: SyncStatus;
   lastSyncedAt: string | null;
+  slots: SaveSlotSummary[];
+  activeSlotId: string | null;
+  enterGuestMode: () => void;
+  exitToAuthScreen: () => void;
+  selectSlot: (slotId: string) => void;
+  createNewSlot: (customName?: string) => string;
+  deleteSlot: (slotId: string) => Promise<void>;
+  returnToSlotHub: () => void;
+  updateSlotSummary: (slotId: string, patch: Partial<SaveSlotSummary>) => void;
   setSyncState: (status: SyncStatus, syncedAt?: string | null) => void;
   signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   signUp: (email: string, password: string, username: string) => Promise<{ ok: boolean; error?: string }>;
@@ -28,6 +45,8 @@ interface AuthContextType {
 
 const CACHED_PROFILE_KEY = 'megalocker-cached-auth-profile';
 const LOCAL_ACCOUNTS_KEY = 'megalocker-local-demo-accounts';
+const GUEST_MODE_KEY = 'megalocker-guest-entered';
+const ACTIVE_SLOT_SESSION_KEY = 'megalocker-active-slot';
 
 interface LocalDemoAccount {
   id: string;
@@ -100,10 +119,142 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUserProfile | null>(() => loadCachedProfile());
+  const [guestModeEntered, setGuestModeEntered] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(GUEST_MODE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
   const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => (typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'idle'));
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [slots, setSlots] = useState<SaveSlotSummary[]>(() => listSaveSlots(loadCachedProfile()?.id ?? null));
+  const [activeSlotId, setActiveSlotId] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem(ACTIVE_SLOT_SESSION_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  // Recargar slots cuando cambia la cuenta activa
+  useEffect(() => {
+    const accountSlots = listSaveSlots(user?.id ?? null);
+    setSlots(accountSlots);
+  }, [user?.id]);
+
+  const enterGuestMode = useCallback(() => {
+    setGuestModeEntered(true);
+    try {
+      sessionStorage.setItem(GUEST_MODE_KEY, '1');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const exitToAuthScreen = useCallback(() => {
+    setGuestModeEntered(false);
+    setActiveSlotId(null);
+    try {
+      sessionStorage.removeItem(GUEST_MODE_KEY);
+      sessionStorage.removeItem(ACTIVE_SLOT_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const selectSlot = useCallback((slotId: string) => {
+    setActiveSlotId(slotId);
+    try {
+      sessionStorage.setItem(ACTIVE_SLOT_SESSION_KEY, slotId);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const createNewSlot = useCallback((customName?: string) => {
+    const accountId = user?.id ?? null;
+    const current = listSaveSlots(accountId);
+    const slotId = current.length === 0 ? 'default' : `slot-${Date.now().toString(36)}`;
+    const newSlot: SaveSlotSummary = {
+      id: slotId,
+      name: customName?.trim() || `Partida #${current.length + 1}`,
+      gameMode: null,
+      remainingLives: 0,
+      progressPct: 0,
+      updatedAt: new Date().toISOString(),
+    };
+    const next = [newSlot, ...current];
+    saveSaveSlots(accountId, next);
+    setSlots(next);
+    setActiveSlotId(slotId);
+    try {
+      sessionStorage.setItem(ACTIVE_SLOT_SESSION_KEY, slotId);
+    } catch {
+      // ignore
+    }
+    return slotId;
+  }, [user?.id]);
+
+  const deleteSlot = useCallback(async (slotId: string) => {
+    const accountId = user?.id ?? null;
+    const current = listSaveSlots(accountId);
+    const next = current.filter((s) => s.id !== slotId);
+    saveSaveSlots(accountId, next);
+    setSlots(next);
+    try {
+      localStorage.removeItem(getTeamStorageKey(accountId, slotId));
+      const dbName = getDbNameForAccount(accountId, slotId);
+      if (typeof indexedDB !== 'undefined') {
+        indexedDB.deleteDatabase(dbName);
+      }
+    } catch {
+      // ignore
+    }
+    if (activeSlotId === slotId) {
+      setActiveSlotId(null);
+      try {
+        sessionStorage.removeItem(ACTIVE_SLOT_SESSION_KEY);
+      } catch {
+        // ignore
+      }
+    }
+  }, [user?.id, activeSlotId]);
+
+  const returnToSlotHub = useCallback(() => {
+    setActiveSlotId(null);
+    try {
+      sessionStorage.removeItem(ACTIVE_SLOT_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const updateSlotSummary = useCallback((slotId: string, patch: Partial<SaveSlotSummary>) => {
+    const accountId = user?.id ?? null;
+    const current = listSaveSlots(accountId);
+    const exists = current.some((s) => s.id === slotId);
+    const next = exists
+      ? current.map((s) => (s.id === slotId ? { ...s, ...patch, updatedAt: new Date().toISOString() } : s))
+      : [
+          {
+            id: slotId,
+            name: patch.name || 'Partida Principal',
+            gameMode: patch.gameMode ?? null,
+            regionId: patch.regionId ?? null,
+            regionName: patch.regionName ?? null,
+            alolaVariant: patch.alolaVariant,
+            remainingLives: patch.remainingLives ?? 0,
+            progressPct: patch.progressPct ?? 0,
+            updatedAt: new Date().toISOString(),
+          },
+          ...current,
+        ];
+    saveSaveSlots(accountId, next);
+    setSlots(next);
+  }, [user?.id]);
 
   const setSyncState = useCallback((status: SyncStatus, syncedAt?: string | null) => {
     setSyncStatus(status);
@@ -321,6 +472,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null);
     saveCachedProfile(null);
+    setGuestModeEntered(false);
+    setActiveSlotId(null);
+    try {
+      sessionStorage.removeItem(GUEST_MODE_KEY);
+      sessionStorage.removeItem(ACTIVE_SLOT_SESSION_KEY);
+    } catch {
+      // ignore
+    }
     setSyncStatus('idle');
     setLastSyncedAt(null);
   }, []);
@@ -354,18 +513,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AuthContextType>(
     () => ({
       user,
+      guestModeEntered,
       authLoading,
       isSupabaseReady: isSupabaseConfigured,
       isOnline,
       syncStatus,
       lastSyncedAt,
+      slots,
+      activeSlotId,
+      enterGuestMode,
+      exitToAuthScreen,
+      selectSlot,
+      createNewSlot,
+      deleteSlot,
+      returnToSlotHub,
+      updateSlotSummary,
       setSyncState,
       signIn,
       signUp,
       signOut,
       updateProfile,
     }),
-    [user, authLoading, isOnline, syncStatus, lastSyncedAt, setSyncState, signIn, signUp, signOut, updateProfile]
+    [
+      user,
+      guestModeEntered,
+      authLoading,
+      isOnline,
+      syncStatus,
+      lastSyncedAt,
+      slots,
+      activeSlotId,
+      enterGuestMode,
+      exitToAuthScreen,
+      selectSlot,
+      createNewSlot,
+      deleteSlot,
+      returnToSlotHub,
+      updateSlotSummary,
+      setSyncState,
+      signIn,
+      signUp,
+      signOut,
+      updateProfile,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

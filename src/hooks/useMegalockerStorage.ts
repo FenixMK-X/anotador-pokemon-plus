@@ -29,7 +29,7 @@ import {
 import { useInventory } from './useInventory';
 import { useGraveyard } from './useGraveyard';
 
-export function useMegalockerStorage(accountId?: string | null) {
+export function useMegalockerStorage(accountId?: string | null, slotId?: string | null) {
   const [db, setDb] = useState<IDBPDatabase<MegalockerDB> | null>(null);
   const [globalState, setGlobalState] = useState<GlobalState>({
     totalLives: INITIAL_GLOBAL_LIVES,
@@ -59,7 +59,7 @@ export function useMegalockerStorage(accountId?: string | null) {
     let openedDb: IDBPDatabase<MegalockerDB> | null = null;
     setIsLoading(true);
 
-    initDB(accountId).then(async (database) => {
+    initDB(accountId, slotId).then(async (database) => {
       if (cancelled) {
         database.close();
         return;
@@ -174,7 +174,7 @@ export function useMegalockerStorage(accountId?: string | null) {
         openedDb.close();
       }
     };
-  }, [accountId]);
+  }, [accountId, slotId]);
 
   // Helper: apply new totalLives with cap at 100 → reset to 50 + excess, award wildcard
   const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>): Promise<number> => {

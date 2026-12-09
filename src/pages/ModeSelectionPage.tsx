@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Swords, Shield, Crown, Gauge, Flame, Dices, Lock } from 'lucide-react';
+import { Zap, Swords, Shield, Crown, Gauge, Flame, Dices, Lock, ArrowLeft } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { INITIAL_REGIONS } from '@/data/initialData';
 import { GameMode, Difficulty, LockVariant, AlolaVariant } from '@/types/megalocker';
 import { ModeCard } from '@/components/mode-selection/ModeCard';
@@ -9,6 +10,7 @@ import { SetupOptionsPanel, SetupOption } from '@/components/mode-selection/Setu
 
 export default function ModeSelectionPage() {
   const { setGameMode } = useMegalocker();
+  const { returnToSlotHub } = useAuth();
   const [selectedMode, setSelectedMode] = useState<GameMode>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
   const [selectedVariant, setSelectedVariant] = useState<LockVariant>('randomlocke');
@@ -47,6 +49,13 @@ export default function ModeSelectionPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      <button
+        type="button"
+        onClick={returnToSlotHub}
+        className="fixed top-4 left-4 z-20 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+      >
+        <ArrowLeft size={14} /> Mis Partidas
+      </button>
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 -left-20 w-60 h-60 rounded-full bg-primary/5 blur-[80px]" />
         <div className="absolute bottom-1/4 -right-20 w-60 h-60 rounded-full bg-accent/5 blur-[80px]" />

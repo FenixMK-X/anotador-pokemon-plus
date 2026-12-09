@@ -47,12 +47,15 @@ describe('CloudSync & aislamiento multi-cuenta Offline-First', () => {
     ).toBe('up-to-date');
   });
 
-  it('aísla las bases IndexedDB y claves de equipo entre invitado y cuentas distintas', () => {
+  it('aísla las bases IndexedDB y claves de equipo entre invitado, cuentas distintas y múltiples slots', () => {
     expect(getDbNameForAccount(null)).toBe('megalocker-db');
+    expect(getDbNameForAccount(null, 'default')).toBe('megalocker-db');
+    expect(getDbNameForAccount(null, 'slot-2')).toBe('megalocker-db-slot-2');
     expect(getDbNameForAccount('user-a')).toBe('megalocker-db-user-a');
+    expect(getDbNameForAccount('user-a', 'slot-2')).toBe('megalocker-db-user-a-slot-2');
     expect(getDbNameForAccount('user-b')).toBe('megalocker-db-user-b');
     expect(getTeamStorageKey(null)).toBe('megalocker-team-save');
-    expect(getTeamStorageKey('user-a')).toBe('megalocker-team-save-user-a');
+    expect(getTeamStorageKey('user-a', 'slot-2')).toBe('megalocker-team-save-user-a-slot-2');
     expect(getTeamStorageKey('user-b')).toBe('megalocker-team-save-user-b');
   });
 });

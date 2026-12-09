@@ -61,21 +61,61 @@ export const DB_VERSION = 7;
 
 export const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
+export interface SaveSlotSummary {
+  id: string;
+  name: string;
+  gameMode: 'megalocker' | 'unilocker' | null;
+  regionId?: string | null;
+  regionName?: string | null;
+  alolaVariant?: 'normal' | 'expanded';
+  remainingLives: number;
+  progressPct: number;
+  updatedAt: string;
+}
+
+function getSlotsRegistryKey(accountId?: string | null): string {
+  return `megalocker-slots-${accountId || 'guest'}`;
+}
+
+export function listSaveSlots(accountId?: string | null): SaveSlotSummary[] {
+  try {
+    const raw = localStorage.getItem(getSlotsRegistryKey(accountId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSaveSlots(accountId: string | null | undefined, slots: SaveSlotSummary[]): void {
+  try {
+    localStorage.setItem(getSlotsRegistryKey(accountId), JSON.stringify(slots));
+  } catch {
+    // ignore
+  }
+}
+
 /**
- * Devuelve el nombre de la base IndexedDB para el usuario activo.
- * - Modo invitado (sin cuenta): `megalocker-db` (conserva datos previos intactos).
- * - Cuenta vinculada: `megalocker-db-<accountId>` (aislamiento total multi-cuenta).
+ * Devuelve el nombre de la base IndexedDB para la cuenta y partida activa.
+ * - Slot `'default'` en modo invitado: `megalocker-db` (conserva datos previos intactos).
+ * - Slot `'default'` en cuenta logueada: `megalocker-db-<accountId>`.
+ * - Slots adicionales simultáneos: `megalocker-db-<accountId|guest>-<slotId>`.
  */
-export function getDbNameForAccount(accountId?: string | null): string {
-  return accountId ? `${DB_NAME}-${accountId}` : DB_NAME;
+export function getDbNameForAccount(accountId?: string | null, slotId?: string | null): string {
+  const base = accountId ? `${DB_NAME}-${accountId}` : DB_NAME;
+  if (!slotId || slotId === 'default') return base;
+  return `${base}-${slotId}`;
 }
 
-export function getTeamStorageKey(accountId?: string | null): string {
-  return accountId ? `megalocker-team-save-${accountId}` : 'megalocker-team-save';
+export function getTeamStorageKey(accountId?: string | null, slotId?: string | null): string {
+  const base = accountId ? `megalocker-team-save-${accountId}` : 'megalocker-team-save';
+  if (!slotId || slotId === 'default') return base;
+  return `${base}-${slotId}`;
 }
 
-export async function initDB(accountId?: string | null): Promise<IDBPDatabase<MegalockerDB>> {
-  const dbName = getDbNameForAccount(accountId);
+export async function initDB(accountId?: string | null, slotId?: string | null): Promise<IDBPDatabase<MegalockerDB>> {
+  const dbName = getDbNameForAccount(accountId, slotId);
   return openDB<MegalockerDB>(dbName, DB_VERSION, {
     upgrade(db, oldVersion) {
       if (!db.objectStoreNames.contains('globalState')) {
