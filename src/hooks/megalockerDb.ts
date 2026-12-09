@@ -61,8 +61,22 @@ export const DB_VERSION = 7;
 
 export const INITIAL_TICKETS: Tickets = { normal: 0, premium: 0, god: 0 };
 
-export async function initDB(): Promise<IDBPDatabase<MegalockerDB>> {
-  return openDB<MegalockerDB>(DB_NAME, DB_VERSION, {
+/**
+ * Devuelve el nombre de la base IndexedDB para el usuario activo.
+ * - Modo invitado (sin cuenta): `megalocker-db` (conserva datos previos intactos).
+ * - Cuenta vinculada: `megalocker-db-<accountId>` (aislamiento total multi-cuenta).
+ */
+export function getDbNameForAccount(accountId?: string | null): string {
+  return accountId ? `${DB_NAME}-${accountId}` : DB_NAME;
+}
+
+export function getTeamStorageKey(accountId?: string | null): string {
+  return accountId ? `megalocker-team-save-${accountId}` : 'megalocker-team-save';
+}
+
+export async function initDB(accountId?: string | null): Promise<IDBPDatabase<MegalockerDB>> {
+  const dbName = getDbNameForAccount(accountId);
+  return openDB<MegalockerDB>(dbName, DB_VERSION, {
     upgrade(db, oldVersion) {
       if (!db.objectStoreNames.contains('globalState')) {
         db.createObjectStore('globalState');

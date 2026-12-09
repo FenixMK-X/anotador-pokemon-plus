@@ -17,6 +17,8 @@ import { MOVES } from '@/data/moves';
 import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { getTeamStorageKey } from '@/hooks/megalockerDb';
 import { getBossAce } from '@/data/bossAces';
 import { getEffectiveBossAce, getEffectiveBossTeam } from '@/lib/randomizerParser';
 import { HudLauncherButton } from '@/components/hud/HudLauncherButton';
@@ -53,9 +55,9 @@ const POKEBALL_NAMES: Record<number, string> = {
 };
 const getPokeballName = (id?: number) => id ? (POKEBALL_NAMES[id] || 'poke-ball') : 'poke-ball';
 
-function loadStoredTeam(): ParsedSave | null {
+function loadStoredTeam(storageKey: string): ParsedSave | null {
   try {
-    const raw = localStorage.getItem(TEAM_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.team || !Array.isArray(parsed.team)) return null;
@@ -68,7 +70,14 @@ function loadStoredTeam(): ParsedSave | null {
 
 export default function TeamPage() {
   const { addFallenPokemon, graveyard, globalState, setAlolaVariant, getRegion, regions, battles: allBattles, loseLife, randomizerData } = useMegalocker();
-  const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
+  const { user } = useAuth();
+  const teamStorageKey = getTeamStorageKey(user?.id ?? null);
+  const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam(teamStorageKey));
+
+  useEffect(() => {
+    setSave(loadStoredTeam(teamStorageKey));
+    setSelectedSlot(null);
+  }, [teamStorageKey]);
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [showStats, setShowStats] = useState<number | null>(null);
@@ -168,17 +177,17 @@ export default function TeamPage() {
       }
       setSave(parsed);
       setSelectedSlot(null);
-      localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(parsed));
+      localStorage.setItem(teamStorageKey, JSON.stringify(parsed));
       toast.success(`Equipo cargado (${parsed.formatLabel})`, { icon: '⚔️' });
     } catch {
       toast.error('Error al leer el archivo');
     } finally {
       setLoading(false);
     }
-  }, [globalState.alolaVariant, setAlolaVariant]);
+  }, [globalState.alolaVariant, setAlolaVariant, teamStorageKey]);
 
   const clearTeam = () => {
-    localStorage.removeItem(TEAM_STORAGE_KEY);
+    localStorage.removeItem(teamStorageKey);
     setSave(null);
     setSelectedSlot(null);
   };

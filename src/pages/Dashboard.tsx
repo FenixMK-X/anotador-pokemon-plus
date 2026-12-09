@@ -112,8 +112,8 @@ export default function Dashboard() {
   const strokeDashoffset = circumference - (overallProgress / 100) * circumference;
 
   return (
-    <Layout>
-      <div className="p-4 space-y-5">
+    <Layout maxWidth="max-w-xl md:max-w-4xl lg:max-w-6xl" title="Panel Principal">
+      <div className="py-3 sm:py-4 space-y-5">
         {/* Compact Hero Header */}
         <motion.div 
           initial={{ opacity: 0, y: -15 }}

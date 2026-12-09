@@ -1,0 +1,378 @@
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+
+export interface AuthUserProfile {
+  id: string;
+  email: string;
+  username: string;
+  friendCode: string;
+  avatarDexId: number;
+  shareProgress: boolean;
+}
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
+
+interface AuthContextType {
+  user: AuthUserProfile | null;
+  authLoading: boolean;
+  isSupabaseReady: boolean;
+  isOnline: boolean;
+  syncStatus: SyncStatus;
+  lastSyncedAt: string | null;
+  setSyncState: (status: SyncStatus, syncedAt?: string | null) => void;
+  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signUp: (email: string, password: string, username: string) => Promise<{ ok: boolean; error?: string }>;
+  signOut: () => Promise<void>;
+  updateProfile: (updates: Partial<Pick<AuthUserProfile, 'username' | 'avatarDexId' | 'shareProgress'>>) => Promise<boolean>;
+}
+
+const CACHED_PROFILE_KEY = 'megalocker-cached-auth-profile';
+const LOCAL_ACCOUNTS_KEY = 'megalocker-local-demo-accounts';
+
+interface LocalDemoAccount {
+  id: string;
+  email: string;
+  passwordHash: string;
+  username: string;
+  friendCode: string;
+  avatarDexId: number;
+  shareProgress: boolean;
+}
+
+function generateFriendCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = 'ML-';
+  for (let i = 0; i < 4; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+function simpleHash(input: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
+function loadCachedProfile(): AuthUserProfile | null {
+  try {
+    const raw = localStorage.getItem(CACHED_PROFILE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as AuthUserProfile;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedProfile(profile: AuthUserProfile | null): void {
+  try {
+    if (!profile) {
+      localStorage.removeItem(CACHED_PROFILE_KEY);
+    } else {
+      localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(profile));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function loadLocalDemoAccounts(): LocalDemoAccount[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+    return raw ? (JSON.parse(raw) as LocalDemoAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalDemoAccounts(accounts: LocalDemoAccount[]): void {
+  try {
+    localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    // ignore
+  }
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUserProfile | null>(() => loadCachedProfile());
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => (typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'idle'));
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const setSyncState = useCallback((status: SyncStatus, syncedAt?: string | null) => {
+    setSyncStatus(status);
+    if (syncedAt !== undefined) setLastSyncedAt(syncedAt);
+  }, []);
+
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOnline(true);
+      setSyncStatus((prev) => (prev === 'offline' ? 'idle' : prev));
+    };
+    const onOffline = () => {
+      setIsOnline(false);
+      setSyncStatus('offline');
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  const hydrateSupabaseProfile = useCallback(async (uid: string, email: string) => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+
+    const { data: existing } = await supabase
+      .from('profiles')
+      .select('id, username, friend_code, avatar_dex_id, share_progress')
+      .eq('id', uid)
+      .maybeSingle();
+
+    if (existing) {
+      const profile: AuthUserProfile = {
+        id: existing.id,
+        email,
+        username: existing.username,
+        friendCode: existing.friend_code,
+        avatarDexId: existing.avatar_dex_id ?? 25,
+        shareProgress: existing.share_progress ?? true,
+      };
+      setUser(profile);
+      saveCachedProfile(profile);
+      return profile;
+    }
+
+    // Crear perfil automáticamente si aún no existía
+    const defaultUsername = (email.split('@')[0] || 'entrenador').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 18) || `trainer_${uid.slice(0, 5)}`;
+    const friendCode = generateFriendCode();
+    const { data: created } = await supabase
+      .from('profiles')
+      .insert({
+        id: uid,
+        username: defaultUsername,
+        friend_code: friendCode,
+        avatar_dex_id: 25,
+        share_progress: true,
+      })
+      .select('id, username, friend_code, avatar_dex_id, share_progress')
+      .maybeSingle();
+
+    const profile: AuthUserProfile = {
+      id: uid,
+      email,
+      username: created?.username || defaultUsername,
+      friendCode: created?.friend_code || friendCode,
+      avatarDexId: created?.avatar_dex_id ?? 25,
+      shareProgress: created?.share_progress ?? true,
+    };
+    setUser(profile);
+    saveCachedProfile(profile);
+    return profile;
+  }, []);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let mounted = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!mounted) return;
+      const sessionUser = data.session?.user;
+      if (sessionUser) {
+        if (navigator.onLine) {
+          await hydrateSupabaseProfile(sessionUser.id, sessionUser.email || '');
+        }
+      } else if (navigator.onLine) {
+        setUser(null);
+        saveCachedProfile(null);
+      }
+      if (mounted) setAuthLoading(false);
+    }).catch(() => {
+      if (mounted) setAuthLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        void hydrateSupabaseProfile(session.user.id, session.user.email || '');
+      } else {
+        setUser(null);
+        saveCachedProfile(null);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [hydrateSupabaseProfile]);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return { ok: false, error: 'Completá tu correo y contraseña.' };
+    }
+
+    if (!isSupabaseConfigured) {
+      // Modo local multi-cuenta (permite probar cuentas separadas antes de conectar Supabase)
+      const accounts = loadLocalDemoAccounts();
+      const found = accounts.find((a) => a.email === cleanEmail);
+      if (!found || found.passwordHash !== simpleHash(password)) {
+        return { ok: false, error: 'Cuenta o contraseña incorrecta en modo local.' };
+      }
+      const profile: AuthUserProfile = {
+        id: found.id,
+        email: found.email,
+        username: found.username,
+        friendCode: found.friendCode,
+        avatarDexId: found.avatarDexId,
+        shareProgress: found.shareProgress,
+      };
+      setUser(profile);
+      saveCachedProfile(profile);
+      return { ok: true };
+    }
+
+    if (!navigator.onLine) {
+      return { ok: false, error: 'Necesitás conexión a internet la primera vez para vincular tu cuenta.' };
+    }
+
+    const supabase = getSupabaseClient()!;
+    const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+    if (error || !data.user) {
+      return { ok: false, error: error?.message || 'No se pudo iniciar sesión.' };
+    }
+    await hydrateSupabaseProfile(data.user.id, data.user.email || cleanEmail);
+    return { ok: true };
+  }, [hydrateSupabaseProfile]);
+
+  const signUp = useCallback(async (email: string, password: string, username: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanUser = username.trim().replace(/^@/, '');
+    if (!cleanEmail || password.length < 6 || cleanUser.length < 3) {
+      return { ok: false, error: 'Usá un correo válido, @usuario (mín. 3 letras) y contraseña de al menos 6 caracteres.' };
+    }
+
+    if (!isSupabaseConfigured) {
+      const accounts = loadLocalDemoAccounts();
+      if (accounts.some((a) => a.email === cleanEmail || a.username.toLowerCase() === cleanUser.toLowerCase())) {
+        return { ok: false, error: 'Ya existe una cuenta local con ese correo o usuario.' };
+      }
+      const newAcc: LocalDemoAccount = {
+        id: `local-${simpleHash(cleanEmail)}-${Date.now().toString(36)}`,
+        email: cleanEmail,
+        passwordHash: simpleHash(password),
+        username: cleanUser,
+        friendCode: generateFriendCode(),
+        avatarDexId: 25,
+        shareProgress: true,
+      };
+      saveLocalDemoAccounts([...accounts, newAcc]);
+      const profile: AuthUserProfile = {
+        id: newAcc.id,
+        email: newAcc.email,
+        username: newAcc.username,
+        friendCode: newAcc.friendCode,
+        avatarDexId: newAcc.avatarDexId,
+        shareProgress: newAcc.shareProgress,
+      };
+      setUser(profile);
+      saveCachedProfile(profile);
+      return { ok: true };
+    }
+
+    if (!navigator.onLine) {
+      return { ok: false, error: 'Necesitás internet para crear y vincular tu cuenta por primera vez.' };
+    }
+
+    const supabase = getSupabaseClient()!;
+    const { data, error } = await supabase.auth.signUp({ email: cleanEmail, password });
+    if (error || !data.user) {
+      return { ok: false, error: error?.message || 'No se pudo crear la cuenta.' };
+    }
+
+    const friendCode = generateFriendCode();
+    await supabase.from('profiles').upsert({
+      id: data.user.id,
+      username: cleanUser,
+      friend_code: friendCode,
+      avatar_dex_id: 25,
+      share_progress: true,
+    });
+    await hydrateSupabaseProfile(data.user.id, cleanEmail);
+    return { ok: true };
+  }, [hydrateSupabaseProfile]);
+
+  const signOut = useCallback(async () => {
+    const supabase = getSupabaseClient();
+    if (supabase && navigator.onLine) {
+      await supabase.auth.signOut().catch(() => {});
+    }
+    setUser(null);
+    saveCachedProfile(null);
+    setSyncStatus('idle');
+    setLastSyncedAt(null);
+  }, []);
+
+  const updateProfile = useCallback(async (updates: Partial<Pick<AuthUserProfile, 'username' | 'avatarDexId' | 'shareProgress'>>) => {
+    if (!user) return false;
+    const next: AuthUserProfile = { ...user, ...updates };
+    setUser(next);
+    saveCachedProfile(next);
+
+    if (!isSupabaseConfigured) {
+      const accounts = loadLocalDemoAccounts();
+      saveLocalDemoAccounts(accounts.map((a) => (a.id === user.id ? { ...a, ...updates } : a)));
+      return true;
+    }
+
+    const supabase = getSupabaseClient();
+    if (!supabase || !navigator.onLine) return true;
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        username: next.username,
+        avatar_dex_id: next.avatarDexId,
+        share_progress: next.shareProgress,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', user.id);
+    return !error;
+  }, [user]);
+
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      authLoading,
+      isSupabaseReady: isSupabaseConfigured,
+      isOnline,
+      syncStatus,
+      lastSyncedAt,
+      setSyncState,
+      signIn,
+      signUp,
+      signOut,
+      updateProfile,
+    }),
+    [user, authLoading, isOnline, syncStatus, lastSyncedAt, setSyncState, signIn, signUp, signOut, updateProfile]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth debe usarse dentro de AuthProvider');
+  return ctx;
+}

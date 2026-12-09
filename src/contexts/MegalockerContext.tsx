@@ -1,5 +1,16 @@
-import React, { createContext, useContext, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useMemo, useRef, useEffect, ReactNode } from 'react';
 import { useMegalockerStorage } from '@/hooks/useMegalockerStorage';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  getDeviceLabel,
+  pullCloudSave,
+  pushCloudSave,
+  readLocalSyncMeta,
+  resolveCloudSyncDecision,
+  writeLocalSyncMeta,
+  type FriendSnapshotInput,
+} from '@/lib/cloudSync';
+import { getTeamStorageKey } from '@/hooks/megalockerDb';
 import { GlobalState, Region, Battle, Tickets, TicketType, ActiveBuffs, Difficulty, LockVariant, AlolaVariant, WildcardResult, RouletteStats, PrizeHistoryEntry, PrizeResult, FallenPokemon } from '@/types/megalocker';
 import { RandomizerData } from '@/types/randomizer';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -60,7 +71,180 @@ interface MegalockerContextType {
 const MegalockerContext = createContext<MegalockerContextType | null>(null);
 
 export function MegalockerProvider({ children }: { children: ReactNode }) {
-  const storage = useMegalockerStorage();
+  const { user, isSupabaseReady, isOnline, setSyncState } = useAuth();
+  const storage = useMegalockerStorage(user?.id ?? null);
+  const syncingRef = useRef(false);
+  const hydratedAccountRef = useRef<string | null>(null);
+
+  // Sincronización inicial al iniciar sesión o recuperar conexión (Offline-First)
+  useEffect(() => {
+    if (!user || !isSupabaseReady || !isOnline || storage.isLoading) return;
+    if (hydratedAccountRef.current === user.id) return;
+
+    let cancelled = false;
+    hydratedAccountRef.current = user.id;
+
+    (async () => {
+      try {
+        syncingRef.current = true;
+        setSyncState('syncing');
+        const remote = await pullCloudSave(user.id);
+        if (cancelled) return;
+
+        const meta = readLocalSyncMeta(user.id);
+        const localHasProgress = Boolean(storage.globalState.gameMode);
+        const decision = resolveCloudSyncDecision({
+          localRevision: meta.revision,
+          localDirty: meta.dirty,
+          localHasProgress,
+          cloudRevision: remote ? remote.revision : null,
+        });
+
+        if (decision === 'pull' && remote?.payload?.appDataJson) {
+          const ok = await storage.importData(remote.payload.appDataJson);
+          if (ok && remote.payload.teamSaveJson) {
+            localStorage.setItem(getTeamStorageKey(user.id), remote.payload.teamSaveJson);
+          }
+          writeLocalSyncMeta(user.id, {
+            revision: remote.revision,
+            dirty: false,
+            lastSyncedAt: remote.updated_at,
+          });
+          setSyncState('synced', remote.updated_at);
+        } else if (decision === 'push' || decision === 'conflict') {
+          const appDataJson = await storage.exportData();
+          if (appDataJson) {
+            const nextRev = Math.max(meta.revision, remote?.revision ?? 0) + 1;
+            const nowIso = new Date().toISOString();
+            const teamSaveJson = localStorage.getItem(getTeamStorageKey(user.id));
+            await pushCloudSave(user.id, {
+              appDataJson,
+              teamSaveJson,
+              revision: nextRev,
+              updatedAt: nowIso,
+              deviceName: getDeviceLabel(),
+            });
+            writeLocalSyncMeta(user.id, { revision: nextRev, dirty: false, lastSyncedAt: nowIso });
+            setSyncState('synced', nowIso);
+          }
+        } else {
+          setSyncState('synced', remote?.updated_at ?? meta.lastSyncedAt);
+        }
+      } catch {
+        if (!cancelled) setSyncState('error');
+      } finally {
+        syncingRef.current = false;
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isSupabaseReady, isOnline, storage.isLoading, storage.globalState.gameMode, storage.exportData, storage.importData, setSyncState]);
+
+  // Reset de bandera de hidratación si cambia de cuenta o cierra sesión
+  useEffect(() => {
+    if (!user) {
+      hydratedAccountRef.current = null;
+    }
+  }, [user]);
+
+  // Sincronización automática con debounce al modificar progreso local
+  useEffect(() => {
+    if (!user || storage.isLoading || syncingRef.current) return;
+
+    const meta = readLocalSyncMeta(user.id);
+    writeLocalSyncMeta(user.id, { ...meta, dirty: true });
+
+    if (!isSupabaseReady || !isOnline) {
+      setSyncState(isOnline ? 'idle' : 'offline');
+      return;
+    }
+
+    const timer = window.setTimeout(async () => {
+      if (syncingRef.current) return;
+      try {
+        syncingRef.current = true;
+        setSyncState('syncing');
+        const appDataJson = await storage.exportData();
+        if (!appDataJson) return;
+
+        const latestMeta = readLocalSyncMeta(user.id);
+        const nextRev = latestMeta.revision + 1;
+        const nowIso = new Date().toISOString();
+        const teamSaveJson = localStorage.getItem(getTeamStorageKey(user.id));
+
+        let teamPreview: FriendSnapshotInput['teamPreview'] = [];
+        if (teamSaveJson) {
+          try {
+            const parsedTeam = JSON.parse(teamSaveJson);
+            if (Array.isArray(parsedTeam?.team)) {
+              teamPreview = parsedTeam.team.slice(0, 6).map((m: { species: number; level: number; nickname?: string; shiny?: boolean }) => ({
+                species: m.species,
+                level: m.level,
+                nickname: m.nickname,
+                shiny: m.shiny,
+              }));
+            }
+          } catch {
+            // ignore
+          }
+        }
+
+        const totalBattles = storage.battles.length || 1;
+        const completedBattles = storage.battles.filter((b) => b.completed).length;
+        const activeRegion =
+          storage.regions.find((r) => r.id === storage.globalState.selectedRegionId) ||
+          storage.regions.find((r) => storage.battles.some((b) => b.regionId === r.id && !b.completed)) ||
+          storage.regions[0];
+
+        const friendSnapshot: FriendSnapshotInput | null = user.shareProgress
+          ? {
+              gameMode: storage.globalState.gameMode,
+              activeRegionId: activeRegion?.id ?? null,
+              activeRegionName: activeRegion?.name ?? null,
+              remainingLives: activeRegion?.remainingLives ?? storage.globalState.totalLives,
+              totalLives: storage.globalState.totalLives,
+              progressPct: Math.round((completedBattles / totalBattles) * 100),
+              teamPreview,
+            }
+          : null;
+
+        await pushCloudSave(
+          user.id,
+          {
+            appDataJson,
+            teamSaveJson,
+            revision: nextRev,
+            updatedAt: nowIso,
+            deviceName: getDeviceLabel(),
+          },
+          friendSnapshot
+        );
+        writeLocalSyncMeta(user.id, { revision: nextRev, dirty: false, lastSyncedAt: nowIso });
+        setSyncState('synced', nowIso);
+      } catch {
+        setSyncState('error');
+      } finally {
+        syncingRef.current = false;
+      }
+    }, 2500);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    user,
+    isSupabaseReady,
+    isOnline,
+    storage.isLoading,
+    storage.globalState,
+    storage.regions,
+    storage.battles,
+    storage.tickets,
+    storage.buffs,
+    storage.graveyard,
+    storage.exportData,
+    setSyncState,
+  ]);
 
   // Memoize the context value so consumers (BottomNav, Layout, pages) only
   // re-render when actual data changes, not on every provider render.

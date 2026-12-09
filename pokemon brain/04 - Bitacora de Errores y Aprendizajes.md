@@ -387,6 +387,12 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
+## 🛡️ Aprendizaje 23: Arquitectura Offline-First Multi-Cuenta (Supabase), Amigos y UI Dual PC/Celular en rama `beta-cloud-sync` (v51.1)
+- **Aislamiento estricto:** Desarrollado en la rama experimental `beta-cloud-sync` sin alterar `main` (100% offline).
+- **Multi-cuenta sin mezcla de datos:** `megalockerDb.ts` asigna `megalocker-db` al modo invitado y `megalocker-db-<userId>` (junto con `megalocker-team-save-<userId>`) a cada cuenta autenticada.
+- **Degradación elegante:** `src/lib/supabase.ts` detecta `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`; si no están presentes o no hay conexión, la app funciona 100% offline con soporte multi-cuenta local y vista previa de amigos.
+- **UI Dual PC vs. Celular:** `DesktopSidebar.tsx` (`lg:flex`) ofrece navegación lateral fija de escritorio con atajos `1..7` y tarjeta de cuenta/nube, mientras `BottomNav` (`lg:hidden`) se reserva exclusivamente para móvil/tablet.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

@@ -20,6 +20,7 @@ const GraveyardPage = lazy(() => import("@/pages/GraveyardPage"));
 const ReferenciaPage = lazy(() => import("@/pages/ReferenciaPage"));
 const TeamPage = lazy(() => import("@/pages/TeamPage"));
 const CombatPage = lazy(() => import("@/pages/CombatPage"));
+const FriendsPage = lazy(() => import("@/pages/FriendsPage"));
 const OverlayHudPage = lazy(() => import("@/pages/OverlayHudPage"));
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
@@ -75,6 +76,7 @@ export function GameModeRouter() {
             <Route path="/team" element={<PageTransition><TeamPage /></PageTransition>} />
             <Route path="/graveyard" element={<PageTransition><GraveyardPage /></PageTransition>} />
             <Route path="/combat" element={<PageTransition><CombatPage /></PageTransition>} />
+            <Route path="/friends" element={<PageTransition><FriendsPage /></PageTransition>} />
             {globalState.gameMode !== 'unilocker' && <Route path="/tickets" element={<PageTransition><TicketsPage /></PageTransition>} />}
             <Route path="/install" element={<PageTransition><InstallPage /></PageTransition>} />
             <Route path="/hud" element={<OverlayHudPage />} />

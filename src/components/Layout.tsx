@@ -1,11 +1,14 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Settings, ArrowLeft, Zap } from 'lucide-react';
+import { Settings, ArrowLeft, Zap, UserCheck, Cloud, CloudOff, RefreshCw, LogIn } from 'lucide-react';
 import { BottomNav } from './BottomNav';
+import { DesktopSidebar } from './DesktopSidebar';
+import { AccountModal } from './account/AccountModal';
 import { OnlineStatusIndicator } from './OnlineStatusIndicator';
 import { HudLauncherButton } from './hud/HudLauncherButton';
 import { APP_VERSION } from '@/lib/version';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 
 interface LayoutProps {
@@ -26,6 +29,8 @@ export function Layout({
   const location = useLocation();
   const navigate = useNavigate();
   const { globalState } = useMegalocker();
+  const { user, isOnline, syncStatus } = useAuth();
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
 
   const isSubRoute = showBack ?? (
     location.pathname.startsWith('/region/') || 
@@ -66,7 +71,13 @@ export function Layout({
         navigate('/team');
       } else if (e.key === '5') {
         e.preventDefault();
+        navigate(globalState.enableCombat !== false ? '/combat' : '/graveyard');
+      } else if (e.key === '6') {
+        e.preventDefault();
         navigate('/graveyard');
+      } else if (e.key === '7') {
+        e.preventDefault();
+        navigate('/friends');
       }
     };
 
@@ -77,11 +88,14 @@ export function Layout({
 
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden selection:bg-primary/25">
-      {/* Barra Superior Unificada (AppHeader) */}
-      <header className="fixed top-0 left-0 right-0 z-40 h-14 backdrop-blur-xl bg-background/80 border-b border-white/5 pt-[env(safe-area-inset-top,0px)] transition-all">
-        <div className="h-full max-w-5xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-3">
+      {/* Sidebar Fija Exclusiva de Escritorio (PC >= 1024px) */}
+      <DesktopSidebar onOpenAccount={() => setAccountModalOpen(true)} />
+
+      {/* Barra Superior Compacta (Móvil / Tablet < 1024px y subrutas PC) */}
+      <header className="fixed top-0 left-0 lg:left-[260px] right-0 z-40 h-14 backdrop-blur-xl bg-background/80 border-b border-white/5 pt-[env(safe-area-inset-top,0px)] transition-all">
+        <div className="h-full max-w-7xl mx-auto px-3 sm:px-5 flex items-center justify-between gap-3">
           
-          {/* Lado Izquierdo: Volver en subrutas o Logotipo en raíz */}
+          {/* Lado Izquierdo: Volver en subrutas o Logotipo en móvil */}
           <div className="flex items-center gap-2">
             {isSubRoute ? (
               <button
@@ -93,7 +107,7 @@ export function Layout({
                 <span>Volver</span>
               </button>
             ) : (
-              <Link to="/" className="flex items-center gap-2.5 group">
+              <Link to="/" className="flex lg:hidden items-center gap-2.5 group">
                 <div className="w-8 h-8 rounded-xl gradient-gold flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0">
                   <Zap size={15} className="text-primary-foreground" />
                 </div>
@@ -109,12 +123,17 @@ export function Layout({
                 </div>
               </Link>
             )}
+            {title && (
+              <span className="hidden lg:inline-block font-display text-sm font-bold text-foreground tracking-tight">
+                {title}
+              </span>
+            )}
           </div>
 
           {/* Centro: Título contextual o Chip del Modo */}
           <div className="hidden sm:flex items-center gap-2">
             {title ? (
-              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <span className="lg:hidden text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 {title}
               </span>
             ) : (
@@ -124,17 +143,62 @@ export function Layout({
             )}
           </div>
 
-          {/* Lado Derecho: Estado Online + Mini-HUD + Ajustes */}
+          {/* Lado Derecho: Estado Online + Amigos (móvil) + Cuenta/Nube + Mini-HUD + Ajustes (móvil) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <OnlineStatusIndicator className="relative" />
-            <HudLauncherButton />
+            <div className="lg:hidden">
+              <HudLauncherButton />
+            </div>
+
+            <Link
+              to="/friends"
+              aria-label="Amigos"
+              title="Amigos"
+              className={cn(
+                "lg:hidden p-2 rounded-xl border border-white/5 text-muted-foreground hover:text-accent hover:border-accent/30 transition-all duration-300 glass-panel active:scale-95",
+                location.pathname === '/friends' && "text-accent border-accent/40 bg-accent/10"
+              )}
+            >
+              <UserCheck size={16} />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setAccountModalOpen(true)}
+              aria-label="Cuenta y sincronización"
+              title={user ? `@${user.username}` : 'Iniciar sesión / Nube'}
+              className={cn(
+                "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-300 glass-panel active:scale-95 cursor-pointer",
+                user
+                  ? "border-primary/30 bg-primary/10 text-primary"
+                  : "border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20"
+              )}
+            >
+              {user ? (
+                <>
+                  {!isOnline ? (
+                    <CloudOff size={14} className="text-amber-400" />
+                  ) : syncStatus === 'syncing' ? (
+                    <RefreshCw size={14} className="animate-spin" />
+                  ) : (
+                    <Cloud size={14} className="text-emerald-400" />
+                  )}
+                  <span className="hidden sm:inline max-w-[90px] truncate">@{user.username}</span>
+                </>
+              ) : (
+                <>
+                  <LogIn size={14} />
+                  <span className="hidden sm:inline">Cuenta</span>
+                </>
+              )}
+            </button>
 
             <Link 
               to="/settings" 
               aria-label="Ajustes"
               title="Ajustes"
               className={cn(
-                "p-2 rounded-xl border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all duration-300 glass-panel active:scale-95",
+                "lg:hidden p-2 rounded-xl border border-white/5 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all duration-300 glass-panel active:scale-95",
                 location.pathname === '/settings' && "text-primary border-primary/40 bg-primary/10"
               )}
             >
@@ -144,19 +208,23 @@ export function Layout({
         </div>
       </header>
 
-      {/* Contenido Principal con separación superior y relleno responsivo */}
-      <main className={cn(
-        "relative pt-16 pb-28 mx-auto min-h-screen flex flex-col",
-        maxWidth,
-        className
-      )}>
-        {children}
-      </main>
+      {/* Contenido Principal: en PC desplaza 260px a la derecha y elimina el padding inferior de móvil */}
+      <div className="lg:pl-[260px] transition-all">
+        <main className={cn(
+          "relative pt-16 pb-28 lg:pb-10 px-3 sm:px-6 mx-auto min-h-screen flex flex-col",
+          maxWidth,
+          className
+        )}>
+          {children}
+        </main>
+      </div>
 
-      {/* Barra de Navegación Inferior */}
-      <div className="relative z-50">
+      {/* Barra de Navegación Inferior Exclusiva de Móvil / Tablet (< 1024px) */}
+      <div className="relative z-50 lg:hidden">
         <BottomNav />
       </div>
+
+      <AccountModal open={accountModalOpen} onClose={() => setAccountModalOpen(false)} />
     </div>
   );
 }

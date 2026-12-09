@@ -29,7 +29,7 @@ import {
 import { useInventory } from './useInventory';
 import { useGraveyard } from './useGraveyard';
 
-export function useMegalockerStorage() {
+export function useMegalockerStorage(accountId?: string | null) {
   const [db, setDb] = useState<IDBPDatabase<MegalockerDB> | null>(null);
   const [globalState, setGlobalState] = useState<GlobalState>({
     totalLives: INITIAL_GLOBAL_LIVES,
@@ -53,9 +53,18 @@ export function useMegalockerStorage() {
   const inventory = useInventory({ db, setTickets, setBuffs, setStarterQueue });
   const graveyardActions = useGraveyard({ db, setGraveyard, setRouletteStats, setPrizeHistory });
 
-  // Initialize database
+  // Initialize database (aislada por accountId para soporte multi-cuenta offline-first)
   useEffect(() => {
-    initDB().then(async (database) => {
+    let cancelled = false;
+    let openedDb: IDBPDatabase<MegalockerDB> | null = null;
+    setIsLoading(true);
+
+    initDB(accountId).then(async (database) => {
+      if (cancelled) {
+        database.close();
+        return;
+      }
+      openedDb = database;
       setDb(database);
       
       const existingGlobalState = await database.get('globalState', 'main');
@@ -154,9 +163,18 @@ export function useMegalockerStorage() {
       } else {
         setRandomizerData(null);
       }
-      setIsLoading(false);
+      if (!cancelled) {
+        setIsLoading(false);
+      }
     });
-  }, []);
+
+    return () => {
+      cancelled = true;
+      if (openedDb) {
+        openedDb.close();
+      }
+    };
+  }, [accountId]);
 
   // Helper: apply new totalLives with cap at 100 → reset to 50 + excess, award wildcard
   const applyGlobalLives = useCallback(async (newTotal: number, extraState?: Partial<GlobalState>): Promise<number> => {

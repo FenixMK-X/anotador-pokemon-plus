@@ -2,6 +2,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
+import { AuthProvider } from "@/contexts/AuthContext";
 import { MegalockerProvider } from "@/contexts/MegalockerContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
 import { ReloadPrompt } from "@/components/ReloadPrompt";
@@ -22,19 +23,21 @@ const App = () => {
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
         <TooltipProvider>
-          <MegalockerProvider>
-            <Sonner />
-            <ReloadPrompt />
-            
-            {showIntro ? (
-              <IntroScreen onComplete={() => setShowIntro(false)} />
-            ) : (
-              <BrowserRouter>
-                <GameModeRouter />
-              </BrowserRouter>
-            )}
+          <AuthProvider>
+            <MegalockerProvider>
+              <Sonner />
+              <ReloadPrompt />
+              
+              {showIntro ? (
+                <IntroScreen onComplete={() => setShowIntro(false)} />
+              ) : (
+                <BrowserRouter>
+                  <GameModeRouter />
+                </BrowserRouter>
+              )}
 
-          </MegalockerProvider>
+            </MegalockerProvider>
+          </AuthProvider>
         </TooltipProvider>
       </ErrorBoundary>
     </MotionConfig>
