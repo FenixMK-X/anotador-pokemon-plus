@@ -40,7 +40,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 > **Escala de prioridades (definida por el usuario, 2026-12-09):** cada tarea pendiente lleva una etiqueta **`P0`–`P10`**. **`P0` es la prioridad máxima** (se hace antes que cualquier otra cosa) y **`P10` la mínima**. Las tareas sin etiqueta todavía no tienen prioridad asignada por el usuario.
 
 ### 🔥 Prioridad P0
-- [ ] **`P0` · Rediseño del login y la pantalla de bienvenida adaptado a cada dispositivo (pedido del usuario, 2026-12-09):** la pantalla actual (`WelcomeAuthPage.tsx`, rama `beta-cloud-sync`) se ve sosa, genérica y pensada para PC; en celular es la misma tarjeta de escritorio apretada.
+- [x] **`P0` · Rediseño del login *(hecho en v52.1)* y la pantalla de bienvenida adaptado a cada dispositivo (pedido del usuario, 2026-12-09):** la pantalla actual (`WelcomeAuthPage.tsx`, rama `beta-cloud-sync`) se ve sosa, genérica y pensada para PC; en celular es la misma tarjeta de escritorio apretada.
   - **Problemas detectados:** sin identidad Pokémon (parece un login genérico de cualquier app); en celular el título y la etiqueta "Local Multi-Cuenta" se parten en dos líneas, desaparece la explicación de las funciones y la opción más usada sin internet ("Iniciar sin cuenta") queda al final; jerga técnica visible ("Supabase", "Local Multi-Cuenta", número de versión destacado); los errores se muestran como avisos flotantes en vez de junto al campo.
   - **Celular (Android / APK):** pantalla completa sin tarjeta, marca compacta arriba con ilustración Pokémon, botones grandes en la zona del pulgar ("Jugar ahora" y "Iniciar sesión / Crear cuenta"), formulario en una hoja que sube desde abajo, teclado de correo, mostrar/ocultar contraseña, respeto de la muesca y la barra de gestos, y "Continuar como @usuario" si ya hubo sesión.
   - **PC:** dos columnas con un panel ilustrado grande (sprites animados, colores por región) y el formulario a la derecha, foco automático en el primer campo y Enter para enviar.
@@ -102,6 +102,14 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
 ### 📦 Versión 52.x (Diciembre 2026 - Rama `beta-cloud-sync`)
+
+- [x] **v52.1 - `P0` Login adaptado a cada dispositivo (Rama `beta-cloud-sync`):**
+  - **Celular (Android / APK):** `MobileAuthScreen.tsx` a pantalla completa, con Pokébola animada, iniciales de una región al azar, botones grandes en la zona del pulgar ("Jugar ahora" e "Iniciar sesión o crear cuenta") y formulario en una hoja inferior que se arrastra desde la cabecera, respeta la muesca y la barra de gestos, y se cierra con el botón "atrás" de Android.
+  - **PC:** `DesktopAuthScreen.tsx` en dos columnas con panel ilustrado del color de la región y formulario con foco automático. **Tablet:** la misma tarjeta en una columna con campos grandes para el dedo.
+  - **Formulario compartido (`AuthForm.tsx`):** errores junto al formulario en vez de avisos flotantes, mostrar/ocultar contraseña, autocompletado y teclado de correo correctos, y recuerda el último correo.
+  - **Detección (`useDeviceProfile.ts`):** ancho, orientación, puntero táctil y `Capacitor.isNativePlatform()`, con tests.
+  - Sin jerga técnica (se quitó "Supabase" y "Local Multi-Cuenta"); el estado de guardado se explica en lenguaje simple. Todo funciona sin internet: la Pokébola es un dibujo propio y los sprites desaparecen si no cargan.
+  - Versión `52.1`, APK `5.2.1` (`50201`), Tauri `5.2.1`.
 
 - [x] **v52.0 - Modo híbrido con Supabase listo para probar (Rama `beta-cloud-sync`):**
   - Integra los arreglos de v51.5 (`main`) con el login, la sincronización entre PC y celular, los amigos, las varias partidas y la barra lateral de PC (v51.1–v51.4).

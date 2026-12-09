@@ -402,7 +402,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const found = accounts.find((a) => a.email === cleanEmail);
       const check = found ? await verifyLocalPassword(password, found.passwordHash) : { ok: false, needsRehash: false };
       if (!found || !check.ok) {
-        return { ok: false, error: 'Cuenta o contraseña incorrecta en modo local.' };
+        return { ok: false, error: 'Correo o contraseña incorrectos.' };
       }
       if (check.needsRehash) {
         // Migra cuentas antiguas (hash débil) a PBKDF2 la primera vez que entran.
