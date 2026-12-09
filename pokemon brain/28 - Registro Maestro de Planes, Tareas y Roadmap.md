@@ -90,6 +90,15 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
+### 📦 Versión 52.x (Diciembre 2026 - Rama `beta-cloud-sync`)
+
+- [x] **v52.0 - Modo híbrido con Supabase listo para probar (Rama `beta-cloud-sync`):**
+  - Integra los arreglos de v51.5 (`main`) con el login, la sincronización entre PC y celular, los amigos, las varias partidas y la barra lateral de PC (v51.1–v51.4).
+  - **Seguridad:** amistades solo aceptables por quien recibe, permisos por columna en `friendships` y `profiles`, contraseñas locales con PBKDF2 (migración automática) y alta compatible con confirmación por correo.
+  - **Modo híbrido documentado:** `AGENTS.md` y [[01 - Reglas de Oro y Directivas]] permiten Supabase como capa opcional; sin internet o sin configurar, la app funciona igual.
+  - **Pendiente del usuario:** crear o elegir el proyecto de Supabase, ejecutar `supabase/schema.sql` y completar `.env` (ver `.env.example`). Hasta entonces la rama funciona en modo local.
+  - Versión `52.0`, APK `5.2.0` (`50200`), Tauri `5.2.0`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 26]].
+
 ### 📦 Versión 51.x (Diciembre 2026)
 
 - [x] **v51.1 - Rama experimental `beta-cloud-sync`: Login Offline-First (Supabase), Amigos y UI Dual PC / Celular:**

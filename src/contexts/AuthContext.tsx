@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import { hashLocalPassword, verifyLocalPassword, legacyFnvHash } from '@/lib/localPassword';
 import {
   listSaveSlots,
   saveSaveSlots,
@@ -45,6 +46,29 @@ interface AuthContextType {
 
 const CACHED_PROFILE_KEY = 'megalocker-cached-auth-profile';
 const LOCAL_ACCOUNTS_KEY = 'megalocker-local-demo-accounts';
+// @usuario elegido al registrarse cuando Supabase pide confirmar el correo:
+// el perfil se crea en el primer inicio de sesión real.
+const PENDING_USERNAMES_KEY = 'megalocker-pending-usernames';
+
+function loadPendingUsernames(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(PENDING_USERNAMES_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function setPendingUsername(email: string, username: string | null): void {
+  try {
+    const all = loadPendingUsernames();
+    if (username) all[email] = username;
+    else delete all[email];
+    localStorage.setItem(PENDING_USERNAMES_KEY, JSON.stringify(all));
+  } catch {
+    // ignore
+  }
+}
 const GUEST_MODE_KEY = 'megalocker-guest-entered';
 const ACTIVE_SLOT_SESSION_KEY = 'megalocker-active-slot';
 
@@ -67,14 +91,6 @@ function generateFriendCode(): string {
   return out;
 }
 
-function simpleHash(input: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(16);
-}
 
 function loadCachedProfile(): AuthUserProfile | null {
   try {
@@ -304,7 +320,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     // Crear perfil automáticamente si aún no existía
-    const defaultUsername = (email.split('@')[0] || 'entrenador').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 18) || `trainer_${uid.slice(0, 5)}`;
+    const pendingUsername = loadPendingUsernames()[email.toLowerCase()];
+    const defaultUsername = pendingUsername
+      || (email.split('@')[0] || 'entrenador').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 18)
+      || `trainer_${uid.slice(0, 5)}`;
     const friendCode = generateFriendCode();
     const { data: created } = await supabase
       .from('profiles')
@@ -326,6 +345,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       avatarDexId: created?.avatar_dex_id ?? 25,
       shareProgress: created?.share_progress ?? true,
     };
+    if (created) setPendingUsername(email.toLowerCase(), null);
     setUser(profile);
     saveCachedProfile(profile);
     return profile;
@@ -380,8 +400,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Modo local multi-cuenta (permite probar cuentas separadas antes de conectar Supabase)
       const accounts = loadLocalDemoAccounts();
       const found = accounts.find((a) => a.email === cleanEmail);
-      if (!found || found.passwordHash !== simpleHash(password)) {
+      const check = found ? await verifyLocalPassword(password, found.passwordHash) : { ok: false, needsRehash: false };
+      if (!found || !check.ok) {
         return { ok: false, error: 'Cuenta o contraseña incorrecta en modo local.' };
+      }
+      if (check.needsRehash) {
+        // Migra cuentas antiguas (hash débil) a PBKDF2 la primera vez que entran.
+        const passwordHash = await hashLocalPassword(password);
+        saveLocalDemoAccounts(accounts.map((a) => (a.id === found.id ? { ...a, passwordHash } : a)));
       }
       const profile: AuthUserProfile = {
         id: found.id,
@@ -422,9 +448,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Ya existe una cuenta local con ese correo o usuario.' };
       }
       const newAcc: LocalDemoAccount = {
-        id: `local-${simpleHash(cleanEmail)}-${Date.now().toString(36)}`,
+        id: `local-${legacyFnvHash(cleanEmail)}-${Date.now().toString(36)}`,
         email: cleanEmail,
-        passwordHash: simpleHash(password),
+        passwordHash: await hashLocalPassword(password),
         username: cleanUser,
         friendCode: generateFriendCode(),
         avatarDexId: 25,
@@ -454,14 +480,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: error?.message || 'No se pudo crear la cuenta.' };
     }
 
-    const friendCode = generateFriendCode();
-    await supabase.from('profiles').upsert({
+    if (!data.session) {
+      // Supabase pide confirmar el correo: todavía no hay sesión, así que el perfil
+      // se crea en el primer inicio de sesión con el @usuario elegido ahora.
+      setPendingUsername(cleanEmail, cleanUser);
+      return {
+        ok: false,
+        error: 'Te enviamos un correo de confirmación. Confirmalo y después iniciá sesión. Mientras tanto podés jugar sin cuenta.',
+      };
+    }
+
+    // insert (no upsert): los permisos por columna no dejan reescribir id ni friend_code.
+    const { error: profileError } = await supabase.from('profiles').insert({
       id: data.user.id,
       username: cleanUser,
-      friend_code: friendCode,
+      friend_code: generateFriendCode(),
       avatar_dex_id: 25,
       share_progress: true,
     });
+    if (profileError && profileError.code !== '23505') {
+      console.warn('No se pudo crear el perfil en Supabase:', profileError.message);
+    }
     await hydrateSupabaseProfile(data.user.id, cleanEmail);
     return { ok: true };
   }, [hydrateSupabaseProfile]);

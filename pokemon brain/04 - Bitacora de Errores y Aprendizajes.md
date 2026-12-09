@@ -410,6 +410,21 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Degradación elegante:** `src/lib/supabase.ts` detecta `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`; si no están presentes o no hay conexión, la app funciona 100% offline con soporte multi-cuenta local y vista previa de amigos.
 - **UI Dual PC vs. Celular:** `DesktopSidebar.tsx` (`lg:flex`) ofrece navegación lateral fija de escritorio con atajos `1..7` y tarjeta de cuenta/nube, mientras `BottomNav` (`lg:hidden`) se reserva exclusivamente para móvil/tablet.
 
+## 🛡️ Aprendizaje 26: Seguridad de la nube (Supabase) en el modo híbrido (v52.0)
+- **Hallazgos de la revisión de `beta-cloud-sync`:**
+  1. **Amistades autoaceptadas:** la política de UPDATE de `friendships` dejaba al *solicitante* cambiar `status` a `accepted`; con eso podía leer el progreso de cualquiera sin su permiso.
+  2. **Amistades falsificadas:** aun limitando a quien recibe, sin permisos por columna podía cambiar `requester_id` por otra persona.
+  3. **Contraseñas locales débiles:** las cuentas locales guardaban un hash FNV-1a de 32 bits en `localStorage` (se rompe en segundos).
+  4. **Registro con confirmación de correo:** el perfil se intentaba crear sin sesión (RLS lo rechazaba en silencio) y la app entraba como si hubiera sesión.
+  5. `.env` viejo de Lovable versionado y con nombres de variables distintos a los que lee el código.
+- **Solución (v52.0):**
+  - Solo quien recibe la solicitud la acepta (`using`/`with check` por `addressee_id` y `status = 'accepted'`); las solicitudes nuevas solo pueden ser `pending`.
+  - `revoke update` + `grant update (status, updated_at)` en `friendships`, y solo columnas visibles en `profiles` (`id` y `friend_code` fijos). El alta usa `insert`, no `upsert`.
+  - Contraseñas locales con PBKDF2-SHA256 (210 000 iteraciones y sal aleatoria) en `src/lib/localPassword.ts`; las cuentas antiguas se migran solas al iniciar sesión.
+  - Si Supabase pide confirmar el correo, se avisa al usuario, se guarda el @usuario elegido y el perfil se crea en el primer inicio de sesión real.
+  - `.env` fuera del repositorio; `.env.example` documenta `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+- **Regla:** toda tabla nueva lleva RLS **y** permisos por columna; cualquier cambio en `supabase/schema.sql` se vuelve a ejecutar en el SQL Editor del proyecto.
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

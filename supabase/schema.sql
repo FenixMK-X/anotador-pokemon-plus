@@ -69,7 +69,9 @@ create policy "profiles_insert_own" on public.profiles
 
 drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own" on public.profiles
-  for update to authenticated using (auth.uid() = id);
+  for update to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
 
 -- USER_SAVES: 100% privado, solo el dueño lee y escribe
 drop policy if exists "user_saves_own_all" on public.user_saves;
@@ -85,14 +87,18 @@ create policy "friendships_select_own" on public.friendships
   using (auth.uid() = requester_id or auth.uid() = addressee_id);
 
 drop policy if exists "friendships_insert_requester" on public.friendships;
+-- Solo se pueden crear solicitudes PENDIENTES: nadie puede insertar una amistad ya aceptada.
 create policy "friendships_insert_requester" on public.friendships
   for insert to authenticated
-  with check (auth.uid() = requester_id);
+  with check (auth.uid() = requester_id and status = 'pending');
 
 drop policy if exists "friendships_update_addressee" on public.friendships;
+-- Solo quien RECIBE la solicitud puede aceptarla. Antes el solicitante también podía
+-- actualizarla y autoaceptarse, con lo que veía el progreso del otro sin permiso.
 create policy "friendships_update_addressee" on public.friendships
   for update to authenticated
-  using (auth.uid() = addressee_id or auth.uid() = requester_id);
+  using (auth.uid() = addressee_id)
+  with check (auth.uid() = addressee_id and status = 'accepted');
 
 drop policy if exists "friendships_delete_participants" on public.friendships;
 create policy "friendships_delete_participants" on public.friendships
@@ -126,3 +132,16 @@ create policy "friend_snapshots_read_friends" on public.friend_snapshots
       )
     )
   );
+
+-- ============================================================================
+-- Permisos por columna
+-- ============================================================================
+-- RLS decide QUÉ filas se pueden tocar; estos permisos limitan QUÉ columnas.
+-- Sin esto, quien recibe una solicitud podría cambiar requester_id por otra persona
+-- y crear una amistad "aceptada" falsa para leer su progreso.
+revoke update on public.friendships from anon, authenticated;
+grant update (status, updated_at) on public.friendships to authenticated;
+
+-- El perfil solo permite editar los datos visibles; id y friend_code son fijos.
+revoke update on public.profiles from anon, authenticated;
+grant update (username, avatar_dex_id, share_progress, updated_at) on public.profiles to authenticated;

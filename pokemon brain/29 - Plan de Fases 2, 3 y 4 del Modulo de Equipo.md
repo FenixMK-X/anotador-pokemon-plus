@@ -168,7 +168,7 @@ export function exportSingleMonToShowdown(mon: ParsedPokemon): string {
 
 1. **Intocabilidad de Lectores:** Los archivos `src/lib/saveParser/parsers/*` (Gen 3 a Gen 8a) son absolutamente intocables.
 2. **Preservación de Metadatos:** Nunca destruir `formatLabel`, `gameVersion` ni `saveType` al guardar o transferir datos.
-3. **100% Offline:** No introducir dependencias remotas, APIs externas ni bases de datos en la nube.
+3. **Offline primero (modo híbrido):** todo debe funcionar sin internet. Supabase es opcional (ver [[01 - Reglas de Oro y Directivas]]).
 4. **Respeto de Versiones:** Incrementar `APP_VERSION` en `src/lib/version.ts`, `src-tauri/tauri.conf.json` y `.github/workflows/build-apk.yml` con cada entrega.
 
 ---

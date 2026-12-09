@@ -54,7 +54,8 @@ Cada vez que se haga una actualización del sistema (cualquier cambio de código
 
 ## Notas del proyecto
 
-- App 100% offline: **no** reinstalar ni re-agregar Supabase ni ninguna base de datos remota. El usuario lo rechazó explícitamente.
+- **Modo híbrido (decisión del usuario, 2026-12-09):** Supabase está **permitido y es opcional** para login, sincronización entre PC y celular y amigos (rama `beta-cloud-sync`). La app **debe seguir funcionando 100% sin internet y sin Supabase configurado** (modo invitado y cuentas locales). Ninguna pantalla puede exigir conexión para jugar.
+- Las claves van en `.env` (no versionado; ver `.env.example`). El esquema y la seguridad (RLS y permisos por columna) viven en `supabase/schema.sql`. No agregar otras bases de datos remotas sin pedirlo al usuario.
 - Datos persistidos localmente (IndexedDB vía `src/hooks/megalockerDb.ts`).
 
 ## Memoria Central y Aprendizaje (Obsidian: `pokemon brain/`)

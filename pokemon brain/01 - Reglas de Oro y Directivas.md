@@ -55,8 +55,9 @@ Este nodo contiene las normas inviolables de ingeniería para el desarrollo en *
 
 ---
 
-## 🌐 Directiva 100% Offline
-- La aplicación funciona **100% offline**.
-- No se debe instalar Supabase, Firebase ni ninguna base de datos remota.
-- Toda la persistencia es local en IndexedDB y `localStorage`.
+## 🌐 Directiva Offline Primero (Modo Híbrido)
+- La aplicación **debe funcionar 100% sin internet**: modo invitado, cuentas locales y partidas en IndexedDB / `localStorage`.
+- **Supabase está permitido como capa opcional** (decisión del usuario, 2026-12-09) para login, sincronización entre PC y celular y amigos. Si no está configurado o no hay conexión, nada se bloquea.
+- La seguridad de la nube vive en `supabase/schema.sql` (RLS + permisos por columna). Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 26]].
+- No agregar otras bases de datos remotas sin pedirlo al usuario.
 - **Vínculo relacionado:** [[05 - Arquitectura y Persistencia]]
