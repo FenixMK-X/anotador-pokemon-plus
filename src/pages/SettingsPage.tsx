@@ -37,7 +37,7 @@ export default function SettingsPage() {
   const [isResetting, setIsResetting] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const fileHandleRef = useRef<FileSystemHandle | null>(null);
+  const fileHandleRef = useRef<FileSystemFileHandle | null>(null);
 
   if (isLoading || !globalState) {
     return <LoadingScreen />;
@@ -75,7 +75,7 @@ export default function SettingsPage() {
     try {
       if ('showSaveFilePicker' in window) {
         if (!fileHandleRef.current) {
-          fileHandleRef.current = await (window as unknown as { showSaveFilePicker: () => Promise<FileSystemHandle> }).showSaveFilePicker({
+          fileHandleRef.current = await (window as unknown as { showSaveFilePicker: (options?: unknown) => Promise<FileSystemFileHandle> }).showSaveFilePicker({
             suggestedName: 'megalocker-save.json',
             types: [{
               description: 'JSON File',

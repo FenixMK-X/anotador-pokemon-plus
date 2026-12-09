@@ -2,9 +2,10 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 
 const isNative = () => Capacitor.isNativePlatform();
 
+// Coincide con lo que devuelve FileAccessPlugin.java (name + mtime en ms).
 export interface FileInfo {
   name: string;
-  modifiedDate: number;
+  mtime?: number;
 }
 
 export interface FileAccessPlugin {

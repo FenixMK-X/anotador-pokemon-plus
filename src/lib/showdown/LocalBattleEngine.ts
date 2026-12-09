@@ -7,8 +7,8 @@ Teams.setGeneratorFactory(TeamGenerators);
 type StreamCallback = (chunk: string) => void;
 
 export class LocalBattleEngine {
-  private stream: any;
-  private streams: any;
+  private stream: InstanceType<typeof BattleStreams.BattleStream>;
+  private streams: ReturnType<typeof BattleStreams.getPlayerStreams>;
   private onP1Message: StreamCallback | null = null;
   private onP2Message: StreamCallback | null = null;
 

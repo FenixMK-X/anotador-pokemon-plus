@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LocalBattleEngine } from '@/lib/showdown/LocalBattleEngine';
 import { toPackedShowdownFormat } from '@/lib/showdown/serializer';
+import type { ParsedMon } from '@/lib/saveParser';
 
 function wait(ms: number) { return new Promise(r => setTimeout(r, ms)); }
 
@@ -20,7 +21,7 @@ const RAICHU = {
 
 describe('LocalBattleEngine', () => {
   it('arranca una batalla y produce el log con request y team preview', async () => {
-    const packed = toPackedShowdownFormat([RAICHU] as any);
+    const packed = toPackedShowdownFormat([RAICHU] as unknown as ParsedMon[]);
     expect(packed).toContain('Raichu');
 
     const engine = new LocalBattleEngine();
@@ -47,7 +48,7 @@ describe('LocalBattleEngine', () => {
       form: 1,     // Growlithe-Hisui
       moves: [85],
     };
-    const packed = toPackedShowdownFormat([hisui] as any);
+    const packed = toPackedShowdownFormat([hisui] as unknown as ParsedMon[]);
     expect(packed).toContain('Growlithe-Hisui');
 
     const engine = new LocalBattleEngine();

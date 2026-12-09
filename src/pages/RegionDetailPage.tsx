@@ -123,7 +123,7 @@ export default function RegionDetailPage() {
 
   useEffect(() => {
     // Solo auto-scrollear una única vez al montar si se especificó explícitamente en la navegación inicial
-    if (!hasAutoScrolledRef.current && firstUncompletedId && (location.hash === '#next-battle' || (location.state as any)?.scrollToNext)) {
+    if (!hasAutoScrolledRef.current && firstUncompletedId && (location.hash === '#next-battle' || (location.state as { scrollToNext?: boolean } | null)?.scrollToNext)) {
       hasAutoScrolledRef.current = true;
       const timer = setTimeout(() => {
         const el = document.getElementById('next-battle');
@@ -417,16 +417,16 @@ export default function RegionDetailPage() {
           <>
             {/* Battle Filter Chips - Sticky for Sofi (Mobile) */}
             <div className="sticky top-14 z-20 -mx-4 px-4 py-2.5 backdrop-blur-xl bg-background/85 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
-              {[
+              {([
                 { id: 'all', label: `Todos (${battles.length})` },
                 { id: 'pending', label: `Pendientes (${battles.filter(b => !b.completed).length})` },
                 { id: 'gym', label: 'Líderes' },
                 { id: 'league', label: 'Liga Pokémon' },
-              ].map(chip => (
+              ] as const).map(chip => (
                 <button
                   key={chip.id}
                   type="button"
-                  onClick={() => setFilterMode(chip.id as any)}
+                  onClick={() => setFilterMode(chip.id)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                     filterMode === chip.id
                       ? 'gradient-gold text-primary-foreground shadow-sm'

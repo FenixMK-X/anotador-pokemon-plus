@@ -64,7 +64,7 @@ La fórmula `m1*10000 + m2*1000 + minor` produce `51000` para web `51.0`, pero l
 ### 📌 Estado
 
 - Registrado en [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]]
-- Tarea pendiente: [[28 - Registro Maestro de Planes, Tareas y Roadmap#Módulo de Combate y Simulación Showdown]] → *"Corregir hallazgos de auditoría v50.9"*
+- **Resuelto en v51.5** (`main`): Rayquaza con test de regresión, `ParsedMon.name`, tipos del módulo de combate y validación de `versionCode`. El bloqueo de `gen4_charset.ts` se resolvió excluyéndolo de `tsc`/ESLint sin modificarlo (`tsc` en 0 errores).
 
 ---
 

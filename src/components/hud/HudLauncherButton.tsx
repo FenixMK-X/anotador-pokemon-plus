@@ -1,9 +1,17 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { Layers, Minimize2, Move } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { openPipWindow, isDocumentPipSupported, closeActivePipWindow } from '@/lib/pipManager';
-import { MiniHudContent } from './MiniHudContent';
+// Carga diferida: MiniHudContent arrastra la Pokédex, objetos y el lector de partidas
+// (~690 kB). Así solo se descarga al abrir el HUD y no en cada pantalla.
+const MiniHudContent = lazy(() => import('./MiniHudContent').then(m => ({ default: m.MiniHudContent })));
+
+const HudLoading = () => (
+  <div className="w-full h-full flex items-center justify-center text-xs text-white/50 font-mono">
+    Cargando Mini-HUD…
+  </div>
+);
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
@@ -64,13 +72,15 @@ export function HudLauncherButton({ className = "" }: { className?: string }) {
       {/* Renderizado vía React Portal en la ventana Document PiP (Always-on-Top nativa del SO) */}
       {pipDocBody && createPortal(
         <div className="w-full h-full min-h-screen bg-[#070b12] text-slate-100 flex flex-col p-2 select-none">
-          <MiniHudContent 
-            onClose={() => {
-              closeActivePipWindow();
-              setPipDocBody(null);
-            }} 
-            isStandalone={false} 
-          />
+          <Suspense fallback={<HudLoading />}>
+            <MiniHudContent 
+              onClose={() => {
+                closeActivePipWindow();
+                setPipDocBody(null);
+              }} 
+              isStandalone={false} 
+            />
+          </Suspense>
         </div>,
         pipDocBody
       )}
@@ -102,7 +112,9 @@ export function HudLauncherButton({ className = "" }: { className?: string }) {
             </div>
 
             <div className="w-full h-[calc(100%-28px)]">
-              <MiniHudContent onClose={() => setIsInAppOverlayOpen(false)} />
+              <Suspense fallback={<HudLoading />}>
+                <MiniHudContent onClose={() => setIsInAppOverlayOpen(false)} />
+              </Suspense>
             </div>
           </motion.div>
         )}

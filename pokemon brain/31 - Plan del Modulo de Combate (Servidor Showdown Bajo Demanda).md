@@ -124,12 +124,14 @@ graph TD
 
 ---
 
-## 🧹 6. Pendientes previos del módulo (siguen vigentes)
+## 🧹 6. Pendientes previos del módulo
 
-Los hallazgos de la auditoría v50.9 siguen abiertos y aplican mientras exista el motor propio. Ver [[30 - Auditorias de Codigo y Revision de Entregas]]:
-- Falso positivo de Mega Piedra para Rayquaza en `isMegaStoneItem()`.
-- Acceso a `ParsedMon.name` (no declarado) y nuevo `any` en `ClassicArenaView.tsx`.
-- La fórmula de `versionCode` ya se corrigió en la rama `mejoras-main-v51` (pendiente de commit y de llevarla a esta rama).
+Los hallazgos de la auditoría v50.9 se **resolvieron en v51.5** (Rayquaza, `ParsedMon.name`, tipos del combate y `versionCode`). Ver [[30 - Auditorias de Codigo y Revision de Entregas]].
+
+También se corrigió en v51.5 la rendición en combates online: el rival ahora recibe el aviso (`FORFEIT`).
+
+> [!NOTE]
+> Existe una carpeta local `showdown-poc/` (no versionada) con el servidor de Showdown, `cloudflared.exe` y scripts de prueba: es el avance de la **Fase 0**. Está excluida del lint.
 
 ---
 

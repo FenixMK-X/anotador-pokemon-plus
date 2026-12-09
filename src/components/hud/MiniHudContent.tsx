@@ -156,6 +156,13 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
     return allBattles.filter(b => b.regionId === currentRegionId);
   }, [allBattles, currentRegionId]);
 
+  // Vidas y comodines reales: UniLocke usa las vidas de la región; MegaLocke, las globales.
+  // Los comodines viven en buffs.wildcards (no en globalState).
+  const hudLives = globalState.gameMode === 'unilocker' && currentRegion
+    ? currentRegion.remainingLives
+    : globalState.totalLives;
+  const wildcardCount = buffs?.wildcards ?? 0;
+
   // Próximo combate pendiente
   const nextBattle = useMemo(() => {
     return regionBattles.find(b => !b.completed) || null;
@@ -308,29 +315,29 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
           {/* Vidas / Recursos */}
           <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/5 border border-white/10 text-xs font-bold">
             <Heart size={12} className="text-red-500 fill-red-500 animate-pulse" />
-            <span>{globalState.lives}</span>
+            <span>{hudLives}</span>
           </div>
 
           {/* Chip Interactivo de Tickets o Comodines */}
           {globalState.gameMode === 'unilocker' ? (
             <button
               onClick={() => {
-                if ((globalState.wildcards ?? 0) > 0) {
+                if ((wildcardCount) > 0) {
                   setShowWildcardModal(true);
                 } else {
                   toast.info('No tienes comodines disponibles actualmente');
                 }
               }}
               className={`text-[11px] font-bold px-2 py-0.5 rounded border flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
-                (globalState.wildcards ?? 0) > 0
+                (wildcardCount) > 0
                   ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-amber-500/30'
                   : 'bg-white/5 text-white/40 border-white/10'
               }`}
               title="Comodines disponibles. Toca para voltear carta"
             >
               <span>🃏</span>
-              <span>{globalState.wildcards ?? 0}</span>
-              {(globalState.wildcards ?? 0) > 0 && (
+              <span>{wildcardCount}</span>
+              {(wildcardCount) > 0 && (
                 <span className="text-[9px] uppercase font-mono text-amber-400 font-black animate-pulse">Usar</span>
               )}
             </button>
@@ -566,19 +573,19 @@ export function MiniHudContent({ onClose, isStandalone = false }: MiniHudContent
         {globalState.gameMode === 'unilocker' ? (
           <button
             onClick={() => {
-              if ((globalState.wildcards ?? 0) > 0) setShowWildcardModal(true);
+              if ((wildcardCount) > 0) setShowWildcardModal(true);
               else toast.info('No tienes comodines disponibles actualmente');
             }}
-            disabled={(globalState.wildcards ?? 0) <= 0}
+            disabled={(wildcardCount) <= 0}
             className={`py-1.5 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-              (globalState.wildcards ?? 0) > 0
+              (wildcardCount) > 0
                 ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
                 : 'bg-white/5 opacity-50 text-white/40 border-white/10'
             }`}
             title="Usar Comodín Misterioso"
           >
             <span>🃏</span>
-            <span>Comodín ({(globalState.wildcards ?? 0)})</span>
+            <span>Comodín ({(wildcardCount)})</span>
           </button>
         ) : (
           <button

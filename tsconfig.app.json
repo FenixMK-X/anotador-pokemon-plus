@@ -31,5 +31,8 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "src/lib/saveParser/parsers/gen4_charset.ts"
   ]
 }

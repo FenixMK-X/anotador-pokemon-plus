@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Battle, Tickets, ActiveBuffs } from '@/types/megalocker';
+import { INITIAL_BUFFS, type Battle, type Tickets, type ActiveBuffs } from '@/types/megalocker';
 
 describe('Atomic Battle Reward Reversal Logic', () => {
   it('correctly reverts ticket in Megalocker mode upon unmarking a battle', () => {
@@ -59,13 +59,7 @@ describe('Atomic Battle Reward Reversal Logic', () => {
   });
 
   it('correctly reverts wildcards and recovered lives in Unilocker mode upon unmarking a battle', () => {
-    const buffs: ActiveBuffs = {
-      wildcards: 3,
-      statClaw: false,
-      secondChance: false,
-      extraLifePotion: false,
-      fleeSmoke: false,
-    };
+    const buffs: ActiveBuffs = { ...INITIAL_BUFFS, wildcards: 3 };
     let remainingLives = 8;
 
     const battle: Battle = {

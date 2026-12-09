@@ -453,7 +453,7 @@ export default function TeamPage() {
                   const actualTypes = formDetails?.types?.length ? formDetails.types : (data?.types || ['normal']);
                   primaryType = actualTypes[0] || 'normal';
                   monTypes = actualTypes;
-                  spriteId = formDetails ? formDetails.id : (mon.species || 0);
+                  spriteId = formDetails ? Number(formDetails.id) : (mon.species || 0);
 
                   isDead = graveyard.some(g => 
                     g.species === monName && 

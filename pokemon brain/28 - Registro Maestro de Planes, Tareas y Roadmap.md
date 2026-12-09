@@ -54,7 +54,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 > **Nueva dirección (2026-12-04, pendiente de validación):** combates con un amigo en un **servidor propio de Pokémon Showdown que solo se enciende cuando el usuario lo decide**, con el módulo de combate **apagado por defecto**. Plan completo en [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]. Reemplaza al SDD original `SDD_COMBATE_P2P.md`.
 
 - [ ] **Fase 0 – Prueba de concepto:** servidor Showdown local + túnel de Cloudflare + combate entre dos redes distintas.
-- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (hoy `enableCombat !== false` lo deja encendido), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
+- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (ya hecho en la rama `beta-cloud-sync`, v51.4), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
 - [ ] **Fase 2 – Formato "Megalocker" desde el log:** tipos, estadísticas y habilidades random reales, level cap y reglas del reto.
 - [ ] **Decisiones pendientes del usuario:** ¿mismo log para ambos jugadores o uno cada uno? ¿Conservar o quitar el motor propio (`@pkmn/sim` + PeerJS) y el bot de práctica?
 
@@ -65,9 +65,9 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 - [x] **Blindaje del Canal de Órdenes en Práctica, Bot 6v6 y Layout Canónico Showdown (v50.7):** Corrección crítica en `handleSend` para modo práctica local, conexión del evaluador inteligente `computeSmartBotChoice(req)`, equipo bot completo 6v6, contenedor de arena centrado `max-w-[860px]` con grounding de plataformas, eliminación del recorte inferior de ataques con `grid-cols-2 grid-rows-2 h-full min-h-0`, e incorporación del rastreador oficial de 6 Pokéballs de equipo, género `♂`/`♀` y stat boosts en `ShowdownLifeBar`.
 - [x] **Visibilidad Condicional de Mecánicas Tácticas y Corrección de BottomNav (v50.8):** Mecánicas (Mega, Z, Dinamax) mostradas estrictamente según objetos equipados, habilitando únicamente Teracristalización por defecto si no hay objetos. Ampliación de BottomNav a `max-w-[480px]` con distribución elástica para mostrar las 6 pestañas sin truncar Cementerio a "Cer".
 - [x] **Detección Profunda de Objetos Equipados, Activación Exclusiva de Mecánicas y Blindaje Anti-Recorte en BottomNav (v50.9):** Inyección de `myTeam` en la arena, detección cruzada de Mega Piedras y Cristales Z por ID y Showdown, activación de Dinamax estrictamente bajo asignación explícita, y cumplimiento estricto de la regla de oro: si un Pokémon no tiene ninguna mecánica especial ni objeto equipado, ÚNICAMENTE se activa la Teracristalización (1 sola mecánica activa por turno). Blindaje tipográfico de `BottomNav` con `whitespace-nowrap` y padding elástico para pantallas desde 320px sin recortes.
-- [ ] **Corregir hallazgos de auditoría v50.9:** Evitar que el mapeo de Dragon Ascent detecte cualquier objeto como Mega Piedra de Rayquaza; corregir la ponderación de `versionCode` para versiones APK con segundo dígito distinto de cero; quitar accesos a `ParsedMon.name` no declarados y no sumar nuevos `any` en `ClassicArenaView.tsx`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]] y [[30 - Auditorias de Codigo y Revision de Entregas]].
+- [x] **Corregir hallazgos de auditoría v50.9 (resuelto en v51.5):** Evitar que el mapeo de Dragon Ascent detecte cualquier objeto como Mega Piedra de Rayquaza; corregir la ponderación de `versionCode` para versiones APK con segundo dígito distinto de cero; quitar accesos a `ParsedMon.name` no declarados y no sumar nuevos `any` en `ClassicArenaView.tsx`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]] y [[30 - Auditorias de Codigo y Revision de Entregas]].
 
-### 💡 Sugerencias del auditor para v50.9
+### 💡 Sugerencias del auditor para v50.9 *(aplicadas en v51.5)*
 - **Separar objeto y movimiento para Rayquaza:** No tratar la entrada vacía de Dragon Ascent como nombre de objeto. La megaevolución de Rayquaza debe habilitarse por la condición del combate/movimiento correspondiente; agregar un caso negativo con un objeto normal equipado y un caso positivo con Dragon Ascent.
 - **Alinear y validar `versionCode`:** Usar la ponderación documentada (`X * 10000 + Y * 100 + Z`) y verificar al menos `5.0.9 → 50009` y `5.1.0 → 50100`. Hacer que el script falle si no puede leer `APP_VERSION` o si no encuentra ambas propiedades Gradle para reemplazar.
 - **Respetar el modelo `ParsedMon`:** Resolver especie y apodo con los campos ya declarados; no ampliar ni alterar los lectores base para acomodar esta vista. Tipar de forma explícita el Pokémon del `battleRequest` en lugar de introducir `any`.
@@ -91,6 +91,22 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
 ### 📦 Versión 51.x (Diciembre 2026)
+
+- [x] **v51.5 - Saneamiento de calidad en `main`: bugs ocultos, auditoría v50.9 y verificación automática:**
+  - **Verificación completa:** `gen4_charset.ts` (sin uso y con un error de sintaxis preexistente) se excluyó de `tsc` y ESLint sin modificarlo. Con eso `tsc` llega a **0 errores**, `lint` a **0 errores** y aparecieron bugs reales que estaban ocultos.
+  - **Bugs corregidos:**
+    - Mini-HUD: vidas vacías y comodines siempre en 0 (leía campos inexistentes de `globalState`).
+    - Pantalla de error: el botón `Recargar Aplicación` no hacía nada.
+    - Calculadora de Daño: faltaba importar `cn` (rompía el selector del equipo rival del randomizer), grupo `Objetos Generales` vacío y objeto del rival oculto (`heldItem` → `item`, también en `BattleItem.tsx`).
+    - Guardados nativos (Android): fecha de modificación en 0 (`FileInfo.mtime`).
+    - **Combate online:** al rendirse se enviaba `BATTLE_ACTION`, que el rival nunca procesaba; ahora se envía `FORFEIT` y el rival ve que ganó.
+  - **Auditoría v50.9 cerrada:** falso positivo de Mega Piedra con Rayquaza (con test de regresión), `ParsedMon.name` y comparación de nombres vacíos en `ClassicArenaView.tsx`, y los 30 `any` del módulo de combate reemplazados por tipos del protocolo (`src/lib/showdown/battleTypes.ts`).
+  - **Zona protegida:** solo se exportó el tipo `PokemonData` en `saveParser/index.ts` (los lectores gen6–gen8a ya lo importaban); ningún lector cambió.
+  - **Rendimiento:** carga diferida del Mini-HUD (~690 kB menos en cada pantalla).
+  - **APK:** `set-apk-version.cjs` falla si no puede leer `APP_VERSION` o las propiedades de Gradle.
+  - **Calidad continua:** nuevo workflow `.github/workflows/quality.yml` (lint, tipos, tests y build en cada push a `main`/`beta*` y en cada PR) y script `npm run typecheck`.
+  - **Limpieza:** `.env` deja de versionarse (`.env.example` documenta las variables); scripts y textos temporales de la raíz eliminados; `pkhex/`, `pkhex.zip`, `scratch/` y `dist_test/` dejan de versionarse; se eliminó `src/lib/testSim.ts` (sin uso y sin compilar).
+  - Versión `51.5`, APK `5.1.5` (`50105`), Tauri `5.1.5`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 24]].
 
 - [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
   - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
