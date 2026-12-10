@@ -20,7 +20,8 @@ export function BottomNav() {
   const navItems = allNavItems.filter(item => {
     const isModeAllowed = item.modes.includes(globalState.gameMode || 'megalocker');
     if (item.path === '/combat') {
-      return isModeAllowed && (globalState.enableCombat !== false);
+      // Apagado por defecto: solo aparece si el usuario lo activó en Ajustes.
+      return isModeAllowed && globalState.enableCombat === true;
     }
     return isModeAllowed;
   });

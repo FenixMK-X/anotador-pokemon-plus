@@ -229,14 +229,14 @@ export default function SettingsPage() {
               <input 
                 type="checkbox" 
                 className="sr-only peer" 
-                checked={globalState.enableCombat !== false}
+                checked={globalState.enableCombat === true}
                 onChange={(e) => toggleCombat(e.target.checked)}
               />
               <div className="w-11 h-6 bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary border border-white/10"></div>
             </label>
           </h2>
           <p className="text-sm text-muted-foreground">
-            Habilita la pestaña de Combate con simulador local Showdown, modos Persona 5 Royal / Generacionales y batallas P2P.
+            Apagado por defecto. Activalo cuando quieras combatir: muestra la pestaña de Combate con el simulador de Showdown, práctica contra el bot y combates con un amigo.
           </p>
         </motion.div>
 

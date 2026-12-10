@@ -54,7 +54,7 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 > **Nueva dirección (2026-12-04, pendiente de validación):** combates con un amigo en un **servidor propio de Pokémon Showdown que solo se enciende cuando el usuario lo decide**, con el módulo de combate **apagado por defecto**. Plan completo en [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]. Reemplaza al SDD original `SDD_COMBATE_P2P.md`.
 
 - [ ] **Fase 0 – Prueba de concepto:** servidor Showdown local + túnel de Cloudflare + combate entre dos redes distintas.
-- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (ya hecho en la rama `beta-cloud-sync`, v51.4), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
+- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (hecho en `main` v51.7 y en `beta-cloud-sync` v51.4), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
 - [ ] **Fase 2 – Formato "Megalocker" desde el log:** tipos, estadísticas y habilidades random reales, level cap y reglas del reto.
 - [ ] **Decisiones pendientes del usuario:** ¿mismo log para ambos jugadores o uno cada uno? ¿Conservar o quitar el motor propio (`@pkmn/sim` + PeerJS) y el bot de práctica?
 
@@ -91,6 +91,13 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
 ### 📦 Versión 51.x (Diciembre 2026)
+
+- [x] **v51.7 - Combate apagado por defecto en `main` (pedido del usuario):**
+  - La pestaña Combate solo aparece si se activa en Ajustes (`enableCombat === true`); antes venía encendida para todos.
+  - La ruta `/combat` redirige al inicio si el combate está apagado.
+  - Texto del interruptor actualizado (ya no menciona los temas Persona 5 / Generacionales, purgados en v50.6).
+  - Sirve además como primera prueba real del aviso de actualización automática (5.1.6 → 5.1.7).
+  - Versión `51.7`, APK `5.1.7` (`50107`), Tauri `5.1.7`.
 
 - [x] **v51.6 - Actualización automática del APK de Android:**
   - Al abrir el APK, la app consulta el release `latest` de GitHub y, si hay una versión mayor, muestra un aviso con "Descargar" (`AppUpdatePrompt.tsx` + `appUpdater.ts`). Se instala encima y las partidas se conservan.

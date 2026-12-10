@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { useMegalocker } from "@/contexts/MegalockerContext";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { motion, AnimatePresence } from "framer-motion";
@@ -74,7 +74,7 @@ export function GameModeRouter() {
             <Route path="/pokedex" element={<PageTransition><PokedexPage /></PageTransition>} />
             <Route path="/team" element={<PageTransition><TeamPage /></PageTransition>} />
             <Route path="/graveyard" element={<PageTransition><GraveyardPage /></PageTransition>} />
-            <Route path="/combat" element={<PageTransition><CombatPage /></PageTransition>} />
+            <Route path="/combat" element={globalState.enableCombat === true ? <PageTransition><CombatPage /></PageTransition> : <Navigate to="/" replace />} />
             {globalState.gameMode !== 'unilocker' && <Route path="/tickets" element={<PageTransition><TicketsPage /></PageTransition>} />}
             <Route path="/install" element={<PageTransition><InstallPage /></PageTransition>} />
             <Route path="/hud" element={<OverlayHudPage />} />
