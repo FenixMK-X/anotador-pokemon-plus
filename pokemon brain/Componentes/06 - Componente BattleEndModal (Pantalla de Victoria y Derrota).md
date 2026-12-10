@@ -6,10 +6,13 @@ tags:
   - victoria
 type: component-doc
 updated: 2026-09-03
-status: active
+status: obsolete
 ---
 
 # 🏆 Componente BattleEndModal (Pantalla de Fin de Batalla)
+
+> [!WARNING]
+> **ELIMINADO en v51.9:** se quitó junto con el simulador propio; el combate ahora se juega en Pokémon Showdown. Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 
 #component #battle-end #victoria
 

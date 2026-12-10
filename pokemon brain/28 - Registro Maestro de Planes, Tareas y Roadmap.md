@@ -54,9 +54,9 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 > **Nueva dirección (2026-12-04, pendiente de validación):** combates con un amigo en un **servidor propio de Pokémon Showdown que solo se enciende cuando el usuario lo decide**, con el módulo de combate **apagado por defecto**. Plan completo en [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]. Reemplaza al SDD original `SDD_COMBATE_P2P.md`.
 
 - [ ] **Fase 0 – Prueba de concepto:** servidor Showdown local + túnel de Cloudflare + combate entre dos redes distintas.
-- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (hecho en `main` v51.7 y en `beta-cloud-sync` v51.4), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
+- [ ] **Fase 1 – Combates básicos:** ya en la app (v51.7 combate apagado por defecto; v51.9 pestaña nueva para copiar el equipo y abrir Showdown oficial o el servidor propio). **Falta** el script `iniciar-combate.bat` (servidor + túnel).
 - [ ] **Fase 2 – Formato "Megalocker" desde el log:** tipos, estadísticas y habilidades random reales, level cap y reglas del reto.
-- [ ] **Decisiones pendientes del usuario:** ¿mismo log para ambos jugadores o uno cada uno? ¿Conservar o quitar el motor propio (`@pkmn/sim` + PeerJS) y el bot de práctica?
+- [ ] **Decisión pendiente del usuario:** ¿mismo log para ambos jugadores o uno cada uno? *(La otra decisión ya se tomó: el motor propio y el bot se eliminaron en v51.9.)*
 
 **Historial del módulo:**
 - [x] **Eliminado en v48.4 y restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
@@ -91,6 +91,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
 ### 📦 Versión 51.x (Diciembre 2026)
+
+- [x] **v51.9 - Combate en Pokémon Showdown y eliminación del motor viejo (pedido del usuario):**
+  - La pestaña Combate ya no abre el simulador propio: ahora muestra tu equipo, lo copia en formato Showdown (con las habilidades del log del randomizer), deja elegir **Showdown oficial** o **Nuestro servidor** (link del anfitrión), abre la sala, comparte el link y explica cómo importar el equipo y desafiar en *Custom Game*.
+  - **Eliminado:** `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client`, `@pkmn/data`, `@pkmn/protocol`, `@pkmn/randoms`, `peerjs`, `components/combat/`, `useCombatP2P.ts`, `LocalBattleEngine.ts`, `smartBot.ts`, `battleTypes.ts`, `mechanicsHelper.ts`, `toPackedShowdownFormat` y sus tests. La pestaña Combate pasa a pesar ~10 kB.
+  - Interruptor de Ajustes renombrado a "Combate con amigos (Showdown)". Tests nuevos de `combatLinks.ts`.
+  - Versión `51.9`, APK `5.1.9` (`50109`), Tauri `5.1.9`. Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 
 - [x] **v51.8 - Actualizador robusto y título correcto del release:**
   - **Bug encontrado al publicar v5.1.7:** `build-exe.yml` ponía el título fijo "Megalocker Tracker v4.2.8" en el release `latest` y, como termina después del APK, pisaba el título correcto. El aviso de actualización leía la versión de ese título y no habría avisado nunca.

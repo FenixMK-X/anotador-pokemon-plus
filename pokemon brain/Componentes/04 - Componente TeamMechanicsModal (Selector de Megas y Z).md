@@ -7,10 +7,13 @@ tags:
   - z-moves
 type: component-doc
 updated: 2026-09-03
-status: active
+status: obsolete
 ---
 
 # 💎 Componente TeamMechanicsModal (Selector de Megas y Z)
+
+> [!WARNING]
+> **ELIMINADO en v51.9:** se quitó junto con el simulador propio; el combate ahora se juega en Pokémon Showdown. Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 
 #component #mechanics-modal #megas #z-moves
 

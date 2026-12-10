@@ -223,7 +223,7 @@ export default function SettingsPage() {
           <h2 className="font-display font-semibold text-lg flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Swords size={18} className="text-primary" />
-              Motor de Combate (Showdown / P2P)
+              Combate con amigos (Showdown)
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input 
@@ -236,7 +236,7 @@ export default function SettingsPage() {
             </label>
           </h2>
           <p className="text-sm text-muted-foreground">
-            Apagado por defecto. Activalo cuando quieras combatir: muestra la pestaña de Combate con el simulador de Showdown, práctica contra el bot y combates con un amigo.
+            Apagado por defecto. Activalo cuando quieras combatir con un amigo: muestra la pestaña Combate para copiar tu equipo y abrir la sala de Pokémon Showdown (oficial o el servidor propio).
           </p>
         </motion.div>
 
