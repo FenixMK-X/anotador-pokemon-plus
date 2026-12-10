@@ -36,6 +36,9 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## 🎯 Planes y Fases Pendientes (Backlog & Roadmap)
 
+### 🧭 Plan de mejoras propuesto (2026-12-10, pendiente de validación)
+- [ ] Leer y priorizar [[32 - Plan de Mejoras (Revision General v51.9)]]: seguridad del APK, publicación, rendimiento, tests y experiencia en celular. Prioridades sugeridas, sin asignar.
+
 ### 🎲 Randomizer y Modos de Juego
 - [ ] **Log obligatorio al iniciar un Randomlocke (propuesta 2026-12-04, pendiente de validación):** paso nuevo en `ModeSelectionPage.tsx` que pide el `.log` antes de empezar, muestra un resumen (juego, semilla, entrenadores, habilidades cambiadas), no deja avanzar sin un log válido y avisa si el juego del log no coincide con la región. El log sigue pudiendo reemplazarse después desde la Pokédex o Ajustes. Va en la rama de mejoras (no en `beta-cm-combat`). Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 

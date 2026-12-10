@@ -107,4 +107,4 @@ Esta base de conocimientos universal cuenta con **más de 2,800 nodos técnicos 
 - [[15 - Formula Matematica de Dano y Calculo de Estadisticas]]
 
 ### 🏛️ 14. Gobernanza, Memoria y Directivas
-- [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[28 - Registro Maestro de Planes, Tareas y Roadmap]] | [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]] | [[30 - Auditorias de Codigo y Revision de Entregas]] | [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]
+- [[01 - Reglas de Oro y Directivas]] | [[04 - Bitacora de Errores y Aprendizajes]] | [[28 - Registro Maestro de Planes, Tareas y Roadmap]] | [[29 - Plan de Fases 2, 3 y 4 del Modulo de Equipo]] | [[19 - Arbol de Decisiones del Agente IA y Troubleshooting]] | [[30 - Auditorias de Codigo y Revision de Entregas]] | [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]] | [[32 - Plan de Mejoras (Revision General v51.9)]]
