@@ -23,7 +23,7 @@ status: active
 - Versión Web `45.8` $\rightarrow$ APK `4.5.8` (con `versionCode: 40508`).
 
 ## 🔄 Actualización automática del APK (v51.6)
-- `src/lib/appUpdater.ts` consulta `https://api.github.com/repos/<UPDATE_REPO>/releases/tags/latest` con `CapacitorHttp` (red nativa, sin CORS), lee la versión del nombre del release (`Megalocker Tracker vX.Y.Z`) y la compara con `APP_VERSION`.
+- `src/lib/appUpdater.ts` consulta `https://api.github.com/repos/<UPDATE_REPO>/releases/tags/latest` con `CapacitorHttp` (red nativa, sin CORS), busca entre los archivos del release el APK con la versión más alta (`Megalocker-Tracker-vX.Y.Z.apk`) y la compara con `APP_VERSION`. No usa el título del release porque `build-exe.yml` también lo edita (hasta v51.7 lo pisaba con un "v4.2.8" fijo; corregido en v51.8).
 - `src/components/AppUpdatePrompt.tsx` avisa al abrir el APK (como mucho cada 6 h; "Más tarde" calla esa versión 24 h). "Descargar" abre `Megalocker-Tracker.apk` en el navegador del sistema; Android pide confirmar y lo instala encima conservando los datos (misma firma, `versionCode` mayor).
 - En Ajustes, "Buscar y Forzar Actualización" hace la misma consulta en el APK; en la web sigue forzando el Service Worker.
 - **Requisito:** el repositorio de `UPDATE_REPO` tiene que ser **público** para que la app lea los releases sin sesión (lo es desde el 2026-12-10). Si volviera a ser privado, la consulta devuelve 404 y la app sigue funcionando sin avisar.

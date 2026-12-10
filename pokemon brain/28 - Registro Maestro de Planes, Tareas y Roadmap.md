@@ -92,6 +92,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 51.x (Diciembre 2026)
 
+- [x] **v51.8 - Actualizador robusto y título correcto del release:**
+  - **Bug encontrado al publicar v5.1.7:** `build-exe.yml` ponía el título fijo "Megalocker Tracker v4.2.8" en el release `latest` y, como termina después del APK, pisaba el título correcto. El aviso de actualización leía la versión de ese título y no habría avisado nunca.
+  - El actualizador ahora toma la versión de los archivos `Megalocker-Tracker-vX.Y.Z.apk` (el más alto) y descarga ese mismo archivo; el título queda solo como respaldo. Test con el caso real.
+  - `build-exe.yml` usa la versión de `src-tauri/tauri.conf.json` para el título.
+  - Versión `51.8`, APK `5.1.8` (`50108`), Tauri `5.1.8`.
+
 - [x] **v51.7 - Combate apagado por defecto en `main` (pedido del usuario):**
   - La pestaña Combate solo aparece si se activa en Ajustes (`enableCombat === true`); antes venía encendida para todos.
   - La ruta `/combat` redirige al inicio si el combate está apagado.
