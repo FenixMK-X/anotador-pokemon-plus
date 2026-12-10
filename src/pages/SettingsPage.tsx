@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { INITIAL_GLOBAL_LIVES, INITIAL_REGION_LIVES } from '@/types/megalocker';
 import { APP_VERSION } from '@/lib/version';
+import { checkForUpdate, isUpdaterSupported, openApkDownload } from '@/lib/appUpdater';
 import {
   isNativePlatform,
   generateSaveFilename,
@@ -38,6 +39,8 @@ export default function SettingsPage() {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fileHandleRef = useRef<FileSystemFileHandle | null>(null);
+
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
 
   if (isLoading || !globalState) {
     return <LoadingScreen />;
@@ -152,7 +155,30 @@ export default function SettingsPage() {
     navigate('/');
   };
 
-  const handleForceUpdate = () => {
+  const handleForceUpdate = async () => {
+    // En el APK de Android: buscar una versión nueva en GitHub Releases.
+    if (isUpdaterSupported()) {
+      setCheckingUpdate(true);
+      try {
+        const result = await checkForUpdate();
+        if (result.status === 'update-available') {
+          toast.success(`Nueva versión ${result.info.latest} disponible`, {
+            description: `Tenés la ${result.info.current}. Se instala encima y tus partidas se conservan.`,
+            action: { label: 'Descargar', onClick: () => openApkDownload(result.info.downloadUrl) },
+            duration: 15000,
+          });
+        } else if (result.status === 'up-to-date') {
+          toast.success(`Ya tenés la última versión (${result.current})`);
+        } else {
+          toast.error('No se pudo buscar actualizaciones', { description: result.reason });
+        }
+      } finally {
+        setCheckingUpdate(false);
+      }
+      return;
+    }
+
+    // En la web (PWA): forzar la descarga de la nueva versión del Service Worker.
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
         for(const registration of registrations) {
@@ -341,11 +367,12 @@ export default function SettingsPage() {
 
           <Button 
             onClick={handleForceUpdate}
+            disabled={checkingUpdate}
             className="w-full bg-blue-500/20 text-blue-500 hover:bg-blue-500/30 border border-blue-500/30"
             variant="outline"
           >
-            <RefreshCw size={16} className="mr-2" />
-            Buscar y Forzar Actualización
+            <RefreshCw size={16} className={checkingUpdate ? 'mr-2 animate-spin' : 'mr-2'} />
+            {checkingUpdate ? 'Buscando…' : 'Buscar y Forzar Actualización'}
           </Button>
         </motion.div>
 
