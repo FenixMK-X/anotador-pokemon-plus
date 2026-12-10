@@ -37,3 +37,6 @@ dist_test
 pkhex/
 pkhex.zip
 scratch/
+
+# Logs de prueba versionados (fixtures de tests)
+!src/test/fixtures/*.log

@@ -4,7 +4,8 @@ import * as path from 'path';
 import { parseRandomizerLog, getEffectiveBossTeam, getEffectiveBossAce } from '@/lib/randomizerParser';
 
 describe('Universal Randomizer FVX Parser', () => {
-  const logPath = path.resolve('C:/Users/Mrhux/.gemini/antigravity/brain/d6d6922c-c9b1-42ad-8d23-dca44656fa1c/.user_uploaded/media_1793455602871_1e080cf9.log');
+  // Log real de un Randomlocke de Rojo Fuego (FVX 1.6.2), guardado dentro del repo para que el test corra en GitHub.
+  const logPath = path.resolve(__dirname, 'fixtures/rojo-fuego-fvx.log');
 
   it('parses the real Rojo.gba.log file without errors even without wild pokemon', () => {
     expect(fs.existsSync(logPath)).toBe(true);

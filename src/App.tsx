@@ -6,6 +6,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { MegalockerProvider } from "@/contexts/MegalockerContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
 import { ReloadPrompt } from "@/components/ReloadPrompt";
+import { AppUpdatePrompt } from "@/components/AppUpdatePrompt";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Capacitor } from '@capacitor/core';
 import { useState } from "react";
@@ -27,6 +28,7 @@ const App = () => {
             <MegalockerProvider>
               <Sonner />
               <ReloadPrompt />
+              <AppUpdatePrompt />
               
               {showIntro ? (
                 <IntroScreen onComplete={() => setShowIntro(false)} />

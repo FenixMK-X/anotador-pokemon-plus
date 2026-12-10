@@ -125,6 +125,13 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Aislamiento multi-cuenta en IndexedDB (`megalocker-db-<userId>`) y vista `/friends` con código de amigo `ML-XXXX`, solicitudes y progreso en vivo.
   - Navegación dual diferenciada: `DesktopSidebar.tsx` fija en PC (`>= 1024px`) y `BottomNav` flotante exclusiva en celular/tablet (`< 1024px`).
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 25]].
+- [x] **v51.6 - Actualización automática del APK de Android:**
+  - Al abrir el APK, la app consulta el release `latest` de GitHub y, si hay una versión mayor, muestra un aviso con "Descargar" (`AppUpdatePrompt.tsx` + `appUpdater.ts`). Se instala encima y las partidas se conservan.
+  - El botón de Ajustes busca la actualización en el APK; en la web sigue forzando el Service Worker.
+  - APK de prueba de cualquier rama con etiquetas `apk-*` (pre-release), traído desde `beta-cloud-sync`.
+  - `localStorage` en memoria para los tests (Node 26 lo deja vacío) y 8 tests nuevos del actualizador.
+  - **Pendiente del usuario:** el aviso solo funciona si los releases son públicos (repo público o repo aparte solo para descargas). Ver [[Infraestructura y Build/02 - Workflow de Android APK (GitHub Actions y Capacitor)]].
+  - Versión `51.6`, APK `5.1.6` (`50106`), Tauri `5.1.6`.
 
 - [x] **v51.5 - Saneamiento de calidad en `main`: bugs ocultos, auditoría v50.9 y verificación automática:**
   - **Verificación completa:** `gen4_charset.ts` (sin uso y con un error de sintaxis preexistente) se excluyó de `tsc` y ESLint sin modificarlo. Con eso `tsc` llega a **0 errores**, `lint` a **0 errores** y aparecieron bugs reales que estaban ocultos.
