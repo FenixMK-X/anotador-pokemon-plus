@@ -69,6 +69,9 @@ graph TD
 - **Resultado esperado:** un combate completo entre dos dispositivos en redes distintas (servidor + túnel dejados activos para prueba en vivo del usuario desde celular en datos móviles vs PC).
 
 ### Fase 1 — Combates básicos (2–3 días)
+> [!SUCCESS]
+> **Parte de la app hecha en v51.7–v51.9:** combate apagado por defecto (v51.7) y pestaña Combate nueva (v51.9, `CombatPage.tsx`): muestra el equipo cargado, **Copiar mi equipo para Showdown**, elección entre **Showdown oficial** y **Nuestro servidor** (link guardado y validado con `combatLinks.ts`), **Abrir Showdown**, **Compartir link** e instrucciones para importar el equipo y desafiar en *Custom Game*. **Falta:** el script `iniciar-combate.bat` (servidor + túnel), que sale de la prueba de concepto `showdown-poc/`.
+
 - Script `iniciar-combate.bat` (servidor + túnel + muestra el link).
 - **Combate apagado por defecto:** hoy `enableCombat !== false` lo deja **encendido**; cambiarlo a opt-in explícito.
 - Actualizar el texto del interruptor en `SettingsPage.tsx` (todavía menciona "Persona 5 Royal / Generacionales", purgados en v50.6).
@@ -90,9 +93,7 @@ graph TD
 1. **¿Mismo log o uno cada uno?** Un servidor de Showdown aplica los mismos datos a todos los jugadores de un formato.
    - **Mismo log (misma semilla):** la Fase 2 se puede hacer completa.
    - **Cada uno su log:** solo se pueden respetar las habilidades random; tipos y estadísticas quedan los originales.
-2. **¿Qué hacer con el motor propio y el bot de práctica?** La rama ya tiene `@pkmn/sim` + PeerJS (`LocalBattleEngine.ts`, `smartBot.ts`, `useCombatP2P.ts`, `ClassicArenaView.tsx`). Con el servidor de Showdown el combate entre dos ya no los necesita.
-   - **Conservar:** quedan para practicar contra el bot.
-   - **Quitar:** la rama queda más liviana (~10 MB menos de dependencias).
+2. **Motor propio y bot de práctica — DECIDIDO (2026-12-10): eliminarlos.** En v51.9 se quitaron `@pkmn/sim`, PeerJS, `LocalBattleEngine.ts`, `smartBot.ts`, `useCombatP2P.ts`, la arena (`components/combat/`), `mechanicsHelper.ts` y el serializador *packed*. El combate se juega solo en Showdown.
 
 ---
 

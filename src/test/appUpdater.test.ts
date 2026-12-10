@@ -11,7 +11,11 @@ import {
   type GithubRelease,
 } from '@/lib/appUpdater';
 
-const release = (name: string, assets = ['Megalocker-Tracker-v5.1.6.apk', 'Megalocker-Tracker.apk']): GithubRelease => ({
+// Por defecto, el release trae el APK con la misma versión que su título (como lo publica build-apk.yml).
+const release = (
+  name: string,
+  assets = [`Megalocker-Tracker-v${name.match(/v(\d+\.\d+\.\d+)/)?.[1] ?? '0.0.0'}.apk`, 'Megalocker-Tracker.apk'],
+): GithubRelease => ({
   name,
   tag_name: 'latest',
   html_url: 'https://github.com/x/y/releases/tag/latest',
@@ -38,14 +42,33 @@ describe('appUpdater: versiones', () => {
 });
 
 describe('appUpdater: evaluateRelease', () => {
-  it('detecta una versión nueva y elige el APK de nombre fijo', () => {
+  it('detecta una versión nueva y elige el APK con esa versión', () => {
     const r = evaluateRelease(release('Megalocker Tracker v5.1.6'), '51.5');
     expect(r.status).toBe('update-available');
     if (r.status === 'update-available') {
       expect(r.info.latest).toBe('5.1.6');
       expect(r.info.current).toBe('5.1.5');
-      expect(r.info.downloadUrl.endsWith('/Megalocker-Tracker.apk')).toBe(true);
+      expect(r.info.downloadUrl.endsWith('/Megalocker-Tracker-v5.1.6.apk')).toBe(true);
     }
+  });
+
+  it('usa la versión de los archivos aunque el título del release esté desactualizado', () => {
+    // Caso real: el workflow del EXE reescribió el título a "v4.2.8" después de publicar el APK 5.1.7.
+    const r = evaluateRelease(
+      release('Megalocker Tracker v4.2.8', ['Megalocker-Tracker-v4.8.0.apk', 'Megalocker-Tracker-v5.1.7.apk', 'Megalocker-Tracker-v5.1.6.apk', 'Megalocker-Tracker.apk']),
+      '51.6',
+    );
+    expect(r.status).toBe('update-available');
+    if (r.status === 'update-available') {
+      expect(r.info.latest).toBe('5.1.7');
+      expect(r.info.downloadUrl.endsWith('/Megalocker-Tracker-v5.1.7.apk')).toBe(true);
+    }
+  });
+
+  it('si no hay APK con versión, usa el título y el APK genérico', () => {
+    const r = evaluateRelease(release('Megalocker Tracker v5.2.0', ['Megalocker-Tracker.apk']), '51.7');
+    expect(r.status).toBe('update-available');
+    if (r.status === 'update-available') expect(r.info.downloadUrl.endsWith('/Megalocker-Tracker.apk')).toBe(true);
   });
 
   it('no avisa si la instalada es igual o más nueva', () => {

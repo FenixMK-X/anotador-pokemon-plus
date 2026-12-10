@@ -3,8 +3,10 @@
  *
  * El APK carga la web desde sus propios archivos, así que el Service Worker (PWA)
  * no lo actualiza. Este módulo consulta el release `latest` de GitHub (que publica
- * `.github/workflows/build-apk.yml` en cada push a `main`), compara versiones y, si hay
- * una nueva, ofrece descargar el APK. Android pide confirmar la instalación y, como el
+ * `.github/workflows/build-apk.yml` en cada push a `main`), busca el APK con la versión
+ * más alta entre sus archivos (`Megalocker-Tracker-vX.Y.Z.apk`) y, si es más nueva que la
+ * instalada, ofrece descargarlo. La versión se lee de los nombres de archivo y no del título
+ * del release, porque el workflow del EXE de Windows también edita ese título. Android pide confirmar la instalación y, como el
  * APK viene firmado con la misma llave, se instala encima conservando los datos.
  *
  * Si el repositorio de releases es privado o no hay internet, la consulta falla en
@@ -48,7 +50,7 @@ export function compareVersions(a: SemVer, b: SemVer): number {
 
 export const formatVersion = (v: SemVer) => v.join('.');
 
-interface ReleaseAsset {
+export interface ReleaseAsset {
   name: string;
   browser_download_url: string;
 }
@@ -74,19 +76,35 @@ export type UpdateCheckResult =
   | { status: 'up-to-date'; current: string }
   | { status: 'unavailable'; reason: string };
 
+const VERSIONED_APK = /^Megalocker-Tracker-v(\d+)\.(\d+)\.(\d+)\.apk$/;
+
+/** APK con la versión más alta entre los archivos del release (`Megalocker-Tracker-vX.Y.Z.apk`). */
+export function findNewestApk(assets: ReleaseAsset[] = []): { version: SemVer; asset: ReleaseAsset } | null {
+  let best: { version: SemVer; asset: ReleaseAsset } | null = null;
+  for (const asset of assets) {
+    const m = asset.name.match(VERSIONED_APK);
+    if (!m) continue;
+    const version: SemVer = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (!best || compareVersions(version, best.version) > 0) best = { version, asset };
+  }
+  return best;
+}
+
 /** Decide, a partir del release, si hay una versión más nueva que la instalada. */
 export function evaluateRelease(release: GithubRelease, appVersion: string): UpdateCheckResult {
   const current = apkVersionFromAppVersion(appVersion);
   if (!current) return { status: 'unavailable', reason: `Versión local inválida: ${appVersion}` };
 
-  const latest = parseReleaseVersion(release.name) ?? parseReleaseVersion(release.tag_name);
+  // 1) Lo más confiable: el APK con versión en el nombre. 2) Respaldo: título del release + APK genérico.
+  const newest = findNewestApk(release.assets);
+  const latest = newest?.version ?? parseReleaseVersion(release.name);
   if (!latest) return { status: 'unavailable', reason: 'El release no indica su versión.' };
 
   if (compareVersions(latest, current) <= 0) {
     return { status: 'up-to-date', current: formatVersion(current) };
   }
 
-  const asset = release.assets?.find((a) => a.name === APK_ASSET_NAME) ?? release.assets?.find((a) => a.name.endsWith('.apk'));
+  const asset = newest?.asset ?? release.assets?.find((a) => a.name === APK_ASSET_NAME);
   if (!asset) return { status: 'unavailable', reason: 'El release no tiene un APK adjunto.' };
 
   return {

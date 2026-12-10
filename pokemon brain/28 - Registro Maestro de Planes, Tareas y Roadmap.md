@@ -65,9 +65,9 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 > **Nueva dirección (2026-12-04, pendiente de validación):** combates con un amigo en un **servidor propio de Pokémon Showdown que solo se enciende cuando el usuario lo decide**, con el módulo de combate **apagado por defecto**. Plan completo en [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]]. Reemplaza al SDD original `SDD_COMBATE_P2P.md`.
 
 - [ ] **Fase 0 – Prueba de concepto:** servidor Showdown local + túnel de Cloudflare + combate entre dos redes distintas.
-- [ ] **Fase 1 – Combates básicos:** `iniciar-combate.bat`, combate apagado por defecto (ya hecho en la rama `beta-cloud-sync`, v51.4), texto del interruptor de Ajustes actualizado (todavía menciona temas purgados), pestaña con link de sala, *Copiar mi equipo* y *Abrir sala*.
+- [ ] **Fase 1 – Combates básicos:** ya en la app (v51.7 combate apagado por defecto; v51.9 pestaña nueva para copiar el equipo y abrir Showdown oficial o el servidor propio). **Falta** el script `iniciar-combate.bat` (servidor + túnel).
 - [ ] **Fase 2 – Formato "Megalocker" desde el log:** tipos, estadísticas y habilidades random reales, level cap y reglas del reto.
-- [ ] **Decisiones pendientes del usuario:** ¿mismo log para ambos jugadores o uno cada uno? ¿Conservar o quitar el motor propio (`@pkmn/sim` + PeerJS) y el bot de práctica?
+- [ ] **Decisión pendiente del usuario:** ¿mismo log para ambos jugadores o uno cada uno? *(La otra decisión ya se tomó: el motor propio y el bot se eliminaron en v51.9.)*
 
 **Historial del módulo:**
 - [x] **Eliminado en v48.4 y restaurado en rama aislada `beta-cm-combat` (v50.4):** Recuperación total del motor de simulación Showdown (`@pkmn/sim`), WebRTC P2P (`peerjs`), vistas Persona 5 Royal / Generacionales / Clásica, mecánicas avanzadas (Megas, Z, Dinamax, Tera), serializador packed y testing exhaustivo con los 4 testers (Maxi, Valeria, Tomás, Sofi).
@@ -103,6 +103,11 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 52.x (Diciembre 2026 - Rama `beta-cloud-sync`)
 
+- [x] **v52.3 - Rama del login al día con `main` v51.9:**
+  - Trae la pestaña Combate nueva (copiar equipo y abrir Showdown oficial o servidor propio), la eliminación del motor viejo y sus dependencias, el actualizador robusto (v51.8) y el combate apagado por defecto con la ruta `/combat` protegida.
+  - Se conservan el login adaptado a cada dispositivo, la nube, los amigos y la barra lateral de PC.
+  - Versión `52.3`, APK `5.2.3` (`50203`), Tauri `5.2.3`.
+
 - [x] **v52.1 - `P0` Login adaptado a cada dispositivo (Rama `beta-cloud-sync`):**
   - **Celular (Android / APK):** `MobileAuthScreen.tsx` a pantalla completa, con Pokébola animada, iniciales de una región al azar, botones grandes en la zona del pulgar ("Jugar ahora" e "Iniciar sesión o crear cuenta") y formulario en una hoja inferior que se arrastra desde la cabecera, respeta la muesca y la barra de gestos, y se cierra con el botón "atrás" de Android.
   - **PC:** `DesktopAuthScreen.tsx` en dos columnas con panel ilustrado del color de la región y formulario con foco automático. **Tablet:** la misma tarjeta en una columna con campos grandes para el dedo.
@@ -125,6 +130,25 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - Aislamiento multi-cuenta en IndexedDB (`megalocker-db-<userId>`) y vista `/friends` con código de amigo `ML-XXXX`, solicitudes y progreso en vivo.
   - Navegación dual diferenciada: `DesktopSidebar.tsx` fija en PC (`>= 1024px`) y `BottomNav` flotante exclusiva en celular/tablet (`< 1024px`).
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 25]].
+- [x] **v51.9 - Combate en Pokémon Showdown y eliminación del motor viejo (pedido del usuario):**
+  - La pestaña Combate ya no abre el simulador propio: ahora muestra tu equipo, lo copia en formato Showdown (con las habilidades del log del randomizer), deja elegir **Showdown oficial** o **Nuestro servidor** (link del anfitrión), abre la sala, comparte el link y explica cómo importar el equipo y desafiar en *Custom Game*.
+  - **Eliminado:** `@pkmn/sim`, `@pkmn/dex`, `@pkmn/client`, `@pkmn/data`, `@pkmn/protocol`, `@pkmn/randoms`, `peerjs`, `components/combat/`, `useCombatP2P.ts`, `LocalBattleEngine.ts`, `smartBot.ts`, `battleTypes.ts`, `mechanicsHelper.ts`, `toPackedShowdownFormat` y sus tests. La pestaña Combate pasa a pesar ~10 kB.
+  - Interruptor de Ajustes renombrado a "Combate con amigos (Showdown)". Tests nuevos de `combatLinks.ts`.
+  - Versión `51.9`, APK `5.1.9` (`50109`), Tauri `5.1.9`. Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
+
+- [x] **v51.8 - Actualizador robusto y título correcto del release:**
+  - **Bug encontrado al publicar v5.1.7:** `build-exe.yml` ponía el título fijo "Megalocker Tracker v4.2.8" en el release `latest` y, como termina después del APK, pisaba el título correcto. El aviso de actualización leía la versión de ese título y no habría avisado nunca.
+  - El actualizador ahora toma la versión de los archivos `Megalocker-Tracker-vX.Y.Z.apk` (el más alto) y descarga ese mismo archivo; el título queda solo como respaldo. Test con el caso real.
+  - `build-exe.yml` usa la versión de `src-tauri/tauri.conf.json` para el título.
+  - Versión `51.8`, APK `5.1.8` (`50108`), Tauri `5.1.8`.
+
+- [x] **v51.7 - Combate apagado por defecto en `main` (pedido del usuario):**
+  - La pestaña Combate solo aparece si se activa en Ajustes (`enableCombat === true`); antes venía encendida para todos.
+  - La ruta `/combat` redirige al inicio si el combate está apagado.
+  - Texto del interruptor actualizado (ya no menciona los temas Persona 5 / Generacionales, purgados en v50.6).
+  - Sirve además como primera prueba real del aviso de actualización automática (5.1.6 → 5.1.7).
+  - Versión `51.7`, APK `5.1.7` (`50107`), Tauri `5.1.7`.
+
 - [x] **v51.6 - Actualización automática del APK de Android:**
   - Al abrir el APK, la app consulta el release `latest` de GitHub y, si hay una versión mayor, muestra un aviso con "Descargar" (`AppUpdatePrompt.tsx` + `appUpdater.ts`). Se instala encima y las partidas se conservan.
   - El botón de Ajustes busca la actualización en el APK; en la web sigue forzando el Service Worker.

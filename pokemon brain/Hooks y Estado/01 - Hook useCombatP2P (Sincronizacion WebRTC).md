@@ -7,10 +7,13 @@ tags:
   - peerjs
 type: hook-doc
 updated: 2026-12-04
-status: active (solo rama beta-cm-combat; futuro en revisión)
+status: obsolete
 ---
 
-# 📡 Hook useCombatP2P (Sincronización WebRTC)
+# 📡 Hook useCombatP2P (Sincronización WebRTC) [ELIMINADO]
+
+> [!WARNING]
+> **ELIMINADO en v51.9** por decisión del usuario, junto con `@pkmn/sim`, PeerJS, la arena y el bot de práctica. El combate entre amigos ahora se juega en Pokémon Showdown (oficial o servidor propio). Ver [[31 - Plan del Modulo de Combate (Servidor Showdown Bajo Demanda)]].
 
 #hook #p2p #webrtc #peerjs
 
