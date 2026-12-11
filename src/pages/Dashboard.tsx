@@ -113,41 +113,36 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="p-4 space-y-5">
-        {/* Compact Hero Header */}
+      <div className="p-2 sm:p-4 space-y-6">
+        {/* Compact Clean Hero Header */}
         <motion.div 
-          initial={{ opacity: 0, y: -15 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative text-center pt-2 pb-1 overflow-hidden"
+          className="flex items-center justify-between gap-3 pt-1"
         >
-          <div className="relative flex items-center justify-center gap-3 mb-1">
-            <motion.div 
-              className="w-10 h-10 rounded-2xl gradient-gold flex items-center justify-center shadow-lg"
-              whileHover={{ rotate: 15, scale: 1.1 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              style={{ boxShadow: '0 4px 20px hsl(45 93% 58% / 0.35)' }}
-            >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center shrink-0">
               <Zap className="text-primary-foreground" size={20} />
-            </motion.div>
-            <div className="text-left sm:text-center">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text">
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
                 {isUnilocker ? variantLabel : 'Megalocker'}
               </h1>
-              <p className="text-muted-foreground text-[11px] sm:text-xs tracking-widest uppercase">
+              <p className="text-muted-foreground text-xs tracking-wide uppercase truncate">
                 {isUnilocker ? `${currentRegion?.name || 'Región'}` : 'Tracker de Reto Pokémon'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowHelpModal(true)}
-              className="inline-flex items-center gap-1 ml-2 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-muted-foreground hover:text-primary transition-all active:scale-95 cursor-pointer"
-              aria-label="¿Cómo funciona el reto?"
-            >
-              <HelpCircle size={13} className="text-primary" />
-              <span className="hidden sm:inline">¿Cómo funciona?</span>
-              <span className="sm:hidden">Guía</span>
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowHelpModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card border border-white/[0.08] hover:border-primary/40 text-xs font-medium text-muted-foreground hover:text-primary transition-colors active:scale-95 cursor-pointer shrink-0"
+            aria-label="¿Cómo funciona el reto?"
+          >
+            <HelpCircle size={14} className="text-primary" />
+            <span className="hidden sm:inline">¿Cómo funciona?</span>
+            <span className="sm:hidden">Guía</span>
+          </button>
         </motion.div>
 
         {/* Megalocker Lost State */}
@@ -173,14 +168,11 @@ export default function Dashboard() {
             <div className="lg:col-span-5 space-y-5">
               {/* Main Stats Card */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="relative overflow-hidden p-5 sm:p-6 animated-border glass-card-elevated"
+                transition={{ delay: 0.05 }}
+                className="relative overflow-hidden p-5 sm:p-6 glass-card-elevated"
               >
-                {/* Subtle glow accent */}
-                <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/10 blur-[60px] pointer-events-none" />
-                <div className="absolute -bottom-16 -left-16 w-32 h-32 rounded-full bg-accent/10 blur-[60px] pointer-events-none" />
                 
                 <div className="relative flex items-center gap-5 sm:gap-6 z-10">
                   {/* Progress Ring */}
@@ -321,38 +313,34 @@ export default function Dashboard() {
 
             {/* Right Column: Next Challenge, Current Region & Completed */}
             <div className="lg:col-span-7 space-y-5">
-              {/* Siguiente Desafío Quick Card for Speedrunners (Maxi) */}
+              {/* Siguiente Desafío Quick Card */}
               {nextBattle && currentRegion && (
                 <motion.div
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 }}
-                  className="relative overflow-hidden p-4 rounded-2xl glass-card-elevated border border-primary/30 group"
-                  style={{
-                    background: 'linear-gradient(135deg, hsl(45 93% 58% / 0.08) 0%, hsl(222 47% 13%) 40%, hsl(222 47% 11%) 100%)',
-                    boxShadow: '0 4px 24px -4px hsl(45 93% 58% / 0.15), inset 0 1px 0 hsl(45 93% 58% / 0.1)',
-                  }}
+                  transition={{ delay: 0.08 }}
+                  className="p-5 rounded-2xl glass-card-elevated border border-primary/35 group"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-2.5">
+                  <div className="flex items-center justify-between gap-3 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Siguiente Desafío</span>
+                      <span className="w-2 h-2 rounded-full bg-primary" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary">Siguiente Desafío</span>
                     </div>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-muted-foreground">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-background border border-white/[0.08] text-muted-foreground">
                       {currentRegion.name}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="font-display font-extrabold text-base sm:text-lg text-foreground truncate group-hover:text-primary transition-colors">
+                      <h3 className="font-display font-extrabold text-xl text-foreground truncate">
                         {nextBattle.name}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-2 mt-1">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary/15 text-primary border border-primary/25">
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-lg bg-primary/15 text-primary border border-primary/25">
                           Nv. Límite: {nextBattle.maxLevel}
                         </span>
-                        <span className="text-[11px] text-muted-foreground capitalize">
+                        <span className="text-xs text-muted-foreground capitalize">
                           {BATTLE_CATEGORY_LABELS[nextBattle.category] || nextBattle.category}
                         </span>
                       </div>
@@ -361,11 +349,11 @@ export default function Dashboard() {
                     <button
                       type="button"
                       onClick={() => navigate(`/region/${currentRegion.id}#next-battle`, { state: { scrollToNext: true } })}
-                      className="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl gradient-gold text-primary-foreground font-display font-bold text-xs shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-display font-bold text-xs transition-colors active:scale-95 cursor-pointer"
                     >
-                      <Swords size={14} />
+                      <Swords size={15} />
                       <span>Ir a Batalla</span>
-                      <ChevronRight size={14} />
+                      <ChevronRight size={15} />
                     </button>
                   </div>
                 </motion.div>

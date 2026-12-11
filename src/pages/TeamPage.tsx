@@ -334,7 +334,7 @@ export default function TeamPage() {
         )}
 
         {save && (
-          <div className="glass-card rounded-2xl p-3 sm:p-4 border border-white/10 shadow-2xl backdrop-blur-xl bg-[#090d16]/90 space-y-3 mb-6 max-w-md mx-auto">
+          <div className="glass-card-elevated rounded-2xl p-4 sm:p-5 space-y-3.5 mb-6 max-w-2xl mx-auto">
             {/* Fila Superior: Info de Partida y Región */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2.5">
               <div className="flex items-center gap-2.5">
@@ -433,8 +433,8 @@ export default function TeamPage() {
 
         {save ? (
           <div className="pt-2">
-            {/* Cuadrícula 3x2 de Pokéballs Original - SIEMPRE VISIBLE Y CENTRADA */}
-            <div className="grid grid-cols-3 gap-y-5 sm:gap-y-6 gap-x-3 sm:gap-x-4 px-2 sm:px-4 max-w-md mx-auto">
+            {/* Cuadrícula 3x2 con aire y tipografía legible */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 px-1 sm:px-2 max-w-2xl mx-auto">
               {Array.from({ length: 6 }).map((_, idx) => {
                 const slot = idx + 1;
                 const mon = (save.team || []).find((m, i) => m && (m.slot === slot || (m.slot === undefined && (i + 1) === slot)));
@@ -494,15 +494,15 @@ export default function TeamPage() {
                     }`}
                   >
                     {/* Badge Slot */}
-                    <div className="w-full flex items-center justify-between text-[9px] font-mono text-white/50 mb-1">
-                      <span className={isSelected ? 'text-orange-400 font-bold' : ''}>SLOT 0{effectiveSlot}</span>
+                    <div className="w-full flex items-center justify-between text-[11px] font-mono text-muted-foreground mb-1">
+                      <span className={isSelected ? 'text-primary font-bold' : ''}>#{effectiveSlot}</span>
                       <div className="flex items-center gap-1">
                         {nextBattle && mon.level > nextBattle.maxLevel && (
-                          <span className="text-[8px] font-black text-red-400 bg-red-500/20 border border-red-500/30 px-1 rounded animate-pulse" title={`Supera el límite de ${nextBattle.name} (Nv. ${nextBattle.maxLevel})`}>
-                            ⚠️ Cap
+                          <span className="text-[10px] font-bold text-rose-400 bg-rose-500/15 border border-rose-500/30 px-1.5 py-0.5 rounded" title={`Supera el límite de ${nextBattle.name} (Nv. ${nextBattle.maxLevel})`}>
+                            ⚠ Cap
                           </span>
                         )}
-                        <span className={`text-[9px] font-bold ${nextBattle && mon.level > nextBattle.maxLevel ? 'text-red-400' : 'text-white/60'}`}>
+                        <span className={`text-xs font-bold ${nextBattle && mon.level > nextBattle.maxLevel ? 'text-rose-400' : 'text-foreground/80'}`}>
                           Nv.{mon.level}
                         </span>
                       </div>
@@ -542,15 +542,15 @@ export default function TeamPage() {
                       )}
                     </motion.div>
 
-                    {/* Placa con Nombre y Tipos */}
+                    {/* Placa con Nombre y Tipos legibles */}
                     <div className="w-full text-center truncate pt-1">
-                      <span className={`text-[11px] font-bold truncate block ${isDead ? 'text-red-400/80 line-through' : isSelected ? 'text-orange-400' : 'text-white/90'}`}>
+                      <span className={`text-xs sm:text-sm font-bold truncate block ${isDead ? 'text-rose-400/80 line-through' : isSelected ? 'text-primary' : 'text-foreground'}`}>
                         {mon.nickname || monName}
                       </span>
                       {monTypes && monTypes.length > 0 && (
-                        <div className="flex items-center justify-center gap-1 mt-0.5">
+                        <div className="flex items-center justify-center gap-1 mt-1">
                           {monTypes.map(t => (
-                            <span key={t} className={`text-[7px] font-bold uppercase px-1 rounded text-white ${TYPE_COLORS[t] || 'bg-gray-500'}`}>
+                            <span key={t} className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded text-white ${TYPE_COLORS[t] || 'bg-gray-500'}`}>
                               {TYPE_LABELS[t]?.slice(0, 3) || t.slice(0, 3)}
                             </span>
                           ))}
@@ -881,18 +881,18 @@ export default function TeamPage() {
                         )}
                       </div>
                       
-                      {/* Movimientos en cuadrícula compacta 2x2 */}
+                      {/* Movimientos en cuadrícula legible 2x2 */}
                       {selectedMon.moves && selectedMon.moves.length > 0 && (
-                        <div className="grid grid-cols-2 gap-1.5 mt-2.5">
+                        <div className="grid grid-cols-2 gap-2 mt-3">
                           {selectedMon.moves.filter(m => m > 0).map((moveId, i) => {
                             const move = MOVES[moveId];
                             if (!move) return null;
                             return (
-                              <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-2 py-1 border border-white/5 overflow-hidden">
-                                <span className="text-[9px] font-bold text-white/90 uppercase tracking-wide truncate flex-1 min-w-0 pr-1" title={move.name}>
+                              <div key={i} className="flex items-center justify-between bg-background rounded-lg px-2.5 py-1.5 border border-white/[0.07] overflow-hidden">
+                                <span className="text-[11px] font-semibold text-foreground truncate flex-1 min-w-0 pr-1.5" title={move.name}>
                                   {move.name}
                                 </span>
-                                <span className={`text-[7px] font-bold uppercase px-1 py-0.2 rounded text-white shadow-sm shrink-0 ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>
+                                <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded text-white shrink-0 ${TYPE_COLORS[move.type] || 'bg-gray-500'}`}>
                                   {TYPE_LABELS[move.type]?.slice(0, 3) || move.type.slice(0, 3)}
                                 </span>
                               </div>

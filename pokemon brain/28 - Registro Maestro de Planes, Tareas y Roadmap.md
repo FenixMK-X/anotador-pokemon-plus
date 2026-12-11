@@ -138,6 +138,10 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - **Limpieza:** `.env` deja de versionarse (`.env.example` documenta las variables); scripts y textos temporales de la raíz eliminados; `pkhex/`, `pkhex.zip`, `scratch/` y `dist_test/` dejan de versionarse; se eliminó `src/lib/testSim.ts` (sin uso y sin compilar).
   - Versión `51.5`, APK `5.1.5` (`50105`), Tauri `5.1.5`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 24]].
 
+- [x] **v52.0 - Refinamiento Visual y Adaptación PC/Celular sobre `main` (rama `beta-ui-remapen`):**
+  - Preservación 100% fiel de todas las funciones de `main` con mejora integral de contraste, espaciado, tipografía y navegación dual (`DesktopSidebar` PC vs `BottomNav` móvil), vista de región unificada (`/region/:id`), `RegionCard` limpia, `TeamPage` más legible y `PokedexPage` con tarjetas neutras + evoluciones a primera vista.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]].
+
 - [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
   - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 22]] y [[03 - Lectores de Partidas (Save Parsers)]].

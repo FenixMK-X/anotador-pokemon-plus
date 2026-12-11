@@ -387,6 +387,10 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
+## 🛡️ Aprendizaje 23: Refinamiento Visual Fiel a `main` y Entorno Dual PC/Celular en rama `beta-ui-remapen` (v52.0)
+- **Regla de Oro de Diseño:** No agregar funcionalidades no pedidas ni eliminar bloques existentes de `main` al refinar la interfaz.
+- **Mejoras puramente visuales aplicadas:** Superficies sobrias y legibles en `index.css`, barra lateral fija `DesktopSidebar.tsx` con exactamente las mismas rutas de `main` en PC (`>= 1024px`) vs `BottomNav` acoplada en móvil (`< 1024px`), unificación visual de `RegionHeader` + `RegionDetailPage` (combates en 2 columnas en PC), `RegionCard` limpia sin gradientes pesados, jerarquía pulida en `Dashboard` preservando todos sus bloques, y mayor legibilidad tipográfica en `TeamPage`, `PokedexPage` (tarjetas neutras + evoluciones visibles) y `ReferenciaPage`.
+
 ## 🛡️ Aprendizaje 23: Hallazgos de Auditoría de v50.9 (pendientes de corrección)
 - **Hallazgos:**
   1. `MEGA_STONE_MAP[384]` representa la Mega Evolución de Rayquaza mediante Dragon Ascent con `itemShowdown: ''`. `isMegaStoneItem()` compara `clean.includes(stoneClean)` sin descartar el identificador vacío; como cualquier texto incluye `''`, cualquier objeto no vacío equipado por Rayquaza se clasifica como Mega Piedra.

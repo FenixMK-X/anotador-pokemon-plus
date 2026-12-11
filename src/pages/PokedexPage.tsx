@@ -33,6 +33,7 @@ const genBadgeColors: Record<number, string> = {
   6: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
   7: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
   8: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+  9: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
 };
 
 const typeColors: Record<string, string> = {
@@ -94,12 +95,8 @@ const PokemonCard = memo(function PokemonCard({
 
   return (
     <div
-      className={cn(
-        "relative overflow-hidden glass-card-elevated p-4 group transition-colors duration-300 bg-gradient-to-br border",
-        genColors[pokemon.generation]
-      )}
+      className="relative overflow-hidden glass-card p-4 group transition-colors duration-200 hover:border-white/[0.16]"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
       
       <button 
         className="w-full text-left flex items-center gap-4 relative z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
@@ -128,6 +125,26 @@ const PokemonCard = memo(function PokemonCard({
               </span>
             ))}
           </div>
+
+          {effectiveEvolutions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              {effectiveEvolutions.map((evo, idx) => (
+                <span
+                  key={`${evo.evolvesTo}-${idx}`}
+                  className={cn(
+                    "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border",
+                    overrides?.evolutions?.length
+                      ? "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                      : "bg-primary/10 border-primary/25 text-primary"
+                  )}
+                >
+                  <GitFork className="h-3 w-3 shrink-0" />
+                  <span>→ {evo.evolvesTo}</span>
+                  <span className="opacity-80">({evo.method})</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         
         <div className="flex-shrink-0">
@@ -345,7 +362,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               </div>
               <div>
                 <h1 className="font-display text-2xl font-black text-foreground tracking-tight">Pokédex Nacional</h1>
-                <p className="text-sm font-medium text-muted-foreground mt-1">Generaciones 1-8 • {pokedex.length} Pokémon</p>
+                <p className="text-sm font-medium text-muted-foreground mt-1">Generaciones 1-9 • {pokedex.length} Pokémon</p>
               </div>
             </div>
             <div className="flex items-center gap-3 mt-4">
@@ -572,7 +589,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="space-y-3 pt-2 pb-2">
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 pb-2">
                             {pokemons.slice(0, visibleCount).map(pokemon => (
                               // cv-auto: el browser saltea layout/paint de las
                               // cards fuera de pantalla (listas largas en mobile).

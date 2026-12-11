@@ -381,19 +381,19 @@ export default function RegionDetailPage() {
           onUseBuff={handleUseBuff}
         />
 
-        {/* Selector de Pestañas: Combates vs Rutas de Captura */}
-        <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+        {/* Selector de Pestañas limpio: Combates vs Rutas de Captura */}
+        <div className="inline-flex items-center p-1 rounded-xl bg-card border border-white/[0.08] gap-1">
           <button
             type="button"
             onClick={() => setActiveSection('battles')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95 ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${
               activeSection === 'battles'
-                ? 'gradient-gold text-primary-foreground shadow-sm'
-                : 'bg-white/5 text-muted-foreground hover:text-white border border-white/5'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <span>⚔️ Combates</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-mono">
+            <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-mono ${activeSection === 'battles' ? 'bg-black/20' : 'bg-white/[0.06]'}`}>
               {battles.filter(b => b.completed).length}/{battles.length}
             </span>
           </button>
@@ -401,13 +401,13 @@ export default function RegionDetailPage() {
           <button
             type="button"
             onClick={() => setActiveSection('routes')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95 ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${
               activeSection === 'routes'
-                ? 'gradient-gold text-primary-foreground shadow-sm'
-                : 'bg-white/5 text-muted-foreground hover:text-white border border-white/5'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <span>🗺️ Rutas de Captura (Nuzlocke)</span>
+            <span>🗺️ Rutas Nuzlocke</span>
           </button>
         </div>
 
@@ -415,8 +415,8 @@ export default function RegionDetailPage() {
           <RegionRoutesTracker regionId={region.id} regionName={region.name} />
         ) : (
           <>
-            {/* Battle Filter Chips - Sticky for Sofi (Mobile) */}
-            <div className="sticky top-14 z-20 -mx-4 px-4 py-2.5 backdrop-blur-xl bg-background/85 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+            {/* Filtros limpios de combates */}
+            <div className="sticky top-14 z-20 py-2 bg-background/90 backdrop-blur-md border-b border-white/[0.06] flex items-center gap-2 overflow-x-auto hide-scrollbar">
               {([
                 { id: 'all', label: `Todos (${battles.length})` },
                 { id: 'pending', label: `Pendientes (${battles.filter(b => !b.completed).length})` },
@@ -427,10 +427,10 @@ export default function RegionDetailPage() {
                   key={chip.id}
                   type="button"
                   onClick={() => setFilterMode(chip.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     filterMode === chip.id
-                      ? 'gradient-gold text-primary-foreground shadow-sm'
-                      : 'bg-white/5 hover:bg-white/10 text-muted-foreground border border-white/5'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-card hover:bg-white/[0.08] text-muted-foreground border border-white/[0.08]'
                   }`}
                 >
                   {chip.label}
@@ -469,7 +469,7 @@ export default function RegionDetailPage() {
                     {BATTLE_CATEGORY_LABELS[category]}
                   </h2>
                 </div>
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                   {battlesByCategory[category].map((battle, battleIndex) => (
                     <motion.div
                       key={battle.id}
