@@ -95,6 +95,11 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ### 📦 Versión 52.x (Integrada en `main`)
 
+- [x] **v52.5 - Detección 100% Automática por Dispositivo (sin selector manual de interfaz):**
+  - Eliminado `ViewModeSwitcher.tsx` y toda referencia visual del selector manual en `SettingsPage.tsx`, `DesktopSidebar.tsx`, `WebTopNav.tsx`, `Layout.tsx` y `BottomNav.tsx`.
+  - `ViewModeContext.tsx` ahora detecta automáticamente el entorno real del dispositivo (`Tauri .exe` → PC Escritorio, `Capacitor APK` o `< 768px` → Celular, `Navegador >= 768px` → Portal Web) y limpia cualquier preferencia manual previa en `localStorage`.
+  - Versión `52.5`, APK `5.2.5` (`50205`), Tauri `5.2.5`.
+
 - [x] **v52.4 - Nuevo Logo Obsidian Crimson Lockball (APK / Windows `.exe` / Favicon) + Pulido de Inicio y Equipo:**
   - Renovación completa de íconos en estilo Negro Obsidiana + Rojo Carmesí (`Obsidian Crimson Lockball`) en `public/pwa-512x512.png`, `public/pwa-512x512-maskable.png`, `public/favicon.ico` y toda la matriz `src-tauri/icons/*` (`icon.ico`, `icon.icns`, `Square*Logo`, Android/iOS), más `background_color: "#08080B"` en `vite.config.ts`.
   - Corregido `TeamPage.tsx` + `TeamMonDetailCard.tsx` para iniciar siempre en vista limpia de 6 slots (`selectedSlot = null`, sin abrir el 1.° Pokémon automáticamente) y permitir cerrar la ficha con `✕` o `Escape` en los 3 entornos.

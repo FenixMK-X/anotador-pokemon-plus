@@ -7,7 +7,6 @@ import { APP_VERSION } from '@/lib/version';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { useViewMode } from '@/contexts/ViewModeContext';
 import { HudLauncherButton } from '@/components/hud/HudLauncherButton';
-import { ViewModeSwitcher } from '@/components/ViewModeSwitcher';
 
 export function WebTopNav() {
   const location = useLocation();
@@ -96,7 +95,7 @@ export function WebTopNav() {
           })}
         </nav>
 
-        {/* Derecha: Estado rápido + Switcher + Mini-HUD + Ajustes */}
+        {/* Derecha: Estado rápido + Mini-HUD + Ajustes */}
         <div className="flex items-center gap-2 shrink-0">
           <div
             className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#121218] border border-white/[0.08] text-xs font-bold"
@@ -105,8 +104,6 @@ export function WebTopNav() {
             <Heart size={13} className="text-primary fill-primary" />
             <span className="font-mono text-white tabular-nums">{statusSummary.lives}</span>
           </div>
-
-          <ViewModeSwitcher compact />
 
           <HudLauncherButton />
 

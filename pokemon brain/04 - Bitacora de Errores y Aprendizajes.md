@@ -429,6 +429,9 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - `Dashboard.tsx` conserva únicamente el aviso liviano de Level Cap dentro de *Siguiente Desafío* (sin duplicar la grilla de equipo).
   - Regeneración integral de íconos (**Obsidian Crimson Lockball**) para APK/PWA (`public/pwa-512x512.png`, `maskable`), web (`public/favicon.ico`, `background_color: #08080B`) y Windows/Tauri (`src-tauri/icons/*` vía `npx tauri icon`).
 
+## 🛡️ Aprendizaje 27: Detección 100% Automática de Entorno sin Selector Manual Visible (v52.5)
+- **Regla de UX:** El selector manual `PC / Web / Móvil` (`ViewModeSwitcher`) no debe exponerse al usuario final en Ajustes ni en las barras de navegación. El sistema determina silenciosamente el entorno según el runtime real: **App PC Tauri (`.exe`)** → `desktop`, **APK Android (Capacitor) o ancho `< 768px`** → `mobile`, y **Navegador Web (`>= 768px` sin Tauri)** → `web`, limpiando cualquier preferencia manual heredada (`megalocker-view-mode`).
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

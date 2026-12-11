@@ -6,7 +6,6 @@ import { APP_VERSION } from '@/lib/version';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { useViewMode } from '@/contexts/ViewModeContext';
 import { HudLauncherButton } from '@/components/hud/HudLauncherButton';
-import { ViewModeSwitcher } from '@/components/ViewModeSwitcher';
 import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES } from '@/types/megalocker';
 
 export function DesktopSidebar() {
@@ -185,8 +184,8 @@ export function DesktopSidebar() {
         </div>
       </nav>
 
-      {/* Pie Workstation: Mini-HUD + Ajustes + Selector de Entorno */}
-      <div className="p-3.5 border-t border-white/[0.07] space-y-2.5 bg-[#07070a]">
+      {/* Pie Workstation: Mini-HUD + Ajustes */}
+      <div className="p-3.5 border-t border-white/[0.07] bg-[#07070a]">
         <div className="flex items-center gap-2">
           <HudLauncherButton />
           <NavLink
@@ -203,13 +202,6 @@ export function DesktopSidebar() {
             <Settings size={14} />
             <span>Ajustes</span>
           </NavLink>
-        </div>
-
-        <div className="space-y-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 px-0.5">
-            Entorno de Interfaz
-          </p>
-          <ViewModeSwitcher className="w-full" />
         </div>
       </div>
     </aside>

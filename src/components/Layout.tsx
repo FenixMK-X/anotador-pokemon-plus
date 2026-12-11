@@ -4,7 +4,6 @@ import { Settings, ArrowLeft, Zap, Heart } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 import { DesktopSidebar } from './DesktopSidebar';
 import { WebTopNav } from './WebTopNav';
-import { ViewModeSwitcher } from './ViewModeSwitcher';
 import { OnlineStatusIndicator } from './OnlineStatusIndicator';
 import { HudLauncherButton } from './hud/HudLauncherButton';
 import { APP_VERSION } from '@/lib/version';
@@ -30,7 +29,7 @@ export function Layout({
   const location = useLocation();
   const navigate = useNavigate();
   const { globalState, regions, battles } = useMegalocker();
-  const { isDesktop, isWeb, isMobile, isSimulatedMobile } = useViewMode();
+  const { isDesktop, isWeb } = useViewMode();
 
   const isSubRoute =
     showBack ??
@@ -184,96 +183,68 @@ export function Layout({
 
   // ── SHELL 3: CELULAR / MÓVIL (Micro-header táctil + Dock flotante inferior) ──
   return (
-    <div
-      className={cn(
-        'min-h-screen bg-[#040406] relative overflow-x-hidden selection:bg-primary/30',
-        isSimulatedMobile && 'py-0 sm:py-4 px-0 sm:px-4 flex flex-col items-center'
-      )}
-    >
-      {/* Barra de retorno rápido solo cuando se previsualiza Móvil desde PC */}
-      {isSimulatedMobile && (
-        <div className="mb-3 flex items-center justify-between gap-3 w-full max-w-[430px] px-3 py-2 rounded-2xl bg-[#111116] border border-white/[0.1]">
-          <span className="text-[11px] font-semibold text-muted-foreground">
-            Vista Celular <strong className="text-primary">(430px)</strong>
-          </span>
-          <ViewModeSwitcher compact />
-        </div>
-      )}
-
-      <div
-        className={cn(
-          'w-full min-h-screen bg-background flex flex-col relative',
-          isSimulatedMobile &&
-            'max-w-[430px] rounded-[32px] border-2 border-white/[0.12] shadow-[0_24px_80px_rgba(0,0,0,0.9)] overflow-x-clip'
-        )}
-      >
-        {/* Micro-header táctil de Celular (52px) */}
-        <header
-          className={cn(
-            'sticky top-0 z-40 h-[52px] px-3 bg-[#0a0a0f]/95 backdrop-blur-xl border-b border-white/[0.08] flex items-center justify-between gap-2 pt-[env(safe-area-inset-top,0px)]',
-            isSimulatedMobile && 'rounded-t-[30px]'
-          )}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            {isSubRoute ? (
-              <button
-                type="button"
-                onClick={() => navigate(-1)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#14141b] border border-white/[0.1] text-white/90 text-xs font-semibold active:scale-95 cursor-pointer"
-                aria-label="Volver"
-              >
-                <ArrowLeft size={14} />
-                <span>Volver</span>
-              </button>
-            ) : (
-              <Link to="/" className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg gradient-crimson flex items-center justify-center shrink-0">
-                  <Zap size={14} className="text-white" />
-                </div>
-                <span className="font-display font-extrabold text-sm text-white truncate">
-                  Megalocker
-                </span>
-                <span className="text-[10px] font-mono text-primary/90 font-bold">
-                  v{APP_VERSION}
-                </span>
-              </Link>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#14141b] border border-white/[0.08] text-xs font-bold font-mono text-white tabular-nums">
-              <Heart size={12} className="text-primary fill-primary" />
-              {mobileLives}
-            </span>
-            {activeRegionName && !isSubRoute && (
-              <span className="hidden xs:inline-block px-2 py-1 rounded-lg bg-[#14141b] border border-white/[0.07] text-[11px] font-medium text-muted-foreground max-w-[82px] truncate">
-                {activeRegionName}
-              </span>
-            )}
-            <HudLauncherButton />
-            <Link
-              to="/settings"
-              aria-label="Ajustes"
-              className={cn(
-                'p-1.5 rounded-xl border transition-colors',
-                location.pathname === '/settings'
-                  ? 'bg-primary/15 text-primary border-primary/40'
-                  : 'bg-[#14141b] text-muted-foreground border-white/[0.08] hover:text-white'
-              )}
+    <div className="min-h-screen bg-background relative overflow-x-hidden flex flex-col selection:bg-primary/30">
+      {/* Micro-header táctil de Celular (52px) */}
+      <header className="sticky top-0 z-40 h-[52px] px-3 bg-[#0a0a0f]/95 backdrop-blur-xl border-b border-white/[0.08] flex items-center justify-between gap-2 pt-[env(safe-area-inset-top,0px)]">
+        <div className="flex items-center gap-2 min-w-0">
+          {isSubRoute ? (
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#14141b] border border-white/[0.1] text-white/90 text-xs font-semibold active:scale-95 cursor-pointer"
+              aria-label="Volver"
             >
-              <Settings size={16} />
+              <ArrowLeft size={14} />
+              <span>Volver</span>
+            </button>
+          ) : (
+            <Link to="/" className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg gradient-crimson flex items-center justify-center shrink-0">
+                <Zap size={14} className="text-white" />
+              </div>
+              <span className="font-display font-extrabold text-sm text-white truncate">
+                Megalocker
+              </span>
+              <span className="text-[10px] font-mono text-primary/90 font-bold">
+                v{APP_VERSION}
+              </span>
             </Link>
-          </div>
-        </header>
+          )}
+        </div>
 
-        {/* Contenido móvil 1 columna con espacio seguro para el Dock */}
-        <main className={cn('relative mx-auto w-full flex-1 px-3 pt-3 pb-24', resolvedMaxWidth, className)}>
-          {children}
-        </main>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#14141b] border border-white/[0.08] text-xs font-bold font-mono text-white tabular-nums">
+            <Heart size={12} className="text-primary fill-primary" />
+            {mobileLives}
+          </span>
+          {activeRegionName && !isSubRoute && (
+            <span className="hidden xs:inline-block px-2 py-1 rounded-lg bg-[#14141b] border border-white/[0.07] text-[11px] font-medium text-muted-foreground max-w-[82px] truncate">
+              {activeRegionName}
+            </span>
+          )}
+          <HudLauncherButton />
+          <Link
+            to="/settings"
+            aria-label="Ajustes"
+            className={cn(
+              'p-1.5 rounded-xl border transition-colors',
+              location.pathname === '/settings'
+                ? 'bg-primary/15 text-primary border-primary/40'
+                : 'bg-[#14141b] text-muted-foreground border-white/[0.08] hover:text-white'
+            )}
+          >
+            <Settings size={16} />
+          </Link>
+        </div>
+      </header>
 
-        {/* Dock Flotante Inferior Exclusivo de Celular */}
-        <BottomNav />
-      </div>
+      {/* Contenido móvil 1 columna con espacio seguro para el Dock */}
+      <main className={cn('relative mx-auto w-full flex-1 px-3 pt-3 pb-24', resolvedMaxWidth, className)}>
+        {children}
+      </main>
+
+      {/* Dock Flotante Inferior Exclusivo de Celular */}
+      <BottomNav />
     </div>
   );
 }

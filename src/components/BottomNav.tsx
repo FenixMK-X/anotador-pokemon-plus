@@ -16,7 +16,7 @@ const allNavItems = [
 export function BottomNav() {
   const location = useLocation();
   const { globalState } = useMegalocker();
-  const { isMobile, isSimulatedMobile } = useViewMode();
+  const { isMobile } = useViewMode();
 
   if (!isMobile) return null;
 
@@ -29,12 +29,7 @@ export function BottomNav() {
   });
 
   return (
-    <div
-      className={cn(
-        'fixed bottom-0 z-50 pointer-events-none px-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-2',
-        isSimulatedMobile ? 'left-1/2 -translate-x-1/2 w-full max-w-[430px]' : 'left-0 right-0'
-      )}
-    >
+    <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none px-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-2">
       <nav
         aria-label="Navegación táctil de celular"
         className="pointer-events-auto max-w-md mx-auto rounded-2xl border border-white/[0.11] bg-[#0c0c11]/95 backdrop-blur-xl shadow-[0_14px_36px_rgba(0,0,0,0.88)] px-1.5 py-1.5"
