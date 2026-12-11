@@ -387,6 +387,14 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
+## 🛡️ Aprendizaje 23a: Lector Universal de Logs Randomizer (UPR FVX + UPR ZX/Expansion) y Evoluciones Gen 9 (v52.0–v52.2)
+- **Contexto:** Los logs de randomizadores reales pertenecen a dos familias distintas: **UPR FVX 1.6.x** (`{PKST}`, `{PKEI}`, `{SRPK}`, `{TRPK}`, `{WDPK}` con columna `BST` y `H. ABILITY`) y **UPR ZX / ZX-Expansion** (`--Pokemon Base Stats & Types--`, `--Removing Impossible Evolutions--`, `--Making Evolutions Easier--`, `--Removing Timed-Based Evolutions--`, `--Random ... Starters--`, `--Trainers Pokemon--`, `--Wild Pokemon--`).
+- **Solución:** Se generalizó `src/lib/randomizerParser.ts` con detección dinámica de columnas, soporte para 3 habilidades, traducción al español de métodos de evolución, soporte para títulos con guion (`--Random 2-Evolution Starters--`), resolución de formas regionales (`-A`, `-G`, `-H`, `-D`), 42 evoluciones canónicas de Generación 9 en `pokemonEvolutions.ts`, paso opcional de carga de `.log` en `ModeSelectionPage.tsx` e iniciales colapsables en `PokedexPage.tsx`.
+
+## 🛡️ Aprendizaje 23b: Refinamiento Visual Fiel a `main` y Entorno Dual PC/Celular (v52.0)
+- **Regla de Oro de Diseño:** No agregar funcionalidades no pedidas ni eliminar bloques existentes de `main` al refinar la interfaz.
+- **Mejoras puramente visuales aplicadas:** Superficies sobrias y legibles en `index.css`, barra lateral fija `DesktopSidebar.tsx` con exactamente las mismas rutas de `main` en PC vs `BottomNav` móvil, unificación visual de `RegionHeader` + `RegionDetailPage`, `RegionCard` limpia, jerarquía pulida en `Dashboard` preservando todos sus bloques, y mayor legibilidad tipográfica en `TeamPage`, `PokedexPage` y `ReferenciaPage`.
+
 ## 🛡️ Aprendizaje 23: Hallazgos de Auditoría de v50.9 (pendientes de corrección)
 - **Hallazgos:**
   1. `MEGA_STONE_MAP[384]` representa la Mega Evolución de Rayquaza mediante Dragon Ascent con `itemShowdown: ''`. `isMegaStoneItem()` compara `clean.includes(stoneClean)` sin descartar el identificador vacío; como cualquier texto incluye `''`, cualquier objeto no vacío equipado por Rayquaza se clasifica como Mega Piedra.
@@ -403,6 +411,16 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Antes de entregar: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` en verde. El workflow `quality.yml` lo verifica en GitHub.
   - Al leer un campo de estado, comprobar que exista en `src/types/megalocker.ts` (vidas: `globalState.totalLives` o `region.remainingLives`; comodines: `buffs.wildcards`).
   - Cada tipo de mensaje P2P que se envía debe existir en `P2PMessageType` y tener su rama en el receptor.
+
+## 🛡️ Aprendizaje 25: Identidad Negro Obsidiana + Rojo Carmesí y 3 Entornos Diferenciados (PC / Navegador Web / Celular) en `beta-ui-remapen` (v52.1)
+- **Síntoma:** Aunque `v52.0` pulió espaciados y agregó sidebar en `lg:`, el usuario percibió la interfaz prácticamente igual a `main` porque se mantenía la misma paleta azul-dorada (incluso `.dark` sobrescribía `:root`) y las páginas internas seguían renderizando el mismo flujo apilado y modales entre PC, navegador web y celular.
+- **Solución / Regla de Aprendizaje:**
+  - Sincronizar `:root, .dark` en `src/index.css` bajo la identidad **Negro Obsidiana (`#08080b`) + Carbón Mate (`#111116`) + Rojo Carmesí (`351 86% 56%`)**, dejando el ámbar estrictamente para avisos de Level Cap y overrides de Log.
+  - Centralizar el entorno activo en `ViewModeContext` (`desktop` / `web` / `mobile` + `auto` según Tauri, Capacitor y ancho de viewport) con selector interactivo `ViewModeSwitcher` para alternar y comparar en vivo.
+  - Diferenciar realmente **tanto los menús como el layout interno**:
+    1. **PC Escritorio (`desktop`):** Sidebar fija `260px` con telemetría en vivo (vidas, progreso, próximo límite) + `Dashboard` 12 cols + `RegionDetailPage` Split-Screen sticky + `TeamPage` Master-Detail sin popups.
+    2. **Navegador Web (`web`):** Top Navbar horizontal con pestañas tipo cápsula (`WebTopNav`) sin sidebar ni dock inferior + franja KPI horizontal en Inicio + `TeamPage` con tira superior de 6 slots y ficha panorámica de 3 columnas.
+    3. **Celular (`mobile`):** Micro-header táctil de `52px` + dock flotante negro-carmesí (`BottomNav`) + 1 columna Thumb-First + hoja modal enfocada en Equipo (y marco simulado de `430px` cuando se previsualiza desde PC).
 
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]

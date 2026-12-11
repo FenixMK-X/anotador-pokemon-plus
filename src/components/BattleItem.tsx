@@ -41,24 +41,24 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
       whileTap={{ scale: 0.98 }}
       onClick={() => onToggle(battle.id)}
       className={cn(
-        "glass-card p-3.5 sm:p-4 cursor-pointer transition-all duration-300 border-l-[3px] scroll-mt-28",
+        "glass-card p-3.5 sm:p-4 cursor-pointer transition-all duration-200 border-l-[3px] scroll-mt-28",
         CATEGORY_BORDER_COLORS[battle.category],
-        battle.completed && "opacity-50 border-l-success/40",
-        isNext && !battle.completed && "ring-1 ring-amber-400/50 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.25)] bg-gradient-to-r from-amber-500/[0.08] to-transparent"
+        battle.completed && "opacity-50 border-l-success/50",
+        isNext && !battle.completed && "ring-1 ring-primary/60 shadow-[0_6px_22px_-6px_hsl(351_86%_56%/0.4)] bg-gradient-to-r from-primary/[0.11] to-transparent"
       )}
     >
       <div className="flex items-center gap-3.5 sm:gap-4">
         {/* Completion checkbox */}
         <motion.div 
           className={cn(
-            "w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-300",
+            "w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-200",
             battle.completed 
-              ? "bg-success border-success shadow-[0_0_10px_hsl(142_71%_45%/0.3)]" 
+              ? "bg-success border-success shadow-[0_0_10px_hsl(152_70%_45%/0.35)]" 
               : isNext
-              ? "border-primary bg-primary/10 shadow-[0_0_10px_hsl(45_93%_58%/0.25)]"
-              : "border-muted-foreground/30 hover:border-primary hover:shadow-[0_0_8px_hsl(45_93%_58%/0.2)]"
+              ? "border-primary bg-primary/15 shadow-[0_0_12px_hsl(351_86%_56%/0.4)]"
+              : "border-muted-foreground/30 hover:border-primary"
           )}
-          whileHover={!battle.completed ? { scale: 1.1 } : {}}
+          whileHover={!battle.completed ? { scale: 1.08 } : {}}
         >
           {battle.completed && (
             <motion.div
@@ -77,15 +77,15 @@ export const BattleItem = memo(function BattleItem({ battle, difficulty, onToggl
             <div className="flex items-center gap-1.5 min-w-0">
               {CategoryIcon}
               <span className={cn(
-                "font-semibold text-sm sm:text-base truncate transition-all duration-300",
-                battle.completed && "line-through text-muted-foreground"
+                "font-semibold text-sm sm:text-base truncate transition-all duration-200",
+                battle.completed ? "line-through text-muted-foreground" : "text-white"
               )}>
                 {battle.name}
               </span>
             </div>
             {isNext && !battle.completed && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-bold text-amber-300 uppercase tracking-wider flex-shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.25)]">
-                <Flame size={12} className="text-amber-400 fill-amber-400 animate-pulse shrink-0" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/50 text-[10px] font-bold text-primary uppercase tracking-wider flex-shrink-0">
+                <Flame size={11} className="text-primary fill-primary shrink-0" />
                 Siguiente
               </span>
             )}

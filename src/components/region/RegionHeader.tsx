@@ -47,31 +47,34 @@ export function RegionHeader({
 
   return (
     <>
-      {/* Header with gradient */}
-      <motion.div 
-        initial={{ opacity: 0, y: -15 }}
+      {/* Cabecera unificada de Región + Progreso + Vidas */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="pt-1 pb-2"
+        className="glass-card-elevated p-5 space-y-4"
       >
         <div className="flex items-center gap-4">
-          <div className="text-4xl w-16 h-16 rounded-2xl bg-secondary/80 flex items-center justify-center border border-border/30">
+          <div className="text-3xl w-14 h-14 rounded-2xl bg-background border border-white/[0.08] flex items-center justify-center shrink-0">
             {region.icon}
           </div>
-          <div className="flex-1">
-            <h1 className="font-display text-2xl font-extrabold">{region.name}</h1>
-            <p className="text-muted-foreground text-sm">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h1 className="font-display text-2xl font-extrabold text-foreground">{region.name}</h1>
+              <span className="text-sm font-bold text-primary font-mono">{progress}%</span>
+            </div>
+            <p className="text-muted-foreground text-xs sm:text-sm truncate">
               {region.id === 'alola' && alolaVariant === 'expanded'
                 ? 'Pokémon US/UL Expandido (Gen 8–9)'
                 : region.game}
             </p>
             {region.id === 'alola' && (
-              <div className="mt-2 inline-flex items-center rounded-xl bg-secondary/80 p-0.5 border border-border/40 text-[11px] font-semibold">
+              <div className="mt-2 inline-flex items-center rounded-xl bg-background p-0.5 border border-white/[0.08] text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setAlolaVariant('normal')}
-                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                     alolaVariant === 'normal'
-                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -80,9 +83,9 @@ export function RegionHeader({
                 <button
                   type="button"
                   onClick={() => setAlolaVariant('expanded')}
-                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                     alolaVariant === 'expanded'
-                      ? 'bg-accent text-accent-foreground shadow-sm'
+                      ? 'bg-accent text-accent-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -90,90 +93,76 @@ export function RegionHeader({
                 </button>
               </div>
             )}
-            <div className="mt-2 flex items-center gap-2">
-              <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progress}%` }}
-                  transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className={`h-full rounded-full ${isRegionComplete ? 'gradient-gold' : 'bg-primary/70'}`}
-                />
-              </div>
-              <span className="text-xs font-bold text-primary">{progress}%</span>
+            <div className="mt-2.5 h-2 bg-background rounded-full overflow-hidden border border-white/[0.06]">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+                className={`h-full rounded-full ${isRegionComplete ? 'bg-emerald-400' : 'bg-primary'}`}
+              />
             </div>
           </div>
         </div>
-      </motion.div>
 
-      {/* Lives Status */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="glass-card-elevated p-4"
-      >
-        {isRegionComplete ? (
-          <motion.div 
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            className="flex items-center justify-center gap-3 py-3"
-          >
-            <Trophy className="text-primary" size={28} />
-            <span className="font-display font-extrabold text-xl text-primary">
-              ¡Región Completada!
-            </span>
-            <Trophy className="text-primary" size={28} />
-          </motion.div>
-        ) : (
-          <>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-6">
-                <LivesDisplay 
-                  current={region.remainingLives} 
-                  max={region.startingLives} 
-                  size="md"
-                  label={isUnilocker ? 'Vidas' : 'Región'}
-                />
-                {!isUnilocker && (
-                  <>
-                    <div className="h-10 w-px bg-border/30" />
-                    <LivesDisplay 
-                      current={globalState.totalLives} 
-                      max={INITIAL_GLOBAL_LIVES} 
-                      size="md"
-                      label="Globales"
-                    />
-                  </>
-                )}
-              </div>
-              
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => setShowLoseLifeDialog(true)}
-                disabled={disabled}
-                aria-label="Perder una vida"
-                title="Perder una vida"
-                className="flex items-center gap-2 rounded-xl active:scale-95"
-              >
-                <Minus size={16} />
-                <Heart size={16} />
-              </Button>
-            </div>
-            
-            <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2.5">
-              <Shield size={14} className="flex-shrink-0 mt-0.5 text-primary/60" />
-              <span>
-                {isUnilocker
-                  ? `Tienes ${region.remainingLives} vidas restantes. Si llegan a 0, pierdes el reto.`
-                  : region.remainingLives > 0 
-                    ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
-                    : 'Las vidas de la región agotadas. Se descuentan de las globales.'
-                }
+        <div className="pt-3.5 border-t border-white/[0.06]">
+          {isRegionComplete ? (
+            <div className="flex items-center justify-center gap-3 py-2">
+              <Trophy className="text-primary" size={24} />
+              <span className="font-display font-extrabold text-lg text-primary">
+                ¡Región Completada!
               </span>
+              <Trophy className="text-primary" size={24} />
             </div>
-          </>
-        )}
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-6">
+                  <LivesDisplay
+                    current={region.remainingLives}
+                    max={region.startingLives}
+                    size="md"
+                    label={isUnilocker ? 'Vidas' : 'Región'}
+                  />
+                  {!isUnilocker && (
+                    <>
+                      <div className="h-9 w-px bg-white/[0.08]" />
+                      <LivesDisplay
+                        current={globalState.totalLives}
+                        max={INITIAL_GLOBAL_LIVES}
+                        size="md"
+                        label="Globales"
+                      />
+                    </>
+                  )}
+                </div>
+
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setShowLoseLifeDialog(true)}
+                  disabled={disabled}
+                  aria-label="Perder una vida"
+                  title="Perder una vida"
+                  className="flex items-center gap-2 rounded-xl font-semibold active:scale-95 cursor-pointer"
+                >
+                  <Minus size={15} />
+                  <Heart size={15} />
+                </Button>
+              </div>
+
+              <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground bg-background/80 border border-white/[0.05] rounded-xl p-2.5">
+                <Shield size={14} className="flex-shrink-0 mt-0.5 text-primary/70" />
+                <span>
+                  {isUnilocker
+                    ? `Tienes ${region.remainingLives} vidas restantes. Si llegan a 0, pierdes el reto.`
+                    : region.remainingLives > 0
+                      ? `Las vidas se descuentan primero de la región (${region.remainingLives} restantes)`
+                      : 'Las vidas de la región agotadas. Se descuentan de las globales.'}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
       </motion.div>
 
       {/* Lose Life Confirmation Dialog */}

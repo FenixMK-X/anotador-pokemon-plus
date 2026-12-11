@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Skull, X, Ghost, MapPin, Sparkles, Pencil, Quote, Map, ChevronDown, ChevronRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useViewMode } from '@/contexts/ViewModeContext';
 import { FallenPokemon } from '@/types/megalocker';
 import { Layout } from '@/components/Layout';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,7 @@ import {
 
 export default function GraveyardPage() {
   const { graveyard, removeFallenPokemon, updateFallenPokemon, buffs, useBuff: triggerBuff, isLoading, globalState, getRegion, regions, battles: allBattles } = useMegalocker();
+  const { isDesktop, isWeb } = useViewMode();
   const location = useLocation();
   const navigate = useNavigate();
   const reviveMode = location.state?.reviveMode as 'revives' | 'leagueRevives' | undefined;
@@ -52,7 +55,7 @@ export default function GraveyardPage() {
   const groupedGraveyard = useMemo(() => {
     const groups: Record<string, FallenPokemon[]> = {};
     graveyard.forEach(p => {
-      const r = p.region || 'RegiÃ³n Desconocida';
+      const r = p.region || 'Región Desconocida';
       if (!groups[r]) groups[r] = [];
       groups[r].push(p);
     });
@@ -107,7 +110,7 @@ export default function GraveyardPage() {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     await removeFallenPokemon(deleteTarget.id);
-    toast.success(`LÃ¡pida de ${deleteTarget.name} removida`, { icon: 'ðŸª¦' });
+    toast.success(`Lápida de ${deleteTarget.name} removida`, { icon: '🪦' });
     setDeleteTarget(null);
   };
 
@@ -212,15 +215,15 @@ export default function GraveyardPage() {
                       {pokemons.length}
                     </span>
                     {isClosed && (
-                      <div className="flex items-center gap-1.5 text-xs text-yellow-500/80 bg-yellow-500/10 px-2 py-0.5 rounded-full ml-auto">
+                      <div className="flex items-center gap-1.5 text-xs text-warning bg-warning/10 border border-warning/25 px-2 py-0.5 rounded-full ml-auto">
                         <span>Cerrado</span>
-                        <span title="RegiÃ³n Cerrada">ðŸ”’</span>
+                        <span title="Región Cerrada">🔒</span>
                       </div>
                     )}
                   </div>
                   
                   {!isCollapsed && (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 pt-2">
+                    <div className={cn('grid gap-3 pt-2', isDesktop ? 'grid-cols-4' : isWeb ? 'grid-cols-3' : 'grid-cols-2')}>
                       <AnimatePresence>
                       {pokemons.map((pokemon, index) => (
                         <motion.button

@@ -1,9 +1,11 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw, Dice5, Trash2, Swords } from 'lucide-react';
+import { Settings, RotateCcw, AlertTriangle, Heart, Zap, Download, Upload, FileDown, RefreshCw, Dice5, Trash2, Swords, Monitor } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useViewMode } from '@/contexts/ViewModeContext';
 import { Layout } from '@/components/Layout';
+import { ViewModeSwitcher } from '@/components/ViewModeSwitcher';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -34,6 +36,7 @@ import { SaveListModal } from '@/components/SaveListModal';
 
 export default function SettingsPage() {
   const { globalState, regions, battles, resetAll, isLoading, exportData, importData, toggleCombat, randomizerData, toggleRandomizerActive, clearRandomizerLog } = useMegalocker();
+  const { mode, preference, autoMode } = useViewMode();
   const navigate = useNavigate();
   const [isResetting, setIsResetting] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -212,6 +215,33 @@ export default function SettingsPage() {
 
 
 
+
+        {/* Entorno de Interfaz (PC / Navegador Web / Celular) */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="glass-card-elevated p-4 sm:p-5 space-y-3 border-primary/25"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <h2 className="font-display font-bold text-base text-white flex items-center gap-2">
+                <Monitor size={18} className="text-primary" />
+                Entorno de Interfaz
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Cambiá entre <strong>PC</strong> (sidebar + doble panel), <strong>Web</strong> (barra superior horizontal) y <strong>Móvil</strong> (dock inferior táctil).
+              </p>
+            </div>
+            <ViewModeSwitcher />
+          </div>
+          <p className="text-[11px] text-muted-foreground pt-2 border-t border-white/[0.06]">
+            Modo activo:{' '}
+            <strong className="text-primary uppercase">{mode === 'desktop' ? 'PC Escritorio' : mode === 'web' ? 'Navegador Web' : 'Celular'}</strong>
+            {preference === 'auto'
+              ? ` (automático según tu pantalla: ${autoMode})`
+              : ' (fijado manualmente — tocá "Auto" para detección automática)'}
+          </p>
+        </motion.div>
 
         {/* Combat Setting */}
         <motion.div

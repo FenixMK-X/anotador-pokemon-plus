@@ -93,6 +93,20 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
+### 📦 Versión 52.x (Rama integrada candidata `beta-ui-logs-rc` — lista para verificación previa a `main`)
+
+- [x] **v52.3 - Integración Unificada UI Negro Obsidiana/Carmesí (3 Entornos) + Lector Universal de Logs + Evoluciones Gen 9 (`beta-ui-logs-rc`):**
+  - Fusión completa de `beta-ui-remapen` + `beta-log-parser` en la rama candidata única `beta-ui-logs-rc` (cerrando ambas ramas intermedias).
+  - **Interfaz Negro Obsidiana + Rojo Carmesí y 3 entornos reales (`PC` / `Web` / `Móvil`):** `DesktopSidebar` 260px con telemetría en vivo + split-screen en Región + Master-Detail en Equipo; `WebTopNav` horizontal tipo cápsula + franja KPI + tira horizontal en Equipo; y `BottomNav` flotante táctil en Celular.
+  - **Retoques finales:** eliminado el botón "¿Cómo funciona?" / "Guía" de `Dashboard.tsx`, Hero de `PokedexPage.tsx` armonizado a Obsidian-Crimson, `ModeSelectionPage.tsx` alineado a rojo carmesí y `TeamMonDetailCard.tsx` conectado a `getSpeciesEvolutionsFromLog` + 42 evoluciones canónicas de Gen 9.
+  - **Lector universal de logs:** soporte UPR FVX 1.6+ y UPR ZX/ZX-Expansion v1.1.0, paso opcional de `.log` en `ModeSelectionPage.tsx` e iniciales colapsables únicamente en `PokedexPage.tsx`.
+  - 0 cambios en `src/lib/saveParser/parsers/` (Regla de Oro N° 1).
+
+- [x] **v52.1 - Rediseño Negro Obsidiana + Rojo Carmesí y 3 Entornos Reales (`PC` / `Navegador Web` / `Celular`) en `beta-ui-remapen`:**
+  - Transformación cromática total en `src/index.css` (`:root, .dark`) a Negro Obsidiana + Carbón Mate + Rojo Carmesí, inspirada y elevada sobre el prototipo interactivo `megalocker_ui_revamp_preview.html`.
+  - Nuevo `ViewModeContext` + `ViewModeSwitcher` con autodetección (`auto`) y cambio manual en 1 click entre **PC Escritorio** (`DesktopSidebar` 260px con telemetría en vivo, `RegionDetailPage` split-screen sticky y `TeamPage` Master-Detail sin popups), **Navegador Web** (`WebTopNav` horizontal tipo cápsula sin sidebar ni dock, franja KPI en Inicio y `TeamPage` con tira horizontal de 6 slots + ficha panorámica) y **Celular** (micro-header `52px` + dock flotante inferior negro-carmesí + 1 columna táctil y hoja modal en Equipo).
+  - 100% fiel a las funciones reales de `main`, 0 cambios en `src/lib/saveParser/parsers/` (Regla de Oro N° 1).
+
 ### 📦 Versión 51.x (Diciembre 2026)
 
 - [x] **v51.9 - Combate en Pokémon Showdown y eliminación del motor viejo (pedido del usuario):**
@@ -137,6 +151,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - **Calidad continua:** nuevo workflow `.github/workflows/quality.yml` (lint, tipos, tests y build en cada push a `main`/`beta*` y en cada PR) y script `npm run typecheck`.
   - **Limpieza:** `.env` deja de versionarse (`.env.example` documenta las variables); scripts y textos temporales de la raíz eliminados; `pkhex/`, `pkhex.zip`, `scratch/` y `dist_test/` dejan de versionarse; se eliminó `src/lib/testSim.ts` (sin uso y sin compilar).
   - Versión `51.5`, APK `5.1.5` (`50105`), Tauri `5.1.5`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 24]].
+
+- [x] **v52.0 - Lector Universal de Logs (UPR FVX + UPR ZX/Expansion) + Refinamiento Visual Base:**
+  - Generalización de `src/lib/randomizerParser.ts` para ambos formatos (`{PKST}/{PKEI}/{SRPK}` y `--Sección--`), 3 habilidades, evoluciones imposibles/fáciles/sin horario/randomizadas, formas regionales y 42 evoluciones canónicas de Generación 9.
+  - Paso opcional de carga de `.log` con vista previa en `ModeSelectionPage.tsx`, iniciales colapsables en `PokedexPage.tsx` y evoluciones visibles en `PokedexPage.tsx` y `TeamMonDetailCard.tsx`.
+  - Base de mejoras visuales, tipografía y entorno adaptativo PC/Web/Móvil.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]].
 
 - [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
   - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
