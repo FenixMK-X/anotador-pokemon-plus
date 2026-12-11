@@ -387,6 +387,10 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
+## 🛡️ Aprendizaje 23: Lector Universal de Logs Randomizer (UPR FVX + UPR ZX/Expansion) y Paso de Log en Inicio de Partida (v52.0)
+- **Contexto:** Los logs de randomizadores reales pertenecen a dos familias distintas: **UPR FVX 1.6.x** (`{PKST}`, `{PKEI}`, `{SRPK}`, `{TRPK}`, `{WDPK}` con columna `BST` y `H. ABILITY`) y **UPR ZX / ZX-Expansion** (`--Pokemon Base Stats & Types--`, `--Removing Impossible Evolutions--`, `--Making Evolutions Easier--`, `--Removing Timed-Based Evolutions--`, `--Random ... Starters--`, `--Trainers Pokemon--`, `--Wild Pokemon--`).
+- **Solución:** Se generalizó `src/lib/randomizerParser.ts` con detección dinámica de columnas de cabecera, soporte para 3 habilidades (incluyendo oculta), traducción al español de métodos de evolución, resolución de formas regionales (`-A`, `-G`, `-H`, `-D`) y paso opcional de carga de `.log` en `ModeSelectionPage.tsx` con vista previa de iniciales y evoluciones visibles directo en `TeamPage.tsx` y `Dashboard.tsx`.
+
 ## 🛡️ Aprendizaje 23: Hallazgos de Auditoría de v50.9 (pendientes de corrección)
 - **Hallazgos:**
   1. `MEGA_STONE_MAP[384]` representa la Mega Evolución de Rayquaza mediante Dragon Ascent con `itemShowdown: ''`. `isMegaStoneItem()` compara `clean.includes(stoneClean)` sin descartar el identificador vacío; como cualquier texto incluye `''`, cualquier objeto no vacío equipado por Rayquaza se clasifica como Mega Piedra.

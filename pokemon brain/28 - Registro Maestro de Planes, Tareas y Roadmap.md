@@ -138,6 +138,12 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
   - **Limpieza:** `.env` deja de versionarse (`.env.example` documenta las variables); scripts y textos temporales de la raíz eliminados; `pkhex/`, `pkhex.zip`, `scratch/` y `dist_test/` dejan de versionarse; se eliminó `src/lib/testSim.ts` (sin uso y sin compilar).
   - Versión `51.5`, APK `5.1.5` (`50105`), Tauri `5.1.5`. Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 24]].
 
+- [x] **v52.0 - Lector Universal de Logs (UPR FVX + UPR ZX/Expansion) y Paso de Log al Iniciar Partida (`beta-log-parser`):**
+  - Generalización de `src/lib/randomizerParser.ts` para ambos formatos (`{PKST}/{PKEI}/{SRPK}` y `--Sección--`), 3 habilidades, evoluciones imposibles/fáciles/sin horario/randomizadas y formas regionales.
+  - Paso opcional de carga de `.log` con vista previa en `ModeSelectionPage.tsx`.
+  - Visualización de **Iniciales del Log** en `Dashboard.tsx` y de **Evolución (Log)** directa en cada ficha de `TeamPage.tsx`.
+  - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 23]].
+
 - [x] **v51.0 - Integración en `main` de Combate (`beta-cm-combat`) y USUM Expansion 1.42 (`beta-usum-expansion`):**
   - Fusión completa del módulo de combate Showdown/P2P (`beta-cm-combat`) y del lector independiente `gen7_expanded.ts` con catálogo Pokédex `#899..#1025`, selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y corrección de `versionCode` APK (`5.1.0` / `50100`).
   - Ver [[04 - Bitacora de Errores y Aprendizajes#Aprendizaje 22]] y [[03 - Lectores de Partidas (Save Parsers)]].

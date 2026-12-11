@@ -31,7 +31,7 @@ import { INITIAL_GLOBAL_LIVES, UNILOCKER_REGION_LIVES, BATTLE_CATEGORY_LABELS } 
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { globalState, regions, battles, buffs, graveyard, isLoading } = useMegalocker();
+  const { globalState, regions, battles, buffs, graveyard, randomizerData, isLoading } = useMegalocker();
 
   const isUnilocker = globalState.gameMode === 'unilocker';
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -281,6 +281,54 @@ export default function Dashboard() {
                   <span>100% Offline • Guardado local en tu dispositivo (IndexedDB)</span>
                 </div>
               </motion.div>
+
+              {/* Iniciales del Log del Randomizer (si hay log activo con starters) */}
+              {randomizerData?.active && randomizerData.starters && randomizerData.starters.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="glass-card p-4 rounded-2xl border border-amber-500/20 bg-amber-500/[0.03] space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Sparkles size={14} className="text-amber-400" />
+                      <h2 className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                        Iniciales del Log
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/pokedex')}
+                      className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      Ver Pokédex →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {randomizerData.starters.slice(0, 3).map((st) => (
+                      <div
+                        key={st.slot}
+                        className="rounded-xl bg-black/35 border border-white/10 p-2 text-center"
+                      >
+                        {st.speciesId && (
+                          <img
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${st.speciesId}.png`}
+                            alt={st.species}
+                            className="w-12 h-12 mx-auto object-contain"
+                          />
+                        )}
+                        <p className="text-xs font-bold text-foreground truncate">{st.species}</p>
+                        {st.item && (
+                          <p className="text-[9px] text-muted-foreground truncate" title={st.item}>
+                            {st.item}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
 
               {/* Advanced Stats (Lethal) */}
               <motion.div

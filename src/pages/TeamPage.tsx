@@ -18,7 +18,7 @@ import { NATURES } from '../lib/saveParser/natures';
 import { pokedex } from '@/data/pokedex';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { getBossAce } from '@/data/bossAces';
-import { getEffectiveBossAce, getEffectiveBossTeam } from '@/lib/randomizerParser';
+import { getEffectiveBossAce, getEffectiveBossTeam, getSpeciesEvolutionsFromLog } from '@/lib/randomizerParser';
 import { HudLauncherButton } from '@/components/hud/HudLauncherButton';
 const TeamWeaknessMatrixModal = lazy(() => import('@/components/team/TeamWeaknessMatrix').then(m => ({ default: m.TeamWeaknessMatrixModal })));
 const DamageCalculatorModal = lazy(() => import('@/components/tools/DamageCalculatorModal').then(m => ({ default: m.DamageCalculatorModal })));
@@ -790,6 +790,29 @@ export default function TeamPage() {
                           <span className="text-[9px] text-white/40 italic">Reimportar partida</span>
                         )}
                       </div>
+
+                      {(() => {
+                        const logEvos = getSpeciesEvolutionsFromLog(selectedMon.species, randomizerData);
+                        if (logEvos.length === 0) return null;
+                        return (
+                          <div className="border-t border-white/5 pt-1.5">
+                            <p className="text-[9px] uppercase tracking-wider text-amber-400/90 font-bold mb-1">
+                              Evolución (Log)
+                            </p>
+                            <div className="space-y-1">
+                              {logEvos.map((ev, i) => (
+                                <div
+                                  key={`${ev.evolvesTo}-${i}`}
+                                  className="text-[10px] leading-tight bg-amber-500/10 border border-amber-500/25 rounded-lg px-2 py-1 text-amber-200"
+                                >
+                                  <span className="font-bold text-white">→ {ev.evolvesTo}</span>
+                                  <span className="block text-[9px] text-amber-300/90">{ev.method}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
