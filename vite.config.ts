@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => ({
         short_name: "Megalocker",
         description: "Tracker offline para el reto Pokémon Megalocker",
         theme_color: "#DC2626",
-        background_color: "#0F172A",
+        background_color: "#08080B",
         display: "fullscreen",
         orientation: "portrait",
         lang: "es",

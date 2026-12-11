@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -12,7 +12,6 @@ import {
   Egg,
   ShieldCheck,
   ChevronRight,
-  Users,
   AlertTriangle,
 } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -50,24 +49,6 @@ export default function Dashboard() {
 
   const isUnilocker = globalState.gameMode === 'unilocker';
   const [teamPreview] = useState<ParsedMon[]>(() => loadStoredTeamPreview());
-  const [speciesNames, setSpeciesNames] = useState<Record<number, string>>({});
-
-  useEffect(() => {
-    if (teamPreview.length === 0) return;
-    let active = true;
-    import('@/data/pokedex').then((mod) => {
-      if (!active) return;
-      const map: Record<number, string> = {};
-      for (const mon of teamPreview) {
-        const found = mod.pokedex.find((p) => p.id === mon.species);
-        if (found) map[mon.species] = found.name;
-      }
-      setSpeciesNames(map);
-    });
-    return () => {
-      active = false;
-    };
-  }, [teamPreview]);
 
   const stats = useMemo(() => {
     const byRegion = new Map<string, { list: typeof battles; completed: number }>();
@@ -346,74 +327,6 @@ export default function Dashboard() {
     </motion.div>
   );
 
-  const activeTeamGlance = (
-    <div className="glass-card p-4 sm:p-5 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Users size={15} className="text-primary" />
-          <h3 className="font-display font-bold text-sm text-white">Equipo Activo</h3>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/team')}
-          className="text-xs font-semibold text-primary hover:underline cursor-pointer"
-        >
-          {teamPreview.length > 0 ? 'Abrir ficha completa →' : 'Importar .sav →'}
-        </button>
-      </div>
-
-      {teamPreview.length > 0 ? (
-        <div className={cn('grid gap-2', isDesktop ? 'grid-cols-6' : 'grid-cols-3')}>
-          {teamPreview.map((mon, idx) => {
-            const label = mon.nickname || speciesNames[mon.species] || `#${mon.species}`;
-            const isOver = nextBattle ? mon.level > nextBattle.maxLevel : false;
-            return (
-              <button
-                key={`${mon.species}-${idx}`}
-                type="button"
-                onClick={() => navigate('/team')}
-                className={cn(
-                  'p-2.5 rounded-xl bg-[#0a0a0e] border transition-all flex flex-col items-center gap-1 cursor-pointer hover:border-primary/60',
-                  isOver ? 'border-warning/60' : 'border-white/[0.07]'
-                )}
-              >
-                <img
-                  src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon.shiny ? 'shiny/' : ''}${mon.species}.png`}
-                  alt={label}
-                  className="w-11 h-11 object-contain"
-                  loading="lazy"
-                />
-                <span className="text-[11px] font-bold text-white truncate w-full text-center">
-                  {label}
-                </span>
-                <span
-                  className={cn(
-                    'text-[10px] font-mono font-bold tabular-nums',
-                    isOver ? 'text-warning' : 'text-muted-foreground'
-                  )}
-                >
-                  Nv.{mon.level}
-                  {isOver ? ' ⚠' : ''}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0a0a0e] border border-dashed border-white/[0.1] text-xs text-muted-foreground">
-          <span>Aún no cargaste un archivo de guardado (.sav / .dsv / .main).</span>
-          <button
-            type="button"
-            onClick={() => navigate('/team')}
-            className="px-3 py-1.5 rounded-lg bg-primary/15 text-primary border border-primary/30 font-semibold shrink-0 hover:bg-primary hover:text-white transition-colors cursor-pointer"
-          >
-            Ir a Equipo
-          </button>
-        </div>
-      )}
-    </div>
-  );
-
   const lethalStatsCard = (
     <div>
       <div className="category-divider">
@@ -566,12 +479,11 @@ export default function Dashboard() {
               {nextBattleHero}
               {completedBanner}
               {currentRegionBlock}
-              {activeTeamGlance}
+              {completedRegionsBlock}
             </div>
             <div className="col-span-5 space-y-5">
               {progressAndLivesCard}
               {lethalStatsCard}
-              {completedRegionsBlock}
             </div>
           </div>
         ) : isWeb ? (
@@ -630,7 +542,6 @@ export default function Dashboard() {
                 {currentRegionBlock}
               </div>
               <div className="col-span-5 space-y-5">
-                {activeTeamGlance}
                 {lethalStatsCard}
                 {completedRegionsBlock}
               </div>
@@ -643,7 +554,6 @@ export default function Dashboard() {
             {completedBanner}
             {progressAndLivesCard}
             {currentRegionBlock}
-            {activeTeamGlance}
             {lethalStatsCard}
             {completedRegionsBlock}
           </div>

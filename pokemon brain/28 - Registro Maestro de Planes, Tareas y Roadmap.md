@@ -93,9 +93,15 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
-### 📦 Versión 52.x (Rama integrada candidata `beta-ui-logs-rc` — lista para verificación previa a `main`)
+### 📦 Versión 52.x (Integrada en `main`)
 
-- [x] **v52.3 - Integración Unificada UI Negro Obsidiana/Carmesí (3 Entornos) + Lector Universal de Logs + Evoluciones Gen 9 (`beta-ui-logs-rc`):**
+- [x] **v52.4 - Nuevo Logo Obsidian Crimson Lockball (APK / Windows `.exe` / Favicon) + Pulido de Inicio y Equipo:**
+  - Renovación completa de íconos en estilo Negro Obsidiana + Rojo Carmesí (`Obsidian Crimson Lockball`) en `public/pwa-512x512.png`, `public/pwa-512x512-maskable.png`, `public/favicon.ico` y toda la matriz `src-tauri/icons/*` (`icon.ico`, `icon.icns`, `Square*Logo`, Android/iOS), más `background_color: "#08080B"` en `vite.config.ts`.
+  - Corregido `TeamPage.tsx` + `TeamMonDetailCard.tsx` para iniciar siempre en vista limpia de 6 slots (`selectedSlot = null`, sin abrir el 1.° Pokémon automáticamente) y permitir cerrar la ficha con `✕` o `Escape` en los 3 entornos.
+  - Eliminado el bloque redundante de Equipo Activo en `Dashboard.tsx` (conservando el aviso compacto de Level Cap en *Siguiente Desafío*).
+  - Versión `52.4`, APK `5.2.4` (`50204`), Tauri `5.2.4`.
+
+- [x] **v52.3 - Integración Unificada UI Negro Obsidiana/Carmesí (3 Entornos) + Lector Universal de Logs + Evoluciones Gen 9:**
   - Fusión completa de `beta-ui-remapen` + `beta-log-parser` en la rama candidata única `beta-ui-logs-rc` (cerrando ambas ramas intermedias).
   - **Interfaz Negro Obsidiana + Rojo Carmesí y 3 entornos reales (`PC` / `Web` / `Móvil`):** `DesktopSidebar` 260px con telemetría en vivo + split-screen en Región + Master-Detail en Equipo; `WebTopNav` horizontal tipo cápsula + franja KPI + tira horizontal en Equipo; y `BottomNav` flotante táctil en Celular.
   - **Retoques finales:** eliminado el botón "¿Cómo funciona?" / "Guía" de `Dashboard.tsx`, Hero de `PokedexPage.tsx` armonizado a Obsidian-Crimson, `ModeSelectionPage.tsx` alineado a rojo carmesí y `TeamMonDetailCard.tsx` conectado a `getSpeciesEvolutionsFromLog` + 42 evoluciones canónicas de Gen 9.

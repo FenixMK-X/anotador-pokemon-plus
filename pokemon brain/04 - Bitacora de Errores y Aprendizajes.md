@@ -422,6 +422,13 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
     2. **Navegador Web (`web`):** Top Navbar horizontal con pestañas tipo cápsula (`WebTopNav`) sin sidebar ni dock inferior + franja KPI horizontal en Inicio + `TeamPage` con tira superior de 6 slots y ficha panorámica de 3 columnas.
     3. **Celular (`mobile`):** Micro-header táctil de `52px` + dock flotante negro-carmesí (`BottomNav`) + 1 columna Thumb-First + hoja modal enfocada en Equipo (y marco simulado de `430px` cuando se previsualiza desde PC).
 
+## 🛡️ Aprendizaje 26: UX Limpia en Equipo/Inicio y Renovación de Identidad de Ícono (`Obsidian Crimson Lockball`) (v52.4)
+- **Síntoma:** Al entrar a `TeamPage.tsx`, inicializar `selectedSlot` con el primer slot provocaba que se abriera automáticamente la ficha/modal del primer Pokémon (incluso en celular tapando los 6 slots). Además, mostrar la tarjeta de Equipo en `Dashboard.tsx` resultaba redundante teniendo la pestaña dedicada a 1 toque.
+- **Solución / Regla de Aprendizaje:**
+  - `selectedSlot` inicia siempre en `null` en los 3 entornos (`PC`, `Web`, `Móvil`): el usuario ve primero los 6 slots limpios y abre/cierra cualquier ficha voluntariamente (click repetido, botón `✕` o `Escape`).
+  - `Dashboard.tsx` conserva únicamente el aviso liviano de Level Cap dentro de *Siguiente Desafío* (sin duplicar la grilla de equipo).
+  - Regeneración integral de íconos (**Obsidian Crimson Lockball**) para APK/PWA (`public/pwa-512x512.png`, `maskable`), web (`public/favicon.ico`, `background_color: #08080B`) y Windows/Tauri (`src-tauri/icons/*` vía `npx tauri icon`).
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

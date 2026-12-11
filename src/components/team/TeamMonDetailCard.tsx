@@ -206,12 +206,13 @@ export function TeamMonDetailCard({
             <Skull size={14} />
           </Button>
 
-          {layout === 'modal' && onClose && (
+          {onClose && (
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
               aria-label="Cerrar ficha"
+              title="Cerrar ficha (Escape)"
               className="h-8 w-8 rounded-lg bg-white/10 hover:bg-primary/25 hover:text-primary text-white/80 cursor-pointer border border-white/10"
             >
               <X size={16} />

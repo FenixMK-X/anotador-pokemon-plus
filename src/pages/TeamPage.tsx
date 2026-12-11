@@ -56,12 +56,6 @@ function loadStoredTeam(): ParsedSave | null {
   }
 }
 
-function getFirstSlot(save: ParsedSave | null): number | null {
-  if (!save?.team || save.team.length === 0) return null;
-  const first = save.team[0];
-  return first?.slot ?? 1;
-}
-
 export default function TeamPage() {
   const {
     addFallenPokemon,
@@ -78,22 +72,17 @@ export default function TeamPage() {
 
   const [save, setSave] = useState<ParsedSave | null>(() => loadStoredTeam());
   const [loading, setLoading] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState<number | null>(() => getFirstSlot(loadStoredTeam()));
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [showStats, setShowStats] = useState<number | null>(null);
   const [showSaveGuide, setShowSaveGuide] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // En PC y Web siempre mantenemos un slot seleccionado (Master-Detail / Panorámico sin popups);
-  // en Celular arranca cerrado para mostrar primero los 6 slots cómodamente.
+  // Nunca abrir un Pokémon automáticamente al entrar: el usuario siempre ve primero los 6 slots limpios.
   useEffect(() => {
     if (!save || save.team.length === 0) {
       setSelectedSlot(null);
-      return;
     }
-    if (!isMobile && selectedSlot === null) {
-      setSelectedSlot(getFirstSlot(save));
-    }
-  }, [save, isMobile, selectedSlot]);
+  }, [save]);
 
   const [killModalOpen, setKillModalOpen] = useState(false);
   const [killTarget, setKillTarget] = useState<{ mon: ParsedMon; name: string } | null>(null);
@@ -183,7 +172,7 @@ export default function TeamPage() {
           void setAlolaVariant('expanded');
         }
         setSave(parsed);
-        setSelectedSlot(isMobile ? null : getFirstSlot(parsed));
+        setSelectedSlot(null);
         setShowStats(null);
         localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(parsed));
         toast.success(`Equipo cargado (${parsed.formatLabel})`, { icon: '⚔️' });
@@ -193,7 +182,7 @@ export default function TeamPage() {
         setLoading(false);
       }
     },
-    [globalState.alolaVariant, setAlolaVariant, isMobile]
+    [globalState.alolaVariant, setAlolaVariant]
   );
 
   const clearTeam = () => {
@@ -230,7 +219,7 @@ export default function TeamPage() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedSlot === null) return;
-      if (e.key === 'Escape' && isMobile) {
+      if (e.key === 'Escape') {
         setSelectedSlot(null);
       } else if (e.key === 'ArrowLeft') {
         cycleSlot('prev');
@@ -240,7 +229,7 @@ export default function TeamPage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedSlot, cycleSlot, isMobile]);
+  }, [selectedSlot, cycleSlot]);
 
   const selectedMon = useMemo(() => {
     if (!save || selectedSlot === null) return null;
@@ -301,7 +290,7 @@ export default function TeamPage() {
         key={`slot-${effectiveSlot}`}
         type="button"
         onClick={() =>
-          setSelectedSlot((prev) => (isMobile && prev === effectiveSlot ? null : effectiveSlot))
+          setSelectedSlot((prev) => (prev === effectiveSlot ? null : effectiveSlot))
         }
         className={cn(
           'relative rounded-2xl border transition-all duration-200 flex flex-col items-center justify-between text-center cursor-pointer outline-none',
@@ -572,13 +561,13 @@ export default function TeamPage() {
             </div>
           </div>
         ) : isDesktop ? (
-          /* ── MODO PC ESCRITORIO: Master-Detail Real (5 cols Grilla 2x3 + 7 cols Ficha Permanente) ── */
-          <div className="grid grid-cols-12 gap-5 items-start">
-            <div className="col-span-5 grid grid-cols-2 gap-3">
-              {Array.from({ length: 6 }).map((_, idx) => renderSlotCard(idx, false))}
-            </div>
-            <div className="col-span-7 sticky top-6">
-              {selectedMon ? (
+          /* ── MODO PC ESCRITORIO: Vista limpia 3x2 al entrar; Master-Detail al seleccionar un Pokémon ── */
+          selectedMon ? (
+            <div className="grid grid-cols-12 gap-5 items-start">
+              <div className="col-span-5 grid grid-cols-2 gap-3">
+                {Array.from({ length: 6 }).map((_, idx) => renderSlotCard(idx, false))}
+              </div>
+              <div className="col-span-7 sticky top-6">
                 <TeamMonDetailCard
                   mon={selectedMon}
                   slotNumber={selectedMon.slot ?? selectedSlot ?? 1}
@@ -603,19 +592,20 @@ export default function TeamPage() {
                     setCalcOpen(true);
                   }}
                   onKill={handleKill}
+                  onClose={() => setSelectedSlot(null)}
                 />
-              ) : (
-                <div className="glass-card p-10 text-center text-sm text-muted-foreground">
-                  Seleccioná un Pokémon de la izquierda para ver su ficha táctica.
-                </div>
-              )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto">
+              {Array.from({ length: 6 }).map((_, idx) => renderSlotCard(idx, false))}
+            </div>
+          )
         ) : isWeb ? (
-          /* ── MODO NAVEGADOR WEB: Tira Horizontal 6 Slots + Ficha Panorámica 3 Columnas ── */
+          /* ── MODO NAVEGADOR WEB: 6 Slots limpios; al seleccionar despliega la ficha panorámica debajo ── */
           <div className="space-y-4">
-            <div className="grid grid-cols-6 gap-2.5">
-              {Array.from({ length: 6 }).map((_, idx) => renderSlotCard(idx, true))}
+            <div className={cn('grid gap-3', selectedMon ? 'grid-cols-6 gap-2.5' : 'grid-cols-3 max-w-2xl mx-auto')}>
+              {Array.from({ length: 6 }).map((_, idx) => renderSlotCard(idx, Boolean(selectedMon)))}
             </div>
             {selectedMon && (
               <TeamMonDetailCard
@@ -642,6 +632,7 @@ export default function TeamPage() {
                   setCalcOpen(true);
                 }}
                 onKill={handleKill}
+                onClose={() => setSelectedSlot(null)}
               />
             )}
           </div>
