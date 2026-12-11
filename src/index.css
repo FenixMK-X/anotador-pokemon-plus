@@ -7,84 +7,72 @@
 /* Pokémon Megalocker Design System - Premium & Immersive */
 
 @layer base {
-  :root {
-    /* Core palette - Clean Deep Slate with Warm Gold & Calm Status */
-    --background: 222 36% 6%;
-    --foreground: 210 35% 97%;
-
-    --card: 222 30% 10%;
-    --card-foreground: 210 35% 97%;
-
-    --popover: 222 32% 9%;
-    --popover-foreground: 210 35% 97%;
-
-    --primary: 43 96% 56%; /* Warm Gold */
-    --primary-foreground: 222 40% 7%;
-
-    --secondary: 222 26% 15%;
-    --secondary-foreground: 210 30% 92%;
-
-    --muted: 222 24% 13%;
-    --muted-foreground: 215 16% 68%;
-
-    --accent: 348 82% 60%; /* Crisp Rose */
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 78% 58%;
-    --destructive-foreground: 210 40% 98%;
-
-    --success: 152 68% 45%;
-    --success-foreground: 210 40% 98%;
-
-    --warning: 38 92% 52%;
-    --warning-foreground: 222 40% 7%;
-
-    --danger: 0 78% 58%;
-    --danger-foreground: 210 40% 98%;
-
-    --border: 222 22% 18%;
-    --input: 222 24% 16%;
-    --ring: 43 96% 56%;
-
-    --radius: 1rem;
-
-    /* Custom gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(226 47% 8%) 0%, hsl(226 47% 3%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(226 47% 12% / 0.8) 0%, hsl(226 47% 8% / 0.8) 100%);
-    --gradient-gold: linear-gradient(135deg, hsl(45 93% 58%) 0%, hsl(30 100% 50%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(350 80% 60%) 0%, hsl(330 90% 45%) 100%);
-    --gradient-danger: linear-gradient(135deg, hsl(0 84% 60%) 0%, hsl(350 70% 45%) 100%);
-    --gradient-success: linear-gradient(135deg, hsl(142 76% 45%) 0%, hsl(160 84% 35%) 100%);
-
-    /* Shadows & Glows */
-    --shadow-card: 0 8px 32px -8px hsl(226 47% 2% / 0.8);
-    --shadow-glow-gold: 0 0 24px hsl(45 93% 58% / 0.4);
-    --shadow-glow-danger: 0 0 24px hsl(0 84% 60% / 0.5);
-    --shadow-glow-primary: 0 0 32px hsl(45 93% 58% / 0.25);
-    --shadow-glow-accent: 0 0 32px hsl(350 80% 60% / 0.25);
-  }
-
+  :root,
   .dark {
-    /* Same as root - app is dark by default */
-    --background: 226 47% 5%;
-    --foreground: 210 40% 98%;
-    --card: 226 47% 9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 226 47% 7%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 45 93% 58%;
-    --primary-foreground: 226 47% 5%;
-    --secondary: 226 40% 14%;
-    --secondary-foreground: 210 40% 90%;
-    --muted: 226 30% 12%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 350 80% 60%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 226 30% 18%;
-    --input: 226 30% 16%;
-    --ring: 45 93% 58%;
+    /* Core palette — Obsidian Black & Crimson Red (Inspirado y mejorado sobre prototipo Next) */
+    --background: 240 14% 4%;       /* #08080b Negro Obsidiana */
+    --foreground: 0 0% 97%;         /* #f7f7f7 Blanco nítido */
+
+    --card: 240 11% 8%;             /* #121216 Carbón mate */
+    --card-foreground: 0 0% 97%;
+
+    --popover: 240 12% 7%;
+    --popover-foreground: 0 0% 97%;
+
+    --primary: 351 86% 56%;         /* #ef2346 Rojo Carmesí Eléctrico */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 9% 13%;        /* #1e1e24 Grafito oscuro */
+    --secondary-foreground: 0 0% 92%;
+
+    --muted: 240 9% 11%;
+    --muted-foreground: 240 6% 64%; /* Gris plata legible */
+
+    --accent: 0 84% 60%;            /* Rojo Vivo */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 82% 54%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 70% 45%;         /* Esmeralda para victorias */
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 94% 54%;          /* Ámbar táctico para Cap / Log / Trofeos */
+    --warning-foreground: 240 14% 6%;
+
+    --danger: 0 84% 58%;
+    --danger-foreground: 0 0% 100%;
+
+    --border: 240 10% 16%;          /* #24242d Borde preciso */
+    --input: 240 10% 14%;
+    --ring: 351 86% 56%;
+
+    --sidebar-background: 240 16% 5%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 351 86% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 10% 12%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 10% 15%;
+    --sidebar-ring: 351 86% 56%;
+
+    --radius: 0.9rem;
+
+    /* Gradients — Obsidian & Crimson Identity */
+    --gradient-hero: linear-gradient(135deg, hsl(240 14% 6%) 0%, hsl(351 45% 8%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(240 11% 9.5%) 0%, hsl(240 12% 7%) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(351 86% 56%) 0%, hsl(0 82% 44%) 100%);
+    --gradient-crimson: linear-gradient(135deg, hsl(351 90% 56%) 0%, hsl(345 84% 40%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(351 86% 56%) 0%, hsl(12 85% 48%) 100%);
+    --gradient-danger: linear-gradient(135deg, hsl(0 84% 56%) 0%, hsl(350 78% 38%) 100%);
+    --gradient-success: linear-gradient(135deg, hsl(152 72% 44%) 0%, hsl(160 80% 34%) 100%);
+
+    /* Shadows & Subtle Crimson Glows */
+    --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.85);
+    --shadow-glow-gold: 0 0 24px hsl(351 86% 56% / 0.35);
+    --shadow-glow-danger: 0 0 24px hsl(0 84% 58% / 0.45);
+    --shadow-glow-primary: 0 0 28px hsl(351 86% 56% / 0.32);
+    --shadow-glow-accent: 0 0 28px hsl(0 84% 60% / 0.28);
   }
 }
 
@@ -94,8 +82,10 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-primary;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-white;
     font-family: 'Inter', sans-serif;
+    background-image: radial-gradient(ellipse 80% 45% at 50% -12%, hsl(351 86% 56% / 0.11), transparent 70%);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -113,29 +103,37 @@
 }
 
 @layer components {
-  /* Clean Calm Surfaces — sharper borders, less visual clutter */
+  /* Obsidian Matte Surfaces — sharp edges, crimson focus, zero blue haze */
   .glass-card {
-    @apply relative bg-card/85 border border-white/[0.08] rounded-2xl;
-    box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.4);
-    transition: border-color 180ms ease, background-color 180ms ease;
+    @apply relative bg-[#111116] border border-white/[0.08] rounded-2xl;
+    box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.72);
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
   }
 
   .glass-card:hover {
-    @apply border-white/[0.14];
+    @apply border-white/[0.15];
   }
 
   .glass-card-elevated {
-    @apply relative bg-card border border-white/[0.09] rounded-2xl;
-    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+    @apply relative bg-[#14141a] border border-white/[0.1] rounded-2xl;
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
     transition: border-color 180ms ease, box-shadow 180ms ease;
   }
 
   .glass-card-elevated:hover {
-    @apply border-white/[0.16];
+    @apply border-primary/35;
   }
 
   .glass-panel {
-    @apply bg-white/[0.04] border border-white/[0.08];
+    @apply bg-[#121218]/90 border border-white/[0.08];
+  }
+
+  .category-divider {
+    @apply flex items-center gap-3 mb-3;
+  }
+  .category-divider::after {
+    content: '';
+    @apply flex-1 h-px bg-gradient-to-r from-white/[0.1] to-transparent;
   }
 
   /* Glows */
@@ -146,6 +144,7 @@
 
   /* Gradients */
   .gradient-gold { background: var(--gradient-gold); }
+  .gradient-crimson { background: var(--gradient-crimson); }
   .gradient-danger { background: var(--gradient-danger); }
   .gradient-success { background: var(--gradient-success); }
   .gradient-accent { background: var(--gradient-accent); }
@@ -197,13 +196,13 @@
 
   /* Stat cards */
   .stat-card {
-    @apply relative overflow-hidden rounded-xl border border-white/5 p-4 bg-white/5 backdrop-blur-md;
-    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
-    transition: all 0.3s ease !important;
+    @apply relative overflow-hidden rounded-xl border border-white/[0.07] p-3.5 bg-[#0c0c10];
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
   }
   .stat-card:hover {
-    @apply border-white/10 bg-white/10;
-    transform: translateY(-2px);
+    @apply border-primary/35 bg-[#15151c];
+    transform: translateY(-1px);
   }
 
   /* Smooth scrollbar */

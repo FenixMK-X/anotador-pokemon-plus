@@ -93,6 +93,13 @@ Mantiene el inventario vivo y actualizado de todos los planes concluidos, las ta
 
 ## ✅ Planes y Tareas Terminadas (Changelog de Hitos)
 
+### 📦 Versión 52.x (Rama experimental `beta-ui-remapen`)
+
+- [x] **v52.1 - Rediseño Negro Obsidiana + Rojo Carmesí y 3 Entornos Reales (`PC` / `Navegador Web` / `Celular`) en `beta-ui-remapen`:**
+  - Transformación cromática total en `src/index.css` (`:root, .dark`) a Negro Obsidiana + Carbón Mate + Rojo Carmesí, inspirada y elevada sobre el prototipo interactivo `megalocker_ui_revamp_preview.html`.
+  - Nuevo `ViewModeContext` + `ViewModeSwitcher` con autodetección (`auto`) y cambio manual en 1 click entre **PC Escritorio** (`DesktopSidebar` 260px con telemetría en vivo, `RegionDetailPage` split-screen sticky y `TeamPage` Master-Detail sin popups), **Navegador Web** (`WebTopNav` horizontal tipo cápsula sin sidebar ni dock, franja KPI en Inicio y `TeamPage` con tira horizontal de 6 slots + ficha panorámica) y **Celular** (micro-header `52px` + dock flotante inferior negro-carmesí + 1 columna táctil y hoja modal en Equipo).
+  - 100% fiel a las funciones reales de `main`, 0 cambios en `src/lib/saveParser/parsers/` (Regla de Oro N° 1).
+
 ### 📦 Versión 51.x (Diciembre 2026)
 
 - [x] **v51.9 - Combate en Pokémon Showdown y eliminación del motor viejo (pedido del usuario):**

@@ -408,6 +408,16 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
   - Al leer un campo de estado, comprobar que exista en `src/types/megalocker.ts` (vidas: `globalState.totalLives` o `region.remainingLives`; comodines: `buffs.wildcards`).
   - Cada tipo de mensaje P2P que se envía debe existir en `P2PMessageType` y tener su rama en el receptor.
 
+## 🛡️ Aprendizaje 25: Identidad Negro Obsidiana + Rojo Carmesí y 3 Entornos Diferenciados (PC / Navegador Web / Celular) en `beta-ui-remapen` (v52.1)
+- **Síntoma:** Aunque `v52.0` pulió espaciados y agregó sidebar en `lg:`, el usuario percibió la interfaz prácticamente igual a `main` porque se mantenía la misma paleta azul-dorada (incluso `.dark` sobrescribía `:root`) y las páginas internas seguían renderizando el mismo flujo apilado y modales entre PC, navegador web y celular.
+- **Solución / Regla de Aprendizaje:**
+  - Sincronizar `:root, .dark` en `src/index.css` bajo la identidad **Negro Obsidiana (`#08080b`) + Carbón Mate (`#111116`) + Rojo Carmesí (`351 86% 56%`)**, dejando el ámbar estrictamente para avisos de Level Cap y overrides de Log.
+  - Centralizar el entorno activo en `ViewModeContext` (`desktop` / `web` / `mobile` + `auto` según Tauri, Capacitor y ancho de viewport) con selector interactivo `ViewModeSwitcher` para alternar y comparar en vivo.
+  - Diferenciar realmente **tanto los menús como el layout interno**:
+    1. **PC Escritorio (`desktop`):** Sidebar fija `260px` con telemetría en vivo (vidas, progreso, próximo límite) + `Dashboard` 12 cols + `RegionDetailPage` Split-Screen sticky + `TeamPage` Master-Detail sin popups.
+    2. **Navegador Web (`web`):** Top Navbar horizontal con pestañas tipo cápsula (`WebTopNav`) sin sidebar ni dock inferior + franja KPI horizontal en Inicio + `TeamPage` con tira superior de 6 slots y ficha panorámica de 3 columnas.
+    3. **Celular (`mobile`):** Micro-header táctil de `52px` + dock flotante negro-carmesí (`BottomNav`) + 1 columna Thumb-First + hoja modal enfocada en Equipo (y marco simulado de `430px` cuando se previsualiza desde PC).
+
 ## 🔗 Vínculos Relacionados
 - [[01 - Reglas de Oro y Directivas]]
 - [[16 - Matriz de Efectividades y Tabla de Tipos 18x18]]

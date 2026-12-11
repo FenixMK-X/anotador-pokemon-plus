@@ -8,21 +8,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useViewMode } from '@/contexts/ViewModeContext';
 import { parseRandomizerLog } from '@/lib/randomizerParser';
 import { pokemonEvolutions } from '@/data/pokemonEvolutions';
 import type { PokemonFullData } from '@/data/pokedex.types';
 import type { RandomizerPokemonOverride } from '@/types/randomizer';
-
-const genColors: Record<number, string> = {
-  1: 'from-red-500/20 to-red-600/10 border-red-500/30',
-  2: 'from-yellow-500/20 to-yellow-600/10 border-yellow-500/30',
-  3: 'from-emerald-500/20 to-emerald-600/10 border-emerald-500/30',
-  4: 'from-blue-500/20 to-blue-600/10 border-blue-500/30',
-  5: 'from-gray-500/20 to-gray-600/10 border-gray-500/30',
-  6: 'from-pink-500/20 to-pink-600/10 border-pink-500/30',
-  7: 'from-orange-500/20 to-orange-600/10 border-orange-500/30',
-  8: 'from-purple-500/20 to-purple-600/10 border-purple-500/30',
-};
 
 const genBadgeColors: Record<number, string> = {
   1: 'bg-red-500/20 text-red-400 border-red-500/30',
@@ -246,6 +236,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [visibleCount, setVisibleCount] = useState(50);
 
   const { randomizerData, loadRandomizerLog, clearRandomizerLog, toggleRandomizerActive } = useMegalocker();
+  const { isDesktop, isWeb, isMobile } = useViewMode();
   const logFileInputRef = useRef<HTMLInputElement>(null);
 
   const defaultEvolutionsMap = useMemo(() => {
@@ -381,14 +372,19 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </motion.div>
       )}
 
-      <div className="sticky top-[3.5rem] z-40 px-4 py-3 bg-background/90 backdrop-blur-xl border-b border-white/10 mb-2 shadow-sm">
+      <div
+        className={cn(
+          'sticky z-30 py-3 bg-background/95 backdrop-blur-xl border-b border-white/[0.08] mb-3',
+          isDesktop ? 'top-0' : isWeb ? 'top-16' : 'top-[52px]'
+        )}
+      >
         <div className="relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
           <Input
             placeholder="Buscar por nombre, ID o habilidad..."
             value={searchTerm}
             onChange={handleSearchChange}
-            className="pl-12 pr-12 h-14 bg-white/5 border border-white/10 rounded-2xl focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-medium backdrop-blur-md shadow-inner text-base"
+            className="pl-11 pr-11 h-12 bg-[#111116] border border-white/[0.1] rounded-2xl focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all font-medium text-sm text-white"
           />
           {searchTerm && (
             <button
@@ -397,7 +393,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                 setSearchTerm('');
                 setVisibleCount(50);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors active:scale-90"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Limpiar búsqueda"
               title="Limpiar búsqueda"
             >
@@ -407,8 +403,8 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </div>
       </div>
 
-      <div className="px-4 mb-4">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md">
+      <div className="mb-4">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111116] p-3.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Filter className="h-3.5 w-3.5 text-muted-foreground" />
@@ -497,7 +493,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               >
                 Todas
               </button>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((gen) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((gen) => (
                 <button
                   key={gen}
                   onClick={() => { setSelectedGen(gen); setVisibleCount(50); }}
@@ -546,7 +542,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </div>
       </div>
 
-      <div className="px-4">
+      <div>
         {filteredPokemon.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
@@ -589,7 +585,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 pb-2">
+                          <div className={cn('grid gap-3 pt-2 pb-2', isMobile ? 'grid-cols-1' : 'grid-cols-2')}>
                             {pokemons.slice(0, visibleCount).map(pokemon => (
                               // cv-auto: el browser saltea layout/paint de las
                               // cards fuera de pantalla (listas largas en mobile).

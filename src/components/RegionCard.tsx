@@ -24,11 +24,11 @@ export const RegionCard = memo(function RegionCard({ region, battles, isActive =
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.99 }}
       onClick={() => navigate(`/region/${region.id}`)}
-      className={`relative cursor-pointer group overflow-hidden rounded-2xl border bg-card transition-colors duration-200 ${
+      className={`relative cursor-pointer group overflow-hidden rounded-2xl border bg-[#111116] transition-all duration-200 ${
         isComplete
-          ? 'border-emerald-500/30 hover:border-emerald-400/50'
+          ? 'border-emerald-500/35 hover:border-emerald-400/60'
           : isActive
-          ? 'border-primary/50 hover:border-primary/80'
+          ? 'border-primary/55 hover:border-primary shadow-[0_8px_24px_-12px_hsl(351_86%_56%/0.4)]'
           : 'border-white/[0.08] hover:border-white/[0.18]'
       }`}
     >

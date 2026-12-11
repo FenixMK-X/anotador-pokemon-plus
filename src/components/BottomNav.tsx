@@ -1,11 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Map, BookOpen, Ghost, Users, Swords } from 'lucide-react';
+import { Home, Map as MapIcon, BookOpen, Ghost, Users, Swords } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMegalocker } from '@/contexts/MegalockerContext';
+import { useViewMode } from '@/contexts/ViewModeContext';
 
 const allNavItems = [
   { path: '/', icon: Home, label: 'Inicio', modes: ['megalocker', 'unilocker'] },
-  { path: '/regions', icon: Map, label: 'Regiones', modes: ['megalocker'] },
+  { path: '/regions', icon: MapIcon, label: 'Regiones', modes: ['megalocker'] },
   { path: '/referencia', icon: BookOpen, label: 'Pokédex', modes: ['megalocker', 'unilocker'] },
   { path: '/team', icon: Users, label: 'Equipo', modes: ['megalocker', 'unilocker'] },
   { path: '/combat', icon: Swords, label: 'Combate', modes: ['megalocker', 'unilocker'] },
@@ -15,6 +16,9 @@ const allNavItems = [
 export function BottomNav() {
   const location = useLocation();
   const { globalState } = useMegalocker();
+  const { isMobile, isSimulatedMobile } = useViewMode();
+
+  if (!isMobile) return null;
 
   const navItems = allNavItems.filter((item) => {
     const isModeAllowed = item.modes.includes(globalState.gameMode || 'megalocker');
@@ -25,38 +29,45 @@ export function BottomNav() {
   });
 
   return (
-    <nav
-      aria-label="Navegación móvil"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-white/[0.08] bg-[#0a0e17]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom,0px)]"
+    <div
+      className={cn(
+        'fixed bottom-0 z-50 pointer-events-none px-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-2',
+        isSimulatedMobile ? 'left-1/2 -translate-x-1/2 w-full max-w-[430px]' : 'left-0 right-0'
+      )}
     >
-      <div className="max-w-lg mx-auto flex items-center justify-around px-1 py-1.5">
-        {navItems.map((item) => {
-          const isActive =
-            location.pathname === item.path ||
-            (item.path === '/regions' && location.pathname.startsWith('/region/')) ||
-            (item.path === '/referencia' && location.pathname === '/pokedex');
+      <nav
+        aria-label="Navegación táctil de celular"
+        className="pointer-events-auto max-w-md mx-auto rounded-2xl border border-white/[0.11] bg-[#0c0c11]/95 backdrop-blur-xl shadow-[0_14px_36px_rgba(0,0,0,0.88)] px-1.5 py-1.5"
+      >
+        <div className="flex items-center justify-around gap-0.5">
+          {navItems.map((item) => {
+            const isActive =
+              location.pathname === item.path ||
+              (item.path === '/regions' && location.pathname.startsWith('/region/')) ||
+              (item.path === '/referencia' && location.pathname === '/pokedex');
 
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              aria-label={item.label}
-              aria-current={isActive ? 'page' : undefined}
-              className={cn(
-                'flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-1.5 px-0.5 rounded-xl transition-colors active:scale-95',
-                isActive
-                  ? 'text-primary bg-primary/10'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <item.icon size={20} strokeWidth={isActive ? 2.3 : 1.8} />
-              <span className="text-[11px] font-semibold leading-none truncate max-w-full">
-                {item.label}
-              </span>
-            </NavLink>
-          );
-        })}
-      </div>
-    </nav>
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all active:scale-95',
+                  isActive
+                    ? 'bg-primary text-white shadow-[0_4px_16px_hsl(351_86%_56%/0.5)]'
+                    : 'text-muted-foreground hover:text-white'
+                )}
+              >
+                <item.icon size={19} strokeWidth={isActive ? 2.4 : 1.9} />
+                <span className="text-[10px] font-semibold leading-none whitespace-nowrap truncate max-w-full">
+                  {item.label}
+                </span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }

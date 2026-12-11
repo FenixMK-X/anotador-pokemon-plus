@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { MegalockerProvider } from "@/contexts/MegalockerContext";
+import { ViewModeProvider } from "@/contexts/ViewModeContext";
 import { GameModeRouter } from "@/components/GameModeRouter";
 import { ReloadPrompt } from "@/components/ReloadPrompt";
 import { AppUpdatePrompt } from "@/components/AppUpdatePrompt";
@@ -23,20 +24,22 @@ const App = () => {
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
         <TooltipProvider>
-          <MegalockerProvider>
-            <Sonner />
-            <ReloadPrompt />
-            <AppUpdatePrompt />
-            
-            {showIntro ? (
-              <IntroScreen onComplete={() => setShowIntro(false)} />
-            ) : (
-              <BrowserRouter>
-                <GameModeRouter />
-              </BrowserRouter>
-            )}
+          <ViewModeProvider>
+            <MegalockerProvider>
+              <Sonner />
+              <ReloadPrompt />
+              <AppUpdatePrompt />
+              
+              {showIntro ? (
+                <IntroScreen onComplete={() => setShowIntro(false)} />
+              ) : (
+                <BrowserRouter>
+                  <GameModeRouter />
+                </BrowserRouter>
+              )}
 
-          </MegalockerProvider>
+            </MegalockerProvider>
+          </ViewModeProvider>
         </TooltipProvider>
       </ErrorBoundary>
     </MotionConfig>
