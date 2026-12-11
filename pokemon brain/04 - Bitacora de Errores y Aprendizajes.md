@@ -387,9 +387,13 @@ Este nodo es el registro vivo de lecciones aprendidas de incidentes pasados. Cad
 - **Regla de Oro N.º 1 Respetada:** Se creó el lector independiente `src/lib/saveParser/parsers/gen7_expanded.ts` y las tablas `src/lib/saveParser/abilitiesExpanded.ts` y `src/data/usumExpansionData.ts` **sin modificar ninguno de los lectores base (`gen3.ts`..`gen8a.ts`)**, añadiendo selector **Alola Normal (Gen 7) vs Expandida (Gen 8–9)** y autodetección en `parseSaveFile`.
 - **Corrección APK `versionCode`:** Se corrigió la fórmula en `.github/scripts/set-apk-version.cjs` de `m1 * 10000 + m2 * 1000 + minor` a `m1 * 10000 + m2 * 100 + minor` para evitar saltos erróneos cuando `m2 > 0` (ej. `5.1.0` → `50100`).
 
-## 🛡️ Aprendizaje 23: Refinamiento Visual Fiel a `main` y Entorno Dual PC/Celular en rama `beta-ui-remapen` (v52.0)
+## 🛡️ Aprendizaje 23a: Lector Universal de Logs Randomizer (UPR FVX + UPR ZX/Expansion) y Evoluciones Gen 9 (v52.0–v52.2)
+- **Contexto:** Los logs de randomizadores reales pertenecen a dos familias distintas: **UPR FVX 1.6.x** (`{PKST}`, `{PKEI}`, `{SRPK}`, `{TRPK}`, `{WDPK}` con columna `BST` y `H. ABILITY`) y **UPR ZX / ZX-Expansion** (`--Pokemon Base Stats & Types--`, `--Removing Impossible Evolutions--`, `--Making Evolutions Easier--`, `--Removing Timed-Based Evolutions--`, `--Random ... Starters--`, `--Trainers Pokemon--`, `--Wild Pokemon--`).
+- **Solución:** Se generalizó `src/lib/randomizerParser.ts` con detección dinámica de columnas, soporte para 3 habilidades, traducción al español de métodos de evolución, soporte para títulos con guion (`--Random 2-Evolution Starters--`), resolución de formas regionales (`-A`, `-G`, `-H`, `-D`), 42 evoluciones canónicas de Generación 9 en `pokemonEvolutions.ts`, paso opcional de carga de `.log` en `ModeSelectionPage.tsx` e iniciales colapsables en `PokedexPage.tsx`.
+
+## 🛡️ Aprendizaje 23b: Refinamiento Visual Fiel a `main` y Entorno Dual PC/Celular (v52.0)
 - **Regla de Oro de Diseño:** No agregar funcionalidades no pedidas ni eliminar bloques existentes de `main` al refinar la interfaz.
-- **Mejoras puramente visuales aplicadas:** Superficies sobrias y legibles en `index.css`, barra lateral fija `DesktopSidebar.tsx` con exactamente las mismas rutas de `main` en PC (`>= 1024px`) vs `BottomNav` acoplada en móvil (`< 1024px`), unificación visual de `RegionHeader` + `RegionDetailPage` (combates en 2 columnas en PC), `RegionCard` limpia sin gradientes pesados, jerarquía pulida en `Dashboard` preservando todos sus bloques, y mayor legibilidad tipográfica en `TeamPage`, `PokedexPage` (tarjetas neutras + evoluciones visibles) y `ReferenciaPage`.
+- **Mejoras puramente visuales aplicadas:** Superficies sobrias y legibles en `index.css`, barra lateral fija `DesktopSidebar.tsx` con exactamente las mismas rutas de `main` en PC vs `BottomNav` móvil, unificación visual de `RegionHeader` + `RegionDetailPage`, `RegionCard` limpia, jerarquía pulida en `Dashboard` preservando todos sus bloques, y mayor legibilidad tipográfica en `TeamPage`, `PokedexPage` y `ReferenciaPage`.
 
 ## 🛡️ Aprendizaje 23: Hallazgos de Auditoría de v50.9 (pendientes de corrección)
 - **Hallazgos:**

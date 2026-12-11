@@ -54,7 +54,7 @@ export const LivesDisplay = memo(function LivesDisplay({
             className={`${getStatusColor()} fill-current transition-colors duration-500`} 
           />
         </motion.div>
-        <span className={`font-display font-bold ${sizeClasses[size]} ${getStatusColor()} transition-colors duration-500`}>
+        <span className={`font-display font-bold tabular-nums ${sizeClasses[size]} ${getStatusColor()} transition-colors duration-500`}>
           {current}
           <span className="text-muted-foreground font-normal">/{max}</span>
         </span>

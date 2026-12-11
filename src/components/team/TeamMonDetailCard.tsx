@@ -16,6 +16,7 @@ import type { RandomizerData } from '@/types/randomizer';
 import type { Battle } from '@/types/megalocker';
 import { toShowdownFormat } from '@/lib/showdown/serializer';
 import { getEffectiveMonAbility } from '@/lib/pokemonAbilities';
+import { getSpeciesEvolutionsFromLog } from '@/lib/randomizerParser';
 import { FORMS } from '@/data/forms';
 import { ITEMS } from '@/data/items';
 import { resolveItemInfo } from '@/data/usumExpansionData';
@@ -114,12 +115,9 @@ export function TeamMonDetailCard({
   const spriteId = formDetails ? formDetails.id : mon.species;
   const effectiveAbility = getEffectiveMonAbility(mon, randomizerData);
 
-  const overrideEvos =
-    randomizerData?.active && mon.species
-      ? randomizerData.overrides?.[mon.species]?.evolutions
-      : undefined;
-  const evolutions = overrideEvos?.length ? overrideEvos : mon.species ? evoIndex.get(mon.species) || [] : [];
-  const isEvoFromLog = Boolean(overrideEvos?.length);
+  const logEvos = getSpeciesEvolutionsFromLog(mon.species, randomizerData);
+  const evolutions = logEvos.length > 0 ? logEvos : mon.species ? evoIndex.get(mon.species) || [] : [];
+  const isEvoFromLog = logEvos.length > 0;
 
   const itemInfo =
     mon.heldItemId && mon.heldItemId > 0

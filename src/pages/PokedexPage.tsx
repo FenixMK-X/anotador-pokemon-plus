@@ -1,15 +1,14 @@
-import { useState, useMemo, useDeferredValue, memo, useCallback, useEffect, useRef } from 'react';
+import { useState, useMemo, useDeferredValue, memo, useCallback, useEffect } from 'react';
 import { Layout } from '@/components/Layout';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Upload, Dice5, Trash2, GitFork, X } from 'lucide-react';
+import { Search, Sparkles, Filter, ChevronDown, ChevronUp, Dice5, Trash2, GitFork, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useMegalocker } from '@/contexts/MegalockerContext';
 import { useViewMode } from '@/contexts/ViewModeContext';
-import { parseRandomizerLog } from '@/lib/randomizerParser';
 import { pokemonEvolutions } from '@/data/pokemonEvolutions';
 import type { PokemonFullData } from '@/data/pokedex.types';
 import type { RandomizerPokemonOverride } from '@/types/randomizer';
@@ -124,7 +123,7 @@ const PokemonCard = memo(function PokemonCard({
                   className={cn(
                     "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border",
                     overrides?.evolutions?.length
-                      ? "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                      ? "bg-amber-500/15 border-amber-500/35 text-amber-300"
                       : "bg-primary/10 border-primary/25 text-primary"
                   )}
                 >
@@ -235,9 +234,9 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(50);
 
-  const { randomizerData, loadRandomizerLog, clearRandomizerLog, toggleRandomizerActive } = useMegalocker();
+  const { randomizerData, clearRandomizerLog, toggleRandomizerActive } = useMegalocker();
   const { isDesktop, isWeb, isMobile } = useViewMode();
-  const logFileInputRef = useRef<HTMLInputElement>(null);
+  const [showStarters, setShowStarters] = useState(false);
 
   const defaultEvolutionsMap = useMemo(() => {
     const map = new Map<number, Array<{ evolvesTo: string; method: string }>>();
@@ -250,33 +249,6 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     }
     return map;
   }, []);
-
-  const handleLogImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const content = event.target?.result as string;
-      if (content) {
-        try {
-          const parsed = parseRandomizerLog(content);
-          await loadRandomizerLog(parsed);
-          const trainerCount = Object.keys(parsed.trainersById || {}).length;
-          if (parsed.hasWildRandomized && parsed.wildEncounters.length > 0) {
-            toast.success(`Log Universal cargado: ${parsed.wildEncounters.length} salvajes y ${trainerCount} rivales detectados`, { icon: '🎲' });
-          } else {
-            toast.success(`Log FVX cargado: ${trainerCount} entrenadores y stats tácticos activados`, { icon: '🎲' });
-          }
-        } catch (err: unknown) {
-          const e = err as { message?: string };
-          toast.error(e.message || 'Error al procesar el archivo de log');
-        }
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
 
   const randomizerIds = useMemo(() => {
     if (randomizerData?.active && randomizerData.hasWildRandomized && Array.isArray(randomizerData.wildEncounters) && randomizerData.wildEncounters.length > 0) {
@@ -339,34 +311,33 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
     <div className="flex flex-col">
       {showHero && (
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-[2rem] mx-4 mt-4 mb-4 glass-panel border border-primary/20 shadow-2xl"
+          className="relative overflow-hidden rounded-2xl mb-4 glass-card-elevated border border-primary/25 p-5"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-accent/20 to-primary/5" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.2),transparent_60%)]" />
-          <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-primary/20 blur-[60px]" />
-          <div className="relative px-6 py-8">
-            <div className="flex items-center gap-4 mb-3">
-              <div className="w-12 h-12 rounded-2xl gradient-gold flex items-center justify-center shadow-lg">
-                <Sparkles className="h-6 w-6 text-primary-foreground" />
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-accent to-transparent" />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl gradient-crimson flex items-center justify-center shadow-[0_0_20px_hsl(351_86%_56%/0.4)] shrink-0">
+                <Sparkles className="h-5 w-5 text-white" />
               </div>
               <div>
-                <h1 className="font-display text-2xl font-black text-foreground tracking-tight">Pokédex Nacional</h1>
-                <p className="text-sm font-medium text-muted-foreground mt-1">Generaciones 1-9 • {pokedex.length} Pokémon</p>
+                <h1 className="font-display text-2xl font-extrabold text-white tracking-tight">Pokédex Nacional</h1>
+                <p className="text-xs font-medium text-muted-foreground mt-0.5">Generaciones 1–9 • {pokedex.length} Pokémon</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 mt-4">
-              <Badge className="bg-primary/20 text-primary border border-primary/30 text-xs px-3 py-1 font-semibold backdrop-blur-md">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge className="bg-primary/15 text-primary border border-primary/30 text-xs px-3 py-1 font-semibold">
                 {filteredPokemon.length} Resultados
               </Badge>
-              {randomizerData?.active && randomizerData.wildEncounters?.length > 0 && (
-                <Badge variant="outline" className="text-xs text-amber-400 border-amber-500/30 bg-amber-500/10 font-semibold">
+              {randomizerData?.active && (
+                <Badge variant="outline" className="text-xs text-warning border-warning/35 bg-warning/10 font-semibold">
                   <Dice5 className="h-3 w-3 mr-1" />
-                  Randomizer ({randomizerData.wildEncounters.length})
+                  {randomizerData.wildEncounters?.length > 0
+                    ? `Log (${randomizerData.wildEncounters.length})`
+                    : 'Log Activo'}
                 </Badge>
               )}
-              <Badge variant="outline" className="text-xs text-muted-foreground border-white/10 bg-white/5">v4.0</Badge>
             </div>
           </div>
         </motion.div>
@@ -403,7 +374,62 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </div>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-4 space-y-3">
+        {/* Iniciales del Log (colapsable: achicado por defecto, el usuario decide cuándo verlo) */}
+        {randomizerData?.active && randomizerData.starters && randomizerData.starters.length > 0 && (
+          <div className="rounded-2xl border border-warning/30 bg-[#111116] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowStarters((prev) => !prev)}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-warning/[0.06] transition-colors"
+              aria-expanded={showStarters}
+            >
+              <span className="flex items-center gap-2 text-xs font-bold text-warning uppercase tracking-wider">
+                <Sparkles className="h-3.5 w-3.5" />
+                Iniciales del Log ({randomizerData.starters.length})
+              </span>
+              <span className="flex items-center gap-1 text-xs font-semibold text-warning/85">
+                {showStarters ? 'Ocultar' : 'Mostrar'}
+                {showStarters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </span>
+            </button>
+
+            <AnimatePresence>
+              {showStarters && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden border-t border-white/[0.07]"
+                >
+                  <div className="p-3 grid grid-cols-3 gap-2.5">
+                    {randomizerData.starters.map((st) => (
+                      <div
+                        key={`${st.slot}-${st.species}`}
+                        className="rounded-xl bg-[#09090d] border border-white/[0.08] p-2.5 text-center"
+                      >
+                        {st.speciesId && (
+                          <img
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${st.speciesId}.png`}
+                            alt={st.species}
+                            className="w-12 h-12 mx-auto object-contain"
+                          />
+                        )}
+                        <p className="text-xs font-bold text-white truncate">{st.species}</p>
+                        {st.item && (
+                          <p className="text-[10px] text-muted-foreground truncate mt-0.5" title={st.item}>
+                            {st.item}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
         <div className="rounded-2xl border border-white/[0.08] bg-[#111116] p-3.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
@@ -411,15 +437,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Filtros</span>
             </div>
 
-            <input 
-              type="file" 
-              accept=".log,.txt" 
-              className="hidden" 
-              ref={logFileInputRef} 
-              onChange={handleLogImport}
-            />
-
-            {randomizerData ? (
+            {randomizerData && (
               <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
@@ -437,19 +455,8 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   {randomizerData.active 
                     ? (randomizerData.hasWildRandomized && randomizerData.wildEncounters.length > 0 
                         ? `Log (${randomizerData.wildEncounters.length})` 
-                        : `Log FVX (${Object.keys(randomizerData.trainersById || {}).length} Rivales)`)
+                        : `Log Activo (${Object.keys(randomizerData.trainersById || {}).length} Rivales)`)
                     : 'Log Pausado'}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => logFileInputRef.current?.click()}
-                  className="h-7 px-2 text-[11px] border border-white/10 bg-white/5 hover:bg-white/10 text-muted-foreground"
-                  title="Cargar otro archivo de log"
-                >
-                  <Upload className="h-3 w-3 mr-1" />
-                  Cambiar
                 </Button>
 
                 <Button
@@ -465,16 +472,6 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 text-xs border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
-                onClick={() => logFileInputRef.current?.click()}
-              >
-                <Upload className="h-3 w-3 mr-1.5" />
-                Cargar Log
-              </Button>
             )}
           </div>
 
