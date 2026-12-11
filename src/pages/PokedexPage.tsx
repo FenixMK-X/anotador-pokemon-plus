@@ -22,6 +22,7 @@ const genColors: Record<number, string> = {
   6: 'from-pink-500/20 to-pink-600/10 border-pink-500/30',
   7: 'from-orange-500/20 to-orange-600/10 border-orange-500/30',
   8: 'from-purple-500/20 to-purple-600/10 border-purple-500/30',
+  9: 'from-rose-500/20 to-violet-600/10 border-rose-500/30',
 };
 
 const genBadgeColors: Record<number, string> = {
@@ -33,6 +34,7 @@ const genBadgeColors: Record<number, string> = {
   6: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
   7: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
   8: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+  9: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
 };
 
 const typeColors: Record<string, string> = {
@@ -128,6 +130,26 @@ const PokemonCard = memo(function PokemonCard({
               </span>
             ))}
           </div>
+
+          {effectiveEvolutions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              {effectiveEvolutions.map((evo, idx) => (
+                <span
+                  key={`${evo.evolvesTo}-${idx}`}
+                  className={cn(
+                    "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border",
+                    overrides?.evolutions?.length
+                      ? "bg-amber-500/15 border-amber-500/35 text-amber-300"
+                      : "bg-primary/10 border-primary/25 text-primary"
+                  )}
+                >
+                  <GitFork className="h-2.5 w-2.5 shrink-0" />
+                  <span>→ {evo.evolvesTo}</span>
+                  <span className="opacity-80">({evo.method})</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         
         <div className="flex-shrink-0">
@@ -229,6 +251,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
   const [visibleCount, setVisibleCount] = useState(50);
 
   const { randomizerData, loadRandomizerLog, clearRandomizerLog, toggleRandomizerActive } = useMegalocker();
+  const [showStarters, setShowStarters] = useState(false);
   const logFileInputRef = useRef<HTMLInputElement>(null);
 
   const defaultEvolutionsMap = useMemo(() => {
@@ -345,7 +368,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               </div>
               <div>
                 <h1 className="font-display text-2xl font-black text-foreground tracking-tight">Pokédex Nacional</h1>
-                <p className="text-sm font-medium text-muted-foreground mt-1">Generaciones 1-8 • {pokedex.length} Pokémon</p>
+                <p className="text-sm font-medium text-muted-foreground mt-1">Generaciones 1-9 • {pokedex.length} Pokémon</p>
               </div>
             </div>
             <div className="flex items-center gap-3 mt-4">
@@ -390,7 +413,62 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
         </div>
       </div>
 
-      <div className="px-4 mb-4">
+      <div className="px-4 mb-4 space-y-3">
+        {/* Iniciales del Log (colapsable: achicado por defecto, el usuario decide cuándo verlo) */}
+        {randomizerData?.active && randomizerData.starters && randomizerData.starters.length > 0 && (
+          <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.04] backdrop-blur-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowStarters((prev) => !prev)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-amber-500/10 transition-colors"
+              aria-expanded={showStarters}
+            >
+              <span className="flex items-center gap-2 text-xs font-bold text-amber-300 uppercase tracking-wider">
+                <Sparkles className="h-3.5 w-3.5" />
+                Iniciales del Log ({randomizerData.starters.length})
+              </span>
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-200/80">
+                {showStarters ? 'Ocultar' : 'Mostrar'}
+                {showStarters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </span>
+            </button>
+
+            <AnimatePresence>
+              {showStarters && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden border-t border-amber-500/15"
+                >
+                  <div className="p-3 grid grid-cols-3 gap-2">
+                    {randomizerData.starters.map((st) => (
+                      <div
+                        key={`${st.slot}-${st.species}`}
+                        className="rounded-xl bg-black/40 border border-white/10 p-2 text-center"
+                      >
+                        {st.speciesId && (
+                          <img
+                            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${st.speciesId}.png`}
+                            alt={st.species}
+                            className="w-12 h-12 mx-auto object-contain"
+                          />
+                        )}
+                        <p className="text-xs font-bold text-foreground truncate">{st.species}</p>
+                        {st.item && (
+                          <p className="text-[9px] text-muted-foreground truncate" title={st.item}>
+                            {st.item}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
@@ -398,15 +476,7 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
               <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Filtros</span>
             </div>
 
-            <input 
-              type="file" 
-              accept=".log,.txt" 
-              className="hidden" 
-              ref={logFileInputRef} 
-              onChange={handleLogImport}
-            />
-
-            {randomizerData ? (
+            {randomizerData && (
               <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
@@ -424,19 +494,8 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   {randomizerData.active 
                     ? (randomizerData.hasWildRandomized && randomizerData.wildEncounters.length > 0 
                         ? `Log (${randomizerData.wildEncounters.length})` 
-                        : `Log FVX (${Object.keys(randomizerData.trainersById || {}).length} Rivales)`)
+                        : `Log Activo (${Object.keys(randomizerData.trainersById || {}).length} Rivales)`)
                     : 'Log Pausado'}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => logFileInputRef.current?.click()}
-                  className="h-7 px-2 text-[11px] border border-white/10 bg-white/5 hover:bg-white/10 text-muted-foreground"
-                  title="Cargar otro archivo de log"
-                >
-                  <Upload className="h-3 w-3 mr-1" />
-                  Cambiar
                 </Button>
 
                 <Button
@@ -452,16 +511,6 @@ export function PokedexContent({ showHero = true }: { showHero?: boolean }) {
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 text-xs border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
-                onClick={() => logFileInputRef.current?.click()}
-              >
-                <Upload className="h-3 w-3 mr-1.5" />
-                Cargar Log
-              </Button>
             )}
           </div>
 

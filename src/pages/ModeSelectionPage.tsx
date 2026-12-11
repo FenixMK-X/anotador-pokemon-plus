@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Swords, Shield, Crown, Gauge, Flame, Dices, Lock, FileText, Upload, Sparkles, CheckCircle2, X } from 'lucide-react';
 import { useMegalocker } from '@/contexts/MegalockerContext';
@@ -12,6 +13,7 @@ import { toast } from 'sonner';
 
 export default function ModeSelectionPage() {
   const { setGameMode, loadRandomizerLog } = useMegalocker();
+  const navigate = useNavigate();
   const [selectedMode, setSelectedMode] = useState<GameMode>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('marco');
   const [selectedVariant, setSelectedVariant] = useState<LockVariant>('randomlocke');
@@ -59,6 +61,7 @@ export default function ModeSelectionPage() {
         selectedRegion === 'alola' ? selectedAlolaVariant : undefined
       );
     }
+    navigate('/', { replace: true });
   };
 
   return (
